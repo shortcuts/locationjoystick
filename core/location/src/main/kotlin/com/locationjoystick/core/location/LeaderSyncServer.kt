@@ -48,6 +48,7 @@ private val REASONS =
         409 to "Conflict",
         413 to "Payload Too Large",
         500 to "Internal Server Error",
+        504 to "Gateway Timeout",
     )
 
 /** Null fields mean an old follower sent no state, or sent a value the leader cannot read. */
@@ -188,7 +189,7 @@ class LeaderSyncServer
         }
 
         override fun configureSocket(socket: Socket) {
-            socket.soTimeout = AppConstants.SyncConstants.POLL_TIMEOUT_MS.toInt()
+            socket.soTimeout = AppConstants.SyncConstants.SERVER_READ_TIMEOUT_MS.toInt()
         }
 
         override fun handleApiRequest(

@@ -9,6 +9,7 @@ import java.io.PrintWriter
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketException
+import java.net.SocketTimeoutException
 import java.util.concurrent.Executors
 
 const val API_PREFIX = "/api/v1/"
@@ -120,6 +121,10 @@ abstract class TokenAuthHttpServer(
                     }
                 } catch (_: HeadersTooLarge) {
                     writer.print("HTTP/1.1 431 Request Header Fields Too Large\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                    writer.flush()
+                    return
+                } catch (_: SocketTimeoutException) {
+                    writer.print("HTTP/1.1 408 Request Timeout\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
                     writer.flush()
                     return
                 }

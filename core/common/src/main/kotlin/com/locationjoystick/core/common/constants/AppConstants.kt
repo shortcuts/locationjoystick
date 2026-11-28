@@ -581,6 +581,12 @@ object AppConstants {
     object SyncConstants {
         const val POLL_INTERVAL_MS = 1000L
         const val POLL_TIMEOUT_MS = 800L
+
+        /** Longer than the follower poll timeout: a slow API client must get a response, not EOF. */
+        const val SERVER_READ_TIMEOUT_MS = 5_000L
+
+        /** How long `spoofing/stop` waits for IDLE; teardown is in-process, so this stays under a client timeout. */
+        const val API_STOP_WAIT_MS = 3_000L
         const val SERVER_BACKLOG = 5
         const val POSITION_STALE_THRESHOLD_MS = 5000L
         const val NSD_SERVICE_TYPE = "_ljsync._tcp."

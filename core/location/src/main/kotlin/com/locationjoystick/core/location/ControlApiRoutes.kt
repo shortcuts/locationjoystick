@@ -30,6 +30,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -108,7 +109,16 @@ class ControlApiRoutes
                 OK
             }
             command("spoofing/start") { mapController.startSpoofing() }
-            command("spoofing/stop") { mapController.stopSpoofing() }
+            post("spoofing/stop") { _ ->
+                mapController.stopSpoofing()
+                val idle =
+                    runBlocking {
+                        withTimeoutOrNull(AppConstants.SyncConstants.API_STOP_WAIT_MS) {
+                            locationRepository.mockLocationState.first { it == MockLocationState.IDLE }
+                        }
+                    }
+                if (idle != null) OK else apiError(504, "stop_timeout", "Spoofing did not stop in time")
+            }
             post("joystick") { json -> joystick(json) }
         }
 

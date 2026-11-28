@@ -209,7 +209,6 @@ class ControlApiRoutesTest {
         call("roam/resume")
         call("roam/stop")
         call("spoofing/start")
-        call("spoofing/stop")
         verify { mapController.pauseRouteReplay() }
         verify { mapController.resumeRouteReplay() }
         verify { mapController.stopRouteReplay() }
@@ -217,7 +216,6 @@ class ControlApiRoutesTest {
         verify { mapController.resumeRoaming() }
         verify { mapController.stopRoaming() }
         verify { mapController.startSpoofing() }
-        verify { mapController.stopSpoofing() }
     }
 
     @Test
@@ -306,6 +304,22 @@ class ControlApiRoutesTest {
         assertEquals(400, call("speed-profile", body = """{"id":"warp"}""").first)
         assertEquals(200, call("speed-profile", body = """{"id":"walk"}""").first)
         coVerify(exactly = 1) { settingsRepository.setActiveProfileId("walk") }
+    }
+
+    @Test
+    fun `spoofing stop answers 200 once the state is idle`() {
+        locationRepository.sendSpoofingEvent(SpoofingEvent.START)
+        every { mapController.stopSpoofing() } answers { locationRepository.sendSpoofingEvent(SpoofingEvent.STOP) }
+        assertEquals(200, call("spoofing/stop").first)
+        assertEquals(MockLocationState.IDLE, locationRepository.mockLocationState.value)
+    }
+
+    @Test
+    fun `spoofing stop answers 504 when the state never reaches idle`() {
+        locationRepository.sendSpoofingEvent(SpoofingEvent.START)
+        val (code, body) = call("spoofing/stop")
+        assertEquals(504, code)
+        assertTrue(body.contains("stop_timeout"))
     }
 
     @Test

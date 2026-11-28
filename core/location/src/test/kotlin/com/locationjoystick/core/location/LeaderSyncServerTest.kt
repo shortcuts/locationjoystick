@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.HttpURLConnection
+import java.net.Socket
 import java.net.URL
 
 class LeaderSyncServerTest {
@@ -28,6 +29,16 @@ class LeaderSyncServerTest {
     @Test
     fun `start twice returns the same port`() {
         assertEquals(server.start("gid"), server.start("gid"))
+    }
+
+    @Test
+    fun `request sent after the follower poll timeout still gets a response`() {
+        val port = server.start("gid")
+        Socket("localhost", port).use {
+            Thread.sleep(1_200)
+            it.getOutputStream().write("GET /position?token=wrong HTTP/1.1\r\n\r\n".toByteArray())
+            assertEquals("HTTP/1.1 403 Forbidden", it.getInputStream().bufferedReader().readLine())
+        }
     }
 
     @Test
