@@ -207,7 +207,7 @@ class TeleportUseCaseTest {
 
             useCase.execute(LatLng(10.0, 20.0))
 
-            coVerify(exactly = 1) { settingsRepository.recordTeleport(live, LatLng(10.0, 20.0)) }
+            coVerify(exactly = 1) { settingsRepository.recordTeleport(live, LatLng(10.0, 20.0), any()) }
             coVerify(exactly = 1) { settingsRepository.setLastLocation(LatLng(10.0, 20.0)) }
         }
 
