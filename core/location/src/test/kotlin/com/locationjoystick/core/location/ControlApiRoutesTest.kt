@@ -418,6 +418,13 @@ class ControlApiRoutesTest {
     }
 
     @Test
+    fun `state odometerM reports whole metres moved`() {
+        locationRepository.addOdometer(12.4)
+        val state = JSONObject(call("state", method = "GET").second)
+        assertEquals(12L, state.getLong("odometerM"))
+    }
+
+    @Test
     fun `joystick hold moves the position, takes over, then releases to teleport mode`() {
         locationRepository.setPositionInternal(LatLng(10.0, 10.0))
         assertEquals(200, call("joystick", body = """{"bearingDegrees":0,"force":1,"durationMs":300}""").first)

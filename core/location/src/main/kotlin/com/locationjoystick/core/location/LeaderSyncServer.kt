@@ -57,6 +57,7 @@ private data class FollowerEntry(
     val spoofing: Boolean?,
     val following: Boolean?,
     val distanceM: Long?,
+    val odometerM: Long?,
 )
 
 private fun Boolean?.toJson(): String = this?.toString() ?: "null"
@@ -123,7 +124,7 @@ class LeaderSyncServer
                         .sortedBy { it.key }
                         .joinToString(",") { (id, e) ->
                             "{\"id\":\"$id\",\"spoofing\":${e.spoofing.toJson()},\"following\":${e.following.toJson()}," +
-                                "\"distanceM\":${e.distanceM ?: "null"},\"lastPollAgeMs\":${now - e.lastPollMs}}"
+                                "\"distanceM\":${e.distanceM ?: "null"},\"odometerM\":${e.odometerM ?: "null"},\"lastPollAgeMs\":${now - e.lastPollMs}}"
                         }
                 ApiResponse(
                     200,
@@ -256,7 +257,13 @@ class LeaderSyncServer
                 } else {
                     null
                 }
-            return FollowerEntry(System.currentTimeMillis(), flag("spoofing"), flag("following"), distance)
+            return FollowerEntry(
+                System.currentTimeMillis(),
+                flag("spoofing"),
+                flag("following"),
+                distance,
+                extractQueryParam(path, "odometerM")?.toLongOrNull(),
+            )
         }
 
         override fun handleRequest(

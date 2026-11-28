@@ -42,6 +42,7 @@ data class FollowerSelfState(
     val spoofing: Boolean,
     val following: Boolean,
     val position: LatLng?,
+    val odometerM: Long? = null,
 )
 
 @Singleton
@@ -188,7 +189,8 @@ class FollowerSyncClient
             val state =
                 self?.let {
                     "&spoofing=${if (it.spoofing) 1 else 0}&following=${if (it.following) 1 else 0}" +
-                        (it.position?.let { p -> "&lat=${p.latitude}&lon=${p.longitude}" } ?: "")
+                        (it.position?.let { p -> "&lat=${p.latitude}&lon=${p.longitude}" } ?: "") +
+                        (it.odometerM?.let { m -> "&odometerM=$m" } ?: "")
                 } ?: ""
             val request =
                 Request

@@ -976,6 +976,7 @@ class MockLocationService : Service() {
                         spoofing = locationRepository.mockLocationState.value == MockLocationState.RUNNING,
                         following = locationRepository.currentMode.value == MockMode.FOLLOWER,
                         position = locationRepository.currentPosition.value,
+                        odometerM = Math.round(locationRepository.odometerMeters.value),
                     )
                 },
             ) { followerUpdateHandler.onUpdate(it) }
@@ -1193,6 +1194,7 @@ class MockLocationService : Service() {
             locationRepository.setReportedAltitude(fix.altitudeMeters)
             val tickIntervalMs = if (lastTickMs == 0L) 0L else nowMs - lastTickMs
             lastTickMs = nowMs
+            locationRepository.addOdometer(snapshot.speedMs * tickIntervalMs / 1000.0)
             locationRepository.setDebugStats(
                 DebugStats(
                     latitude = fix.latitude,

@@ -241,6 +241,7 @@ class ControlApiRoutes
                     .put("position", locationRepository.currentPosition.value?.let(::latLngJson) ?: JSONObject.NULL)
                     .put("bearing", locationRepository.currentBearing.value?.finiteOrNull() ?: JSONObject.NULL)
                     .put("speedMs", locationRepository.reportedSpeedMps.value?.finiteOrNull() ?: JSONObject.NULL)
+                    .put("odometerM", Math.round(locationRepository.odometerMeters.value))
                     .put("activeRouteId", locationRepository.activeRouteId.value ?: JSONObject.NULL)
                     .put(
                         "walk",

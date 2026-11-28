@@ -81,6 +81,7 @@ class FollowerSyncClientTest {
                     position =
                         com.locationjoystick.core.model
                             .LatLng(1.0, 2.001),
+                    odometerM = 77L,
                 )
             },
         ) {}
@@ -97,6 +98,7 @@ class FollowerSyncClientTest {
         assertNotNull(f)
         assertTrue(f!!.getBoolean("spoofing"))
         assertEquals(111L, f.getLong("distanceM"))
+        assertEquals(77L, f.getLong("odometerM"))
     }
 
     @Test

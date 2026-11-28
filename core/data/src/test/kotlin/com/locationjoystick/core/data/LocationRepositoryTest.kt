@@ -152,6 +152,17 @@ class LocationRepositoryTest {
         assertEquals(0f, repository.reportedSpeedMps.value)
     }
 
+    @Test
+    fun `START keeps the odometer and STOP zeroes it`() {
+        repository.sendSpoofingEvent(SpoofingEvent.START)
+        repository.addOdometer(5.0)
+        repository.sendSpoofingEvent(SpoofingEvent.START)
+        assertEquals(5.0, repository.odometerMeters.value, 0.0)
+
+        repository.sendSpoofingEvent(SpoofingEvent.STOP)
+        assertEquals(0.0, repository.odometerMeters.value, 0.0)
+    }
+
     // setReportedAltitude
 
     @Test

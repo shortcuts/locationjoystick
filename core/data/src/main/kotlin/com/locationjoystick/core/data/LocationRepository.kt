@@ -108,6 +108,15 @@ class LocationRepository
             _reportedSpeedMps.value = speedMps
         }
 
+        private val _odometerMeters = MutableStateFlow(0.0)
+
+        /** Metres moved since the last spoofing start. Teleports and jitter add nothing. */
+        val odometerMeters: StateFlow<Double> = _odometerMeters.asStateFlow()
+
+        fun addOdometer(meters: Double) {
+            _odometerMeters.update { it + meters }
+        }
+
         private val _reportedAltitudeMeters = MutableStateFlow<Double?>(null)
 
         /** Actual altitude being reported this tick — the altitude-override widget button prefills from this. */
@@ -322,10 +331,11 @@ class LocationRepository
                     }
                 SpoofingEvent.STOP -> {
                     _reportedSpeedMps.value = 0f
+                    _odometerMeters.value = 0.0
                     clearReplayPause()
                 }
                 SpoofingEvent.FAIL -> clearReplayPause()
-                SpoofingEvent.CLEAR_ERROR -> Unit
+                SpoofingEvent.CLEAR_ERROR -> _odometerMeters.value = 0.0
             }
             return true
         }
