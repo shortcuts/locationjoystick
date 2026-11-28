@@ -14,6 +14,8 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LoopMode
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
+import com.locationjoystick.core.model.ReconnectRunResult
+import com.locationjoystick.core.model.ReconnectStatus
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteStartConfig
@@ -30,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.json.JSONObject
 import org.junit.After
@@ -49,6 +52,12 @@ class ControlApiRoutesTest {
     private val realLocationRepository: RealLocationRepository = mockk(relaxed = true)
     private val routeRepository: RouteRepository = mockk(relaxed = true)
     private val context: Context = mockk(relaxed = true)
+    private val reconnectStatus = MutableStateFlow<ReconnectStatus?>(null)
+    private val screenCaptureSource: ScreenCaptureSource =
+        mockk {
+            every { reconnectStatus } returns
+                this@ControlApiRoutesTest.reconnectStatus
+        }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var port = 0
 
@@ -76,6 +85,7 @@ class ControlApiRoutesTest {
             realLocationRepository,
             settingsRepository,
             routeRepository,
+            screenCaptureSource,
             scope,
         ).install()
         port = server.start("gid")
@@ -422,6 +432,15 @@ class ControlApiRoutesTest {
         locationRepository.addOdometer(12.4)
         val state = JSONObject(call("state", method = "GET").second)
         assertEquals(12L, state.getLong("odometerM"))
+    }
+
+    @Test
+    fun `state reconnect is null without a check and carries result and age after one`() {
+        assertTrue(JSONObject(call("state", method = "GET").second).isNull("reconnect"))
+        reconnectStatus.value = ReconnectStatus(ReconnectRunResult.NOT_OFF, System.currentTimeMillis() - 1000)
+        val r = JSONObject(call("state", method = "GET").second).getJSONObject("reconnect")
+        assertEquals("NOT_OFF", r.getString("result"))
+        assertTrue(r.getLong("ageMs") >= 1000)
     }
 
     @Test

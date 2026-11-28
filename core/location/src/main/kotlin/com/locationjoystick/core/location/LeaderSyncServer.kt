@@ -5,6 +5,7 @@ import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.haversineDistance
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LeaderActivity
+import com.locationjoystick.core.model.ReconnectRunResult
 import com.locationjoystick.core.model.SyncPositionUpdate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,7 +59,20 @@ private data class FollowerEntry(
     val following: Boolean?,
     val distanceM: Long?,
     val odometerM: Long?,
+    val reconnectResult: ReconnectRunResult?,
+    val reconnectAgeMs: Long?,
 )
+
+/** Age is the sent age plus the time since the poll, so it means "since the check" at read time. */
+private fun reconnectJson(
+    e: FollowerEntry,
+    now: Long,
+): String =
+    if (e.reconnectResult == null || e.reconnectAgeMs == null) {
+        "null"
+    } else {
+        "{\"result\":\"${e.reconnectResult.name}\",\"ageMs\":${e.reconnectAgeMs + now - e.lastPollMs}}"
+    }
 
 private fun Boolean?.toJson(): String = this?.toString() ?: "null"
 
@@ -124,7 +138,8 @@ class LeaderSyncServer
                         .sortedBy { it.key }
                         .joinToString(",") { (id, e) ->
                             "{\"id\":\"$id\",\"spoofing\":${e.spoofing.toJson()},\"following\":${e.following.toJson()}," +
-                                "\"distanceM\":${e.distanceM ?: "null"},\"odometerM\":${e.odometerM ?: "null"},\"lastPollAgeMs\":${now - e.lastPollMs}}"
+                                "\"distanceM\":${e.distanceM ?: "null"},\"odometerM\":${e.odometerM ?: "null"}," +
+                                "\"reconnect\":${reconnectJson(e, now)},\"lastPollAgeMs\":${now - e.lastPollMs}}"
                         }
                 ApiResponse(
                     200,
@@ -263,6 +278,8 @@ class LeaderSyncServer
                 flag("following"),
                 distance,
                 extractQueryParam(path, "odometerM")?.toLongOrNull(),
+                ReconnectRunResult.entries.firstOrNull { it.name == extractQueryParam(path, "reconnect") },
+                extractQueryParam(path, "reconnectAgeMs")?.toLongOrNull()?.takeIf { it >= 0 },
             )
         }
 

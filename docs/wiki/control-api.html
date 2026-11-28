@@ -85,9 +85,10 @@
         <div class="param"><dt><code>distanceM</code></dt><dd>Whole metres from the follower to the leader. It is approximate by a few metres, because followers add jitter. <code>null</code> when the leader is paused or the follower sent no position.</dd></div>
         <div class="param"><dt><code>lastPollAgeMs</code></dt><dd>Milliseconds since the follower last polled.</dd></div>
         <div class="param"><dt><code>odometerM</code></dt><dd>Whole metres the follower walked since its spoofing last started. Catch-up walks count and teleports do not. <code>null</code> when the follower sent none.</dd></div>
+        <div class="param"><dt><code>reconnect</code></dt><dd>The follower's last reconnect accessory check: <code>{"result","ageMs"}</code>, where <code>result</code> is one of <code>NOT_OFF</code>, <code>NOT_FOUND</code>, <code>RECONNECTED</code>, <code>GATE_CLOSED</code>, <code>FAILED</code>, <code>PAUSED</code> and <code>ageMs</code> is the time since the check. <code>null</code> when the accessory is off, no check ran yet, or the follower sent none.</dd></div>
       </dl>
       <p>A follower on an older app version sends no state. It still counts and appears with <code>spoofing</code>, <code>following</code>, <code>distanceM</code> and <code>odometerM</code> set to <code>null</code>.</p>
-      <p class="endpoint-returns">Returns <code>{"apiVersion":1,"role":"leader","followers":N,"followerStates":[{"id","spoofing","following","distanceM","odometerM","lastPollAgeMs"}]}</code>.</p>
+      <p class="endpoint-returns">Returns <code>{"apiVersion":1,"role":"leader","followers":N,"followerStates":[{"id","spoofing","following","distanceM","odometerM","reconnect","lastPollAgeMs"}]}</code>.</p>
     </div>
     <div class="endpoint">
       <h3 class="endpoint-head" id="ep-get-state"><span class="method method-get">GET</span><code class="endpoint-path">/state</code></h3>
@@ -99,6 +100,7 @@
         <div class="param"><dt><code>bearing</code></dt><dd>Degrees, 0 = north, clockwise. <code>null</code> when unknown.</dd></div>
         <div class="param"><dt><code>speedMs</code></dt><dd>Current speed in meters per second.</dd></div>
         <div class="param"><dt><code>odometerM</code></dt><dd>Whole metres walked since spoofing last started. A teleport adds nothing. It returns to <code>0</code> when spoofing stops.</dd></div>
+        <div class="param"><dt><code>reconnect</code></dt><dd>The last reconnect accessory check on this phone: <code>{"result","ageMs"}</code>, with the same results as in the follower list. <code>null</code> when the accessory is off or no check ran yet.</dd></div>
         <div class="param"><dt><code>activeRouteId</code></dt><dd>ID of the playing route, or <code>null</code>.</dd></div>
         <div class="param"><dt><code>walk</code></dt><dd><code>{"target":{"lat","lon"} or null,"paused":boolean}</code>.</dd></div>
         <div class="param"><dt><code>roaming</code></dt><dd><code>{"active":boolean,"paused":boolean}</code>.</dd></div>

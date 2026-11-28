@@ -172,8 +172,19 @@ class ScreenAccessibilityService :
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            val imePackages =
+                getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                    .enabledInputMethodList
+                    .map { it.packageName }
+                    .toSet()
             foregroundPackage =
-                foregroundAfterWindowEvent(foregroundPackage, event.packageName?.toString(), event.className?.toString(), packageName)
+                foregroundAfterWindowEvent(
+                    foregroundPackage,
+                    event.packageName?.toString(),
+                    event.className?.toString(),
+                    packageName,
+                    imePackages,
+                )
         }
     }
 

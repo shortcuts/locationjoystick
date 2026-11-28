@@ -55,6 +55,7 @@ class ControlApiRoutes
         private val realLocationRepository: RealLocationRepository,
         private val settingsRepository: SettingsRepository,
         private val routeRepository: RouteRepository,
+        private val screenCaptureSource: ScreenCaptureSource,
         @param:ApplicationScope private val appScope: CoroutineScope,
     ) {
         @Volatile private var joystickJob: Job? = null
@@ -242,7 +243,14 @@ class ControlApiRoutes
                     .put("bearing", locationRepository.currentBearing.value?.finiteOrNull() ?: JSONObject.NULL)
                     .put("speedMs", locationRepository.reportedSpeedMps.value?.finiteOrNull() ?: JSONObject.NULL)
                     .put("odometerM", Math.round(locationRepository.odometerMeters.value))
-                    .put("activeRouteId", locationRepository.activeRouteId.value ?: JSONObject.NULL)
+                    .put(
+                        "reconnect",
+                        screenCaptureSource.reconnectStatus.value?.let {
+                            JSONObject()
+                                .put("result", it.result.name)
+                                .put("ageMs", maxOf(0L, System.currentTimeMillis() - it.atMillis))
+                        } ?: JSONObject.NULL,
+                    ).put("activeRouteId", locationRepository.activeRouteId.value ?: JSONObject.NULL)
                     .put(
                         "walk",
                         JSONObject()

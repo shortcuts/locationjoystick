@@ -426,5 +426,9 @@ class ReconnectTapRunnerTest {
         assertEquals(game, overlay)
         assertEquals(own, foregroundAfterWindowEvent(game, own, "$own.MainActivity", own))
         assertEquals(game, foregroundAfterWindowEvent(own, game, "x.UnityMainActivity", own))
+        assertEquals(
+            game,
+            foregroundAfterWindowEvent(game, "com.keyboard", "android.inputmethodservice.SoftInputWindow", own, setOf("com.keyboard")),
+        )
     }
 }

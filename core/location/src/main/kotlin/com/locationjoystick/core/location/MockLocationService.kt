@@ -149,6 +149,8 @@ class MockLocationService : Service() {
 
     @Inject lateinit var controlApiRoutes: ControlApiRoutes
 
+    @Inject lateinit var screenCaptureSource: ScreenCaptureSource
+
     @Inject lateinit var contentApiRoutes: ContentApiRoutes
 
     @Inject lateinit var followerSyncClient: FollowerSyncClient
@@ -977,6 +979,7 @@ class MockLocationService : Service() {
                         following = locationRepository.currentMode.value == MockMode.FOLLOWER,
                         position = locationRepository.currentPosition.value,
                         odometerM = Math.round(locationRepository.odometerMeters.value),
+                        reconnect = screenCaptureSource.reconnectStatus.value,
                     )
                 },
             ) { followerUpdateHandler.onUpdate(it) }

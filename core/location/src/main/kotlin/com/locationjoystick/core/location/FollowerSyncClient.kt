@@ -4,6 +4,7 @@ import android.util.Log
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LeaderActivity
+import com.locationjoystick.core.model.ReconnectStatus
 import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.SyncPositionUpdate
 import kotlinx.coroutines.CoroutineScope
@@ -43,6 +44,7 @@ data class FollowerSelfState(
     val following: Boolean,
     val position: LatLng?,
     val odometerM: Long? = null,
+    val reconnect: ReconnectStatus? = null,
 )
 
 @Singleton
@@ -190,7 +192,12 @@ class FollowerSyncClient
                 self?.let {
                     "&spoofing=${if (it.spoofing) 1 else 0}&following=${if (it.following) 1 else 0}" +
                         (it.position?.let { p -> "&lat=${p.latitude}&lon=${p.longitude}" } ?: "") +
-                        (it.odometerM?.let { m -> "&odometerM=$m" } ?: "")
+                        (it.odometerM?.let { m -> "&odometerM=$m" } ?: "") +
+                        (
+                            it.reconnect?.let { r ->
+                                "&reconnect=${r.result.name}&reconnectAgeMs=${maxOf(0L, System.currentTimeMillis() - r.atMillis)}"
+                            } ?: ""
+                        )
                 } ?: ""
             val request =
                 Request

@@ -216,7 +216,7 @@ class LeaderSyncServerTest {
         val port = server.start("gid")
         server.enableApi("k")
         pushLeader()
-        pollWith(port, "&spoofing=1&following=0&lat=0.0&lon=0.001&odometerM=42")
+        pollWith(port, "&spoofing=1&following=0&lat=0.0&lon=0.001&odometerM=42&reconnect=GATE_CLOSED&reconnectAgeMs=5")
         val states = followerStates(port)
         assertEquals(1, states.length())
         val f = states.getJSONObject(0)
@@ -224,6 +224,8 @@ class LeaderSyncServerTest {
         assertEquals(false, f.getBoolean("following"))
         assertEquals(111L, f.getLong("distanceM"))
         assertEquals(42L, f.getLong("odometerM"))
+        assertEquals("GATE_CLOSED", f.getJSONObject("reconnect").getString("result"))
+        assertTrue(f.getJSONObject("reconnect").getLong("ageMs") >= 5)
         assertTrue(f.getLong("lastPollAgeMs") >= 0)
         assertTrue(f.getString("id").isNotEmpty())
     }
@@ -239,6 +241,7 @@ class LeaderSyncServerTest {
         assertTrue(f.isNull("following"))
         assertTrue(f.isNull("distanceM"))
         assertTrue(f.isNull("odometerM"))
+        assertTrue(f.isNull("reconnect"))
         assertEquals(1, org.json.JSONObject(call(port, "/api/v1/status").second).getInt("followers"))
     }
 
@@ -247,9 +250,10 @@ class LeaderSyncServerTest {
         val port = server.start("gid")
         server.enableApi("k")
         pushLeader(active = false)
-        pollWith(port, "&spoofing=x&following=1&lat=0.0&lon=0.001")
+        pollWith(port, "&spoofing=x&following=1&lat=0.0&lon=0.001&reconnect=BOGUS&reconnectAgeMs=5")
         val f = followerStates(port).getJSONObject(0)
         assertTrue(f.isNull("spoofing"))
+        assertTrue(f.isNull("reconnect"))
         assertTrue(f.getBoolean("following"))
         assertTrue(f.isNull("distanceM"))
     }

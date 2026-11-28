@@ -82,6 +82,12 @@ class FollowerSyncClientTest {
                         com.locationjoystick.core.model
                             .LatLng(1.0, 2.001),
                     odometerM = 77L,
+                    reconnect =
+                        com.locationjoystick.core.model
+                            .ReconnectStatus(
+                                com.locationjoystick.core.model.ReconnectRunResult.GATE_CLOSED,
+                                System.currentTimeMillis() - 5,
+                            ),
                 )
             },
         ) {}
@@ -99,6 +105,7 @@ class FollowerSyncClientTest {
         assertTrue(f!!.getBoolean("spoofing"))
         assertEquals(111L, f.getLong("distanceM"))
         assertEquals(77L, f.getLong("odometerM"))
+        assertEquals("GATE_CLOSED", f.getJSONObject("reconnect").getString("result"))
     }
 
     @Test
