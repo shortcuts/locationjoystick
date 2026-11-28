@@ -7,8 +7,11 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LeaderActivity
 import com.locationjoystick.core.model.ReconnectRunResult
 import com.locationjoystick.core.model.SyncPositionUpdate
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import java.io.PrintWriter
@@ -117,6 +120,9 @@ class LeaderSyncServer
         private val _followerCount = MutableStateFlow(0)
         val followerCount: StateFlow<Int> = _followerCount.asStateFlow()
 
+        private val _droppedFollowers = MutableSharedFlow<String>(extraBufferCapacity = 16)
+        val droppedFollowers: SharedFlow<String> = _droppedFollowers.asSharedFlow()
+
         // Path -> method -> handler. Exact match first, then a one-segment `{id}` pattern (e.g. /api/v1/favorites/{id}).
         // ponytail: handlers are non-suspend, run on the connection thread; bridge coroutines with runBlocking.
         private val routes = ConcurrentHashMap<String, MutableMap<String, (ApiRequest) -> ApiResponse>>()
@@ -196,7 +202,9 @@ class LeaderSyncServer
 
         private fun pruneStaleFollowers() {
             val threshold = System.currentTimeMillis() - AppConstants.SyncConstants.POSITION_STALE_THRESHOLD_MS
-            activeFollowers.entries.removeIf { it.value.lastPollMs < threshold }
+            activeFollowers.entries.removeIf { (id, e) ->
+                (e.lastPollMs < threshold).also { if (it) _droppedFollowers.tryEmit(id) }
+            }
             _followerCount.value = activeFollowers.size
         }
 

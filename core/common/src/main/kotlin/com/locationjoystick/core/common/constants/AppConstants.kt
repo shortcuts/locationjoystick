@@ -593,6 +593,13 @@ object AppConstants {
 
         /** How long `spoofing/stop` waits for IDLE; teardown is in-process, so this stays under a client timeout. */
         const val API_STOP_WAIT_MS = 3_000L
+
+        /** Events kept for `GET /events`; a client further behind gets `truncated` and re-reads `/state`. */
+        const val API_EVENTS_BUFFER = 256
+        const val API_EVENTS_DEFAULT_WAIT_MS = 20_000L
+
+        /** Each wait holds one pooled connection thread, so the cap stays short. */
+        const val API_EVENTS_MAX_WAIT_MS = 30_000L
         const val SERVER_BACKLOG = 5
         const val POSITION_STALE_THRESHOLD_MS = 5000L
         const val NSD_SERVICE_TYPE = "_ljsync._tcp."

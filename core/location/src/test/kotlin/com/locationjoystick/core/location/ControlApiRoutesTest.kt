@@ -60,6 +60,7 @@ class ControlApiRoutesTest {
                 this@ControlApiRoutesTest.reconnectStatus
         }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val teleportTime = MutableStateFlow(0L)
     private var port = 0
 
     @Before
@@ -72,7 +73,7 @@ class ControlApiRoutesTest {
         every { settingsRepository.getRememberLastLocation() } returns flowOf(true)
         every { settingsRepository.getLastLocation() } returns flowOf(null)
         every { settingsRepository.getLastStopTime() } returns flowOf(0L)
-        every { settingsRepository.getLastTeleportTime() } returns flowOf(0L)
+        every { settingsRepository.getLastTeleportTime() } returns teleportTime
         every { settingsRepository.getCooldownClock() } returns flowOf(0L)
         every { settingsRepository.getLastCooldownEndTime() } returns flowOf(0L)
         every { realLocationRepository.lastKnownRealPosition() } returns null
@@ -87,6 +88,7 @@ class ControlApiRoutesTest {
             settingsRepository,
             routeRepository,
             screenCaptureSource,
+            ApiEventLog(server, locationRepository, settingsRepository, scope),
             scope,
         ).install()
         port = server.start("gid")
@@ -490,5 +492,106 @@ class ControlApiRoutesTest {
         server.disableApi()
         assertEquals(404, call("teleport", body = """{"lat":1,"lon":2}""").first)
         verify(exactly = 0) { mapController.teleportTo(any()) }
+    }
+
+    private fun events(query: String = ""): Pair<Int, JSONObject> =
+        call("events$query", method = "GET").let { it.first to JSONObject(it.second) }
+
+    private fun eventTypes(body: JSONObject) =
+        (0 until body.getJSONArray("events").length()).map {
+            body.getJSONArray("events").getJSONObject(it)
+        }
+
+    /** Runs [action] on another thread while the caller long-polls. */
+    private fun changeDuringPoll(
+        since: Long,
+        action: () -> Unit,
+    ): JSONObject {
+        Thread {
+            Thread.sleep(200)
+            action()
+        }.start()
+        val started = System.currentTimeMillis()
+        val body = events("?since=$since&timeoutMs=10000").second
+        assertTrue("poll returned only at its timeout", System.currentTimeMillis() - started < 5_000)
+        return body
+    }
+
+    @Test
+    fun `events without since returns the current seq and no events`() {
+        val (code, body) = events()
+        assertEquals(200, code)
+        assertEquals(0L, body.getLong("seq"))
+        assertEquals(0, body.getJSONArray("events").length())
+        assertFalse(body.getBoolean("truncated"))
+    }
+
+    @Test
+    fun `events returns a mode change that happens during the wait`() {
+        val body = changeDuringPoll(0) { locationRepository.setMockMode(MockMode.JOYSTICK) }
+        val e = eventTypes(body).single()
+        assertEquals("mode", e.getString("type"))
+        assertEquals("JOYSTICK", e.getString("mode"))
+        assertEquals(1L, e.getLong("seq"))
+        assertEquals(1L, body.getLong("seq"))
+    }
+
+    @Test
+    fun `events returns the roam end reason`() {
+        locationRepository.beginRoam(0.0)
+        val body = changeDuringPoll(0) { locationRepository.endRoam(RoamEndReason.COMPLETED, 5L) }
+        val e = eventTypes(body).single()
+        assertEquals("roam_end", e.getString("type"))
+        assertEquals("COMPLETED", e.getString("reason"))
+    }
+
+    @Test
+    fun `events returns a recorded teleport`() {
+        val body = changeDuringPoll(0) { teleportTime.value = 99L }
+        assertEquals("teleport", eventTypes(body).single().getString("type"))
+    }
+
+    @Test
+    fun `events names a follower that stopped polling`() {
+        val conn = URL("http://localhost:$port/position?token=gid").openConnection() as HttpURLConnection
+        conn.responseCode
+        conn.disconnect()
+        val e = eventTypes(events("?since=0&timeoutMs=15000").second).single()
+        assertEquals("follower_dropped", e.getString("type"))
+        assertTrue(e.getString("id").isNotEmpty())
+    }
+
+    @Test
+    fun `events with no change returns empty at the timeout and keeps the seq`() {
+        val body = events("?since=0&timeoutMs=100").second
+        assertEquals(0, body.getJSONArray("events").length())
+        assertEquals(0L, body.getLong("seq"))
+        assertFalse(body.getBoolean("truncated"))
+    }
+
+    @Test
+    fun `events since ahead of the seq is truncated`() {
+        val body = events("?since=5").second
+        assertTrue(body.getBoolean("truncated"))
+        assertEquals(0, body.getJSONArray("events").length())
+    }
+
+    @Test
+    fun `events since older than the buffer is truncated and returns the retained events`() {
+        repeat(260) { i ->
+            locationRepository.setMockMode(if (i % 2 == 0) MockMode.JOYSTICK else MockMode.TELEPORT)
+            waitFor { events().second.getLong("seq") == i + 1L }
+        }
+        val body = events("?since=0").second
+        assertTrue(body.getBoolean("truncated"))
+        assertEquals(256, body.getJSONArray("events").length())
+        assertFalse(events("?since=10").second.getBoolean("truncated"))
+    }
+
+    @Test
+    fun `events rejects a bad since or timeout`() {
+        assertEquals(400, call("events?since=abc", method = "GET").first)
+        assertEquals(400, call("events?since=-1", method = "GET").first)
+        assertEquals(400, call("events?since=0&timeoutMs=-5", method = "GET").first)
     }
 }

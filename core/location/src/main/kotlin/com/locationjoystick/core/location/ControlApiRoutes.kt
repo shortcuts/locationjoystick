@@ -56,13 +56,16 @@ class ControlApiRoutes
         private val settingsRepository: SettingsRepository,
         private val routeRepository: RouteRepository,
         private val screenCaptureSource: ScreenCaptureSource,
+        private val eventLog: ApiEventLog,
         @param:ApplicationScope private val appScope: CoroutineScope,
     ) {
         @Volatile private var joystickJob: Job? = null
 
         /** Idempotent: re-registering overwrites the same handlers. */
         fun install() {
+            eventLog.install()
             get("state") { state() }
+            get("events") { request -> events(request.query) }
             get("position") { position() }
             get("teleport/cooldown") { request -> teleportCooldown(request.query) }
             get("search") { request -> search(request.query) }
@@ -121,6 +124,17 @@ class ControlApiRoutes
                 if (idle != null) OK else apiError(504, "stop_timeout", "Spoofing did not stop in time")
             }
             post("joystick") { json -> joystick(json) }
+        }
+
+        private fun events(rawQuery: String): ApiResponse {
+            val sinceRaw = queryParam(rawQuery, "since")
+            val since = sinceRaw?.toLongOrNull()
+            val timeoutRaw = queryParam(rawQuery, "timeoutMs")
+            val timeout = timeoutRaw?.toLongOrNull() ?: AppConstants.SyncConstants.API_EVENTS_DEFAULT_WAIT_MS
+            if ((sinceRaw != null && (since == null || since < 0)) || timeout < 0) {
+                return apiError(400, "bad_request", "since and timeoutMs must be non-negative integers")
+            }
+            return eventLog.poll(since, minOf(timeout, AppConstants.SyncConstants.API_EVENTS_MAX_WAIT_MS))
         }
 
         private fun search(rawQuery: String): ApiResponse {

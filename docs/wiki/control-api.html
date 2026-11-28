@@ -109,6 +109,23 @@
       </dl>
     </div>
     <div class="endpoint">
+      <h3 class="endpoint-head" id="ep-get-events"><span class="method method-get">GET</span><code class="endpoint-path">/events</code></h3>
+      <p>Long poll for changes, so a client need not poll <a href="#ep-get-state"><code>/state</code></a> and <a href="#ep-get-status"><code>/status</code></a>. The request waits until something changes or the timeout passes, then returns every event after <code>since</code>. Read <code>/state</code> once for the baseline, call <code>/events</code> with no <code>since</code> to get the current <code>seq</code>, then pass the returned <code>seq</code> as <code>since</code> on each call.</p>
+      <dl class="params">
+        <div class="param"><dt><code>since</code></dt><dd><span class="param-type">integer</span> Query parameter. The last <code>seq</code> the client saw. Without it the call returns at once with the current <code>seq</code> and no events.</dd></div>
+        <div class="param"><dt><code>timeoutMs</code></dt><dd><span class="param-type">integer</span> Query parameter. How long to wait for a change, default <code>20000</code>, at most <code>30000</code>. On timeout the call returns no events and the same <code>seq</code>.</dd></div>
+      </dl>
+      <p>Every event has <code>seq</code>, <code>type</code> and <code>at</code> (epoch milliseconds). The type adds its own fields:</p>
+      <dl class="params">
+        <div class="param"><dt><code>spoof_state</code></dt><dd><code>state</code>: the new spoof state, as in <code>/state</code>.</dd></div>
+        <div class="param"><dt><code>mode</code></dt><dd><code>mode</code>: the new mode, as in <code>/state</code>.</dd></div>
+        <div class="param"><dt><code>roam_end</code></dt><dd><code>reason</code>: <code>COMPLETED</code>, <code>STOPPED</code>, <code>REPLACED</code> or <code>ERROR</code>.</dd></div>
+        <div class="param"><dt><code>teleport</code></dt><dd>A teleport was recorded. A start after a stop records one too.</dd></div>
+        <div class="param"><dt><code>follower_dropped</code></dt><dd><code>id</code>: the follower's IP address, as in <a href="#ep-get-status"><code>/status</code></a>. The follower stopped polling.</dd></div>
+      </dl>
+      <p class="endpoint-returns">Returns <code>{"seq":N,"events":[{"seq","type","at",...}],"truncated":boolean}</code>. The leader keeps the last 256 events. <code>truncated</code> is <code>true</code> when the client is further behind than that, or when the leader app restarted and <code>since</code> is ahead of <code>seq</code>. Then read <code>/state</code> again. Returns <code>400 bad_request</code> for a <code>since</code> or <code>timeoutMs</code> that is not a non-negative integer.</p>
+    </div>
+    <div class="endpoint">
       <h3 class="endpoint-head" id="ep-get-position"><span class="method method-get">GET</span><code class="endpoint-path">/position</code></h3>
       <p>Current position only. While spoofing is off, it returns the last remembered position when the app remembers it, otherwise the phone's real location.</p>
       <p class="endpoint-returns">Returns <code>{"lat":double,"lon":double,"source":"mock"|"real"}</code>. <code>source</code> is <code>mock</code> for a spoofed or remembered position and <code>real</code> for the phone's real location. Returns <code>409 no_position</code> if no position is known.</p>
