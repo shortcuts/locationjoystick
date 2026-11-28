@@ -351,6 +351,26 @@
       <p class="endpoint-returns">Returns the updated profile. Returns <code>400 bad_request</code> if the speed is out of range, or <code>404 speed_profile_not_found</code> if the profile does not exist.</p>
     </div>
 
+    <h2 id="adb-setup">Setup over adb</h2>
+    <p>
+      The server above exists only on a group leader. To create or leave a group, read the role, or turn on Reconnect accessory from a computer, send a broadcast over adb.
+      Only the adb shell can send it. Each command prints one JSON line as the broadcast result data.
+    </p>
+    <pre><code>adb shell am broadcast -n com.locationjoystick.app/com.locationjoystick.core.location.AdbControlReceiver \
+  -a com.locationjoystick.app.adb.STATE</code></pre>
+    <ul class="section-bullets">
+      <li><code>com.locationjoystick.app.adb.GROUP_CREATE</code> makes this phone a group leader. Add <code>--ez api true</code> to turn on the Control API and return its key. If the phone already leads a group, nothing new is created.</li>
+      <li><code>com.locationjoystick.app.adb.GROUP_LEAVE</code> leaves the group.</li>
+      <li><code>com.locationjoystick.app.adb.STATE</code> reads the role, group, host, port, key, and the Reconnect accessory setting.</li>
+      <li><code>com.locationjoystick.app.adb.RECONNECT --ez enabled true</code> turns Reconnect accessory on, or off with <code>false</code>. It does not accept the screen capture disclosure or grant the accessibility service.</li>
+    </ul>
+    <pre><code>Broadcast completed: result=-1, data="{&quot;ok&quot;:true,&quot;role&quot;:&quot;LEADER&quot;,...}"</code></pre>
+    <p>
+      <code>result=-1</code> means success. <code>result=0</code> means the command was refused, and the JSON carries an <code>error</code> code such as <code>already_follower</code>, <code>no_permission</code>, <code>no_lan_address</code>, <code>timeout</code>, <code>missing_enabled</code> or <code>unknown_action</code>.
+      To create a group on a phone that follows one, leave first.
+      The result includes the Control API key, so treat the adb connection like the key itself.
+    </p>
+
     <h2 id="security-limits">Security limits</h2>
     <ul class="section-bullets">
       <li>The API works only on the same Wi-Fi network. It does not work over the internet or mobile data.</li>

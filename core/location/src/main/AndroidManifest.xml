@@ -30,6 +30,12 @@
                 <action android:name="theappninjas.gpsjoystick.TELEPORT" />
             </intent-filter>
         </service>
+
+        <!-- Only adb/shell can send this: the shell holds DUMP and no ordinary app can be granted it. -->
+        <receiver
+            android:name=".AdbControlReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 
 </manifest>

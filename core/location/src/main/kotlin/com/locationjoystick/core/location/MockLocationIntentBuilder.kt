@@ -93,6 +93,20 @@ object MockLocationIntentBuilder {
             action = ServiceConstants.ACTION_EXIT_FOLLOWER
         }
 
+    fun startLeader(
+        context: Context,
+        groupId: String,
+    ): Intent =
+        Intent(context, MockLocationService::class.java).apply {
+            action = ServiceConstants.ACTION_START_LEADER
+            putExtra(ServiceConstants.EXTRA_LEADER_GROUP_ID, groupId)
+        }
+
+    fun exitLeader(context: Context): Intent =
+        Intent(context, MockLocationService::class.java).apply {
+            action = ServiceConstants.ACTION_EXIT_LEADER
+        }
+
     fun resumeFollower(context: Context): Intent =
         Intent(context, MockLocationService::class.java).apply {
             action = ServiceConstants.ACTION_RESUME_FOLLOWER

@@ -94,6 +94,17 @@ Rules:
 
 Errors use one shape everywhere, so an integrator parses one format.
 
+### Local control over adb
+
+The Control API exists only once a phone leads a group, so a setup script cannot create the group through it. `AdbControlReceiver` takes `am broadcast` commands instead (group create and leave, role read, Reconnect accessory on or off) and answers with the state as broadcast result data.
+
+- The sender guard is the manifest permission `DUMP`. The shell holds it and no ordinary app can be granted it. A service cannot do this: `start-foreground-service` carries no permission check, and a service cannot return a result.
+- The receiver has no intent filter, so only an explicit component reaches it. A Privacy Mode clone keeps the class name; only the package in the command changes.
+- Create is idempotent: a leader gets its current state back, so a retried setup does not make a second group. A follower is refused, not silently moved: the caller leaves first.
+- Create waits for the service to publish the leader state, because host and port are written asynchronously. The wait stays inside the `goAsync` limit.
+- Reconnect sets the stored setting only. The screen capture disclosure is a user act and stays gated. The accessibility service grant stays the caller's.
+- The result carries the Control API key, readable by the shell only. Both flavors ship the receiver, but a Play-installed app cannot hold `DUMP`, so it cannot send it.
+
 ### Content API
 
 The content routes give JSON create, read, update and delete for favorites, routes and speed profiles. Field names match the export format, so the backup format is the single reference. Built-in speed profiles can be read and have their speed changed, but not created or deleted.

@@ -122,6 +122,10 @@ The widget's Debug stats block shows the last check's result because the loop is
 
 Both features share one screenshot budget ([tap-to-walk.md](tap-to-walk.md)): every screenshot is serialized and spaced, because the platform rejects shots taken too close together. Reconnect reads only the detector's search region, off the main thread.
 
+## Setting over adb
+
+An adb broadcast can switch the setting on or off (see "Local control over adb" in [group-sync.md](group-sync.md)). It cannot accept the disclosure or grant the accessibility service, so reconnect stays gated until the user does both.
+
 ## Guided path
 
 On the path that hides it, the Reconnect accessory section is hidden. The stored setting is untouched. See [guided-paths.md](guided-paths.md).
