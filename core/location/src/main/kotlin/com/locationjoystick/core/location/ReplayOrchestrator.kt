@@ -19,6 +19,7 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LoopMode
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
+import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.core.model.Waypoint
@@ -438,7 +439,7 @@ internal class ReplayOrchestrator(
         walkToStart: (suspend () -> Unit)?,
         startEngine: suspend () -> Unit,
     ) {
-        if (locationRepository.currentMode.value == MockMode.ROAMING) roamingRepository.stopRoaming()
+        if (locationRepository.currentMode.value == MockMode.ROAMING) roamingRepository.stopRoaming(RoamEndReason.REPLACED)
         if (waypointCount < 2) return
 
         reportSpeed(reportedSpeedMs)

@@ -8,6 +8,10 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
+import com.locationjoystick.core.model.RoamEnd
+import com.locationjoystick.core.model.RoamEndReason
+import com.locationjoystick.core.model.RoamProgress
+import com.locationjoystick.core.model.RoamStatus
 import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.afterEntering
 import com.locationjoystick.core.model.pausedOrNull
@@ -115,6 +119,26 @@ class LocationRepository
 
         fun addOdometer(meters: Double) {
             _odometerMeters.update { it + meters }
+        }
+
+        private val _roamStatus = MutableStateFlow(RoamStatus())
+
+        /** Roam session progress and the last end reason. Written only by `RoamingRepository`. */
+        val roamStatus: StateFlow<RoamStatus> = _roamStatus.asStateFlow()
+
+        fun beginRoam(startOdometerM: Double) {
+            _roamStatus.update { it.copy(progress = RoamProgress(null, startOdometerM)) }
+        }
+
+        fun setRoamPlannedMeters(meters: Double) {
+            _roamStatus.update { s -> s.progress?.let { s.copy(progress = it.copy(plannedMeters = meters)) } ?: s }
+        }
+
+        fun endRoam(
+            reason: RoamEndReason,
+            atMillis: Long,
+        ) {
+            _roamStatus.update { s -> if (s.progress == null) s else RoamStatus(null, RoamEnd(reason, atMillis)) }
         }
 
         private val _reportedAltitudeMeters = MutableStateFlow<Double?>(null)

@@ -35,6 +35,7 @@ import com.locationjoystick.core.model.GroupState
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
+import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.followerModeEnabled
 import com.locationjoystick.core.model.groupId
@@ -961,7 +962,7 @@ class MockLocationService : Service() {
             // a completing replay/roam tick sets the mode back after we set FOLLOWER.
             coroutineScope {
                 launch { handleReplayCancel() }
-                launch { roamingRepository.stopRoaming() }
+                launch { roamingRepository.stopRoaming(RoamEndReason.REPLACED) }
             }
             locationRepository.setMockMode(MockMode.FOLLOWER)
             followerCatchUp.clear()

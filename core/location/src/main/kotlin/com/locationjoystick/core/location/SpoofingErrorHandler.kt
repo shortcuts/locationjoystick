@@ -5,6 +5,7 @@ import com.locationjoystick.core.data.RoamingRepository
 import com.locationjoystick.core.data.SpoofingEvent
 import com.locationjoystick.core.data.WalkCoordinator
 import com.locationjoystick.core.model.MockMode
+import com.locationjoystick.core.model.RoamEndReason
 
 /** Moves the service into ERROR and stops every movement mode. Reports back through [send]. */
 internal class SpoofingErrorHandler(
@@ -23,7 +24,7 @@ internal class SpoofingErrorHandler(
     suspend fun stopMovementOnError() {
         walkCoordinator.cancel()
         replayOrchestrator.handleCancel()
-        roamingRepository.stopRoaming()
+        roamingRepository.stopRoaming(RoamEndReason.ERROR)
         locationRepository.setMockMode(MockMode.TELEPORT)
     }
 }

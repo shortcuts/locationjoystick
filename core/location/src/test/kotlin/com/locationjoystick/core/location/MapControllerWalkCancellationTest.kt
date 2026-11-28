@@ -7,6 +7,7 @@ import com.locationjoystick.core.model.GroupState
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
+import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.isPaused
 import com.locationjoystick.core.routing.OsrmClient
 import io.mockk.coEvery
@@ -212,7 +213,7 @@ class MapControllerWalkCancellationTest {
 
             harness.mapController.walkTo(target)
 
-            coVerify(exactly = 1) { harness.roamingRepository.stopRoaming() }
+            coVerify(exactly = 1) { harness.roamingRepository.stopRoaming(RoamEndReason.REPLACED) }
             assertEquals(MockMode.WALK_TO, harness.locationRepository.currentMode.value)
             assertEquals(target, harness.locationRepository.walkTarget.value)
         }
@@ -233,7 +234,7 @@ class MapControllerWalkCancellationTest {
 
             harness.mapController.walkViaRoads(target)
 
-            coVerify(exactly = 1) { harness.roamingRepository.stopRoaming() }
+            coVerify(exactly = 1) { harness.roamingRepository.stopRoaming(RoamEndReason.REPLACED) }
             assertEquals(MockMode.TELEPORT, harness.locationRepository.currentMode.value)
             routeResult.complete(Result.success(listOf(start, target)))
             assertEquals(MockMode.WALK_TO, harness.locationRepository.currentMode.value)
@@ -248,7 +249,7 @@ class MapControllerWalkCancellationTest {
 
             harness.mapController.walkTo(LatLng(48.9000, 2.3522))
 
-            coVerify(exactly = 0) { harness.roamingRepository.stopRoaming() }
+            coVerify(exactly = 0) { harness.roamingRepository.stopRoaming(any()) }
             assertEquals(MockMode.WALK_TO, harness.locationRepository.currentMode.value)
         }
 

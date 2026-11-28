@@ -5,7 +5,9 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
+import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamingConfig
+import com.locationjoystick.core.model.RoamingKind
 import com.locationjoystick.core.model.isActive
 import com.locationjoystick.core.model.isPaused
 import com.locationjoystick.core.routing.RoamingEngine
@@ -421,6 +423,108 @@ class RoamingRepositoryTest {
             val result = repository.planRoute(config)
 
             assertEquals(expected, result)
+        }
+
+    // roam status
+
+    private var capturedRouteUpdate: ((List<LatLng>) -> Unit)? = null
+    private var capturedComplete: (() -> Unit)? = null
+
+    private fun captureCallbacks() {
+        every { fakeRoamingEngine.startRoaming(any(), any(), any(), any(), any()) } answers {
+            capturedRouteUpdate = arg(2)
+            capturedComplete = arg(3)
+            Job()
+        }
+    }
+
+    private fun lastEndReason() =
+        fakeLocationRepository.roamStatus.value.lastEnd
+            ?.reason
+
+    @Test
+    fun `completion records COMPLETED and ends the session`() =
+        runTest {
+            captureCallbacks()
+            repository.startRoaming(createDefaultConfig(), speedMs = 1.4)
+
+            capturedComplete?.invoke()
+
+            assertEquals(RoamEndReason.COMPLETED, lastEndReason())
+            assertEquals(null, fakeLocationRepository.roamStatus.value.progress)
+        }
+
+    @Test
+    fun `stopRoaming records STOPPED by default and the given reason otherwise`() =
+        runTest {
+            repository.startRoaming(createDefaultConfig(), speedMs = 1.4)
+            repository.stopRoaming()
+            assertEquals(RoamEndReason.STOPPED, lastEndReason())
+
+            repository.startRoaming(createDefaultConfig(), speedMs = 1.4)
+            repository.stopRoaming(RoamEndReason.ERROR)
+            assertEquals(RoamEndReason.ERROR, lastEndReason())
+        }
+
+    @Test
+    fun `a second startRoaming records REPLACED for the first session`() =
+        runTest {
+            repository.startRoaming(createDefaultConfig(), speedMs = 1.4)
+            repository.startRoaming(createDefaultConfig(), speedMs = 1.4)
+
+            assertEquals(RoamEndReason.REPLACED, lastEndReason())
+            assertTrue(fakeLocationRepository.roamStatus.value.progress != null)
+        }
+
+    @Test
+    fun `stopRoaming with no roam records nothing`() =
+        runTest {
+            repository.stopRoaming()
+
+            assertEquals(null, fakeLocationRepository.roamStatus.value.lastEnd)
+        }
+
+    @Test
+    fun `a stop after completion keeps the COMPLETED end`() =
+        runTest {
+            captureCallbacks()
+            repository.startRoaming(createDefaultConfig(), speedMs = 1.4)
+            capturedComplete?.invoke()
+
+            repository.stopRoaming()
+
+            assertEquals(RoamEndReason.COMPLETED, lastEndReason())
+        }
+
+    @Test
+    fun `walk around route update sets the planned length from the waypoints`() =
+        runTest {
+            captureCallbacks()
+            repository.startRoaming(createDefaultConfig(), speedMs = 1.4)
+
+            capturedRouteUpdate?.invoke(listOf(LatLng(0.0, 0.0), LatLng(0.0, 0.001)))
+
+            assertEquals(
+                111.19,
+                fakeLocationRepository.roamStatus.value.progress!!
+                    .plannedMeters!!,
+                0.01,
+            )
+        }
+
+    @Test
+    fun `planting route update leaves the planned length unknown`() =
+        runTest {
+            captureCallbacks()
+            repository.startRoaming(createDefaultConfig().copy(kind = RoamingKind.PLANTING), speedMs = 1.4)
+
+            capturedRouteUpdate?.invoke(listOf(LatLng(0.0, 0.0), LatLng(0.0, 0.001)))
+
+            assertEquals(
+                null,
+                fakeLocationRepository.roamStatus.value.progress!!
+                    .plannedMeters,
+            )
         }
 
     private fun createDefaultConfig(): RoamingConfig =

@@ -43,7 +43,7 @@ internal class Harness(
 ) {
     fun setRoamingActive() {
         locationRepository.setMockMode(MockMode.ROAMING)
-        coEvery { roamingRepository.stopRoaming() } answers {
+        coEvery { roamingRepository.stopRoaming(any()) } answers {
             locationRepository.setMockMode(MockMode.TELEPORT)
         }
     }
@@ -68,7 +68,7 @@ internal class Harness(
             locationRepository.setMockMode(MockMode.ROAMING)
             true
         }
-        coEvery { roamingRepository.stopRoaming() } answers { locationRepository.setMockMode(MockMode.TELEPORT) }
+        coEvery { roamingRepository.stopRoaming(any()) } answers { locationRepository.setMockMode(MockMode.TELEPORT) }
     }
 }
 

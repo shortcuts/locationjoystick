@@ -56,6 +56,7 @@ Roaming legs are short enough that they never need the split. They use their own
 - `LocationRepository.movement` holds the running and paused state. The roaming repository only starts, pauses and stops the engine.
 - The roaming engine owns the session. Starting a new session waits for the old one to stop, so two sessions never move the position at once.
 - A natural finish resets the mode and clears the route. A stop by the user does not show a completion badge ([widget.md](widget.md)).
+- `LocationRepository.roamStatus` holds the progress and the last end reason. Only `RoamingRepository` records an end, so a stop that races a natural finish records nothing twice. Metres done come from the odometer, which counts walked distance only.
 - The travel direction is reported as the bearing between consecutive ticks, the same as route replay. Speed is reported too, so mock fixes carry real motion.
 
 ## Speed

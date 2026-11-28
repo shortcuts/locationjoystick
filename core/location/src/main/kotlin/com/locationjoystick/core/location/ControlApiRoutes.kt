@@ -256,14 +256,27 @@ class ControlApiRoutes
                         JSONObject()
                             .put("target", walkTarget?.let(::latLngJson) ?: JSONObject.NULL)
                             .put("paused", locationRepository.currentMovement().isPaused(MockMode.WALK_TO)),
-                    ).put(
-                        "roaming",
-                        JSONObject()
-                            .put("active", locationRepository.currentMovement().isActive(MockMode.ROAMING))
-                            .put("paused", locationRepository.currentMovement().isPaused(MockMode.ROAMING)),
-                    ).put("cooldown", standingCooldownJson())
+                    ).put("roaming", roamingJson())
+                    .put("cooldown", standingCooldownJson())
                     .put("speedProfileId", runBlocking { settingsRepository.getActiveSpeedProfile().first() }.id)
             return ApiResponse(200, json.toString())
+        }
+
+        private fun roamingJson(): JSONObject {
+            val roam = locationRepository.roamStatus.value
+            val progress = roam.progress
+            return JSONObject()
+                .put("active", locationRepository.currentMovement().isActive(MockMode.ROAMING))
+                .put("paused", locationRepository.currentMovement().isPaused(MockMode.ROAMING))
+                .put("plannedM", progress?.plannedMeters?.let(Math::round) ?: JSONObject.NULL)
+                .put(
+                    "doneM",
+                    progress?.let { Math.round(maxOf(0.0, locationRepository.odometerMeters.value - it.startOdometerM)) }
+                        ?: JSONObject.NULL,
+                ).put(
+                    "lastEnd",
+                    roam.lastEnd?.let { JSONObject().put("reason", it.reason.name).put("at", it.atMillis) } ?: JSONObject.NULL,
+                )
         }
 
         private fun routeStart(json: JSONObject): ApiResponse {

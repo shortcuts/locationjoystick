@@ -2,10 +2,13 @@ package com.locationjoystick.core.data
 
 import android.util.Log
 import com.locationjoystick.core.common.util.BearingTracker
+import com.locationjoystick.core.common.util.haversineDistance
 import com.locationjoystick.core.model.CompletionKind
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockMode
+import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamingConfig
+import com.locationjoystick.core.model.RoamingKind
 import com.locationjoystick.core.model.canStartRoaming
 import com.locationjoystick.core.routing.RoamingEngine
 import com.locationjoystick.core.routing.RouteReplayEngine
@@ -39,6 +42,8 @@ class RoamingRepository
             roamingEngine.updateSpeed(speedMs)
             locationRepository.setSpeedInternal(speedMs.toFloat())
         }
+
+        private fun endSession(reason: RoamEndReason) = locationRepository.endRoam(reason, System.currentTimeMillis())
 
         private fun resetRoamingState() {
             locationRepository.setMockMode(MockMode.TELEPORT)
@@ -74,6 +79,8 @@ class RoamingRepository
             )
             locationRepository.setMockMode(MockMode.ROAMING)
             locationRepository.setSpeedInternal(speedMs.toFloat())
+            endSession(RoamEndReason.REPLACED)
+            locationRepository.beginRoam(locationRepository.odometerMeters.value)
             roamingEngine.startRoaming(
                 config = config,
                 speedMs = speedMs,
@@ -83,8 +90,12 @@ class RoamingRepository
                 },
                 onRouteUpdate = { waypoints ->
                     locationRepository.setRouteWaypoints(waypoints.ifEmpty { null })
+                    if (waypoints.isNotEmpty() && config.kind == RoamingKind.WALK_AROUND) {
+                        locationRepository.setRoamPlannedMeters(waypoints.zipWithNext(::haversineDistance).sum())
+                    }
                 },
                 onComplete = {
+                    endSession(RoamEndReason.COMPLETED)
                     resetRoamingState()
                     locationRepository.emitCompletion(CompletionKind.ROAMING)
                     Log.d(TAG, "Roaming completed or cancelled")
@@ -96,8 +107,9 @@ class RoamingRepository
         /** Plans the full roaming route without starting any session. */
         suspend fun planRoute(config: RoamingConfig): List<LatLng> = roamingEngine.planRoute(config)
 
-        suspend fun stopRoaming() {
+        suspend fun stopRoaming(reason: RoamEndReason = RoamEndReason.STOPPED) {
             roamingEngine.stopRoaming()
+            endSession(reason)
             resetRoamingState()
         }
 
@@ -108,6 +120,7 @@ class RoamingRepository
         fun resetOnServiceDestroy() {
             roamingEngine.resumeRoaming()
             roamingEngine.stop()
+            endSession(RoamEndReason.STOPPED)
             resetRoamingState()
         }
     }

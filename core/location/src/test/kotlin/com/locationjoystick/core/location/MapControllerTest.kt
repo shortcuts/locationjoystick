@@ -686,7 +686,7 @@ class MapControllerTest {
             verify(exactly = 0) { context.startService(any()) }
             verify(exactly = 0) { roaming.pauseRoaming() }
             verify(exactly = 0) { roaming.resumeRoaming() }
-            coVerify(exactly = 0) { roaming.stopRoaming() }
+            coVerify(exactly = 0) { roaming.stopRoaming(any()) }
         }
 
     private fun buildRestoreController(

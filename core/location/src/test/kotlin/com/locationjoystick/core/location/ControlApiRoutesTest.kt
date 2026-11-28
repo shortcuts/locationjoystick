@@ -16,6 +16,7 @@ import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.ReconnectRunResult
 import com.locationjoystick.core.model.ReconnectStatus
+import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteStartConfig
@@ -432,6 +433,26 @@ class ControlApiRoutesTest {
         locationRepository.addOdometer(12.4)
         val state = JSONObject(call("state", method = "GET").second)
         assertEquals(12L, state.getLong("odometerM"))
+    }
+
+    @Test
+    fun `state roaming reports progress during a roam and the end reason after`() {
+        val idle = JSONObject(call("state", method = "GET").second).getJSONObject("roaming")
+        assertTrue(idle.isNull("plannedM") && idle.isNull("doneM") && idle.isNull("lastEnd"))
+
+        locationRepository.addOdometer(100.0)
+        locationRepository.beginRoam(locationRepository.odometerMeters.value)
+        locationRepository.setRoamPlannedMeters(1000.0)
+        locationRepository.addOdometer(250.4)
+        val running = JSONObject(call("state", method = "GET").second).getJSONObject("roaming")
+        assertEquals(1000L, running.getLong("plannedM"))
+        assertEquals(250L, running.getLong("doneM"))
+
+        locationRepository.endRoam(RoamEndReason.COMPLETED, 5L)
+        val ended = JSONObject(call("state", method = "GET").second).getJSONObject("roaming")
+        assertTrue(ended.isNull("plannedM") && ended.isNull("doneM"))
+        assertEquals("COMPLETED", ended.getJSONObject("lastEnd").getString("reason"))
+        assertEquals(5L, ended.getJSONObject("lastEnd").getLong("at"))
     }
 
     @Test

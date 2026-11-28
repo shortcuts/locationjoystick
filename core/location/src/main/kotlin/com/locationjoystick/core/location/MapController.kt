@@ -19,6 +19,7 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
+import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamingConfig
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.RouteProgress
@@ -452,7 +453,7 @@ class MapController
             val generation = walkCoordinator.currentGeneration()
             if (locationRepository.currentMovement().isActive(MockMode.ROAMING)) {
                 appScope.launch {
-                    roamingRepository.stopRoaming()
+                    roamingRepository.stopRoaming(RoamEndReason.REPLACED)
                     startStraightWalk(position, generation)
                 }
             } else {
@@ -502,7 +503,12 @@ class MapController
             val generation = walkCoordinator.currentGeneration()
             val job =
                 appScope.launch(start = CoroutineStart.LAZY) {
-                    if (locationRepository.currentMovement().isActive(MockMode.ROAMING)) roamingRepository.stopRoaming()
+                    if (locationRepository.currentMovement().isActive(
+                            MockMode.ROAMING,
+                        )
+                    ) {
+                        roamingRepository.stopRoaming(RoamEndReason.REPLACED)
+                    }
                     val current = locationRepository.currentPosition.value
                     if (current == null) {
                         Log.w(TAG, "walkViaRoads: no current position, straight walk")
