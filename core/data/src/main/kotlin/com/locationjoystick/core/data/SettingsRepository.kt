@@ -243,11 +243,17 @@ class SettingsRepository
 
         suspend fun setLastStopTime(ms: Long) = dataSource.setLastStopTime(ms)
 
+        fun getLastMovedTime(): Flow<Long> = dataSource.getLastMovedTime()
+
+        suspend fun setLastMovedTime(ms: Long) = dataSource.setLastMovedTime(ms)
+
         /**
-         * When the game last saw the old position: the later of the last teleport and the last Stop.
+         * When the game last saw the old position: the latest of the last teleport, Stop and step.
          * A Stop must count, or a long session that ends without a teleport would show no cooldown.
+         * A step must count, or a long walk would use up the wait before the walk ends.
          */
-        fun getCooldownClock(): Flow<Long> = combine(getLastTeleportTime(), getLastStopTime()) { teleport, stop -> maxOf(teleport, stop) }
+        fun getCooldownClock(): Flow<Long> =
+            combine(getLastTeleportTime(), getLastStopTime(), getLastMovedTime()) { teleport, stop, moved -> maxOf(teleport, stop, moved) }
 
         /**
          * Writes the teleport clock and the end of its advised cooldown together, so the two never disagree.

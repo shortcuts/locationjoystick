@@ -25,6 +25,25 @@ class LocationRepositoryTest {
     private val repository = LocationRepository()
 
     @Test
+    fun `only movement and markSeen stamp the last step the game saw`() {
+        // Teleports, idle taps and the Start position write the position without a step.
+        repository.setPositionInternal(LatLng(1.0, 1.0))
+        repository.updatePosition(2.0, 2.0)
+        repository.updatePosition(LatLng(3.0, 3.0))
+        repository.sendSpoofingEvent(SpoofingEvent.START)
+        assertEquals(0L, repository.lastMovedAtMs)
+
+        repository.markSeen()
+        val seen = repository.lastMovedAtMs
+        assertTrue(seen > 0L)
+        assertEquals(LatLng(3.0, 3.0), repository.currentPosition.value)
+
+        repository.moveTo(LatLng(4.0, 4.0))
+        assertTrue(repository.lastMovedAtMs >= seen)
+        assertEquals(LatLng(4.0, 4.0), repository.currentPosition.value)
+    }
+
+    @Test
     fun `setPositionInternal emits new position via observePosition`() =
         runTest {
             val position = LatLng(10.0, 20.0)

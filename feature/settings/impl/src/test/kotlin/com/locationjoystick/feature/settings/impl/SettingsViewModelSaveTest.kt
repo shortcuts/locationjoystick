@@ -846,6 +846,10 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setLastStopTime(ms: Long) = Unit
 
+    override fun getLastMovedTime(): Flow<Long> = flowOf(0L)
+
+    override suspend fun setLastMovedTime(ms: Long) = Unit
+
     override fun getMapFollowsLocation(): Flow<Boolean> = flowOf(true)
 
     override suspend fun setMapFollowsLocation(enabled: Boolean) = editSettings { copy(mapFollowsLocation = enabled) }

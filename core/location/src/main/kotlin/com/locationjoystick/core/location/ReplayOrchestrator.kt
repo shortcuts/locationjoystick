@@ -365,7 +365,7 @@ internal class ReplayOrchestrator(
         onPositionChange(pos.latitude, pos.longitude)
         bearingTracker.advance(pos)?.let { locationRepository.setBearingInternal(it) }
         try {
-            locationRepository.setPositionInternal(pos)
+            locationRepository.moveTo(pos)
             pushLocationUpdate()
             publishProgress()
         } catch (e: Exception) {

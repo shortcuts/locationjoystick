@@ -738,14 +738,25 @@ class MockLocationService : Service() {
         super.onDestroy()
     }
 
+    internal fun persistLastPosition(pos: LatLng) {
+        serviceScope.launch {
+            settingsRepository.setLastLocation(pos)
+            // A killed service must not lose the last step, or the next jump would show no wait.
+            locationRepository.lastMovedAtMs.takeIf { it > 0L }?.let { settingsRepository.setLastMovedTime(it) }
+        }
+    }
+
     /**
      * Idle taps move the marker without telling the game, so the jump is the Start. It runs from the
      * saved position, which only spoofing writes, and counts from the Stop time. Read before the
      * first tick persists the new position.
      */
-    private fun recordStartJump(to: LatLng) {
+    internal fun recordStartJump(to: LatLng) {
         if (state.value == MockLocationState.RUNNING) return
+        // From the Start the game sees the new spot, so later jumps count their wait from here.
+        locationRepository.markSeen()
         serviceScope.launch {
+            settingsRepository.setLastMovedTime(locationRepository.lastMovedAtMs)
             val from = settingsRepository.getLastLocation().first()
             val stoppedAt = settingsRepository.getLastStopTime().first()
             if (from == null || stoppedAt == 0L || CooldownEngine.endMs(stoppedAt, from, to) == 0L) return@launch
@@ -1177,6 +1188,7 @@ class MockLocationService : Service() {
         if (locationRepository.currentMode.value != MockMode.FOLLOWER) return
         val result = followerCatchUp.advance(positionRef.get(), realism.activeProfileSpeedMs) ?: return
         writeCurrentPosition(result.latitude, result.longitude, syncRepository = true)
+        locationRepository.markSeen()
     }
 
     internal fun publishReportedSpeed(speedMs: Float) {
@@ -1219,8 +1231,7 @@ class MockLocationService : Service() {
             testProvider.applyFix(fix, nowNanos)
             if (shouldPersistLastLocation(lastPersistedLocationMs, nowMs)) {
                 lastPersistedLocationMs = nowMs
-                val pos = positionRef.get()
-                serviceScope.launch { settingsRepository.setLastLocation(pos) }
+                persistLastPosition(positionRef.get())
             }
             if (leaderSharingEnabled) groupMode.pushPosition(fix.latitude, fix.longitude, fix.speedMs, fix.bearing, teleportSeq.get())
         } catch (e: IllegalArgumentException) {

@@ -86,7 +86,7 @@ class RoamingRepository
                 speedMs = speedMs,
                 onPositionUpdate = { position ->
                     bearingTracker.advance(position)?.let { locationRepository.setBearingInternal(it) }
-                    locationRepository.setPositionInternal(position)
+                    locationRepository.moveTo(position)
                 },
                 onRouteUpdate = { waypoints ->
                     locationRepository.setRouteWaypoints(waypoints.ifEmpty { null })

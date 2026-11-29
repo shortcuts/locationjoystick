@@ -144,8 +144,8 @@ class TeleportUseCase
                 settingsRepository.getCooldownClock().onStart { emit(0L) },
                 settingsRepository.getLastLocation().onStart { emit(null) },
                 ticker,
-            ) { lastTeleportMs, lastLocation, _ ->
-                CooldownEngine.computeState(lastTeleportMs, lastLocation, target)
+            ) { clockMs, savedLocation, _ ->
+                CooldownEngine.computeState(effectiveClockMs(clockMs), effectiveOrigin(savedLocation), target)
             }
         }
 
@@ -168,10 +168,23 @@ class TeleportUseCase
                 settingsRepository.getLastLocation(),
                 favoritesFlow,
                 ticker,
-            ) { teleportTime, lastLoc, favorites, _ ->
+            ) { clockMs, savedLocation, favorites, _ ->
+                val clock = effectiveClockMs(clockMs)
+                val origin = effectiveOrigin(savedLocation)
                 favorites.associate { fav ->
-                    fav.id to CooldownEngine.computeState(teleportTime, lastLoc, fav.position)
+                    fav.id to CooldownEngine.computeState(clock, origin, fav.position)
                 }
             }
         }
+
+        /** The game sees the live position only while spoofing; idle, the marker may sit on a spot it never saw. */
+        private fun effectiveOrigin(saved: LatLng?): LatLng? =
+            if (locationRepository.mockLocationState.value == MockLocationState.IDLE) {
+                saved
+            } else {
+                locationRepository.currentPosition.value ?: saved
+            }
+
+        /** A walk is the game seeing the old spot, so the wait counts from its last step. */
+        private fun effectiveClockMs(clockMs: Long): Long = maxOf(clockMs, locationRepository.lastMovedAtMs)
     }

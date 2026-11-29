@@ -336,7 +336,7 @@ class JoystickOverlayService : OverlayService() {
         val bearingDeg = angleToBearing(input.angleDegrees)
         val nextPos = computeJoystickStep(currentPos, input.angleDegrees, input.force, speedMs, AppConstants.JoystickConstants.STEP_SECONDS)
 
-        locationRepository.updatePosition(nextPos)
+        locationRepository.moveTo(nextPos)
 
         mockLocationService?.updatePositionWithVector(
             lat = nextPos.latitude,

@@ -820,6 +820,8 @@ class SettingsRepositoryTest {
             assertEquals(5_000L, repository.getCooldownClock().first())
             repository.setLastTeleportTime(9_000L)
             assertEquals(9_000L, repository.getCooldownClock().first())
+            repository.setLastMovedTime(12_000L)
+            assertEquals(12_000L, repository.getCooldownClock().first())
         }
 
     @Test
@@ -1643,6 +1645,14 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setLastCooldownEndTime(ms: Long) {
         lastCooldownEndFlow.value = ms
+    }
+
+    private val lastMovedFlow = MutableStateFlow(0L)
+
+    override fun getLastMovedTime(): Flow<Long> = lastMovedFlow
+
+    override suspend fun setLastMovedTime(ms: Long) {
+        lastMovedFlow.value = ms
     }
 
     private val lastStopFlow = MutableStateFlow(0L)

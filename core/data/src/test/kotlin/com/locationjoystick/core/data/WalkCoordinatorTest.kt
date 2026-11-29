@@ -135,6 +135,18 @@ class WalkCoordinatorTest {
         }
 
     @Test
+    fun `a walk step stamps the last step the game saw`() =
+        runTest {
+            locationRepository.setPositionInternal(LatLng(48.8566, 2.3522))
+            assertEquals(0L, locationRepository.lastMovedAtMs)
+
+            walkCoordinator.startWalk(LatLng(48.8666, 2.3522), backgroundScope)
+            advanceTimeBy(AppConstants.LocationConstants.UPDATE_INTERVAL_MS + 1)
+
+            assertTrue(locationRepository.lastMovedAtMs > 0L)
+        }
+
+    @Test
     fun `arrival emits CompletionKind WALK`() =
         runTest {
             val events = mutableListOf<CompletionKind>()

@@ -442,7 +442,7 @@ class ControlApiRoutes
                     bearing,
                     speedMs * AppConstants.JoystickConstants.STEP_SECONDS * force,
                 )
-            locationRepository.updatePosition(LatLng(lat, lon))
+            locationRepository.moveTo(LatLng(lat, lon))
             context.startService(
                 MockLocationIntentBuilder.updatePosition(context, lat, lon, (speedMs * force).toFloat(), bearing.toFloat()),
             )

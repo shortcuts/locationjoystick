@@ -132,7 +132,7 @@ class WalkCoordinator
                                 // old path back over a teleport.
                                 if (isCurrent(walkGeneration)) {
                                     lastBearing = bearing
-                                    locationRepository.updatePosition(newPos)
+                                    locationRepository.moveTo(newPos)
                                     onPositionUpdate?.invoke(newPos, speedMs, bearing)
                                 }
                             },

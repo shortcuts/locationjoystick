@@ -88,6 +88,38 @@ class TeleportUseCaseTest {
         }
 
     @Test
+    fun `cooldownFor counts from the live position and the last move while spoofing`() =
+        runTest {
+            // The last teleport is an hour old; the saved position is stale. The walk ended just now.
+            every { settingsRepository.getCooldownClock() } returns flowOf(System.currentTimeMillis() - 3_600_000L)
+            every { settingsRepository.getLastLocation() } returns flowOf(LatLng(0.0, 0.0))
+            locationRepository.sendSpoofingEvent(SpoofingEvent.START)
+            locationRepository.moveTo(LatLng(10.0, 10.0))
+
+            // About 3 km from the live position, over 1500 km from the saved one: the 1 km tier.
+            useCase.cooldownFor(LatLng(10.0, 10.03)).test {
+                val state = awaitItem() as CooldownState.Cooling
+                assertEquals(120L, state.totalSeconds)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `cooldownFor counts from the saved position while idle`() =
+        runTest {
+            every { settingsRepository.getCooldownClock() } returns flowOf(System.currentTimeMillis() - 500L)
+            every { settingsRepository.getLastLocation() } returns flowOf(LatLng(0.0, 0.0))
+            // An idle tap moves the marker only.
+            locationRepository.updatePosition(10.0, 10.0)
+
+            useCase.cooldownFor(LatLng(0.0, 0.03)).test {
+                val state = awaitItem() as CooldownState.Cooling
+                assertEquals(120L, state.totalSeconds)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `cooldownsFor emits Ready for all favorites when no teleport occurred`() =
         runTest {
             every { settingsRepository.getCooldownClock() } returns flowOf(0L)

@@ -190,6 +190,12 @@ interface PreferencesDataSource :
     /** Sets when spoofing last stopped (epoch ms, 0 = never). */
     suspend fun setLastStopTime(ms: Long)
 
+    /** Gets when the game last saw the position change or begin (epoch ms, 0 = never). */
+    fun getLastMovedTime(): Flow<Long>
+
+    /** Sets when the game last saw the position change or begin (epoch ms, 0 = never). */
+    suspend fun setLastMovedTime(ms: Long)
+
     /** Gets whether the map camera should follow the spoofed location marker. */
     fun getMapFollowsLocation(): Flow<Boolean>
 
@@ -651,6 +657,11 @@ class AppPreferencesDataSource
         override fun getLastStopTime(): Flow<Long> = pref(Keys.LAST_STOP_TIME_MS, AppConstants.DataStoreConstants.DEFAULT_LAST_STOP_TIME_MS)
 
         override suspend fun setLastStopTime(ms: Long) = setPref(Keys.LAST_STOP_TIME_MS, ms)
+
+        override fun getLastMovedTime(): Flow<Long> =
+            pref(Keys.LAST_MOVED_TIME_MS, AppConstants.DataStoreConstants.DEFAULT_LAST_MOVED_TIME_MS)
+
+        override suspend fun setLastMovedTime(ms: Long) = setPref(Keys.LAST_MOVED_TIME_MS, ms)
 
         override fun getMapFollowsLocation(): Flow<Boolean> = pref(Keys.MAP_FOLLOWS_LOCATION, true)
 

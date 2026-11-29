@@ -474,6 +474,7 @@ class ControlApiRoutesTest {
         waitFor { locationRepository.currentMode.value == MockMode.JOYSTICK }
         waitFor { locationRepository.currentMode.value == MockMode.TELEPORT }
         assertTrue(locationRepository.currentPosition.value!!.latitude > 10.0)
+        assertTrue("a joystick step is movement the game sees", locationRepository.lastMovedAtMs > 0L)
         verify { context.startService(any()) }
     }
 

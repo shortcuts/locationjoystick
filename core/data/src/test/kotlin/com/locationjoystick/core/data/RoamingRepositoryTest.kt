@@ -173,6 +173,7 @@ class RoamingRepositoryTest {
             capturedCallback?.invoke(testPosition)
 
             assertEquals(testPosition, fakeLocationRepository.currentPosition.first())
+            assertTrue("a roam step is movement the game sees", fakeLocationRepository.lastMovedAtMs > 0L)
 
             repository.stopRoaming()
         }

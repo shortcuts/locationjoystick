@@ -337,6 +337,22 @@ class LocationRepository
             _currentPosition.value = position
         }
 
+        /** Epoch ms of the last step the game saw (walk, joystick, replay, roam) or the last Start; 0 when none. Idle taps do not count. */
+        @Volatile
+        var lastMovedAtMs: Long = 0L
+            private set
+
+        /** Writes a position the game sees as movement, so the teleport wait counts from the end of the walk. */
+        fun moveTo(position: LatLng) {
+            markSeen()
+            _currentPosition.value = position
+        }
+
+        /** Marks now as the moment the game saw the position, without moving it: a Start lands here. */
+        fun markSeen() {
+            lastMovedAtMs = System.currentTimeMillis()
+        }
+
         /** Returns the current position as a [Flow]. Prefer [currentPosition] StateFlow for new code. */
         fun observePosition(): Flow<LatLng?> = _currentPosition.asStateFlow()
 

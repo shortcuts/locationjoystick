@@ -31,6 +31,8 @@ class FollowerCatchUpRepositoryWriteTest {
         assertEquals(service.getCurrentPosition().longitude, repoPos.longitude, 0.0)
         // Confirms it actually moved off the start, not just mirrored a no-op.
         assertEquals(true, repoPos.latitude > 0.0)
+        // A follower walking after its leader is movement the game sees, so the teleport wait counts from it.
+        assertEquals(true, service.locationRepository.lastMovedAtMs > 0L)
     }
 
     @Test
@@ -48,5 +50,6 @@ class FollowerCatchUpRepositoryWriteTest {
                 .latitude,
             0.0,
         )
+        assertEquals(0L, service.locationRepository.lastMovedAtMs)
     }
 }

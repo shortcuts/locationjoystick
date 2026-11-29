@@ -684,6 +684,23 @@ class ReplayOrchestratorTest {
     }
 
     @Test
+    fun `a replay tick stamps the last step the game saw`() =
+        runTest {
+            val route = Route("saved", "Saved", waypoints = listOf(Waypoint("a", LatLng(1.0, 1.0), 0), Waypoint("b", LatLng(2.0, 2.0), 1)))
+            coEvery { routeRepository.getRouteWithWaypoints("saved") } returns flowOf(route)
+            val onPosition = slot<(LatLng) -> Unit>()
+            every {
+                routeReplayEngine.start(any(), any(), any(), capture(onPosition), any(), any(), any(), any())
+            } returns Unit
+            orchestrator.handleStart("saved", 1.4, RouteStartConfig(teleportToStart = true))
+            val before = locationRepository.lastMovedAtMs
+
+            onPosition.captured.invoke(LatLng(1.5, 1.5))
+
+            assertTrue(locationRepository.lastMovedAtMs > before)
+        }
+
+    @Test
     fun `teleport route hop invokes onTeleport`() =
         runTest {
             coEvery { routeRepository.getRouteWithWaypoints("teleport-1") } returns flowOf(teleportRoute())
