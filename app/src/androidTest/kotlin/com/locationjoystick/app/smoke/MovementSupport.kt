@@ -1,5 +1,8 @@
 package com.locationjoystick.app.smoke
 
+import android.app.ActivityManager
+import androidx.test.platform.app.InstrumentationRegistry
+import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.advancePosition
 import com.locationjoystick.core.common.util.haversineDistance
 import com.locationjoystick.core.data.LocationRepository
@@ -161,3 +164,12 @@ fun assertCounterCompletes(progress: List<RouteProgress>) {
     }
     assertEquals("counter did not finish: ${progress.map { it.label }}", progress.last().total, progress.last().current)
 }
+
+@Suppress("DEPRECATION") // Own-app services are still listed, which is all this check needs.
+fun isServiceRunning(): Boolean =
+    InstrumentationRegistry
+        .getInstrumentation()
+        .targetContext
+        .getSystemService(ActivityManager::class.java)
+        .getRunningServices(Int.MAX_VALUE)
+        .any { it.service.className == AppConstants.ServiceConstants.MOCK_LOCATION_SERVICE_CLASS }

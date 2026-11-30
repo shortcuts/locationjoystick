@@ -419,9 +419,12 @@ internal class ReplayOrchestrator(
         lifecycle.clear()
         locationRepository.setRouteWaypoints(null)
         locationRepository.setRouteProgress(null)
+        locationRepository.setActiveRouteId(null)
         reportSpeed(0f)
         locationRepository.setMockMode(MockMode.TELEPORT)
         activeReplayer = routeReplayEngine
+        // The replay stopped the push loop and the state stays RUNNING, so nothing else restarts it.
+        if (locationRepository.mockLocationState.value == MockLocationState.RUNNING) startUpdateLoop()
     }
 
     /**

@@ -468,6 +468,57 @@ class ReplayOrchestratorTest {
         }
 
     @Test
+    fun routeFinishing_whileRunning_restartsUpdateLoop() =
+        runTest {
+            val first = LatLng(1.0, 1.0)
+            val last = LatLng(2.0, 2.0)
+            val route = Route("r", "R", waypoints = listOf(Waypoint("a", first, 0), Waypoint("b", last, 1)))
+            coEvery { routeRepository.getRouteWithWaypoints("r") } returns flowOf(route)
+            val onComplete = slot<() -> Unit>()
+            every {
+                routeReplayEngine.start(any(), any(), any(), any(), capture(onComplete), any(), any(), any())
+            } returns Unit
+            orchestrator.handleStart("r", 1.4, RouteStartConfig(teleportToStart = true))
+
+            onComplete.captured.invoke()
+
+            assertEquals(MockLocationState.RUNNING, locationRepository.mockLocationState.value)
+            assertEquals(MockMode.TELEPORT, locationRepository.currentMode.value)
+            assertTrue("a finished route must keep feeding the test provider", startUpdateLoopCalled)
+        }
+
+    @Test
+    fun resumedRouteFinishing_clearsActiveRoute() =
+        runTest {
+            val route = Route("r", "R", waypoints = listOf(Waypoint("a", LatLng(1.0, 1.0), 0), Waypoint("b", LatLng(2.0, 2.0), 1)))
+            coEvery { routeRepository.getRouteWithWaypoints("r") } returns flowOf(route)
+            val onComplete = slot<() -> Unit>()
+            every { routeReplayEngine.resume(any(), capture(onComplete), any()) } returns Unit
+            orchestrator.handleStart("r", 1.4, RouteStartConfig(teleportToStart = true))
+            orchestrator.handlePause()
+            orchestrator.handleResume(1.4)
+
+            onComplete.captured.invoke()
+
+            assertNull("a finished route must not still show as playing", locationRepository.activeRouteId.value)
+            assertTrue(startUpdateLoopCalled)
+        }
+
+    @Test
+    fun teleportRouteFinishing_whileRunning_restartsUpdateLoop() =
+        runTest {
+            coEvery { routeRepository.getRouteWithWaypoints("teleport-1") } returns flowOf(teleportRoute())
+            val onComplete = slot<() -> Unit>()
+            every { teleportRouteEngine.start(any(), any(), any(), any(), capture(onComplete)) } returns Unit
+            orchestrator.handleStart("teleport-1", 1.4, hopConfig)
+
+            onComplete.captured.invoke()
+
+            assertEquals(MockLocationState.RUNNING, locationRepository.mockLocationState.value)
+            assertTrue("a finished teleport route must keep feeding the test provider", startUpdateLoopCalled)
+        }
+
+    @Test
     fun handleStop_whenPaused_returnsToRunningAndRestartsUpdateLoop() =
         runTest {
             locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
