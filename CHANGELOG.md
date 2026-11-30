@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.0](https://github.com/shortcuts/locationjoystick/compare/v1.2.1...v1.3.0) (2026-11-30)
+
+
+### Features
+
+* **control-api:** add adb broadcast commands for group setup and reconnect ([428d1ab](https://github.com/shortcuts/locationjoystick/commit/428d1ab23bdf9fe0d44eb061a11de0a1476ad235))
+* **control-api:** add long-poll events endpoint for state changes ([f7434a3](https://github.com/shortcuts/locationjoystick/commit/f7434a3d42c4ff07b8c48c532c98baab894f39cc))
+* **control-api:** report last reconnect check and reopen gate after keyboard ([31a0771](https://github.com/shortcuts/locationjoystick/commit/31a0771c5eb4ac13bb227a8565af68a9b26e4b33))
+* **control-api:** report metres moved since spoofing started ([f6de163](https://github.com/shortcuts/locationjoystick/commit/f6de16309aeebee790fe56059a4b89a8be9751f0))
+* **control-api:** report roam progress and end reason in state ([caf6f40](https://github.com/shortcuts/locationjoystick/commit/caf6f403f7bcd80f6e6d700ef8f65987ed247795))
+
+
+### Bug Fixes
+
+* **control-api:** answer slow requests and wait for idle on stop ([90d2091](https://github.com/shortcuts/locationjoystick/commit/90d20919a33d2b0668545f4f27c28574a446b9bf))
+* **cooldown:** count the wait from the live position and the last step ([4993101](https://github.com/shortcuts/locationjoystick/commit/499310122456507192f66749fa03ae11fd9ffc19))
+* **routes:** keep feeding mock GPS and clear the active route when a route ends ([b68ef1c](https://github.com/shortcuts/locationjoystick/commit/b68ef1c9f6cbae94598c0f9141d69c381505a5f6))
+
 ## [1.2.1](https://github.com/shortcuts/locationjoystick/compare/v1.2.0...v1.2.1) (2026-11-28)
 
 
