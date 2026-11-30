@@ -745,6 +745,8 @@ class ReplayOrchestratorTest {
             } returns Unit
             orchestrator.handleStart("saved", 1.4, RouteStartConfig(teleportToStart = true))
             val before = locationRepository.lastMovedAtMs
+            // The start already stamped this millisecond; a tick in the same one could not show a later stamp.
+            while (System.currentTimeMillis() <= before) Thread.yield()
 
             onPosition.captured.invoke(LatLng(1.5, 1.5))
 

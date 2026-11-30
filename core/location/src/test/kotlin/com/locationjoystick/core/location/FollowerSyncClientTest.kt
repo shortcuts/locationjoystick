@@ -22,6 +22,9 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
+// Each poll may time out at 800 ms and retry a second later; a loaded build machine needs several tries.
+private const val DELIVERY_WAIT_S = 10L
+
 class FollowerSyncClientTest {
     private val server = LeaderSyncServer()
     private val client = FollowerSyncClient()
@@ -60,7 +63,7 @@ class FollowerSyncClientTest {
             results.offer(Pair(update.lat, update.lon))
         }
 
-        val result = results.poll(3, TimeUnit.SECONDS)
+        val result = results.poll(DELIVERY_WAIT_S, TimeUnit.SECONDS)
         assertNotNull("Callback should be invoked within timeout", result)
         assertEquals(1.0, result!!.first, 0.0)
         assertEquals(2.0, result.second, 0.0)
@@ -117,7 +120,7 @@ class FollowerSyncClientTest {
             results.offer(Pair(update.speedMs, update.bearing))
         }
 
-        val result = results.poll(3, TimeUnit.SECONDS)
+        val result = results.poll(DELIVERY_WAIT_S, TimeUnit.SECONDS)
         assertNotNull("Callback should be invoked within timeout", result)
         assertEquals(2.5f, result!!.first, 0f)
         assertEquals(90f, result.second, 0f)
@@ -130,7 +133,7 @@ class FollowerSyncClientTest {
 
         client.startPolling("127.0.0.1", serverPort, "test-group") { update -> results.offer(update.teleportSeq) }
 
-        assertEquals(3L, results.poll(3, TimeUnit.SECONDS))
+        assertEquals(3L, results.poll(DELIVERY_WAIT_S, TimeUnit.SECONDS))
     }
 
     @Test
@@ -147,7 +150,7 @@ class FollowerSyncClientTest {
             server.push(freshUpdate(lat = 1.0, lon = 2.0).copy(activity = expected))
             val results = LinkedBlockingQueue<Any>()
             client.startPolling("127.0.0.1", serverPort, "test-group") { update -> results.offer(update.activity ?: "none") }
-            assertEquals(expected, results.poll(3, TimeUnit.SECONDS))
+            assertEquals(expected, results.poll(DELIVERY_WAIT_S, TimeUnit.SECONDS))
             client.stopPolling()
         }
     }
@@ -157,7 +160,7 @@ class FollowerSyncClientTest {
         server.push(freshUpdate(lat = 1.0, lon = 2.0))
         val results = LinkedBlockingQueue<Any>()
         client.startPolling("127.0.0.1", serverPort, "test-group") { update -> results.offer(update.activity ?: "none") }
-        assertEquals("none", results.poll(3, TimeUnit.SECONDS))
+        assertEquals("none", results.poll(DELIVERY_WAIT_S, TimeUnit.SECONDS))
     }
 
     @Test
@@ -169,7 +172,7 @@ class FollowerSyncClientTest {
             results.offer(update.active)
         }
 
-        val result = results.poll(3, TimeUnit.SECONDS)
+        val result = results.poll(DELIVERY_WAIT_S, TimeUnit.SECONDS)
         assertNotNull("Callback should be invoked within timeout", result)
         assertFalse("Inactive leader update should deliver active=false", result!!)
     }
@@ -230,7 +233,7 @@ class FollowerSyncClientTest {
 
         client.startPolling("127.0.0.1", serverPort, "test-group") { update -> results.offer(update.active) }
 
-        val result = results.poll(3, TimeUnit.SECONDS)
+        val result = results.poll(DELIVERY_WAIT_S, TimeUnit.SECONDS)
         assertNotNull("Stale inactive update should still be delivered", result)
         assertFalse(result!!)
     }
@@ -274,13 +277,13 @@ class FollowerSyncClientTest {
             results.offer(Pair(update.lat, update.lon))
         }
 
-        val first = results.poll(3, TimeUnit.SECONDS)
+        val first = results.poll(DELIVERY_WAIT_S, TimeUnit.SECONDS)
         assertNotNull(first)
 
         // Push a new position — different seq
         server.push(freshUpdate(lat = 10.0, lon = 20.0))
 
-        val second = results.poll(3, TimeUnit.SECONDS)
+        val second = results.poll(DELIVERY_WAIT_S, TimeUnit.SECONDS)
         assertNotNull("New seq should be delivered", second)
         assertEquals(10.0, second!!.first, 0.0)
     }
