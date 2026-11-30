@@ -1,9 +1,6 @@
 package com.locationjoystick.app.smoke
 
-import android.app.ActivityManager
-import androidx.test.platform.app.InstrumentationRegistry
 import com.locationjoystick.app.di.FakeRoad
-import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
@@ -68,9 +65,9 @@ class MovementSmokeTest : BaseSmokeTest() {
         // The teleport stops any replay when it runs, so a route started before it finishes would be cancelled.
         val teleportStart = System.currentTimeMillis()
         mapController.teleportTo(ORIGIN)
+        // The history entry is the teleport's last write and carries the request time; the teleport clock now carries an older time.
         recorder.waitUntil(what = "teleport request done") {
-            runBlocking { settingsRepository.getLastTeleportTime().first() } >=
-                teleportStart
+            runBlocking { settingsRepository.getSpoofHistory().first() }.firstOrNull()?.atMs?.let { it >= teleportStart } == true
         }
         recorder.waitUntil(
             what = "teleport to origin",
@@ -223,15 +220,6 @@ class MovementSmokeTest : BaseSmokeTest() {
         assertEquals(expected, distance(start, end), expected * 0.2)
         assertNull("joystick has no stop counter", recorder.progress.firstOrNull())
     }
-
-    @Suppress("DEPRECATION") // Own-app services are still listed, which is all this check needs.
-    private fun isServiceRunning(): Boolean =
-        InstrumentationRegistry
-            .getInstrumentation()
-            .targetContext
-            .getSystemService(ActivityManager::class.java)
-            .getRunningServices(Int.MAX_VALUE)
-            .any { it.service.className == AppConstants.ServiceConstants.MOCK_LOCATION_SERVICE_CLASS }
 
     private fun insertRoute(
         type: RouteType,
