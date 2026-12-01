@@ -9,6 +9,7 @@ import com.locationjoystick.core.location.LeaderSyncServer
 import com.locationjoystick.core.location.MapController
 import com.locationjoystick.core.location.WalkMode
 import com.locationjoystick.core.model.LatLng
+import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteType
@@ -61,7 +62,8 @@ class MovementSmokeTest : BaseSmokeTest() {
         recorder.waitUntil(what = "service stopped") { !isServiceRunning() }
         mapController.startSpoofing()
         recorder.start()
-        recorder.waitUntil(what = "first position") { recorder.positions.isNotEmpty() }
+        // The stale position from the last class passes a position wait at once; a Start landing after the teleport snaps back to it.
+        recorder.waitUntil(what = "spoofing") { locationRepository.mockLocationState.value == MockLocationState.RUNNING }
         // The teleport stops any replay when it runs, so a route started before it finishes would be cancelled.
         val teleportStart = System.currentTimeMillis()
         mapController.teleportTo(ORIGIN)
