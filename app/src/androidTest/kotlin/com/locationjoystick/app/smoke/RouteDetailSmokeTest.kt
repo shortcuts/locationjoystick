@@ -81,4 +81,15 @@ class RouteDetailSmokeTest : BaseSmokeTest() {
     fun route_detail_shows_waypoint_list() {
         composeRule.onNodeWithText("Waypoint 1", substring = true).assertIsDisplayed()
     }
+
+    @Test
+    fun route_detail_edit_on_map_opens_creator_in_edit_mode() {
+        composeRule.onNodeWithText("Edit on map").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("Edit route").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithContentDescription("Save route").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
 }

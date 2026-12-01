@@ -21,9 +21,11 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import androidx.navigation.navArgument
 import com.locationjoystick.app.IDLE_ROUTE
 import com.locationjoystick.app.IdleScreen
 import com.locationjoystick.core.common.util.isMockLocationEnabled
@@ -260,7 +262,15 @@ fun LjNavHost(
             }
 
             composable(
-                route = "$ROUTE_CREATOR_ROUTE/{routeType}",
+                route = "$ROUTE_CREATOR_ROUTE/{routeType}?routeId={routeId}",
+                arguments =
+                    listOf(
+                        navArgument("routeId") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
                 enterTransition = { fadeInScale() },
                 exitTransition = { fadeOutScale() },
                 popEnterTransition = { fadeInScale() },
@@ -296,6 +306,7 @@ fun LjNavHost(
                 RouteDetailScreen(
                     routeId = routeId,
                     onNavigateBack = { navController.navigateUp() },
+                    onEditOnMap = { type -> navController.navigate("$ROUTE_CREATOR_ROUTE/${type.name}?routeId=$routeId") },
                     onOpenDrawer = onOpenDrawer,
                 )
             }

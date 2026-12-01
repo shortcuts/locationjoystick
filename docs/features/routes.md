@@ -126,6 +126,15 @@ The sheet opens collapsed, so it covers little of the map and Start stays one ta
 - Randomise order is ignored on a planted teleport route.
 - A route that holds an OSRM-resolved path shows that path on the map during replay, not the saved straight line. The saved shape returns after the session ends.
 
+## Editing a saved route on the map
+
+Route detail opens the route creator on the saved route. Saving overwrites the same route row, so the id, name, group, speed profile and planting settings survive. The creator skips the name prompt for this reason.
+
+- Only the legs next to a changed stop are rebuilt. A guided route asks the routing service for at most two legs per edit, so one move does not re-route the whole route.
+- A guided route stores dense road points, not the stops the user tapped. The editor loads each stored point as a stop and joins them with straight lines, so saving without a change keeps the route as it was. New legs are road-routed. Dense routes are tedious to edit by hand; this was accepted over storing the original stops.
+- Hot routes cannot be edited, like they cannot be moved between groups.
+- Tapping near an existing stop is an edit action only in edit mode. In the creator for a new route a tap always adds a stop, so nobody loses a point placed close to another.
+
 ## Teleport routes
 
 A teleport route replays with a separate engine, because nothing moves between stops. Each stop has a wait time. Its position is frozen there and still pushed to the mock provider on every tick, so the fix never goes stale.

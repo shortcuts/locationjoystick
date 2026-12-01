@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,9 +29,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -69,6 +73,7 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
+import kotlin.math.hypot
 import org.maplibre.android.geometry.LatLng as MapLatLng
 
 @Composable
@@ -94,6 +99,10 @@ fun RouteCreatorRoute(
         recentSearches = recentSearches,
         tileSource = tileSource,
         onAddWaypoint = viewModel::addWaypoint,
+        isEditing = viewModel.isEditing,
+        onInsertWaypoint = viewModel::insertWaypoint,
+        onMoveWaypoint = viewModel::moveWaypoint,
+        onDeleteWaypoint = viewModel::deleteWaypoint,
         onUndo = viewModel::undoLastWaypoint,
         onSaveRoute = { name ->
             viewModel.saveRoute(name)
@@ -132,6 +141,10 @@ internal fun RouteCreatorScreen(
     currentPosition: LatLng? = null,
     recentSearches: List<RecentSearch> = emptyList(),
     onAddWaypoint: (LatLng, Int) -> Unit,
+    isEditing: Boolean = false,
+    onInsertWaypoint: (Int, LatLng, Int) -> Unit = { _, _, _ -> },
+    onMoveWaypoint: (Int, LatLng) -> Unit = { _, _ -> },
+    onDeleteWaypoint: (Int) -> Unit = {},
     onUndo: () -> Unit,
     onSaveRoute: (String) -> Unit,
     onSearchCommitted: ((String, Double, Double) -> Unit)? = null,
@@ -162,6 +175,28 @@ internal fun RouteCreatorScreen(
     var showSearch by remember { mutableStateOf(false) }
     var showFavoritesSheet by remember { mutableStateOf(false) }
     var pendingWaitPrompt by remember { mutableStateOf<LatLng?>(null) }
+    var stopAction by remember { mutableStateOf<StopAction?>(null) }
+    val hitRadiusPx = with(LocalDensity.current) { STOP_HIT_RADIUS.toPx() }
+
+    // Map callbacks outlive recomposition; read the latest tap handler instead of a first-composition capture.
+    val onMapTap by rememberUpdatedState { tap: MapLatLng ->
+        val position = currentTileSource.projection.fromMap(LatLng(tap.latitude, tap.longitude))
+        val action = stopAction
+        val hitStop = if (isEditing) nearestStop(mapRef.value, state.waypoints.map { it.toMapLatLng() }, tap, hitRadiusPx) else null
+        when {
+            action is StopAction.Move -> {
+                onMoveWaypoint(action.index, position)
+                stopAction = null
+            }
+            action is StopAction.InsertAfter -> {
+                if (routeType == RouteType.TELEPORT) pendingWaitPrompt = position else onInsertWaypoint(action.index + 1, position, 0)
+                if (routeType != RouteType.TELEPORT) stopAction = null
+            }
+            hitStop != null -> stopAction = StopAction.Selected(hitStop)
+            routeType == RouteType.TELEPORT -> pendingWaitPrompt = position
+            else -> onAddWaypoint(position, 0)
+        }
+    }
     var pendingFavoriteStop by remember { mutableStateOf<FavoriteLocation?>(null) }
 
     val applyStyle: (MapLibreMap) -> Unit = { map ->
@@ -223,7 +258,8 @@ internal fun RouteCreatorScreen(
     }
 
     LjScaffold(
-        title = stringResource(R.string.route_creator_create_route),
+        title =
+            stringResource(if (isEditing) R.string.route_creator_edit_route else R.string.route_creator_create_route),
         isSpoofing = isSpoofing,
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
@@ -289,7 +325,7 @@ internal fun RouteCreatorScreen(
                         contentDescription = stringResource(R.string.route_creator_save_route),
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        onClick = { showSaveDialog = true },
+                        onClick = { if (isEditing) onSaveRoute("") else showSaveDialog = true },
                     )
                 }
             }
@@ -321,13 +357,7 @@ internal fun RouteCreatorScreen(
                             applyStyle(map)
 
                             map.addOnMapClickListener { latLng ->
-                                val position =
-                                    currentTileSource.projection.fromMap(LatLng(latLng.latitude, latLng.longitude))
-                                if (routeType == RouteType.TELEPORT) {
-                                    pendingWaitPrompt = position
-                                } else {
-                                    onAddWaypoint(position, 0)
-                                }
+                                onMapTap(latLng)
                                 true
                             }
                         }
@@ -347,6 +377,13 @@ internal fun RouteCreatorScreen(
                 tileSource = tileSource,
                 modifier = Modifier.align(Alignment.BottomStart).padding(LjSpacing.xs),
             )
+
+            (stopAction as? StopAction.Placing)?.let {
+                PlacementHint(
+                    onCancel = { stopAction = null },
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = paddingValues.calculateTopPadding() + LjSpacing.sm),
+                )
+            }
 
             if (state.isLoadingSegment) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -379,7 +416,7 @@ internal fun RouteCreatorScreen(
         }
     }
 
-    if (showSaveDialog) {
+    if (showSaveDialog && !isEditing) {
         SaveRouteDialog(
             onDismiss = { showSaveDialog = false },
             onSave = { name ->
@@ -418,14 +455,103 @@ internal fun RouteCreatorScreen(
         )
     }
 
+    (stopAction as? StopAction.Selected)?.let { selected ->
+        StopActionsSheet(
+            onMove = { stopAction = StopAction.Move(selected.index) },
+            onInsertAfter = { stopAction = StopAction.InsertAfter(selected.index) },
+            onDelete = {
+                onDeleteWaypoint(selected.index)
+                stopAction = null
+            },
+            onDismiss = { stopAction = null },
+        )
+    }
+
     pendingWaitPrompt?.let { position ->
         TeleportWaitDialog(
             onDismiss = { pendingWaitPrompt = null },
             onConfirm = { seconds ->
-                onAddWaypoint(position, seconds)
+                val insertAfter = stopAction as? StopAction.InsertAfter
+                if (insertAfter != null) onInsertWaypoint(insertAfter.index + 1, position, seconds) else onAddWaypoint(position, seconds)
+                stopAction = null
                 pendingWaitPrompt = null
             },
         )
+    }
+}
+
+private val STOP_HIT_RADIUS = 28.dp
+
+private sealed interface StopAction {
+    data class Selected(
+        val index: Int,
+    ) : StopAction
+
+    sealed interface Placing : StopAction
+
+    data class Move(
+        val index: Int,
+    ) : Placing
+
+    data class InsertAfter(
+        val index: Int,
+    ) : Placing
+}
+
+/** Index of the stop whose on-screen position is within [radiusPx] of [tap], closest first. */
+private fun nearestStop(
+    map: MapLibreMap?,
+    stops: List<MapLatLng>,
+    tap: MapLatLng,
+    radiusPx: Float,
+): Int? {
+    val projection = map?.projection ?: return null
+    val tapPoint = projection.toScreenLocation(tap)
+    return stops
+        .mapIndexed { i, stop ->
+            val p = projection.toScreenLocation(stop)
+            i to hypot((p.x - tapPoint.x).toDouble(), (p.y - tapPoint.y).toDouble())
+        }.filter { it.second <= radiusPx }
+        .minByOrNull { it.second }
+        ?.first
+}
+
+@Composable
+private fun PlacementHint(
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier = modifier, shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = LjSpacing.md, end = LjSpacing.xs),
+        ) {
+            Text(stringResource(R.string.route_creator_place_hint), style = MaterialTheme.typography.bodyMedium)
+            LjTextButton(onClick = onCancel) { Text(stringResource(R.string.route_creator_cancel)) }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StopActionsSheet(
+    onMove: () -> Unit,
+    onInsertAfter: () -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    LjModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(LjSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LjSpacing.sm),
+        ) {
+            LjButton(onClick = onMove, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.route_creator_stop_move)) }
+            LjButton(onClick = onInsertAfter, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.route_creator_stop_insert_after))
+            }
+            LjButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.route_creator_stop_delete)) }
+            LjTextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.route_creator_cancel)) }
+        }
     }
 }
 

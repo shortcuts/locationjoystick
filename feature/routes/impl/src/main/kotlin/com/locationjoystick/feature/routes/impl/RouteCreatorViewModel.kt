@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -64,6 +65,27 @@ class RouteCreatorViewModel
         private val _state = MutableStateFlow(CreatorState())
         val state: StateFlow<CreatorState> = _state.asStateFlow()
 
+        private val editingRouteId: String? = savedStateHandle.get<String>("routeId")
+        val isEditing: Boolean = editingRouteId != null
+        private var editingRoute: Route? = null
+
+        init {
+            editingRouteId?.let { id ->
+                viewModelScope.launch {
+                    val route = routeRepository.getRouteWithWaypoints(id).first() ?: return@launch
+                    editingRoute = route
+                    val placed = route.waypoints.sortedBy { it.orderIndex }.map { it.position to it.waitSeconds }
+                    val segments = placed.zipWithNext { a, b -> listOf(a.first, b.first) }
+                    _state.value =
+                        CreatorState(
+                            placedWaypoints = placed,
+                            segments = segments,
+                            totalDistanceMeters = distanceOf(segments),
+                        )
+                }
+            }
+        }
+
         val currentPosition: LatLng?
             get() = locationRepository.currentPosition.value
 
@@ -95,62 +117,81 @@ class RouteCreatorViewModel
         fun addWaypoint(
             latLng: LatLng,
             waitSeconds: Int = 0,
+        ) = insertWaypoint(_state.value.placedWaypoints.size, latLng, waitSeconds)
+
+        fun insertWaypoint(
+            index: Int,
+            latLng: LatLng,
+            waitSeconds: Int = 0,
+        ) = edit(index, removeCount = 0, replacement = latLng to waitSeconds)
+
+        fun moveWaypoint(
+            index: Int,
+            latLng: LatLng,
         ) {
-            val currentPlaced = _state.value.placedWaypoints
-            val newPlaced = currentPlaced + (latLng to waitSeconds)
+            val wait =
+                _state.value.placedWaypoints
+                    .getOrNull(index)
+                    ?.second ?: return
+            edit(index, removeCount = 1, replacement = latLng to wait)
+        }
 
-            if (newPlaced.size < 2) {
+        fun deleteWaypoint(index: Int) {
+            if (index !in _state.value.placedWaypoints.indices) return
+            edit(index, removeCount = 1, replacement = null)
+        }
+
+        /**
+         * Replaces [removeCount] stops at [index] with [replacement]. Only the legs touching the
+         * change are rebuilt, so edits to a guided route fetch at most two legs from OSRM.
+         */
+        private fun edit(
+            index: Int,
+            removeCount: Int,
+            replacement: Pair<LatLng, Int>?,
+        ) {
+            val current = _state.value
+            if (current.isLoadingSegment) return
+            val old = current.placedWaypoints
+            val added = listOfNotNull(replacement)
+            val newPlaced = old.take(index) + added + old.drop(index + removeCount)
+            val legStart = maxOf(index - 1, 0)
+            val legsRemoved = maxOf(0, minOf(index + removeCount, old.size - 1) - legStart)
+            val legEnds =
+                (legStart until minOf(index + added.size, newPlaced.size - 1)).map {
+                    newPlaced[it].first to
+                        newPlaced[it + 1].first
+                }
+
+            fun finish(newLegs: List<List<LatLng>>) {
+                val segments = current.segments.take(legStart) + newLegs + current.segments.drop(legStart + legsRemoved)
                 _state.value =
                     _state.value.copy(
                         placedWaypoints = newPlaced,
-                        segments = emptyList(),
-                        totalDistanceMeters = 0.0,
+                        segments = segments,
+                        totalDistanceMeters = distanceOf(segments),
+                        isLoadingSegment = false,
+                        osrmError = false,
                     )
+            }
+
+            if (routeType != RouteType.GUIDED || legEnds.isEmpty()) {
+                finish(legEnds.map { (a, b) -> listOf(a, b) })
                 return
             }
 
-            val lastWaypoint = currentPlaced.last().first
-
-            if (routeType == RouteType.STRAIGHT || routeType == RouteType.TELEPORT) {
-                val segment = listOf(lastWaypoint, latLng)
-                val currentSegments = _state.value.segments + listOf(segment)
-                val distance =
-                    currentSegments.sumOf { seg ->
-                        seg.zipWithNext().sumOf { (a, b) -> haversineMeters(a, b) }
-                    }
-                _state.value =
-                    _state.value.copy(
-                        placedWaypoints = newPlaced,
-                        segments = currentSegments,
-                        totalDistanceMeters = distance,
-                    )
-                return
-            }
-
-            _state.value = _state.value.copy(isLoadingSegment = true, osrmError = false)
-
+            _state.value = current.copy(isLoadingSegment = true, osrmError = false)
             viewModelScope.launch {
                 try {
-                    val segmentResult = osrmClient.getRoute(OsrmClient.PROFILE_FOOT, listOf(lastWaypoint, latLng))
-                    val segment =
-                        segmentResult.getOrElse {
-                            Log.e(TAG, "OSRM failed for guided route", it)
-                            _state.value = _state.value.copy(isLoadingSegment = false, osrmError = true)
-                            return@launch
+                    val legs =
+                        legEnds.map { (a, b) ->
+                            osrmClient.getRoute(OsrmClient.PROFILE_FOOT, listOf(a, b)).getOrElse {
+                                Log.e(TAG, "OSRM failed for guided route", it)
+                                _state.value = _state.value.copy(isLoadingSegment = false, osrmError = true)
+                                return@launch
+                            }
                         }
-                    val currentSegments = _state.value.segments + listOf(segment)
-                    val distance =
-                        currentSegments.sumOf { seg ->
-                            seg.zipWithNext().sumOf { (a, b) -> haversineMeters(a, b) }
-                        }
-                    _state.value =
-                        _state.value.copy(
-                            placedWaypoints = newPlaced,
-                            segments = currentSegments,
-                            totalDistanceMeters = distance,
-                            isLoadingSegment = false,
-                            osrmError = false,
-                        )
+                    finish(legs)
                 } catch (e: Exception) {
                     Log.e(TAG, "Error fetching OSRM route", e)
                     _state.value = _state.value.copy(isLoadingSegment = false, osrmError = true)
@@ -170,16 +211,11 @@ class RouteCreatorViewModel
                     emptyList()
                 }
 
-            val distance =
-                newSegments.sumOf { seg ->
-                    seg.zipWithNext().sumOf { (a, b) -> haversineMeters(a, b) }
-                }
-
             _state.value =
                 current.copy(
                     placedWaypoints = newPlaced,
                     segments = newSegments,
-                    totalDistanceMeters = distance,
+                    totalDistanceMeters = distanceOf(newSegments),
                 )
         }
 
@@ -206,21 +242,31 @@ class RouteCreatorViewModel
                     )
                 }
 
-            val route =
-                Route(
-                    id = uuid,
-                    name = name,
-                    waypoints = waypoints,
-                    isLooping = false,
-                    routeType = routeType,
-                    createdAt = System.currentTimeMillis(),
-                    updatedAt = System.currentTimeMillis(),
-                )
+            val now = System.currentTimeMillis()
+            val existing = editingRoute
+            if (isEditing && existing == null) return
 
             viewModelScope.launch {
-                routeRepository.insertRoute(route)
+                if (existing != null) {
+                    routeRepository.updateRoute(existing.copy(waypoints = waypoints, updatedAt = now))
+                } else {
+                    routeRepository.insertRoute(
+                        Route(
+                            id = uuid,
+                            name = name,
+                            waypoints = waypoints,
+                            isLooping = false,
+                            routeType = routeType,
+                            createdAt = now,
+                            updatedAt = now,
+                        ),
+                    )
+                }
             }
         }
+
+        private fun distanceOf(segments: List<List<LatLng>>): Double =
+            segments.sumOf { seg -> seg.zipWithNext().sumOf { (a, b) -> haversineMeters(a, b) } }
 
         private fun haversineMeters(
             a: LatLng,

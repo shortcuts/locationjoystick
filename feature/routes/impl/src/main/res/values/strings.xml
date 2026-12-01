@@ -76,4 +76,10 @@
     </plurals>
     <string name="route_creator_import_too_large">"GPX file is too large (%1$d MB). Maximum allowed is %2$d MB."</string>
     <string name="route_creator_import_unreadable">"Cannot read GPX file"</string>
+    <string name="route_creator_edit_route">"Edit route"</string>
+    <string name="route_creator_stop_move">"Move"</string>
+    <string name="route_creator_stop_insert_after">"Insert after"</string>
+    <string name="route_creator_stop_delete">"Delete"</string>
+    <string name="route_creator_place_hint">"Tap the map to place the stop"</string>
+    <string name="route_detail_edit_on_map">"Edit on map"</string>
 </resources>

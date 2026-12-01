@@ -66,6 +66,7 @@ import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.core.model.SpeedProfile
+import com.locationjoystick.core.model.isHot
 import com.locationjoystick.feature.routes.impl.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -221,6 +222,7 @@ private fun RouteDetailScreenPreview() {
 fun RouteDetailScreen(
     routeId: String,
     onNavigateBack: () -> Unit,
+    onEditOnMap: (RouteType) -> Unit = {},
     onOpenDrawer: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     viewModel: RouteDetailViewModel = hiltViewModel(),
@@ -407,6 +409,19 @@ fun RouteDetailScreen(
                                             .fillMaxWidth()
                                             .padding(top = LjSpacing.sm),
                                 )
+                            }
+                        }
+                    }
+
+                    if (!route!!.isHot()) {
+                        item {
+                            LjOutlinedButton(
+                                onClick = { onEditOnMap(route!!.routeType) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(LjIcons.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(LjSpacing.sm))
+                                Text(stringResource(R.string.route_detail_edit_on_map))
                             }
                         }
                     }

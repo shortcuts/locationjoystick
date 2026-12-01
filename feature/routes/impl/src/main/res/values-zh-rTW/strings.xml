@@ -73,4 +73,10 @@
     </plurals>
     <string name="route_creator_import_too_large">"GPX 檔案過大（%1$d MB）。最大允許 %2$d MB。"</string>
     <string name="route_creator_import_unreadable">"無法讀取 GPX 檔案"</string>
+    <string name="route_creator_edit_route">"編輯路線"</string>
+    <string name="route_creator_stop_move">"移動"</string>
+    <string name="route_creator_stop_insert_after">"在其後插入"</string>
+    <string name="route_creator_stop_delete">"刪除"</string>
+    <string name="route_creator_place_hint">"點按地圖以放置途經點"</string>
+    <string name="route_detail_edit_on_map">"在地圖上編輯"</string>
 </resources>
