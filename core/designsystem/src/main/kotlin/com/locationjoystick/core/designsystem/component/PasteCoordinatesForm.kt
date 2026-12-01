@@ -32,6 +32,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +43,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.mergeClipboardIntoPasteText
@@ -59,6 +63,21 @@ import kotlinx.coroutines.launch
 private enum class PasteNamePrompt { Favorite, Route }
 
 private const val PASTE_COORDINATES_MAX_LINES = 10
+
+// A drag past the list's scroll edge would otherwise move the modal sheet, which bumps or dismisses it.
+private val ConsumeLeftoverScroll =
+    object : NestedScrollConnection {
+        override fun onPostScroll(
+            consumed: Offset,
+            available: Offset,
+            source: NestedScrollSource,
+        ): Offset = available
+
+        override suspend fun onPostFling(
+            consumed: Velocity,
+            available: Velocity,
+        ): Velocity = available
+    }
 
 /**
  * Paste-box used by the map FAB, floating map, and widget panel. Parses all valid points from the
@@ -140,6 +159,7 @@ fun PasteCoordinatesForm(
                 .fillMaxWidth()
                 .padding(contentPadding)
                 .imePadding()
+                .nestedScroll(ConsumeLeftoverScroll)
                 .verticalScroll(rememberScrollState()),
     ) {
         if (showTitle) {
