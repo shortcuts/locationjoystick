@@ -1,0 +1,10 @@
+{
+  "version": "1.3.0",
+  "date": "2026-11-30",
+  "entries": [
+    { "category": "fix", "scope": "Map", "summary": "The teleport cooldown now counts walks, routes, roaming and the joystick. After a walk it no longer shows No wait needed by mistake." },
+    { "category": "fix", "scope": "Routes", "summary": "Your fake location no longer falls back to your real one a few minutes after a route ends. A resumed route also stops showing as playing when it ends." },
+    { "category": "feat", "scope": "Control API", "summary": "The Control API can now set up a group and run Reconnect accessory from a computer, wait for state changes, and report roam progress and distance moved. The wiki has the full reference." },
+    { "category": "fix", "scope": "Control API", "summary": "The Control API now answers slow requests, and Stop waits until the app is idle." }
+  ]
+}

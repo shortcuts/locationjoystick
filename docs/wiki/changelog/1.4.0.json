@@ -1,0 +1,12 @@
+{
+  "version": "1.4.0",
+  "date": "2026-12-01",
+  "entries": [
+    { "category": "feat", "scope": "Routes", "summary": "New Edit on map button on a saved route. Tap a stop to move it, add a stop after it or delete it. Saving keeps the route's name, group and settings." },
+    { "category": "feat", "scope": "Settings", "summary": "New switch, Resume spoofing on teleport, under Settings > Menus. While the widget is paused, a teleport turns your fake location back on at the new spot. It is on by default." },
+    { "category": "feat", "scope": "Favorite Locations", "summary": "Favorites and routes now remember which groups you collapsed, the next time you open the list." },
+    { "category": "fix", "scope": "Joystick", "summary": "Only the grip moves the joystick around the screen now, so the outer ring steers. A locked stick released near the centre now stops." },
+    { "category": "fix", "scope": "Routes", "summary": "A GPX import from Routes no longer fails when spoofing stops while the file picker is open." },
+    { "category": "fix", "scope": "Map", "summary": "Scrolling a long list in the paste sheet no longer drags or closes the sheet." }
+  ]
+}

@@ -27,6 +27,61 @@
     <h1 id="changelog">Changelog</h1>
     <p>What's new in each release. Download the latest APK from <a href="https://github.com/shortcuts/locationjoystick/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>.</p>
 
+    <h3 id="v140"><a href="https://github.com/shortcuts/locationjoystick/releases/tag/v1.4.0" target="_blank" rel="noopener">1.4.0</a>, December 1, 2026</h3>
+    <h4>New &amp; Improved</h4>
+    <h5>Favorite Locations</h5>
+    <ul>
+      <li>Favorites and routes now remember which groups you collapsed, the next time you open the list.</li>
+    </ul>
+    <h5>Routes</h5>
+    <ul>
+      <li>New Edit on map button on a saved route. Tap a stop to move it, add a stop after it or delete it. Saving keeps the route&#x27;s name, group and settings.</li>
+    </ul>
+    <h5>Settings</h5>
+    <ul>
+      <li>New switch, Resume spoofing on teleport, under Settings &gt; Menus. While the widget is paused, a teleport turns your fake location back on at the new spot. It is on by default.</li>
+    </ul>
+    <h4>Fixes</h4>
+    <h5>Joystick</h5>
+    <ul>
+      <li>Only the grip moves the joystick around the screen now, so the outer ring steers. A locked stick released near the centre now stops.</li>
+    </ul>
+    <h5>Map</h5>
+    <ul>
+      <li>Scrolling a long list in the paste sheet no longer drags or closes the sheet.</li>
+    </ul>
+    <h5>Routes</h5>
+    <ul>
+      <li>A GPX import from Routes no longer fails when spoofing stops while the file picker is open.</li>
+    </ul>
+
+    <h3 id="v130"><a href="https://github.com/shortcuts/locationjoystick/releases/tag/v1.3.0" target="_blank" rel="noopener">1.3.0</a>, November 30, 2026</h3>
+    <h4>New &amp; Improved</h4>
+    <h5>Control API</h5>
+    <ul>
+      <li>The Control API can now set up a group and run Reconnect accessory from a computer, wait for state changes, and report roam progress and distance moved. The wiki has the full reference.</li>
+    </ul>
+    <h4>Fixes</h4>
+    <h5>Control API</h5>
+    <ul>
+      <li>The Control API now answers slow requests, and Stop waits until the app is idle.</li>
+    </ul>
+    <h5>Map</h5>
+    <ul>
+      <li>The teleport cooldown now counts walks, routes, roaming and the joystick. After a walk it no longer shows No wait needed by mistake.</li>
+    </ul>
+    <h5>Routes</h5>
+    <ul>
+      <li>Your fake location no longer falls back to your real one a few minutes after a route ends. A resumed route also stops showing as playing when it ends.</li>
+    </ul>
+
+    <h3 id="v121"><a href="https://github.com/shortcuts/locationjoystick/releases/tag/v1.2.1" target="_blank" rel="noopener">1.2.1</a>, November 28, 2026</h3>
+    <h4>Fixes</h4>
+    <h5>Map</h5>
+    <ul>
+      <li>The teleport cooldown now counts only places the game saw. Tapping the map while stopped no longer restarts the countdown.</li>
+    </ul>
+
     <h3 id="v120"><a href="https://github.com/shortcuts/locationjoystick/releases/tag/v1.2.0" target="_blank" rel="noopener">1.2.0</a>, November 27, 2026</h3>
     <h4>New &amp; Improved</h4>
     <h5>Map</h5>

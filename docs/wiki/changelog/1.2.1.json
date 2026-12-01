@@ -1,0 +1,7 @@
+{
+  "version": "1.2.1",
+  "date": "2026-11-28",
+  "entries": [
+    { "category": "fix", "scope": "Map", "summary": "The teleport cooldown now counts only places the game saw. Tapping the map while stopped no longer restarts the countdown." }
+  ]
+}
