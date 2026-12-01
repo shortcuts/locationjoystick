@@ -19,6 +19,7 @@ Rules for what is and is not exported:
   - The API key is a secret.
   - The external teleport switch stays off after an import because a restored backup must not turn on an entry point that any app on the phone can use.
   - The clone key stays out because a key in a backup would widen a file users share. A new phone gets a fresh clone through Remove, then Start. See [privacy-mode.md](privacy-mode.md).
+- **Collapsed groups are per device, never exported.** They are view state keyed by group name, and a restore would fold sections the new phone never collapsed.
 - **Feature choices are exported.** A restored backup brings its own button set, and the import marks the defaults as seen so the upgrade merge does not undo the choice.
 
 ## Compatibility rules

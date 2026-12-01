@@ -23,6 +23,7 @@ import com.locationjoystick.core.model.ExportData
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GeocodingProviderId
+import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.RealPositionSnapshot
@@ -1075,6 +1076,13 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
     override suspend fun setExternalTeleportEnabled(enabled: Boolean) {
         externalTeleportEnabledValue = enabled
     }
+
+    override fun getCollapsedGroups(kind: GroupedListKind): Flow<Set<String>> = flowOf(emptySet())
+
+    override suspend fun setCollapsedGroups(
+        kind: GroupedListKind,
+        keys: Set<String>,
+    ) = Unit
 
     var clearAllExceptOnboardingCallCount = 0
 

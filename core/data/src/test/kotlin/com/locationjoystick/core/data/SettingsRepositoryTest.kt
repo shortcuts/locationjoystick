@@ -10,6 +10,7 @@ import com.locationjoystick.core.datastore.toAppFeature
 import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.AppSettings
 import com.locationjoystick.core.model.FloatingMapRect
+import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
@@ -2057,6 +2058,13 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
     override suspend fun setExternalTeleportEnabled(enabled: Boolean) {
         externalTeleportEnabledFlow.value = enabled
     }
+
+    override fun getCollapsedGroups(kind: GroupedListKind): Flow<Set<String>> = flowOf(emptySet())
+
+    override suspend fun setCollapsedGroups(
+        kind: GroupedListKind,
+        keys: Set<String>,
+    ) = Unit
 
     val recentSearchesFlow = MutableStateFlow<List<RecentSearch>>(emptyList())
 

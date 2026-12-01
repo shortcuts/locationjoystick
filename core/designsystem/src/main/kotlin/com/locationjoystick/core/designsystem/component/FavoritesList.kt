@@ -33,6 +33,7 @@ import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.R
 import com.locationjoystick.core.designsystem.tabular
 import com.locationjoystick.core.model.FavoriteLocation
+import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.isHot
 import com.locationjoystick.core.model.matchesSearch
@@ -74,7 +75,7 @@ fun FavoritesList(
     val query = if (enableSearch) internalQuery else filterQuery
     val filtered = remember(favorites, query) { favorites.filter { it.matchesSearch(query) } }
     val sections = remember(filtered) { groupForDisplay(filtered, { it.category }, { it.isHot() }) }
-    val collapsedGroups = rememberCollapsedGroups()
+    val collapsedGroups = rememberCollapsedGroups(GroupedListKind.FAVORITES)
 
     Column(
         modifier =

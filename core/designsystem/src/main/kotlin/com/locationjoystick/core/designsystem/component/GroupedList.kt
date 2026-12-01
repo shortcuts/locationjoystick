@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,13 +40,42 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.R
+import com.locationjoystick.core.model.GroupedListKind
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-/** Collapsed section keys (internal to [groupedItems]). `remember`d so leaving the screen resets it. */
+/**
+ * Process-wide collapsed section keys, one set per list kind, so every screen and picker of a
+ * kind agrees and leaving a screen keeps its folds. [sync] ties them to storage.
+ */
+object CollapsedGroups {
+    private val lists = GroupedListKind.entries.associateWith { mutableStateListOf<String>() }
+
+    internal fun of(kind: GroupedListKind): SnapshotStateList<String> = lists.getValue(kind)
+
+    /** Restores each kind from [load], then calls [save] on every later change. Never returns. */
+    suspend fun sync(
+        load: suspend (GroupedListKind) -> Set<String>,
+        save: suspend (GroupedListKind, Set<String>) -> Unit,
+    ) = coroutineScope {
+        GroupedListKind.entries.forEach { kind ->
+            launch {
+                val list = of(kind)
+                // A fold made before the load finishes stays.
+                load(kind).forEach { if (it !in list) list.add(it) }
+                snapshotFlow { list.toSet() }.drop(1).collect { save(kind, it) }
+            }
+        }
+    }
+}
+
+/** Collapsed section keys for [groupedItems] lists of [kind]. */
 @Composable
-fun rememberCollapsedGroups(): SnapshotStateList<String> = remember { mutableStateListOf() }
+fun rememberCollapsedGroups(kind: GroupedListKind): SnapshotStateList<String> = CollapsedGroups.of(kind)
 
 /**
  * Drag-to-reorder state for a [groupedItems] list. Group headers drag among user groups (all

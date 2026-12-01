@@ -10,6 +10,7 @@ import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.FeatureSurface
 import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GeocodingProviderId
+import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
@@ -506,6 +507,13 @@ class SettingsRepository
         fun getExternalTeleportEnabled(): Flow<Boolean> = dataSource.getExternalTeleportEnabled()
 
         suspend fun setExternalTeleportEnabled(enabled: Boolean) = dataSource.setExternalTeleportEnabled(enabled)
+
+        fun getCollapsedGroups(kind: GroupedListKind): Flow<Set<String>> = dataSource.getCollapsedGroups(kind)
+
+        suspend fun setCollapsedGroups(
+            kind: GroupedListKind,
+            keys: Set<String>,
+        ) = dataSource.setCollapsedGroups(kind, keys)
 
         fun getEffectiveTapToWalk(sdkInt: Int = Build.VERSION.SDK_INT): Flow<Boolean> =
             combine(

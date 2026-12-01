@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.R
+import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.isHot
 import com.locationjoystick.core.model.matchesSearch
@@ -55,7 +56,7 @@ fun RoutesPickerList(
     val query = if (enableSearch) internalQuery else filterQuery
     val filtered = remember(routes, query) { routes.filter { it.matchesSearch(query) } }
     val sections = remember(filtered) { groupForDisplay(filtered, { it.category }, { it.isHot() }) }
-    val collapsedGroups = rememberCollapsedGroups()
+    val collapsedGroups = rememberCollapsedGroups(GroupedListKind.ROUTES)
 
     Column(modifier = modifier.fillMaxWidth().padding(contentPadding)) {
         if (title != null) {

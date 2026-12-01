@@ -84,6 +84,7 @@ import com.locationjoystick.core.designsystem.component.rememberCooldownStringLo
 import com.locationjoystick.core.designsystem.component.rememberGroupReorder
 import com.locationjoystick.core.designsystem.tabular
 import com.locationjoystick.core.location.rememberSpoofToggleState
+import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.SpoofHistoryEntry
 import com.locationjoystick.core.model.isHot
@@ -187,7 +188,7 @@ internal fun FavoritesScreen(
     var targetFavorite by remember { mutableStateOf<com.locationjoystick.core.model.FavoriteLocation?>(null) }
 
     var searchQuery by remember { mutableStateOf("") }
-    val collapsedGroups = rememberCollapsedGroups()
+    val collapsedGroups = rememberCollapsedGroups(GroupedListKind.FAVORITES)
     val groupDialogs = remember { GroupDialogState<com.locationjoystick.core.model.FavoriteLocation>() }
 
     LjScaffold(

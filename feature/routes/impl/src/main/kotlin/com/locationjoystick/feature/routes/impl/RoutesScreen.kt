@@ -74,6 +74,7 @@ import com.locationjoystick.core.designsystem.component.rememberGroupReorder
 import com.locationjoystick.core.designsystem.component.rememberLjSheetState
 import com.locationjoystick.core.designsystem.component.writePlainText
 import com.locationjoystick.core.location.rememberSpoofToggleState
+import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.core.model.distanceTo
@@ -190,7 +191,7 @@ internal fun RoutesScreen(
     var sharingRoute by remember { mutableStateOf<com.locationjoystick.core.model.Route?>(null) }
     var showAddOptionsSheet by rememberSaveable { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
-    val collapsedGroups = rememberCollapsedGroups()
+    val collapsedGroups = rememberCollapsedGroups(GroupedListKind.ROUTES)
     val groupDialogs = remember { GroupDialogState<com.locationjoystick.core.model.Route>() }
 
     LjScaffold(

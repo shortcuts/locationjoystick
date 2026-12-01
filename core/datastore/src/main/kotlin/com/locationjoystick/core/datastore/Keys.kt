@@ -85,6 +85,8 @@ internal object Keys {
     val HOT_LOCATION_SELECTED_IDS = stringSetPreferencesKey("hot_location_selected_ids")
     val HOT_ROUTES_ENABLED = booleanPreferencesKey("hot_routes_enabled")
     val HOT_ROUTE_SELECTED_IDS = stringSetPreferencesKey("hot_route_selected_ids")
+    val COLLAPSED_FAVORITE_GROUPS = stringSetPreferencesKey("collapsed_favorite_groups")
+    val COLLAPSED_ROUTE_GROUPS = stringSetPreferencesKey("collapsed_route_groups")
     val MAP_FAB_ITEMS = stringSetPreferencesKey("map_fab_items")
     val MAP_FAB_SEEN_DEFAULTS = stringSetPreferencesKey("map_fab_seen_defaults")
     val FEATURE_ORDER = stringPreferencesKey("feature_order")

@@ -9,6 +9,7 @@ import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.AppSettings
 import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GroundCalibration
+import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LoopMode
@@ -447,6 +448,14 @@ class AppPreferencesDataSourceTest {
             assertFalse(dataSource.getExternalTeleportEnabled().first())
             dataSource.setExternalTeleportEnabled(true)
             assertTrue(dataSource.getExternalTeleportEnabled().first())
+        }
+
+    @Test
+    fun `collapsed groups are kept per list kind`() =
+        runTest {
+            dataSource.setCollapsedGroups(GroupedListKind.FAVORITES, setOf("u:Home"))
+            assertEquals(setOf("u:Home"), dataSource.getCollapsedGroups(GroupedListKind.FAVORITES).first())
+            assertEquals(emptySet<String>(), dataSource.getCollapsedGroups(GroupedListKind.ROUTES).first())
         }
 
     @Test

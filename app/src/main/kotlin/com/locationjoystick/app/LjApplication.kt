@@ -12,6 +12,7 @@ import com.locationjoystick.core.data.HotLocationsRepository
 import com.locationjoystick.core.data.HotRoutesRepository
 import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
+import com.locationjoystick.core.designsystem.component.CollapsedGroups
 import com.locationjoystick.core.location.ExternalTeleportService
 import com.locationjoystick.core.location.MockLocationService
 import com.locationjoystick.core.map.maplibre.MapTileHttp
@@ -56,6 +57,12 @@ class LjApplication : Application() {
         resumeActiveGroupRole()
         applicationScope.launch {
             settingsRepository.getDisabledGeocodingProviders().collect { Geocoding.disabled = it }
+        }
+        applicationScope.launch {
+            CollapsedGroups.sync(
+                load = { settingsRepository.getCollapsedGroups(it).first() },
+                save = settingsRepository::setCollapsedGroups,
+            )
         }
         applicationScope.launch {
             settingsRepository.getExternalTeleportEnabled().distinctUntilChanged().collect(::applyExternalTeleportComponent)

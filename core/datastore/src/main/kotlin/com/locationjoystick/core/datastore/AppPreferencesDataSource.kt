@@ -39,6 +39,7 @@ interface PreferencesDataSource :
     TapToWalkPreferences,
     ReconnectPreferences,
     ExternalTeleportPreferences,
+    CollapsedGroupsPreferences,
     SettingsSnapshotPreferences {
     /** Gets the current speed profiles (slow walk/walk/run/bike/drive speeds and active profile ID). */
     fun getSpeedProfiles(): Flow<SpeedProfilePreferences>
@@ -431,6 +432,7 @@ class AppPreferencesDataSource
         TapToWalkPreferences by TapToWalkStore(dataStore),
         ReconnectPreferences by ReconnectStore(dataStore),
         ExternalTeleportPreferences by ExternalTeleportStore(dataStore),
+        CollapsedGroupsPreferences by CollapsedGroupsStore(dataStore),
         SettingsSnapshotPreferences by SettingsSnapshotStore(dataStore) {
         override fun getSpeedProfiles(): Flow<SpeedProfilePreferences> =
             dataStore.safeData("speed profile preferences").map { prefs ->
