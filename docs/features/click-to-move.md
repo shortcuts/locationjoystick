@@ -30,7 +30,7 @@ Rules that must hold:
 - A Start counts from the Stop time for its own wait (`recordStartJump`), but the Start also stamps the clock. A later jump from the new spot counts from the Start, because the game has seen you there since.
 - Route-replay hops (teleport routes, next and previous stop, teleport between waypoints, resume hop) also restart the cooldown clock. The replay tick treats any step longer than one tick of walking plus the snap threshold as a teleport, because these hops bypass the shared teleport path.
 - Cancelling a walk is race-free across threads. Each walk carries a generation token, and every start and cancel bumps it. A tick that was already running when a teleport landed is dropped, and so is a routing answer that arrives after a teleport from any screen. Without this, the position would walk back toward the old target.
-- A parked widget (paused from the widget, mock location idle) does not resume on teleport. Teleport is not a substitute for Start. The feature buttons stay faded until the user starts.
+- A parked widget (paused from the widget, mock location idle) resumes on a teleport unless Settings, Menus, "Resume spoofing on teleport" is off. It is on by default because the external teleport already resumed a parked widget. The teleport becomes a Start at the target, which records the jump. Hide teleport features, route-start preludes and a full stop never resume. The widget feature buttons stay faded until spoofing runs.
 
 ## Walk via roads
 

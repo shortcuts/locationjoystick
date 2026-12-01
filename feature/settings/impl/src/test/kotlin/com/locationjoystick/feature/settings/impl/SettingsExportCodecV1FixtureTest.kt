@@ -59,6 +59,7 @@ class SettingsExportCodecV1FixtureTest {
         assertEquals(AppConstants.RealismConstants.ALTITUDE_SIGMA_METERS, result.settings.altitudeJitterRadiusMeters, 0.0001)
         assertEquals(false, result.settings.altitudeOverrideButtonEnabled)
         assertEquals(false, result.settings.pauseResumeButtonEnabled)
+        assertEquals(true, result.settings.resumeSpoofingOnTeleport)
         assertEquals(true, result.settings.floatingMapShareButtonEnabled)
         assertEquals(true, result.settings.floatingMapNorthLockButtonEnabled)
     }
@@ -82,6 +83,7 @@ class SettingsExportCodecV1FixtureTest {
                         altitudeJitterRadiusMeters = 1.5,
                         altitudeOverrideButtonEnabled = true,
                         pauseResumeButtonEnabled = true,
+                        resumeSpoofingOnTeleport = false,
                         floatingMapShareButtonEnabled = false,
                         floatingMapNorthLockButtonEnabled = false,
                     ),
@@ -91,6 +93,7 @@ class SettingsExportCodecV1FixtureTest {
         assertEquals(1.5, parsed.settings.altitudeJitterRadiusMeters, 0.0001)
         assertEquals(true, parsed.settings.altitudeOverrideButtonEnabled)
         assertEquals(true, parsed.settings.pauseResumeButtonEnabled)
+        assertEquals(false, parsed.settings.resumeSpoofingOnTeleport)
         assertEquals(false, parsed.settings.floatingMapShareButtonEnabled)
         assertEquals(false, parsed.settings.floatingMapNorthLockButtonEnabled)
     }

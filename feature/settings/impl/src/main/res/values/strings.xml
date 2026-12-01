@@ -150,6 +150,8 @@
     <string name="settings_menus_show_altitude_override_button_desc">"Adds a button to the floating widget for typing in a fixed altitude from anywhere. Off by default."</string>
     <string name="settings_menus_show_pause_resume_button">"Show pause button"</string>
     <string name="settings_menus_show_pause_resume_button_desc">"Adds a button to the floating widget that pauses and resumes spoofing. Resume returns to the last spoofed position. Off by default."</string>
+    <string name="settings_menus_resume_spoofing_on_teleport">"Resume spoofing on teleport"</string>
+    <string name="settings_menus_resume_spoofing_on_teleport_desc">"While the widget is paused, a teleport turns spoofing back on at the new spot. On by default."</string>
     <string name="settings_menus_show_floating_map_share_button">"Show share button on floating map"</string>
     <string name="settings_menus_show_floating_map_share_button_desc">"Adds a button to the floating map that copies or shares your fake location. On by default."</string>
     <string name="settings_menus_show_floating_map_north_lock_button">"Show lock north button on floating map"</string>

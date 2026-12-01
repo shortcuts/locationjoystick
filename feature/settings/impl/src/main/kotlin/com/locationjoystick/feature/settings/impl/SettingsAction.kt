@@ -179,6 +179,10 @@ internal sealed class SettingsAction {
         val enabled: Boolean,
     ) : SettingsAction()
 
+    data class SetResumeSpoofingOnTeleport(
+        val enabled: Boolean,
+    ) : SettingsAction()
+
     data class SetFloatingMapShareButtonEnabled(
         val enabled: Boolean,
     ) : SettingsAction()

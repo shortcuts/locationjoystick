@@ -295,6 +295,14 @@ class AppPreferencesDataSourceTest {
         }
 
     @Test
+    fun `resumeSpoofingOnTeleport defaults to true and round-trips false`() =
+        runTest {
+            assertTrue(dataSource.getResumeSpoofingOnTeleport().first())
+            dataSource.setResumeSpoofingOnTeleport(false)
+            assertFalse(dataSource.getResumeSpoofingOnTeleport().first())
+        }
+
+    @Test
     fun `hideForegroundNotification defaults to false and round-trips true`() =
         runTest {
             assertFalse(dataSource.getHideForegroundNotification().first())

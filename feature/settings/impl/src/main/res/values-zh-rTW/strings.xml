@@ -134,6 +134,8 @@
     <string name="settings_menus_show_altitude_override_button_desc">"在浮動小工具中加入一個按鈕，可隨時手動輸入固定海拔。預設關閉。"</string>
     <string name="settings_menus_show_pause_resume_button">"顯示暫停按鈕"</string>
     <string name="settings_menus_show_pause_resume_button_desc">"在浮動小工具中加入一個按鈕，可暫停和恢復模擬定位。恢復後回到上次模擬的位置。預設關閉。"</string>
+    <string name="settings_menus_resume_spoofing_on_teleport">"傳送時恢復模擬"</string>
+    <string name="settings_menus_resume_spoofing_on_teleport_desc">"小工具暫停時，傳送會在新位置重新開啟模擬定位。預設開啟。"</string>
     <string name="settings_menus_show_floating_map_share_button">"在懸浮地圖上顯示分享按鈕"</string>
     <string name="settings_menus_show_floating_map_share_button_desc">"在懸浮地圖上加入一個按鈕，可複製或分享模擬位置。預設開啟。"</string>
     <string name="settings_menus_show_floating_map_north_lock_button">"在懸浮地圖上顯示鎖定正北按鈕"</string>

@@ -32,6 +32,7 @@ class ExternalTeleportHandler
                 externalTeleportDecision(
                     locationRepository.mockLocationState.value,
                     settingsRepository.getHideTeleportFeatures().first(),
+                    settingsRepository.getKeepWidgetOnIdle().first() && !settingsRepository.getResumeSpoofingOnTeleport().first(),
                     lat,
                     lng,
                 )

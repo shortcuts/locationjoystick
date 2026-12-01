@@ -555,6 +555,10 @@ class SettingsViewModel
             save { settingsRepository.setPauseResumeButtonEnabled(enabled) }
         }
 
+        fun setResumeSpoofingOnTeleport(enabled: Boolean) {
+            save { settingsRepository.setResumeSpoofingOnTeleport(enabled) }
+        }
+
         fun setFloatingMapShareButtonEnabled(enabled: Boolean) {
             save { settingsRepository.setFloatingMapShareButtonEnabled(enabled) }
         }

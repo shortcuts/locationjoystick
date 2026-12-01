@@ -150,6 +150,8 @@
     <string name="settings_menus_show_altitude_override_button_desc">"在悬浮窗中添加一个按钮，可随时手动输入固定海拔。默认关闭。"</string>
     <string name="settings_menus_show_pause_resume_button">"显示暂停按钮"</string>
     <string name="settings_menus_show_pause_resume_button_desc">"在悬浮窗中添加一个按钮，可暂停和恢复模拟定位。恢复后回到上次模拟的位置。默认关闭。"</string>
+    <string name="settings_menus_resume_spoofing_on_teleport">"传送时恢复模拟"</string>
+    <string name="settings_menus_resume_spoofing_on_teleport_desc">"小工具暂停时，传送会在新位置重新开启模拟定位。默认开启。"</string>
     <string name="settings_menus_show_floating_map_share_button">"在悬浮地图上显示分享按钮"</string>
     <string name="settings_menus_show_floating_map_share_button_desc">"在悬浮地图上添加一个按钮，可复制或分享模拟位置。默认开启。"</string>
     <string name="settings_menus_show_floating_map_north_lock_button">"在悬浮地图上显示锁定正北按钮"</string>

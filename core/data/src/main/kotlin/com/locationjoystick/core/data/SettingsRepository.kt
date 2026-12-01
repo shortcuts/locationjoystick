@@ -437,6 +437,10 @@ class SettingsRepository
 
         suspend fun setPauseResumeButtonEnabled(enabled: Boolean) = dataSource.setPauseResumeButtonEnabled(enabled)
 
+        fun getResumeSpoofingOnTeleport(): Flow<Boolean> = dataSource.getResumeSpoofingOnTeleport()
+
+        suspend fun setResumeSpoofingOnTeleport(enabled: Boolean) = dataSource.setResumeSpoofingOnTeleport(enabled)
+
         fun getFloatingMapShareButtonEnabled(): Flow<Boolean> = dataSource.getFloatingMapShareButtonEnabled()
 
         suspend fun setFloatingMapShareButtonEnabled(enabled: Boolean) = dataSource.setFloatingMapShareButtonEnabled(enabled)

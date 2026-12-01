@@ -20,6 +20,7 @@ internal sealed interface ExternalTeleportDecision {
 internal fun externalTeleportDecision(
     state: MockLocationState,
     hideTeleport: Boolean,
+    parkedNoResume: Boolean,
     lat: Double?,
     lng: Double?,
 ): ExternalTeleportDecision {
@@ -30,7 +31,12 @@ internal fun externalTeleportDecision(
     if (hideTeleport) return ExternalTeleportDecision.Ignore("teleport features are hidden")
     val point = LatLng(lat, lng)
     return when (state) {
-        MockLocationState.IDLE -> ExternalTeleportDecision.StartAt(point)
+        MockLocationState.IDLE ->
+            if (parkedNoResume) {
+                ExternalTeleportDecision.Ignore("widget is paused")
+            } else {
+                ExternalTeleportDecision.StartAt(point)
+            }
         MockLocationState.RUNNING -> ExternalTeleportDecision.Teleport(point)
         MockLocationState.PAUSED -> ExternalTeleportDecision.Ignore("spoofing is paused")
         MockLocationState.ERROR -> ExternalTeleportDecision.Ignore("spoofing is in error")

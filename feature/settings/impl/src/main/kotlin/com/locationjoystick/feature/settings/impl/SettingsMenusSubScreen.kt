@@ -338,6 +338,16 @@ private fun AppFeaturesSection(
         title = stringResource(R.string.settings_menus_show_pause_resume_button),
         description = stringResource(R.string.settings_menus_show_pause_resume_button_desc),
     )
+    if (uiState.settings.pauseResumeButtonEnabled) {
+        Spacer(modifier = Modifier.height(LjSpacing.sm))
+        LjSelectionRow(
+            mode = LjSelectionMode.Multi,
+            checked = uiState.settings.resumeSpoofingOnTeleport,
+            onCheckedChange = { onAction(SettingsAction.SetResumeSpoofingOnTeleport(it)) },
+            title = stringResource(R.string.settings_menus_resume_spoofing_on_teleport),
+            description = stringResource(R.string.settings_menus_resume_spoofing_on_teleport_desc),
+        )
+    }
     Spacer(modifier = Modifier.height(LjSpacing.sm))
     LjSelectionRow(
         mode = LjSelectionMode.Multi,

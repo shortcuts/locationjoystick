@@ -387,6 +387,10 @@ fun SettingsRoute(
                     viewModel.setPauseResumeButtonEnabled(action.enabled)
                 }
 
+                is SettingsAction.SetResumeSpoofingOnTeleport -> {
+                    viewModel.setResumeSpoofingOnTeleport(action.enabled)
+                }
+
                 is SettingsAction.SetFloatingMapShareButtonEnabled -> {
                     viewModel.setFloatingMapShareButtonEnabled(action.enabled)
                 }

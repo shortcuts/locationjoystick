@@ -1934,6 +1934,14 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
         pauseResumeButtonEnabledFlow.value = enabled
     }
 
+    private val resumeSpoofingOnTeleportFlow = MutableStateFlow(true)
+
+    override fun getResumeSpoofingOnTeleport(): Flow<Boolean> = resumeSpoofingOnTeleportFlow
+
+    override suspend fun setResumeSpoofingOnTeleport(enabled: Boolean) {
+        resumeSpoofingOnTeleportFlow.value = enabled
+    }
+
     private val floatingMapShareButtonEnabledFlow = MutableStateFlow(true)
 
     override fun getFloatingMapShareButtonEnabled(): Flow<Boolean> = floatingMapShareButtonEnabledFlow

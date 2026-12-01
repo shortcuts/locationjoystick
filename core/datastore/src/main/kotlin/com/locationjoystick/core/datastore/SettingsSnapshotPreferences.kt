@@ -128,6 +128,7 @@ internal class SettingsSnapshotStore(
             prefs[Keys.PLANTING_RADIUS_METERS] = clampPlantingRadius(settings.plantingRadiusMeters)
             prefs[Keys.ALTITUDE_OVERRIDE_BUTTON_ENABLED] = settings.altitudeOverrideButtonEnabled
             prefs[Keys.PAUSE_RESUME_BUTTON_ENABLED] = settings.pauseResumeButtonEnabled
+            prefs[Keys.RESUME_SPOOFING_ON_TELEPORT] = settings.resumeSpoofingOnTeleport
             prefs[Keys.FLOATING_MAP_SHARE_BUTTON_ENABLED] = settings.floatingMapShareButtonEnabled
             prefs[Keys.FLOATING_MAP_NORTH_LOCK_BUTTON_ENABLED] = settings.floatingMapNorthLockButtonEnabled
             prefs[Keys.DEBUG_STATS_ENABLED] = settings.debugStatsEnabled
@@ -183,6 +184,7 @@ private fun Preferences.toSettingsSnapshot(): SettingsSnapshot {
                 plantingRadiusMeters = prefs[Keys.PLANTING_RADIUS_METERS] ?: DEFAULT_PLANTING_RADIUS_METERS,
                 altitudeOverrideButtonEnabled = prefs[Keys.ALTITUDE_OVERRIDE_BUTTON_ENABLED] ?: false,
                 pauseResumeButtonEnabled = prefs[Keys.PAUSE_RESUME_BUTTON_ENABLED] ?: false,
+                resumeSpoofingOnTeleport = prefs[Keys.RESUME_SPOOFING_ON_TELEPORT] ?: true,
                 floatingMapShareButtonEnabled = prefs[Keys.FLOATING_MAP_SHARE_BUTTON_ENABLED] ?: true,
                 floatingMapNorthLockButtonEnabled = prefs[Keys.FLOATING_MAP_NORTH_LOCK_BUTTON_ENABLED] ?: true,
                 debugStatsEnabled = prefs[Keys.DEBUG_STATS_ENABLED] ?: false,

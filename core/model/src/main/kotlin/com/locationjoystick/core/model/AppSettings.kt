@@ -31,6 +31,7 @@ data class AppSettings(
     val plantingRadiusMeters: Double = 35.0,
     val altitudeOverrideButtonEnabled: Boolean = false,
     val pauseResumeButtonEnabled: Boolean = false,
+    val resumeSpoofingOnTeleport: Boolean = true,
     val floatingMapShareButtonEnabled: Boolean = true,
     val floatingMapNorthLockButtonEnabled: Boolean = true,
     val debugStatsEnabled: Boolean = false,

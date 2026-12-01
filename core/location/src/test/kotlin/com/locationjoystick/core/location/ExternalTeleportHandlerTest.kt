@@ -42,6 +42,8 @@ class ExternalTeleportHandlerTest {
         every { MockLocationIntentBuilder.startSpoofing(context, point.latitude, point.longitude) } returns intent
         every { location.mockLocationState } returns state
         every { settings.getHideTeleportFeatures() } returns flowOf(false)
+        every { settings.getKeepWidgetOnIdle() } returns flowOf(false)
+        every { settings.getResumeSpoofingOnTeleport() } returns flowOf(true)
     }
 
     @After
@@ -62,6 +64,34 @@ class ExternalTeleportHandlerTest {
             handler.handle(point.latitude, point.longitude)
             verify { starter.start(intent) }
             coVerify(exactly = 0) { teleport.execute(any()) }
+        }
+
+    @Test
+    fun `parked with resume on starts the service at the point`() =
+        runTest {
+            state.value = MockLocationState.IDLE
+            every { settings.getKeepWidgetOnIdle() } returns flowOf(true)
+            handler.handle(point.latitude, point.longitude)
+            verify { starter.start(intent) }
+        }
+
+    @Test
+    fun `parked with resume off does not start the service`() =
+        runTest {
+            state.value = MockLocationState.IDLE
+            every { settings.getKeepWidgetOnIdle() } returns flowOf(true)
+            every { settings.getResumeSpoofingOnTeleport() } returns flowOf(false)
+            handler.handle(point.latitude, point.longitude)
+            verify(exactly = 0) { starter.start(any()) }
+        }
+
+    @Test
+    fun `stopped with resume off still starts the service`() =
+        runTest {
+            state.value = MockLocationState.IDLE
+            every { settings.getResumeSpoofingOnTeleport() } returns flowOf(false)
+            handler.handle(point.latitude, point.longitude)
+            verify { starter.start(intent) }
         }
 
     @Test

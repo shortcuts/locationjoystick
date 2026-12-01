@@ -291,6 +291,12 @@ interface PreferencesDataSource :
     /** Sets whether the floating widget's pause/resume button is shown. */
     suspend fun setPauseResumeButtonEnabled(enabled: Boolean)
 
+    /** Gets whether a teleport turns spoofing back on while the widget is paused. */
+    fun getResumeSpoofingOnTeleport(): Flow<Boolean>
+
+    /** Sets whether a teleport turns spoofing back on while the widget is paused. */
+    suspend fun setResumeSpoofingOnTeleport(enabled: Boolean)
+
     /** Gets whether the floating map's share location button is shown. */
     fun getFloatingMapShareButtonEnabled(): Flow<Boolean>
 
@@ -753,6 +759,10 @@ class AppPreferencesDataSource
         override fun getPauseResumeButtonEnabled(): Flow<Boolean> = pref(Keys.PAUSE_RESUME_BUTTON_ENABLED, false)
 
         override suspend fun setPauseResumeButtonEnabled(enabled: Boolean) = setPref(Keys.PAUSE_RESUME_BUTTON_ENABLED, enabled)
+
+        override fun getResumeSpoofingOnTeleport(): Flow<Boolean> = pref(Keys.RESUME_SPOOFING_ON_TELEPORT, true)
+
+        override suspend fun setResumeSpoofingOnTeleport(enabled: Boolean) = setPref(Keys.RESUME_SPOOFING_ON_TELEPORT, enabled)
 
         override fun getFloatingMapShareButtonEnabled(): Flow<Boolean> = pref(Keys.FLOATING_MAP_SHARE_BUTTON_ENABLED, true)
 

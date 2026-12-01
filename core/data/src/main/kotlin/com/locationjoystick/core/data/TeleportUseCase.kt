@@ -28,6 +28,7 @@ private const val TAG = "TeleportUseCase"
  *
  * Responsibilities:
  * 1. Fire an [AppConstants.ServiceConstants.ACTION_UPDATE_POSITION] intent to MockLocationService.
+ *    A user jump while the widget is parked fires ACTION_START instead when the resume setting is on.
  * 2. Persist [SettingsRepository.setLastLocation] so the last position is remembered.
  * 3. Persist [SettingsRepository.recordTeleport] for cooldown tracking and the standing countdown.
  *    Steps 2 and 3 run only while spoofing is on; an idle tap moves the marker, not the game.
@@ -68,19 +69,32 @@ class TeleportUseCase
                 if (resetMovement) {
                     stopAutomatedMovement()
                 }
+                // Read once: Start can reach RUNNING before the post-send check, and Start records the jump itself.
+                val wasIdle = locationRepository.mockLocationState.value == MockLocationState.IDLE
+                val resumesParkedWidget =
+                    resetMovement &&
+                        wasIdle &&
+                        !settingsRepository.getHideTeleportFeatures().first() &&
+                        settingsRepository.getKeepWidgetOnIdle().first() &&
+                        settingsRepository.getResumeSpoofingOnTeleport().first()
                 val intent =
                     Intent().apply {
                         setClassName(context, AppConstants.ServiceConstants.MOCK_LOCATION_SERVICE_CLASS)
-                        action = AppConstants.ServiceConstants.ACTION_UPDATE_POSITION
+                        action =
+                            if (resumesParkedWidget) {
+                                AppConstants.ServiceConstants.ACTION_START
+                            } else {
+                                AppConstants.ServiceConstants.ACTION_UPDATE_POSITION
+                            }
                         putExtra(AppConstants.ServiceConstants.EXTRA_LAT, position.latitude)
                         putExtra(AppConstants.ServiceConstants.EXTRA_LON, position.longitude)
-                        putExtra(AppConstants.ServiceConstants.EXTRA_IS_TELEPORT, true)
+                        if (!resumesParkedWidget) putExtra(AppConstants.ServiceConstants.EXTRA_IS_TELEPORT, true)
                     }
                 // The live position is fresher while spoofing runs; the saved one covers a stopped session.
                 val previous = locationRepository.currentPosition.value ?: settingsRepository.getLastLocation().first()
                 serviceStarter.start(intent)
                 // While idle the game sees nothing: the jump happens at Start, which records it.
-                if (locationRepository.mockLocationState.value != MockLocationState.IDLE) {
+                if (!wasIdle) {
                     settingsRepository.setLastLocation(position)
                     settingsRepository.recordTeleport(previous, position)
                 }

@@ -3,6 +3,7 @@ package com.locationjoystick.core.data
 import android.content.Context
 import android.content.Intent
 import app.cash.turbine.test
+import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockMode
@@ -19,7 +20,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class TeleportUseCaseTest {
     private val settingsRepository = mockk<SettingsRepository>(relaxed = true)
     private val locationRepository = LocationRepository()
@@ -47,7 +51,63 @@ class TeleportUseCaseTest {
 
     init {
         every { settingsRepository.getLastLocation() } returns flowOf(null)
+        every { settingsRepository.getKeepWidgetOnIdle() } returns flowOf(false)
+        every { settingsRepository.getResumeSpoofingOnTeleport() } returns flowOf(true)
+        every { settingsRepository.getHideTeleportFeatures() } returns flowOf(false)
     }
+
+    private fun teleportAction() = startedIntents.first { it.hasExtra(AppConstants.ServiceConstants.EXTRA_LAT) }.action
+
+    @Test
+    fun `execute resumes a parked widget with Start when the setting is on`() =
+        runTest {
+            every { settingsRepository.getKeepWidgetOnIdle() } returns flowOf(true)
+
+            useCase.execute(LatLng(10.0, 20.0))
+
+            assertEquals(AppConstants.ServiceConstants.ACTION_START, teleportAction())
+            coVerify(exactly = 0) { settingsRepository.recordTeleport(any(), any(), any()) }
+        }
+
+    @Test
+    fun `execute keeps a parked widget parked when the setting is off`() =
+        runTest {
+            every { settingsRepository.getKeepWidgetOnIdle() } returns flowOf(true)
+            every { settingsRepository.getResumeSpoofingOnTeleport() } returns flowOf(false)
+
+            useCase.execute(LatLng(10.0, 20.0))
+
+            assertEquals(AppConstants.ServiceConstants.ACTION_UPDATE_POSITION, teleportAction())
+        }
+
+    @Test
+    fun `execute keeps a parked widget parked while teleport features are hidden`() =
+        runTest {
+            every { settingsRepository.getKeepWidgetOnIdle() } returns flowOf(true)
+            every { settingsRepository.getHideTeleportFeatures() } returns flowOf(true)
+
+            useCase.execute(LatLng(10.0, 20.0))
+
+            assertEquals(AppConstants.ServiceConstants.ACTION_UPDATE_POSITION, teleportAction())
+        }
+
+    @Test
+    fun `execute never resumes a parked widget for a route-start prelude`() =
+        runTest {
+            every { settingsRepository.getKeepWidgetOnIdle() } returns flowOf(true)
+
+            useCase.execute(LatLng(10.0, 20.0), resetMovement = false)
+
+            assertEquals(AppConstants.ServiceConstants.ACTION_UPDATE_POSITION, teleportAction())
+        }
+
+    @Test
+    fun `execute keeps a stopped app idle when the widget is not parked`() =
+        runTest {
+            useCase.execute(LatLng(10.0, 20.0))
+
+            assertEquals(AppConstants.ServiceConstants.ACTION_UPDATE_POSITION, teleportAction())
+        }
 
     @Test
     fun `cooldownFor emits Ready when no teleport has occurred`() =

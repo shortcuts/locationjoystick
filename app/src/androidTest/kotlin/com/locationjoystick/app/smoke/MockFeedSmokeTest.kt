@@ -11,6 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
+import com.locationjoystick.core.data.TeleportUseCase
 import com.locationjoystick.core.location.MapController
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
@@ -43,6 +44,8 @@ class MockFeedSmokeTest : BaseSmokeTest() {
     @Inject lateinit var settingsRepository: SettingsRepository
 
     @Inject lateinit var routeRepository: RouteRepository
+
+    @Inject lateinit var teleportUseCase: TeleportUseCase
 
     private lateinit var recorder: MovementRecorder
     private lateinit var feed: MockFeed
@@ -86,6 +89,18 @@ class MockFeedSmokeTest : BaseSmokeTest() {
         mapController.parkSpoofingKeepWidget()
         recorder.waitUntil(what = "spoofing parked") { locationRepository.mockLocationState.value == MockLocationState.IDLE }
         feed.assertNotFed("after the widget Pause")
+    }
+
+    @Test
+    fun widget_pause_then_teleport_resumes_the_feed() {
+        startSpoofing()
+        mapController.parkSpoofingKeepWidget()
+        recorder.waitUntil(what = "spoofing parked") { locationRepository.mockLocationState.value == MockLocationState.IDLE }
+        feed.assertNotFed("after the widget Pause")
+
+        runBlocking { teleportUseCase.execute(offset(ORIGIN, 0.0, 5 * STEP_M)) }
+        recorder.waitUntil(what = "spoofing resumed") { locationRepository.mockLocationState.value == MockLocationState.RUNNING }
+        feed.assertFed("after the teleport while paused")
     }
 
     @Test

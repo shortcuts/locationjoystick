@@ -12,13 +12,16 @@ class ExternalTeleportDecisionTest {
     private fun decide(
         state: MockLocationState = MockLocationState.RUNNING,
         hide: Boolean = false,
+        parkedNoResume: Boolean = false,
         lat: Double? = 48.8584,
         lng: Double? = 2.2945,
-    ) = externalTeleportDecision(state, hide, lat, lng)
+    ) = externalTeleportDecision(state, hide, parkedNoResume, lat, lng)
 
     private fun assertIgnored(d: ExternalTeleportDecision) = assertTrue("expected Ignore, got $d", d is ExternalTeleportDecision.Ignore)
 
     @Test fun `idle starts at the point`() = assertEquals(ExternalTeleportDecision.StartAt(point), decide(MockLocationState.IDLE))
+
+    @Test fun `idle parked without resume is ignored`() = assertIgnored(decide(MockLocationState.IDLE, parkedNoResume = true))
 
     @Test fun `running teleports`() = assertEquals(ExternalTeleportDecision.Teleport(point), decide(MockLocationState.RUNNING))
 

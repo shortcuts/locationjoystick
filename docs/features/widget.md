@@ -14,7 +14,7 @@ Key files: the widget module's service and panel presenter, and the settings scr
 
 The widget panel can carry a Pause button (Start while parked). It is off by default; Settings → Menus turns it on.
 
-**Pause** parks mock location: spoofing stops, and the joystick and any route, walk or roam stop with it. The widget stays on screen and its controls fade until Start. Start resumes at the last location.
+**Pause** parks mock location: spoofing stops, and the joystick and any route, walk or roam stop with it. The widget stays on screen and its controls fade until Start. Start resumes at the last location. A teleport also resumes it unless "Resume spoofing on teleport" is off; see [click-to-move.md](click-to-move.md).
 
 The widget has no Stop button. Stopping spoofing from the app or the notification removes the widget.
 

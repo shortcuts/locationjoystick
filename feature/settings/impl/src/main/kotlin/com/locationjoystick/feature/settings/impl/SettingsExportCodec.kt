@@ -103,6 +103,7 @@ internal object SettingsExportCodec {
         settingsObj.put("plantingRadiusMeters", data.settings.plantingRadiusMeters)
         settingsObj.put("altitudeOverrideButtonEnabled", data.settings.altitudeOverrideButtonEnabled)
         settingsObj.put("pauseResumeButtonEnabled", data.settings.pauseResumeButtonEnabled)
+        settingsObj.put("resumeSpoofingOnTeleport", data.settings.resumeSpoofingOnTeleport)
         settingsObj.put("floatingMapShareButtonEnabled", data.settings.floatingMapShareButtonEnabled)
         settingsObj.put("floatingMapNorthLockButtonEnabled", data.settings.floatingMapNorthLockButtonEnabled)
         settingsObj.put("debugStatsEnabled", data.settings.debugStatsEnabled)
@@ -312,6 +313,7 @@ internal object SettingsExportCodec {
         val floatingMapNorthLockButtonEnabled = settingsObj.optBoolean("floatingMapNorthLockButtonEnabled", true)
         val debugStatsEnabled = settingsObj.optBoolean("debugStatsEnabled", false)
         val defaults = AppSettings()
+        val resumeSpoofingOnTeleport = settingsObj.optBoolean("resumeSpoofingOnTeleport", defaults.resumeSpoofingOnTeleport)
         val roamingDefaultsObj = settingsObj.optJSONObject("roamingDefaults")
         val roamingDefaults =
             if (roamingDefaultsObj != null) {
@@ -394,6 +396,7 @@ internal object SettingsExportCodec {
                 plantingRadiusMeters = plantingRadiusMeters,
                 altitudeOverrideButtonEnabled = altitudeOverrideButtonEnabled,
                 pauseResumeButtonEnabled = pauseResumeButtonEnabled,
+                resumeSpoofingOnTeleport = resumeSpoofingOnTeleport,
                 floatingMapShareButtonEnabled = floatingMapShareButtonEnabled,
                 floatingMapNorthLockButtonEnabled = floatingMapNorthLockButtonEnabled,
                 debugStatsEnabled = debugStatsEnabled,

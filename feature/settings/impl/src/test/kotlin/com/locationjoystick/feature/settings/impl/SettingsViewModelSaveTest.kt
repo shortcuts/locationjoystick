@@ -988,6 +988,10 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setPauseResumeButtonEnabled(enabled: Boolean) = editSettings { copy(pauseResumeButtonEnabled = enabled) }
 
+    override fun getResumeSpoofingOnTeleport(): Flow<Boolean> = flowOf(true)
+
+    override suspend fun setResumeSpoofingOnTeleport(enabled: Boolean) = editSettings { copy(resumeSpoofingOnTeleport = enabled) }
+
     override fun getFloatingMapShareButtonEnabled(): Flow<Boolean> = flowOf(true)
 
     override suspend fun setFloatingMapShareButtonEnabled(enabled: Boolean) = editSettings { copy(floatingMapShareButtonEnabled = enabled) }
