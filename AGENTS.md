@@ -47,7 +47,7 @@ Work is NOT complete until affected docs are updated where they state context. T
 | `app/src/androidTest/kotlin/com/locationjoystick/app/smoke/` (docs/testing.md) | Any app UI or flow change: a label, content description, screen, onboarding step or default the smoke tests tap or assert. Update the test in the same commit; `make smoke-test` must stay green. |
 | `scripts/release_smoke.py` (docs/testing.md) | Renaming or removing a Home card, or an onboarding label it taps. Run `make release-smoke`. |
 | `scripts/screenshot-gallery.sh` | Renaming, moving, or reordering any UI element it taps (labels, content descriptions, screen flow, defaults such as a FAB or setting that ships off). Run the affected step with `make screenshot` args `--auto --steps <N>` and confirm no `Could not find UI element` warning. |
-| `docs/wiki/changelog.html` + `docs/wiki/changelog/<version>.json` (docs/features/whats-new.md) | Any release with user-visible changes — the JSON is now the sole authored source for both: it feeds the in-app What's New popup directly, and the HTML is generated from it via `make wiki-changelog` |
+| `docs/wiki/changelog/<version>.json` + `docs/wiki/changelog.html` (docs/features/whats-new.md) | Every `feat` or `fix` commit with a user-visible change. Add the entry to the next version's JSON in the same commit, then run `make wiki-changelog`. The JSON is the only authored source: it feeds the in-app What's New popup and the generated HTML. `make lint` fails when the next version's JSON is missing. |
 
 Rules:
 - New feature → create `docs/features/<feature>.md` AND add row to AGENTS.md's Feature Specifications table AND README.md's feature list.

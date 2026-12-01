@@ -23,9 +23,13 @@ The acknowledgement is per device. It is not exported as app data.
 
 ## Maintaining the changelog
 
-1. Pick the next release version, not the version constant in the app. Release tooling bumps that constant when it merges the release change, so until then it still names the version already shipped. Never edit the JSON of a version that has a git tag, because that text already reached users.
+Write the entry in the same commit as the user-visible change, not at release time. Waiting until release loses entries: the release PR opens on its own and can merge before anyone writes the notes.
+
+1. Pick the next release version, not the version constant in the app. Release tooling bumps that constant when it merges the release change, so until then it still names the version already shipped. The bump follows the commit types since the last tag: a breaking change bumps major, a `feat` bumps minor, a `fix` bumps patch. A `feat` after a patch-only file means renaming that file to the minor version.
 2. Write one entry per user-visible change, in plain user language.
 3. Run the changelog target to regenerate the wiki changelog page. Never edit the generated page by hand.
-4. Check that the target version has a JSON file with at least one entry. CI checks that the file exists on the release PR, so a missing file blocks the release PR and never the tagged build. Tests cover parsing and reading the packaged file.
+4. Never edit the JSON of a version that has a git tag, because that text already reached users. Adding a JSON that was missing at its tag is allowed.
+
+`make lint` runs `scripts/check_changelog.py`. It fails when the newest tagged JSON changed after its tag, or when a `feat` or `fix` since that tag has no JSON for the next version. CI runs `make lint`, so a missing file blocks the release PR and never the tagged build. The check runs `git fetch --tags` first, because stale local tags pick the wrong next version. Offline, it uses the local tags.
 
 Release tooling controls version bumps. No app-side list or link needs updating for a new release.

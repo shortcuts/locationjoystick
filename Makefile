@@ -32,6 +32,7 @@ format:
 
 lint:
 	./gradlew lintRelease
+	python3 scripts/check_changelog.py
 
 install-on-phone:
 	./gradlew :app:installGithubDebug
@@ -52,6 +53,7 @@ test:
 	python3 scripts/test_check_release_hilt.py
 	python3 scripts/test_check_play_strip.py
 	python3 scripts/test_release_smoke.py
+	python3 scripts/test_check_changelog.py
 
 coverage:
 	./gradlew koverHtmlReport koverXmlReport
