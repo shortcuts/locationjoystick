@@ -1,6 +1,6 @@
 # Floating Joystick
 
-A circular overlay on top of all apps. Drag it to move the spoofed location, release it to stop. The stick can be dragged from anywhere on the screen.
+A circular overlay on top of all apps. Drag it to move the spoofed location, release it to stop. Only the grip icon at the top left moves the overlay. The rest of the view, ring and corners included, steers: a stray touch near the edge must not carry the stick across the screen.
 
 Key files: the joystick overlay service and the joystick view in `:feature:joystick:impl`.
 
@@ -30,6 +30,7 @@ While paused, the stick can steer without changing the activity's mode. Releasin
 Lock keeps the stick's direction after release.
 
 - A touch in the dead zone stops manual stepping, but lock stays on. Pulling outward resumes locked movement.
+- A release within the lock snap radius centres the stick and sends zero force. Without it a small slip past the dead zone keeps moving, and the dead zone is too small to hit by hand. A release farther out keeps the direction. The user's other idea, a stick that rests only at the edge or the centre, lost: it removes speed control.
 - Only the lock button in the widget toggles lock. Dragging the overlay handle does not change lock or pause anything.
 - A retained locked direction is ignored while a route, roam, walk or follower owns the position. It is also ignored while those sessions are paused, so a paused session does not move by itself.
 

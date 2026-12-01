@@ -114,6 +114,31 @@ class JoystickLockBehaviorTest {
     }
 
     @Test
+    fun `releasing a locked stick within the snap radius centres it and stops movement`() {
+        service.setIsLocked(true)
+        // 40 px is past the dead zone (20 px) but inside 35% of the radius (47 px).
+        touch(MotionEvent.ACTION_DOWN, 190f, 150f)
+        assertTrue(service.inputState.input!!.force > 0f)
+
+        touch(MotionEvent.ACTION_UP, 190f, 150f)
+
+        assertTrue(service.isLocked.value)
+        assertTrue(view.isLocked)
+        assertEquals(0f, service.inputState.input!!.force)
+    }
+
+    @Test
+    fun `touching the outer ring away from the grip steers instead of dragging the overlay`() {
+        var dragged = false
+        view.onDragHandleDown = { _, _ -> dragged = true }
+
+        touch(MotionEvent.ACTION_DOWN, 290f, 290f)
+
+        assertFalse(dragged)
+        assertTrue(service.inputState.input!!.force > 0f)
+    }
+
+    @Test
     fun `dragging the overlay handle across the center does not unlock`() {
         service.setIsLocked(true)
 

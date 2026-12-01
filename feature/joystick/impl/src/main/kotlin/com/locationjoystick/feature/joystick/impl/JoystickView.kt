@@ -235,7 +235,7 @@ class JoystickView
         private fun isDragTouch(
             x: Float,
             y: Float,
-        ): Boolean = hypot(x - centerX, y - centerY) > outerRadius
+        ): Boolean = dragHandleHitRect.contains(x, y)
 
         // MotionEvent#getRawX(int)/getRawY(int) (per-pointer overload) require API 29 — below
         // that, derive raw coords from this view's screen offset instead.
@@ -354,7 +354,9 @@ class JoystickView
         }
 
         private fun handleJoystickUp(): Boolean {
-            if (shouldResetOnRelease?.invoke() != false) {
+            val lockedNearCentre =
+                isLocked && hypot(knobOffsetX, knobOffsetY) <= outerRadius * joystickConstants.LOCK_SNAP_FRACTION
+            if (lockedNearCentre || shouldResetOnRelease?.invoke() != false) {
                 animateKnobToCenter()
                 onInputChanged?.invoke(JoystickInput(angleDegrees = 0f, force = 0f))
             }

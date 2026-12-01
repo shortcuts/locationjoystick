@@ -458,6 +458,7 @@ object AppConstants {
         const val STEP_MS = 100L
         const val KNOB_RADIUS_FRACTION = 0.25f
         const val DEADZONE_FRACTION = 0.15f
+        const val LOCK_SNAP_FRACTION = 0.35f
         const val DRAG_HANDLE_FRACTION = 0.28f
 
         /** Outer disc fill. High enough to read on light apps, still see-through on dark ones. */
