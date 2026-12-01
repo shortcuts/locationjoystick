@@ -24,6 +24,11 @@ class IdleRedirectOnStopTest {
     }
 
     @Test
+    fun `routes stays put so the GPX picker does not cancel the import`() {
+        assertTrue(shouldSkipIdleRedirect(ROUTES_ROUTE))
+    }
+
+    @Test
     fun `paste coordinates stays put so copying from another app does not dismiss it`() {
         assertTrue(shouldSkipIdleRedirect(ROUTE_PASTE_CREATOR_ROUTE))
         assertTrue(shouldSkipIdleRedirect(FAVORITES_ROUTE))
@@ -31,9 +36,8 @@ class IdleRedirectOnStopTest {
     }
 
     @Test
-    fun `map routes and creator still return to idle`() {
+    fun `map and creator still return to idle`() {
         assertFalse(shouldSkipIdleRedirect(MAP_ROUTE))
-        assertFalse(shouldSkipIdleRedirect(ROUTES_ROUTE))
         assertFalse(shouldSkipIdleRedirect(MAP_PICKER_ROUTE))
         assertFalse(shouldSkipIdleRedirect("$ROUTE_CREATOR_ROUTE/STRAIGHT"))
         assertFalse(shouldSkipIdleRedirect(null))

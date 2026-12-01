@@ -192,7 +192,8 @@ fun LjApp(
 /**
  * Destinations that must stay on screen when the activity stops (app switch, recents).
  *
- * Idle/onboarding are already the hub. Settings launches SAF file pickers. Paste coordinates
+ * Idle/onboarding are already the hub. Settings and Routes launch SAF file pickers, and leaving
+ * Routes would cancel its GPX import mid-write. Paste coordinates
  * (routes), Favorites (paste/from-coordinates sheets), and Capture (Android default-app
  * settings) are in-progress editors: users leave the app then return. Other MapLibre-heavy
  * screens still dump to Idle so the map is unloaded while backgrounded.
@@ -202,6 +203,7 @@ internal fun shouldSkipIdleRedirect(route: String?): Boolean =
         route == ONBOARDING_ROUTE ||
         route == SETTINGS_ROUTE ||
         route == SETTINGS_CAPTURE_ROUTE ||
+        route == ROUTES_ROUTE ||
         route == ROUTE_PASTE_CREATOR_ROUTE ||
         route == FAVORITES_ROUTE ||
         route == CAPTURE_ROUTE
