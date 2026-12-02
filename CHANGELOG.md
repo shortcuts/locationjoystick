@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.4.0](https://github.com/shortcuts/locationjoystick/compare/v1.3.0...v1.4.0) (2026-12-02)
+
+
+### Features
+
+* **groups:** remember collapsed groups across visits ([04de910](https://github.com/shortcuts/locationjoystick/commit/04de910ae796aa4cd079f817a8303a3a35d84c53))
+* **routes:** edit a saved route on the map ([6959c9e](https://github.com/shortcuts/locationjoystick/commit/6959c9e0c0d3a38653dbf71a937b37eca8c80cee))
+* **settings:** resume spoofing on teleport while the widget is paused ([b9e8a5d](https://github.com/shortcuts/locationjoystick/commit/b9e8a5da5ca8a635690eca1e4325b5edd13212be))
+
+
+### Bug Fixes
+
+* changelogs linter ([47a723f](https://github.com/shortcuts/locationjoystick/commit/47a723fd528c7ac0f698b5523f9a89f7257b9745))
+* **joystick:** drag only from the grip, snap locked stick to centre ([355b79e](https://github.com/shortcuts/locationjoystick/commit/355b79e693242e59350f8fbb1e263a12d51fc8d8))
+* **paste:** keep list scroll from dragging the paste sheet ([1a31a27](https://github.com/shortcuts/locationjoystick/commit/1a31a2741c2e9274ad75b337a7867e110ef0345b))
+* **reconnect:** read a connected accessory under the reward pill ([e7bc755](https://github.com/shortcuts/locationjoystick/commit/e7bc755707d45339dcfe5ead215910333062fea7))
+* **routes:** prevent import failure regressions ([c07ae58](https://github.com/shortcuts/locationjoystick/commit/c07ae58a1cf9212ef717a45a50b47f0b96f87c9c))
+
 ## [1.3.0](https://github.com/shortcuts/locationjoystick/compare/v1.2.1...v1.3.0) (2026-11-30)
 
 
