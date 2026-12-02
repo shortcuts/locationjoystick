@@ -7,6 +7,7 @@
     { "category": "feat", "scope": "Favorite Locations", "summary": "Favorites and routes now remember which groups you collapsed, the next time you open the list." },
     { "category": "fix", "scope": "Joystick", "summary": "Only the grip moves the joystick around the screen now, so the outer ring steers. A locked stick released near the centre now stops." },
     { "category": "fix", "scope": "Routes", "summary": "A GPX import from Routes no longer fails when spoofing stops while the file picker is open." },
-    { "category": "fix", "scope": "Map", "summary": "Scrolling a long list in the paste sheet no longer drags or closes the sheet." }
+    { "category": "fix", "scope": "Map", "summary": "Scrolling a long list in the paste sheet no longer drags or closes the sheet." },
+    { "category": "fix", "scope": "Reconnect accessory", "summary": "The check still sees a connected accessory while the game's item reward pops up over its button, and it waits a few seconds longer for a slow reconnect before counting a failed tap." }
   ]
 }

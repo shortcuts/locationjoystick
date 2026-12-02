@@ -53,15 +53,24 @@ object ReconnectControlDetector {
 
     fun searchY1(height: Int): Int = (height * ReconnectTapConstants.SEARCH_Y_MAX_PCT).toInt()
 
+    // The dot is about 2.3% of the short side on every screen size and density measured; the ball does not scale with dp.
+    private const val MIN_DOT_WIDTH = 0.012f
+    private const val MAX_DOT_WIDTH = 0.05f
+    private const val DOT_HINT_REACH = 0.03f
+
     /**
      * [cropX] is the screen column of `pixels[0]`: a caller may pass only the columns from [searchX0] on
      * (row stride `width - cropX`, row 0 is screen row 0). Results stay in screen coordinates.
+     * [hint] is the last control read on this screen: when no whole ball is found, a green dot at that spot
+     * still reads ON. The game's item reward pill hides a half of the ball while the companion spins a stop,
+     * and ON never taps, so the shortcut adds no tap path.
      */
     fun detect(
         pixels: IntArray,
         width: Int,
         height: Int,
         cropX: Int = 0,
+        hint: ReconnectControl? = null,
     ): ReconnectControl? {
         val x0 = searchX0(width)
         val y1 = searchY1(height)
@@ -93,7 +102,18 @@ object ReconnectControlDetector {
                 }
             }
         }
-        return off
+        if (off != null || hint == null) return off
+        val dot =
+            flats.firstOrNull {
+                it.width >= shortSide * MIN_DOT_WIDTH &&
+                    it.width <= shortSide * MAX_DOT_WIDTH &&
+                    it.height >= 0.6f * it.width &&
+                    it.height <= 1.6f * it.width &&
+                    abs(it.centerX - hint.centerX) <= shortSide * DOT_HINT_REACH &&
+                    abs(it.centerY - hint.centerY) <= shortSide * DOT_HINT_REACH &&
+                    isGreen(it)
+            } ?: return null
+        return ReconnectControl(ReconnectState.ON, dot.centerX, dot.centerY)
     }
 
     /** True when the band around the ball holds near-white pixels in at least [RING_MIN_SECTORS] sectors. */
@@ -167,10 +187,15 @@ object ReconnectControlDetector {
         l: Flat,
         d: Flat,
     ): ReconnectState? {
+        if (isGreen(d)) return ReconnectState.ON
         val dotGreen = d.g - maxOf(d.r, d.b)
-        if (dotGreen > 0 && dotGreen >= 0.4f * d.g) return ReconnectState.ON
         val darkDot = dotGreen < 0.1f * d.g + 5 && d.r + d.g + d.b <= 0.7f * (l.r + l.g + l.b)
         return if (darkDot) ReconnectState.OFF else null
+    }
+
+    private fun isGreen(d: Flat): Boolean {
+        val dotGreen = d.g - maxOf(d.r, d.b)
+        return dotGreen > 0 && dotGreen >= 0.4f * d.g
     }
 
     /** A flat region: bounding box and mean color. */

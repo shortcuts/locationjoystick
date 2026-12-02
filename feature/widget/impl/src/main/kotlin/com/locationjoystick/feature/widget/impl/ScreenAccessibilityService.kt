@@ -17,6 +17,7 @@ import com.locationjoystick.core.model.ReconnectStatus
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -55,6 +56,11 @@ class ScreenAccessibilityService :
     // Package of the last window-state-changed event. Only the package name is read, never the view tree.
     @Volatile private var foregroundPackage: String? = null
 
+    // Last control read, for the detector's dot shortcut while the reward pill hides a half of the ball. A stale one only reads null.
+    @Volatile private var lastControl: ReconnectControl? = null
+
+    private var reconnectLoop: Job? = null
+
     private val notifier = ReconnectNotifier(this)
     private val screenshotReader = ScreenshotReader(this)
 
@@ -75,22 +81,24 @@ class ScreenAccessibilityService :
      * `ScreenFeatureGates` allows it; `collectLatest` cancels a run in flight the moment it turns off.
      */
     private fun startReconnectLoop() {
-        serviceScope.launch {
-            settingsRepository
-                .getEffectiveReconnect()
-                .collectLatest { active ->
-                    if (!active) {
-                        screenCaptureSource.reportReconnect(null)
-                        notifier.reset()
+        if (reconnectLoop?.isActive == true) return
+        reconnectLoop =
+            serviceScope.launch {
+                settingsRepository
+                    .getEffectiveReconnect()
+                    .collectLatest { active ->
+                        if (!active) {
+                            screenCaptureSource.reportReconnect(null)
+                            notifier.reset()
+                        }
+                        while (active) {
+                            delay(checkIntervalMs)
+                            guardedReconnectCheck(
+                                onError = { Log.e(TAG, "Reconnect check failed; next interval retries", it) },
+                            ) { runReconnectCheck() }
+                        }
                     }
-                    while (active) {
-                        delay(checkIntervalMs)
-                        guardedReconnectCheck(
-                            onError = { Log.e(TAG, "Reconnect check failed; next interval retries", it) },
-                        ) { runReconnectCheck() }
-                    }
-                }
-        }
+            }
     }
 
     /** Reads only the detector's search window (~16% of the frame) so the heap stays free for the auto-fit analysis. */
@@ -101,7 +109,7 @@ class ScreenAccessibilityService :
         val y1 = ReconnectControlDetector.searchY1(h)
         val pixels = IntArray((w - x0) * y1)
         bitmap.getPixels(pixels, 0, w - x0, x0, 0, w - x0, y1)
-        return ReconnectControlDetector.detect(pixels, w, h, cropX = x0)
+        return ReconnectControlDetector.detect(pixels, w, h, cropX = x0, hint = lastControl).also { if (it != null) lastControl = it }
     }
 
     private suspend fun runReconnectCheck() {

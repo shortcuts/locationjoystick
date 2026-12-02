@@ -56,12 +56,13 @@ internal class ScreenshotReader(
     suspend fun <T> read(block: (Bitmap) -> T): T? {
         val bitmap = capture() ?: return null
         return withContext(Dispatchers.Default) {
-            // A hardware bitmap has no pixel access, so one software copy stays.
-            val soft = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
+            var soft: Bitmap? = null
             try {
+                // A hardware bitmap has no pixel access, so one software copy stays.
+                soft = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
                 block(soft)
             } finally {
-                if (soft !== bitmap) soft.recycle()
+                if (soft != null && soft !== bitmap) soft.recycle()
                 bitmap.recycle()
             }
         }

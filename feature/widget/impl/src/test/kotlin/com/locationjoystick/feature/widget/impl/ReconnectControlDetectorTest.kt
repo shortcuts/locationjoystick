@@ -94,6 +94,28 @@ class ReconnectControlDetectorTest {
     @Test
     fun idleOffBesideBusyMap_readsOff() = assertCropControl("reconnect/ring_idle_off.png", ReconnectState.OFF)
 
+    // The reward pill covers the top half and the strip under the dot, so no whole ball exists; only the hint reads it.
+    @Test
+    fun pillOverBall_readsOn_onlyWithAHintAtTheBall() {
+        val s = load("reconnect/pill_over_ball.png")
+        val x0 = ReconnectControlDetector.searchX0(SEARCH_SCREEN_WIDTH)
+
+        fun detect(hint: ReconnectControl?) =
+            ReconnectControlDetector.detect(s.pixels, SEARCH_SCREEN_WIDTH, SEARCH_SCREEN_HEIGHT, cropX = x0, hint = hint)
+        assertNull(detect(null))
+        assertNull(detect(ReconnectControl(ReconnectState.ON, 900, 500)))
+        val c = checkNotNull(detect(ReconnectControl(ReconnectState.OFF, 987, 299)))
+        assertEquals(ReconnectState.ON, c.state)
+        assertTrue("x=${c.centerX}", abs(c.centerX - 986) <= 6)
+        assertTrue("y=${c.centerY}", abs(c.centerY - 303) <= 6)
+    }
+
+    @Test
+    fun hintNeverReadsOff() {
+        val s = load("reconnect/screen_without_control.png")
+        assertNull(ReconnectControlDetector.detect(s.pixels, s.width, s.height, hint = ReconnectControl(ReconnectState.OFF, 791, 240)))
+    }
+
     private fun mapped(
         path: String,
         f: (Int, Int, Int) -> Triple<Int, Int, Int>,

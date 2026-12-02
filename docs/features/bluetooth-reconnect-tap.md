@@ -41,7 +41,8 @@ Limit: the foreground package is empty after a service start and stays empty unt
 
 The control is located and classified from a screenshot, every run, with no fixed colours.
 
-- The control is found by shape: two stacked half-discs with a dot across the split. Its size is a fraction of the short screen side, not the width. The target app sizes the control in dp, so a width fraction drops below the minimum on an unfolded foldable or a landscape tablet and the control is never found. The short side keeps the fraction stable on phones and wide screens. A synthetic landscape canvas confirmed it: the control was not found by width and was found by short side. No real foldable or tablet recording exists.
+- The control is found by shape: two stacked half-discs with a dot across the split. Its size is a fraction of the short screen side, not the width. The target app scales its HUD with the short side in pixels, not with dp: a forced display size of 720x1600 and 1440x3200, and a forced density of 240 and 600, all left the dot at the same fraction of the short side on the test phone. So one fraction holds on every phone, and a width fraction would only break on a wide canvas (unfolded foldable, landscape tablet), which a synthetic landscape canvas confirmed. No real foldable or tablet recording exists.
+- The game's item reward pill slides over the ball while the companion spins a stop. It hides a half and the strip under the dot, so no whole ball is found and the read was null in up to a quarter of the reads with the companion active. The detector therefore takes the last control read as a hint: a green dot of the right size at that spot reads ON with no whole ball. The hint never reads OFF or SEARCHING, so it adds no tap path. A stale hint (HUD moved) only reads null, as before.
 - Its state comes from the centre dot alone, measured in that same screenshot, so theme, brightness and tint do not matter. A green dot is on. A non-green dot that is darker than the ball's lower half is off. Every accessory shares the symbol, but the half-disc colours differ between accessories, so the detector reads neither half. The off dot is dark relative to the ball, not neutral gray: in the fixture it is a dark blue, so a saturation test would read it as unknown. There is no per-device calibration.
 - The game's own search draws a near-white arc that spins around an OFF ball. The detector reads it as searching, from near-white pixels in a band of 1.15 to 1.55 ball radii, counted in 24 sectors because the arc moves. Thresholds sit between 9 to 12 sectors (ring frames) and 0 (idle OFF frames), measured on one device (`RING_MIN_SECTORS`). Searching is checked only on a ball that already reads OFF, so it never hides ON.
 - The result is one of on, off, searching or unknown. Unknown covers "not found" and any colour set that fits neither state. **Unknown never taps.**
@@ -53,7 +54,7 @@ The search region is the top-right of the screen, where the target app puts the 
 The policy exists to avoid a tap that turns a connected companion off.
 
 - Tap only when the control reads off, confirmed by two screenshots a short time apart.
-- Make one tap per check. After it, wait one fixed `POST_TAP_WAIT_MS` for the game to load, then take `POST_TAP_READS` reads. An on read ends the run as `RECONNECTED`. Otherwise the run ends as `FAILED`: no second tap in the same run.
+- Make one tap per check. After it, wait one fixed `POST_TAP_WAIT_MS` for the game to load, then take `POST_TAP_READS` reads. An on read ends the run as `RECONNECTED`. Otherwise the run ends as `FAILED`: no second tap in the same run. The reads close the window at about 16 s after the tap: on the test phones the first read at 10 s already read on, and a read costs a fraction of a second, so the extra reads only protect a slow connect from spending a budget tap.
 - Take a fresh read right before the tap. A companion that connects during the pause must not be tapped away.
 - A read that returns nothing is unknown, never "connected". Before the tap it ends the run as `NOT_FOUND`. After the tap it counts as not on, so the run ends as `FAILED`. `FAILED` needs a delivered tap and no on read.
 - A null read in the confirm phase (before any tap) waits `UNSURE_RETRY_DELAY_MS`, then repeats both confirm reads. A popup that slides over the ball, or fades in, can hide the control for a moment. Only a second null ends the run as `NOT_FOUND`.
@@ -62,7 +63,7 @@ The policy exists to avoid a tap that turns a connected companion off.
 
 ## Reliability proof
 
-**Result: incomplete.** One device passed the current build. The multi-device target is open. Open items are in the `reconnect-stable` backlog epic.
+**Result: incomplete.** One device passed the current build. The multi-device target is open; see "Open work".
 
 What the proof established:
 
@@ -89,7 +90,7 @@ The game opens a prompt after too many consecutive failed connects, and the user
 - `NOT_FOUND`, `GATE_CLOSED` and `PAUSED` keep the budget.
 - Debug builds ignore the budget, because the reliability matrix needs hundreds of unattended cycles at a steady short interval.
 - The check interval is a flat `CHECK_INTERVAL_MS`. The old doubling backoff is gone: two taps per outage leave nothing for it to protect.
-- A late connect (over about 12 s after the tap) ends `FAILED` and counts. The next check reads on and resets the budget.
+- A late connect (after the post-tap reads end, about 16 s after the tap) ends `FAILED` and counts. The next check reads on and resets the budget.
 - Prompt threshold: the failed-tap count that triggers the prompt is not measured. A controlled count needs an accessory that is physically unreachable. Every scripted way to force that (adapter off, control tap) makes the game call `removeBond` and unpair the accessory (see "Open risks"). The budget stays at 2 until such a run counts the taps before the prompt.
 
 ## Battery and CPU cost
@@ -97,7 +98,7 @@ The game opens a prompt after too many consecutive failed connects, and the user
 The check costs a few seconds of CPU per 10 minutes and a fraction of a percent of the battery per hour. Method and walking figures: [tap-to-walk.md](tap-to-walk.md), "Ground map: flow-measured".
 
 - A check runs about every 25 s, not every `CHECK_INTERVAL_MS`: with no control found, the first read is repeated after `UNSURE_RETRY_DELAY_MS`.
-- A found control adds a second read, and an outage adds taps. Neither was measured.
+- A found control adds a second read, and an outage adds taps. On the test phones a read takes about 0.2 s of wall time, mostly the screenshot and its software copy.
 
 Verdict: neither feature hurts battery or performance enough to act. Any optimization needs its own backlog entry.
 

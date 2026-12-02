@@ -213,7 +213,7 @@ class ReconnectTapRunnerTest {
         }
 
     @Test
-    fun `off forever fails after exactly one tap and a 10 s wait plus 2 reads`() =
+    fun `off forever fails after exactly one tap and a 10 s wait plus 4 reads`() =
         runTest {
             val taps = Taps()
             var reads = 0
@@ -228,9 +228,9 @@ class ReconnectTapRunnerTest {
                 })
             assertEquals(ReconnectRunResult.FAILED, result)
             assertEquals(1, taps.count)
-            assertEquals(5, reads)
+            assertEquals(7, reads)
             assertEquals(
-                ReconnectTapConstants.POST_TAP_WAIT_MS + ReconnectTapConstants.SETTLE_POLL_INTERVAL_MS,
+                ReconnectTapConstants.POST_TAP_WAIT_MS + 3 * ReconnectTapConstants.SETTLE_POLL_INTERVAL_MS,
                 currentTime - taps.times[0],
             )
         }
@@ -263,12 +263,12 @@ class ReconnectTapRunnerTest {
         }
 
     @Test
-    fun `connect that reads on 16 s after the tap fails without a second tap`() =
+    fun `connect that reads on 18 s after the tap fails without a second tap`() =
         runTest {
             val taps = Taps()
             val result =
                 runReconnectTap(1080, 2400, {
-                    if (taps.times.isNotEmpty() && currentTime - taps.times[0] >= 16_000) on else off
+                    if (taps.times.isNotEmpty() && currentTime - taps.times[0] >= 18_000) on else off
                 }, { _, _, _ ->
                     taps.count++
                     taps.times += currentTime

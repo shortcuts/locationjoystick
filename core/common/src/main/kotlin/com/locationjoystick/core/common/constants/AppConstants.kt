@@ -682,7 +682,9 @@ object AppConstants {
         const val PRE_TAP_DELAY_MIN_MS = 700L
         const val PRE_TAP_DELAY_MAX_MS = 2200L
         const val POST_TAP_WAIT_MS = 10_000L
-        const val POST_TAP_READS = 2
+
+        // Four reads close the window at about 16 s: a late connect or a reward pill over the ball must not spend a budget tap.
+        const val POST_TAP_READS = 4
         const val SETTLE_POLL_INTERVAL_MS = 2000L
 
         // Failed taps per outage before reconnect stops tapping: the game opens a prompt after too many consecutive failures.
