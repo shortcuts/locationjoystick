@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/shortcuts/locationjoystick/compare/v1.4.0...v1.4.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **updated:** display changelog ([8a8a69f](https://github.com/shortcuts/locationjoystick/commit/8a8a69f6aef1083a059978f2f6a079741cb35020))
+
 ## [1.4.0](https://github.com/shortcuts/locationjoystick/compare/v1.3.0...v1.4.0) (2026-12-02)
 
 
