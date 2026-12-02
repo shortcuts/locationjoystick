@@ -24,4 +24,5 @@
     <string name="app_update_preparing">正在下載最新版本，請稍候。</string>
     <string name="app_update_up_to_date">已是最新版本。</string>
     <string name="app_update_failed">無法更新：%1$s</string>
+    <string name="app_update_system_installer">使用系統安裝程式安裝</string>
 </resources>

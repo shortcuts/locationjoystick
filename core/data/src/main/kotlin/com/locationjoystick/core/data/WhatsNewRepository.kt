@@ -34,7 +34,7 @@ class WhatsNewRepository
             }
     }
 
-internal fun parseWhatsNewEntries(body: String): List<WhatsNewEntry>? =
+fun parseWhatsNewEntries(body: String): List<WhatsNewEntry>? =
     runCatching {
         val entries = JSONObject(body).getJSONArray("entries")
         List(entries.length()) { i ->

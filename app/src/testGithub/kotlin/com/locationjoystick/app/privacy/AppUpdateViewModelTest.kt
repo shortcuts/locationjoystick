@@ -37,6 +37,7 @@ class AppUpdateViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         mockkStatic(Log::class)
         every { Log.w(any(), any<String>()) } returns 0
+        coEvery { updater.newerNotes() } returns emptyList()
     }
 
     @After
@@ -63,6 +64,15 @@ class AppUpdateViewModelTest {
         vm.update()
         status.tryEmit(InstallStatus.Failure("refused"))
         assertEquals(UpdateOp.Failed("refused"), vm.op.value)
+    }
+
+    @Test
+    fun `aborted install offers the system installer`() {
+        coEvery { updater.prepare() } returns UpdatePrepareResult.Ready(apk)
+        val vm = viewModel()
+        vm.update()
+        status.tryEmit(InstallStatus.Failure("blocked", systemInstallerFallback = true))
+        assertEquals(UpdateOp.Failed("blocked", systemInstallerFallback = true), vm.op.value)
     }
 
     @Test

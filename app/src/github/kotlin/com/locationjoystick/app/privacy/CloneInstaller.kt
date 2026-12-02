@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import com.locationjoystick.core.common.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -25,6 +26,7 @@ sealed interface InstallStatus {
 
     data class Failure(
         val detail: String,
+        val systemInstallerFallback: Boolean = false,
     ) : InstallStatus
 }
 
@@ -71,9 +73,28 @@ class CloneInstaller
                             .getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                             ?.let(InstallStatus::NeedsUserAction) ?: InstallStatus.Failure("no confirm screen")
                     PackageInstaller.STATUS_SUCCESS -> InstallStatus.Success
-                    else -> InstallStatus.Failure(intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $code")
+                    // Some phone makers abort a session an app commits for itself, yet accept the same APK through the system installer.
+                    PackageInstaller.STATUS_FAILURE_ABORTED, PackageInstaller.STATUS_FAILURE_BLOCKED ->
+                        InstallStatus.Failure(message(intent, code), systemInstallerFallback = true)
+                    else -> InstallStatus.Failure(message(intent, code))
                 }
             results.tryEmit(status)
-            if (status !is InstallStatus.NeedsUserAction) File(context.cacheDir, "privacy-clone/clone.apk").delete()
+            val keep = status is InstallStatus.NeedsUserAction || (status as? InstallStatus.Failure)?.systemInstallerFallback == true
+            if (!keep) apkFile().delete()
         }
+
+        /** Opens the kept APK in the system installer, which then owns the install. */
+        fun systemInstallerIntent(): Intent =
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(
+                    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apkFile()),
+                    "application/vnd.android.package-archive",
+                ).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+        private fun apkFile() = File(context.cacheDir, "privacy-clone/clone.apk")
+
+        private fun message(
+            intent: Intent,
+            code: Int,
+        ) = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $code"
     }

@@ -31,6 +31,15 @@ class AppUpdaterTest {
         assertNull(parseLatestRelease("not json"))
     }
 
+    @Test
+    fun `newer versions are the published releases above the installed one, newest first`() {
+        val json =
+            """[{"tag_name":"v1.3.0","prerelease":false},{"tag_name":"v1.4.0","prerelease":false},""" +
+                """{"tag_name":"v1.5.0-beta","prerelease":true},{"tag_name":"v1.2.1","prerelease":false},{"tag_name":"v1.10.0"}]"""
+        assertEquals(listOf("1.10.0", "1.4.0", "1.3.0"), parseNewerVersions(json, "1.2.1"))
+        assertEquals(emptyList<String>(), parseNewerVersions("not json", "1.2.1"))
+    }
+
     private fun signedApk(packageId: String): Pair<File, String> {
         val unsigned = tmp.newFile()
         ZipOutputStream(unsigned.outputStream()).use { z ->

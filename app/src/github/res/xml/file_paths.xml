@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Overrides main's file_paths.xml so only the GitHub APK shares its update APK with the system installer. Keep main's entries in sync. -->
+<paths>
+    <external-files-path name="exports" path="." />
+    <external-files-path name="gpx" path="gpx/" />
+    <cache-path name="update" path="privacy-clone/" />
+</paths>

@@ -122,35 +122,7 @@ private fun WhatsNewDialog(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 is WhatsNewLoadState.Loaded ->
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                    ) {
-                        loadState.groups.forEach { categoryGroup ->
-                            Text(
-                                when (categoryGroup.category) {
-                                    "feat" -> stringResource(R.string.whats_new_new_and_improved)
-                                    "fix" -> stringResource(R.string.whats_new_fixes)
-                                    else -> categoryGroup.category
-                                },
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            categoryGroup.scopeGroups.forEach { scopeGroup ->
-                                Text(
-                                    scopeGroup.scope,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                scopeGroup.entries.forEach { entry ->
-                                    Row(horizontalArrangement = Arrangement.spacedBy(LjSpacing.sm)) {
-                                        Text(stringResource(R.string.whats_new_bullet), style = MaterialTheme.typography.bodyMedium)
-                                        Text(entry.summary, style = MaterialTheme.typography.bodyMedium)
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    WhatsNewGroups(loadState.groups, Modifier.verticalScroll(rememberScrollState()))
             }
         },
         confirmButton = {
@@ -164,4 +136,38 @@ private fun WhatsNewDialog(
             }
         },
     )
+}
+
+/** One version's entries, grouped as on the wiki. Also shown under App update in the GitHub APK. */
+@Composable
+fun WhatsNewGroups(
+    groups: List<WhatsNewCategoryGroup>,
+    modifier: Modifier = Modifier,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier) {
+        groups.forEach { categoryGroup ->
+            Text(
+                when (categoryGroup.category) {
+                    "feat" -> stringResource(R.string.whats_new_new_and_improved)
+                    "fix" -> stringResource(R.string.whats_new_fixes)
+                    else -> categoryGroup.category
+                },
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            categoryGroup.scopeGroups.forEach { scopeGroup ->
+                Text(
+                    scopeGroup.scope,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                scopeGroup.entries.forEach { entry ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(LjSpacing.sm)) {
+                        Text(stringResource(R.string.whats_new_bullet), style = MaterialTheme.typography.bodyMedium)
+                        Text(entry.summary, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
 }

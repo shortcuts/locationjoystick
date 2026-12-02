@@ -17,6 +17,8 @@ Key files: the what's-new popup and view model in the app module, and the what's
 
 The data is packaged into the app as an asset, so the popup needs no network fetch and no second list to maintain.
 
+The GitHub APK's App update screen also lists the notes of every newer release. Those versions are not in the installed APK, so the screen reads the same JSON from the website. The GitHub release list supplies the version numbers, because the website has no index of versions. Offline, the screen shows no notes.
+
 ## Storage
 
 The acknowledgement is per device. It is not exported as app data.

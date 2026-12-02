@@ -532,6 +532,7 @@ object AppConstants {
     /** Home-screen "new version available" badge (see docs/features/update-check.md). */
     object UpdateCheckConstants {
         const val GITHUB_API_URL = "https://api.github.com/repos/${AppInfo.GITHUB_REPO_SLUG}/releases/latest"
+        const val GITHUB_RELEASES_URL = "https://api.github.com/repos/${AppInfo.GITHUB_REPO_SLUG}/releases?per_page=30"
         const val CONNECT_TIMEOUT_MS = 5000
         const val READ_TIMEOUT_MS = 5000
         const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
@@ -574,6 +575,9 @@ object AppConstants {
         // Packed into the APK for offline release highlights.
         // Strips a pre-release suffix (e.g. "0.20.0-alpha1" -> "0.20.0.json").
         fun assetFileName(version: String) = "${version.substringBefore("-")}.json"
+
+        // The APK packs only the versions it shipped with, so App update reads newer ones from the website.
+        fun websiteUrl(version: String) = "${AppInfo.DOCS_URL}changelog/${assetFileName(version)}"
     }
 
     object AnimationConstants {

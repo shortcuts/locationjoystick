@@ -30,6 +30,7 @@ sealed interface UpdateOp {
 
     data class Failed(
         val detail: String,
+        val systemInstallerFallback: Boolean = false,
     ) : UpdateOp
 }
 
@@ -44,15 +45,27 @@ class AppUpdateViewModel
     ) : ViewModel() {
         private val _op = MutableStateFlow<UpdateOp>(UpdateOp.Idle)
         val op: StateFlow<UpdateOp> = _op.asStateFlow()
+        private val _notes = MutableStateFlow<List<VersionNotes>>(emptyList())
+        val notes: StateFlow<List<VersionNotes>> = _notes.asStateFlow()
         val confirmIntents: Flow<Intent> = installer.status.filterIsInstance<InstallStatus.NeedsUserAction>().map { it.intent }
 
         init {
+            viewModelScope.launch { _notes.value = updater.newerNotes() }
             viewModelScope.launch {
                 installer.status.collect { status ->
                     when (status) {
                         // Android replaces the running app, so success rarely reaches this screen.
                         InstallStatus.Success -> transition { if (it == UpdateOp.Installing) UpdateOp.Idle else null }
-                        is InstallStatus.Failure -> transition { if (it == UpdateOp.Installing) UpdateOp.Failed(status.detail) else null }
+                        is InstallStatus.Failure ->
+                            transition {
+                                if (it ==
+                                    UpdateOp.Installing
+                                ) {
+                                    UpdateOp.Failed(status.detail, status.systemInstallerFallback)
+                                } else {
+                                    null
+                                }
+                            }
                         is InstallStatus.NeedsUserAction -> Unit
                     }
                 }
@@ -92,6 +105,8 @@ class AppUpdateViewModel
                 }
             }
         }
+
+        fun systemInstallerIntent(): Intent = installer.systemInstallerIntent()
 
         fun refreshInstallPermission() {
             if (installer.canInstall()) transition { if (it == UpdateOp.NeedsInstallPermission) UpdateOp.Idle else null }

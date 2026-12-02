@@ -24,4 +24,5 @@
     <string name="app_update_preparing">Downloading the latest version. This takes a moment.</string>
     <string name="app_update_up_to_date">You have the latest version.</string>
     <string name="app_update_failed">Could not update: %1$s</string>
+    <string name="app_update_system_installer">Install with the system installer</string>
 </resources>

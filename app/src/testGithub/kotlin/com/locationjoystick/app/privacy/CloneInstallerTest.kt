@@ -87,4 +87,17 @@ class CloneInstallerTest {
         runTest {
             assertEquals(InstallStatus.Failure("status 4"), statusOf(result(PackageInstaller.STATUS_FAILURE_INVALID)))
         }
+
+    @Test
+    fun `aborted or blocked install keeps the apk for the system installer`() =
+        runTest {
+            for (code in listOf(PackageInstaller.STATUS_FAILURE_ABORTED, PackageInstaller.STATUS_FAILURE_BLOCKED)) {
+                val status = statusOf(result(code, "Self update is blocked by unknown source package"))
+                assertEquals(
+                    InstallStatus.Failure("Self update is blocked by unknown source package", systemInstallerFallback = true),
+                    status,
+                )
+                assertTrue(apk.exists())
+            }
+        }
 }

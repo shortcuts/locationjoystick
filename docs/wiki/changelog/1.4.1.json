@@ -1,0 +1,8 @@
+{
+  "version": "1.4.1",
+  "date": "2026-12-02",
+  "entries": [
+    { "category": "feat", "scope": "Settings", "summary": "App update now lists what changed in each newer version under the Update now button, so you can read what you get before you update." },
+    { "category": "fix", "scope": "Settings", "summary": "When your phone stops App update, a new Install with the system installer button now installs the update the same way as opening the APK by hand." }
+  ]
+}
