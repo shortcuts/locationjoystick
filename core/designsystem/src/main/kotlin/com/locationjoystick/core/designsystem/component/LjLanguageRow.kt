@@ -88,4 +88,5 @@ private fun appLanguageShortLabel(language: AppLanguage): String =
         AppLanguage.ENGLISH -> stringResource(R.string.language_short_english)
         AppLanguage.CHINESE_SIMPLIFIED -> stringResource(R.string.language_short_chinese)
         AppLanguage.CHINESE_TRADITIONAL -> stringResource(R.string.language_short_traditional_chinese)
+        AppLanguage.KOREAN -> stringResource(R.string.language_short_korean)
     }

@@ -6,7 +6,7 @@ Key files: the locale wrapper and the language constants in `:core:common`, the 
 
 ## Supported locales
 
-English is the default and source. Simplified and Traditional Chinese are shipped. The list of folders is the list of locales; the build generates the system locale list from them.
+English is the default and source. Simplified Chinese, Traditional Chinese and Korean are shipped. The list of folders is the list of locales; the build generates the system locale list from them.
 
 ## Resource layout
 
@@ -18,7 +18,7 @@ Cooldown text is kept in the design system's own strings and formatted by helper
 
 - **Android 13 and later:** the system's per-app language screen lists the shipped locales. The build generates the list, so nothing is maintained by hand.
 - **Android 9 to 12:** the system has no per-app language screen. The app wraps the base context in each component that shows text, including the main activity, the overlays and the foreground service and its notification. The app's own choice is read from its preferences.
-- **In-app picker:** a compact dropdown in the header of onboarding and of general settings. It offers EN, CN, TW and system default. On Android 13 and later, the choice goes to the system. On earlier versions it goes to the app's preferences, and the activity is recreated so the change shows at once.
+- **In-app picker:** a compact dropdown in the header of onboarding and of general settings. It offers EN, CN, TW, KR and system default. On Android 13 and later, the choice goes to the system. On earlier versions it goes to the app's preferences, and the activity is recreated so the change shows at once.
 - **Limitation below Android 13:** a running spoofing session keeps the language it started with. Its notification and overlays change at the next session, because a component reads its language only when it is created. Android 13 applies the change everywhere at once.
 - **Play installs:** language splitting is off, so every install carries every locale. A device's language at install time does not decide what is shipped.
 
@@ -31,7 +31,7 @@ A lint check flags hardcoded user-facing strings in Compose code, including stri
 ## Translation rules
 
 - English is the source of truth. A translation carries the same keys and nothing else.
-- A string that counts a noun is a `<plurals>` resource, not a `%d` string. Chinese locales carry the `other` item only.
+- A string that counts a noun is a `<plurals>` resource, not a `%d` string. Chinese and Korean locales carry the `other` item only.
 - The app name and brand are never translated. Units and symbols inside format strings are not translated either.
 - Strings that Play policy depends on need native-speaker review before release. These are the accessibility disclosure, the onboarding card and the service description. See [tap-to-walk.md](tap-to-walk.md).
 - AI-assisted translations need native-speaker review before merging. See `CONTRIBUTING.md` at the repo root, "Translations".

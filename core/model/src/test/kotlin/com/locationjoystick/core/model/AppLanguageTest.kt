@@ -20,6 +20,11 @@ class AppLanguageTest {
     }
 
     @Test
+    fun `fromTag ko returns KOREAN`() {
+        assertEquals(AppLanguage.KOREAN, AppLanguage.fromTag("ko"))
+    }
+
+    @Test
     fun `fromTag null returns SYSTEM_DEFAULT`() {
         assertEquals(AppLanguage.SYSTEM_DEFAULT, AppLanguage.fromTag(null))
     }

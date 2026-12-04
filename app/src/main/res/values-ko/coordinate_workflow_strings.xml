@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_gpx_open_failed">"GPX 파일을 열 수 없습니다"</string>
+    <string name="link_interceptor_captured">"%1$s 수집함"</string>
+    <string name="link_interceptor_jumped_to">"%1$s 위치로 이동함"</string>
+    <string name="link_interceptor_captured_and_jumped_to">"%1$s 수집하고 이동함"</string>
+</resources>

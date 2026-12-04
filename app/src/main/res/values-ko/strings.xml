@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">"locationjoystick"</string>
+    <string name="accessibility_service_label">"locationjoystick 화면 도우미"</string>
+    <string name="accessibility_service_description">"앱의 접근성 안내에서 동의를 탭한 뒤, 선택 기능인 탭하여 이동과 액세서리 재연결에만 사용합니다. 탭하여 이동을 켜고 게임에서 걷는 동안(약 3초마다), 그리고 액세서리 연결이 끊겼는지 확인하기 위해 스크린샷을 찍습니다. Pokémon GO가 화면에 있을 때만 찍습니다. 액세서리 재연결을 켠 경우에만 액세서리의 연결 버튼을 탭합니다. 스크린샷은 휴대폰에만 보관되며 사용 후 삭제됩니다. 어떤 정보도 수집하거나 공유하지 않습니다. 장애가 있는 사용자를 위한 접근성 도구가 아닙니다."</string>
+    <string name="app_couldn_t_open_that_link">"링크를 열 수 없습니다"</string>
+    <string name="drawer_close_menu_cd">"메뉴 닫기"</string>
+    <string name="drawer_home">"홈"</string>
+    <string name="drawer_map">"지도"</string>
+    <string name="drawer_routes">"경로"</string>
+    <string name="drawer_favorites">"즐겨찾기"</string>
+    <string name="drawer_group_sync">"그룹 동기화"</string>
+    <string name="drawer_settings">"설정"</string>
+    <string name="drawer_website">"웹사이트"</string>
+    <string name="drawer_discord">"Discord"</string>
+    <string name="drawer_acknowledgements">"감사의 말"</string>
+    <string name="drawer_external_link_hint">"브라우저에서 열림"</string>
+    <string name="idle_map_description">"GPS 위치를 바꾸고 지도에서 이동을 조작합니다."</string>
+    <string name="idle_routes_description">"저장한 경로를 재생합니다."</string>
+    <string name="idle_favorites_description">"저장한 위치로 순간이동하거나 걸어갑니다."</string>
+    <string name="idle_group_sync_description">"같은 Wi-Fi에 있는 다른 기기도 내 위치와 똑같이 맞춥니다."</string>
+    <string name="idle_settings_description">"앱 설정과 위치 변경 방식을 바꿉니다."</string>
+    <string name="whats_new_new_and_improved">"새 기능 및 개선"</string>
+    <string name="whats_new_fixes">"수정 사항"</string>
+    <string name="whats_new_what_s_new">"새로운 기능"</string>
+    <string name="whats_new_what_s_new_in_version">"v%1$s의 새로운 기능"</string>
+    <string name="whats_new_dismiss_cd">"닫기"</string>
+    <string name="whats_new_couldn_t_load_what_s_new">"새로운 기능을 불러올 수 없습니다. 연결을 확인하거나 온라인에서 전체 업데이트 내역을 확인하세요."</string>
+    <string name="whats_new_bullet">"•"</string>
+    <string name="whats_new_got_it">"확인"</string>
+    <string name="whats_new_view_full_changelog">"전체 업데이트 내역 보기"</string>
+    <string name="drawer_capture">"링크 수집"</string>
+    <string name="idle_capture_description">"지도 링크를 모아 경로로 저장합니다."</string>
+    <string name="whats_new_popup_cd">"이 버전의 새로운 기능"</string>
+    <string name="update_available_cd">"업데이트 가능: 버전 %1$s"</string>
+    <string name="update_available_label">"v%1$s 업데이트 가능"</string>
+    <string name="update_available_dismiss_cd">"닫기"</string>
+</resources>

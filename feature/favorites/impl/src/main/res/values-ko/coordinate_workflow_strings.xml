@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_screen_share_current_location">"현재 위치 공유"</string>
+    <string name="favorites_screen_paste_coordinates">"좌표 붙여넣기"</string>
+    <string name="favorites_screen_copy_coordinates">"좌표 복사"</string>
+    <string name="favorites_screen_send_as_message">"메시지로 보내기"</string>
+    <string name="favorites_screen_save">"저장"</string>
+    <string name="favorites_screen_name">"이름"</string>
+    <string name="favorites_screen_coordinates">"좌표"</string>
+    <string name="favorites_screen_paste_from_clipboard">"클립보드에서 붙여넣기"</string>
+    <string name="favorites_screen_cancel">"취소"</string>
+    <string name="favorites_no_saved_locations_yet">"저장한 위치가 없습니다"</string>
+    <string name="favorites_add_a_favorite">"즐겨찾기 추가"</string>
+    <string name="favorites_no_favorites_match_your_search">"검색과 일치하는 즐겨찾기가 없습니다"</string>
+    <string name="favorites_decimal_or_degrees_with_n_s_and_e_w">"소수 좌표 또는 N/S, E/W가 붙은 도 단위 좌표"</string>
+    <string name="favorites_no_coordinates">"좌표를 찾을 수 없습니다"</string>
+</resources>
