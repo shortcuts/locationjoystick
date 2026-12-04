@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/shortcuts/locationjoystick/compare/v1.4.1...v1.5.0) (2026-12-04)
+
+
+### Features
+
+* **i18n:** add Korean localization ([#131](https://github.com/shortcuts/locationjoystick/issues/131)) ([92d413b](https://github.com/shortcuts/locationjoystick/commit/92d413bf5ae28bdca16f29e14cb809c42e504002))
+
 ## [1.4.1](https://github.com/shortcuts/locationjoystick/compare/v1.4.0...v1.4.1) (2026-12-02)
 
 
