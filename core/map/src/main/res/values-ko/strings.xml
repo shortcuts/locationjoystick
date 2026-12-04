@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_draw_line_cd">"지도에 선 그리기"</string>
+    <string name="map_attribution_osm">"© OpenStreetMap 기여자"</string>
+    <string name="map_attribution_amap">"© Amap (AutoNavi) · GCJ-02"</string>
+    <string name="map_attribution_satellite">"© EOX · 수정된 Copernicus Sentinel 데이터 2016 포함"</string>
+</resources>

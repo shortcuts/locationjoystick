@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_name_active">"위치 변경"</string>
+    <string name="notification_channel_desc_active">"위치를 변경하는 동안 표시됩니다"</string>
+    <string name="notification_channel_name_active_minimized">"위치 변경(최소화)"</string>
+    <string name="notification_channel_desc_active_minimized">"위치를 변경하는 동안 표시됩니다. 상태 표시줄에는 나타나지 않습니다."</string>
+    <string name="notification_channel_name_permission_error">"권한 오류"</string>
+    <string name="notification_channel_desc_permission_error">"필요한 권한이 없을 때 표시됩니다"</string>
+    <string name="notification_title_permission_error">"권한 없음"</string>
+    <string name="notification_text_permission_error">"위치 변경을 시작하려면 앱을 열어 설정을 완료하세요."</string>
+    <string name="notification_title_active">"위치 변경 중"</string>
+    <string name="notification_text_active">"locationjoystick이 GPS 위치를 바꾸고 있습니다"</string>
+    <string name="notification_action_stop">"중지"</string>
+    <string name="notification_action_map">"지도"</string>
+    <string name="notification_action_favorites">"즐겨찾기"</string>
+    <string name="notification_action_pause">"일시정지"</string>
+    <string name="notification_action_resume">"계속"</string>
+    <string name="walk_to_start_fallback_message">"%1$s. 경로 시작 지점까지 직선으로 걷습니다."</string>
+    <string name="walk_via_roads_fallback_message">"%1$s. 직선으로 걷습니다."</string>
+    <string name="ephemeral_replay_fallback_message">"%1$s. 경로 일부를 직선으로 이동합니다."</string>
+</resources>

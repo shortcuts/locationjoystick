@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="capture_browser_intents_couldnt_open_setting">"해당 Android 설정을 열 수 없습니다"</string>
+    <string name="share_coordinates_no_current_location">"현재 위치가 없습니다"</string>
+    <string name="share_location_copied_coordinates">"%1$s 복사함"</string>
+</resources>

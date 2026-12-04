@@ -1,0 +1,7 @@
+{
+  "version": "1.5.0",
+  "date": "2026-12-04",
+  "entries": [
+    { "category": "feat", "scope": "Localization", "summary": "Added Korean (한국어) as a display language." }
+  ]
+}

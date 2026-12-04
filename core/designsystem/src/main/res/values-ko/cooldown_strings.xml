@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cooldown_time_hours_minutes">"%1$dh %2$dm"</string>
+    <string name="cooldown_time_minutes_seconds">"%1$dm %2$ds"</string>
+    <string name="cooldown_time_seconds">"%1$ds"</string>
+    <string name="cooldown_distance_km">"%1$.1f km"</string>
+    <string name="cooldown_distance_m">"%1$.0f m"</string>
+    <string name="cooldown_advisory_label">"%1$s · %2$s 순간이동"</string>
+    <string name="cooldown_badge_suggested_wait">"권장 대기: %1$s"</string>
+    <string name="cooldown_badge_distance_away">"%1$s 거리"</string>
+    <string name="cooldown_badge_no_wait">"대기 불필요"</string>
+    <string name="cooldown_standing_label">"순간이동 대기: %1$s · %2$s까지"</string>
+</resources>

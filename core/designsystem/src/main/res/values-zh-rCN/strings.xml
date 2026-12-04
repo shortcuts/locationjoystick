@@ -62,6 +62,7 @@
     <string name="language_short_english">"EN"</string>
     <string name="language_short_chinese">"CN"</string>
     <string name="language_short_traditional_chinese">"TW"</string>
+    <string name="language_short_korean">"KR"</string>
     <string name="language_dropdown_cd">"更改语言"</string>
     <string name="accessibility_disclosure_title">"Android 无障碍（Accessibility）API（可选）"</string>
     <string name="accessibility_disclosure_intro">"locationjoystick 使用 Android 无障碍（Accessibility）API 提供两项可选功能：“点击行走”和“重新连接配件”。如果你不想使用它们，请点击“拒绝”或“跳过”，仍可继续使用应用。"</string>

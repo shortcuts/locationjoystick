@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_set_up_locationjoystick">"locationjoystick 설정"</string>
+    <string name="onboarding_complete_the_steps_below_to_start">"시작하려면 아래 단계를 완료하세요."</string>
+    <string name="onboarding_trouble_setting_up">"설정이 잘 안 되나요?"</string>
+    <string name="onboarding_getting_started">"시작 안내"</string>
+    <string name="onboarding_separator_dot">"·"</string>
+    <string name="onboarding_troubleshooting">"문제 해결"</string>
+    <string name="onboarding_debug_build_permissions_optional">"디버그 빌드: 권한은 선택 사항"</string>
+    <string name="onboarding_skip_this_check">"이 확인을 건너뛸까요?"</string>
+    <string name="onboarding_most_devices_need_locationjoystick_set_a">"대부분의 기기에서는 locationjoystick을 가상 위치 앱으로 설정해야 위치를 바꿀 수 있습니다. 기기를 개조해 Android가 알아채지 못하는 경우처럼, 다른 방법으로 위치가 바뀌는 것을 직접 확인했을 때만 건너뛰세요."</string>
+    <string name="onboarding_version">"v%1$s"</string>
+    <string name="onboarding_skip_anyway">"그래도 건너뛰기"</string>
+    <string name="onboarding_cancel">"취소"</string>
+    <string name="onboarding_step_x_of_4">"4단계 중 %1$d단계"</string>
+    <string name="onboarding_location_permission">"위치 권한"</string>
+    <string name="onboarding_location_permission_desc">"지도에 표시할 실제 위치를 읽습니다."</string>
+    <string name="onboarding_grant_permission">"권한 허용"</string>
+    <string name="onboarding_display_over_other_apps">"다른 앱 위에 표시"</string>
+    <string name="onboarding_display_over_other_apps_desc">"다른 앱 위에 조이스틱과 위젯을 표시합니다."</string>
+    <string name="onboarding_open_settings">"설정 열기"</string>
+    <string name="onboarding_set_as_fake_gps_app">"가상 위치 앱으로 설정"</string>
+    <string name="onboarding_set_as_fake_gps_app_desc">"‘가상 위치 앱 선택’에서 이 앱을 선택하세요."</string>
+    <string name="onboarding_open_developer_options">"개발자 옵션 열기"</string>
+    <string name="onboarding_skip">"건너뛰기"</string>
+    <string name="onboarding_start_using_locationjoystick">"locationjoystick 시작하기"</string>
+    <string name="onboarding_optional">"선택 사항"</string>
+    <string name="onboarding_tap_to_walk_access">"탭하여 이동 설정(선택 사항)"</string>
+    <string name="onboarding_tap_to_walk_access_desc">"Pokémon GO가 열려 있을 때만 스크린샷을 찍습니다."</string>
+    <string name="onboarding_tap_to_walk_access_review">"확인하고 켜기"</string>
+    <string name="onboarding_continue">"계속"</string>
+    <string name="onboarding_pick_path_title">"어떤 용도로 사용하시나요?"</string>
+    <string name="onboarding_pick_path_subtitle">"필요 없는 기능만 숨깁니다. 나중에 설정에서 바꿀 수 있습니다."</string>
+    <string name="onboarding_path_default">"기본"</string>
+    <string name="onboarding_path_default_desc">"모든 기능을 사용할 수 있습니다."</string>
+    <string name="onboarding_path_pokemon_go">"Pokémon Go"</string>
+    <string name="onboarding_path_pokemon_go_desc">"꽃 심기를 숨깁니다."</string>
+    <string name="onboarding_path_pikmin_bloom">"Pikmin Bloom"</string>
+    <string name="onboarding_path_pikmin_bloom_desc">"탭하여 이동과 액세서리 재연결을 숨깁니다."</string>
+</resources>

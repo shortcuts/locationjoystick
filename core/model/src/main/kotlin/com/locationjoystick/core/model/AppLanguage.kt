@@ -11,6 +11,7 @@ enum class AppLanguage(
     ENGLISH("en"),
     CHINESE_SIMPLIFIED("zh-CN"),
     CHINESE_TRADITIONAL("zh-TW"),
+    KOREAN("ko"),
     ;
 
     companion object {
