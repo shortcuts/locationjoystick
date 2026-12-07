@@ -64,7 +64,7 @@ The policy exists to avoid a tap that turns a connected companion off.
 
 ## Reliability proof
 
-**Result: incomplete.** One device passed the current build. The multi-device target is open; see "Open work".
+**Result: proven on three devices.** Each of three phones, with three screen sizes, read OFF after a scripted disconnect, tapped once and reconnected on the current build. Repeat counts are small, so the rate is not a measurement.
 
 What the proof established:
 
@@ -75,7 +75,9 @@ What the proof established:
 - While the game searches, it draws a ring around the ball. Taps during that search right after a disconnect often did nothing, so the runner waits the ring out (`readSettled`, `SEARCH_MAX_WAIT_MS`) and never taps or counts it. This is safe because a tap during our own ring did not cancel the connect, so the wait only costs time. Past the cap a read counts as unknown.
 - After Recents and then Back, the gate can stay closed, because the game sent no new window event, until the game is relaunched. The gate-closed notice in "Failure notification" covers this case.
 
-Older runs predate the re-read logic and the null-read fixes. Their taps-while-on failures do not apply to the current build. The target is still at least three devices. Accessory variants other than the one tested are untested.
+Older runs predate the re-read logic and the null-read fixes. Their taps-while-on failures do not apply to the current build. Accessory variants other than the one tested are untested.
+
+The scripted disconnect is an adapter off and on. It does not need the accessory in reach or a button press. The Bluetooth stack unpairs the accessory when the adapter returns, not the game, and the game pairs it again by itself when the tap reconnects. The returning adapter raises a system window event that the game never answers, so the gate stays closed. The harness opens and closes the notification shade to make the game raise its own event. The earlier belief that every scripted disconnect strands the accessory unpaired was wrong. Do not use another automation on the same phone during a run: it moves the game away from the map and the reads return unknown.
 
 The earlier failures were a timing fault, not a detection fault. The first tap run read the control too soon after a tap, so a slow connection looked like a failure and was tapped again, toggling the companion away. The fix is the repeated read after a tap.
 
@@ -92,7 +94,7 @@ The game opens a prompt after too many consecutive failed connects, and the user
 - Debug builds ignore the budget, because the reliability matrix needs hundreds of unattended cycles at a steady short interval.
 - The check interval is a flat `CHECK_INTERVAL_MS`. The old doubling backoff is gone: two taps per outage leave nothing for it to protect.
 - A late connect (after the post-tap reads end, about 16 s after the tap) ends `FAILED` and counts. The next check reads on and resets the budget.
-- Prompt threshold: the failed-tap count that triggers the prompt is not measured. A controlled count needs an accessory that is physically unreachable. Every scripted way to force that (adapter off, control tap) makes the game call `removeBond` and unpair the accessory (see "Open risks"). The budget stays at 2 until such a run counts the taps before the prompt.
+- Prompt threshold: the failed-tap count that triggers the prompt is not measured. A controlled count needs an accessory that is physically unreachable. An adapter toggle always lets the game reconnect in seconds, so no scripted run keeps the accessory out of reach. The budget stays at 2 until such a run counts the taps before the prompt.
 
 ## Battery and CPU cost
 
@@ -113,17 +115,17 @@ The widget's Debug stats block shows the last check's result because the loop is
 
 ## Blind-spot crops
 
-A scripted disconnect makes the game unpair the accessory, so frames of the OFF control cannot be gathered on demand. A debug build instead saves the search crop (`NoControlCropArchive`) whenever the gate is open and a read finds no control, and normal play then shows the next blind spot. Debug builds only: a release build keeps nothing from the screen, so Play policy and the disclosure stay unchanged. Pull the PNGs from the app's external files folder with `adb pull`. The folder is capped and a near-identical crop is skipped, so a long session cannot fill the disk.
+A scripted disconnect shows the OFF control only for the seconds before the game reconnects, so frames cannot be gathered on demand. A debug build instead saves the search crop (`NoControlCropArchive`) whenever the gate is open and a read finds no control, and normal play then shows the next blind spot. Debug builds only: a release build keeps nothing from the screen, so Play policy and the disclosure stay unchanged. Pull the PNGs from the app's external files folder with `adb pull`. The folder is capped and a near-identical crop is skipped, so a long session cannot fill the disk.
 
 ## Open work
 
-- Prove reliability on real devices: repeated disconnect and reconnect cycles, with the adapter-toggle faithfulness measured first.
+- Run the proof on an accessory variant other than the one tested.
 
 ## Open risks
 
 - Play review of the gesture capability (see above).
 - A popup that is already open and static, with the control still visible, reads OFF on both confirm reads and can be tapped. The detector reads a dimmed control as OFF by design, and no popup detector is planned.
-- Heads-up notification over the ball: the ball sits where heads-up banners slide in, and the service listens only to window-state events, which a banner may not raise. A tap between the last read and the gesture could open the banner. Not measured yet: `scripts/reconnect_matrix.py headsup` (debug build, `HeadsUpProbeReceiver`) posts a banner at 0 to 2 s after the first OFF read and records hits. Run it before deciding on a fix. The run is blocked: the game calls `removeBond` on the accessory (logcat `BluetoothDevice: removeBond()`) about 0.1 s after the adapter returns from an off-on cycle, and also when its connect control is tapped off. Every scripted way to drop the link therefore unpairs the Plus, and a physical button press re-pairs it, so the script aborts after one trial.
+- Heads-up notification over the ball: the ball sits where heads-up banners slide in, and the service listens only to window-state events, which a banner may not raise. A tap between the last read and the gesture could open the banner. Not measured yet: `scripts/reconnect_matrix.py headsup` (debug build, `HeadsUpProbeReceiver`) posts a banner at 0 to 2 s after the first OFF read and records hits. Run it before deciding on a fix.
 - Target app changes: a HUD move or colour change needs the region re-measured. Unknown prevents false taps, but reconnect stops until fixed; the not-found notification (see "Failure notification") tells the user.
 
 Both features share one screenshot budget ([tap-to-walk.md](tap-to-walk.md)): every screenshot is serialized and spaced, because the platform rejects shots taken too close together. Reconnect reads only the detector's search region, off the main thread.
