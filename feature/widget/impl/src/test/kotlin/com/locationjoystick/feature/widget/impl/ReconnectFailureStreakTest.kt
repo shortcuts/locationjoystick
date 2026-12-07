@@ -36,11 +36,17 @@ class ReconnectFailureStreakTest {
         repeat(3) { failures.record(FAILED) }
         failures.reset()
         assertEquals(listOf(false, true, false), List(3) { failures.record(FAILED) })
-        val n = AppConstants.ReconnectTapConstants.NOT_FOUND_NOTIFY_THRESHOLD
-        val misses = ReconnectNotFoundStreak()
-        repeat(n) { misses.record(NOT_FOUND) }
+        var clock = 0L
+        val misses = ReconnectNotFoundStreak { clock }
+        val threshold = AppConstants.ReconnectTapConstants.NOT_FOUND_NOTIFY_MS
+        misses.record(NOT_FOUND)
+        clock = threshold
+        assertEquals(true, misses.record(NOT_FOUND))
         misses.reset()
-        assertEquals(List(n - 1) { false } + true, List(n) { misses.record(NOT_FOUND) })
+        clock = threshold * 2 - 1
+        assertEquals(false, misses.record(NOT_FOUND))
+        clock = threshold * 3 - 1
+        assertEquals(true, misses.record(NOT_FOUND))
     }
 
     @Test
@@ -90,14 +96,20 @@ class ReconnectFailureStreakTest {
 
     @Test
     fun `not found notifies once per streak and any other result re-arms`() {
-        val n = AppConstants.ReconnectTapConstants.NOT_FOUND_NOTIFY_THRESHOLD
-        val streak = ReconnectNotFoundStreak()
-        val first = List(n + 2) { streak.record(NOT_FOUND) }
-        assertEquals(List(n - 1) { false } + true + false + false, first)
-        streak.record(NOT_FOUND)
+        var clock = 0L
+        val streak = ReconnectNotFoundStreak { clock }
+        val threshold = AppConstants.ReconnectTapConstants.NOT_FOUND_NOTIFY_MS
+        assertEquals(false, streak.record(NOT_FOUND))
+        clock = threshold - 1
+        assertEquals(false, streak.record(NOT_FOUND))
+        clock = threshold
+        assertEquals(true, streak.record(NOT_FOUND))
+        clock = threshold + 1
+        assertEquals(false, streak.record(NOT_FOUND))
         assertEquals(false, streak.record(GATE_CLOSED))
-        val second = List(n) { streak.record(NOT_FOUND) }
-        assertEquals(List(n - 1) { false } + true, second)
+        assertEquals(false, streak.record(NOT_FOUND))
+        clock = threshold * 2 + 1
+        assertEquals(true, streak.record(NOT_FOUND))
     }
 
     @Test
@@ -105,13 +117,13 @@ class ReconnectFailureStreakTest {
         var clock = 0L
         val streak = ReconnectGateClosedStreak { clock }
         val threshold = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        assertEquals(false, streak.record(GATE_CLOSED, true))
+        assertEquals(false, streak.record(GATE_CLOSED, true, true))
         clock = threshold - 1
-        assertEquals(false, streak.record(GATE_CLOSED, true))
+        assertEquals(false, streak.record(GATE_CLOSED, true, true))
         clock = threshold
-        assertEquals(true, streak.record(GATE_CLOSED, true))
+        assertEquals(true, streak.record(GATE_CLOSED, true, true))
         clock = threshold + 1
-        assertEquals(false, streak.record(GATE_CLOSED, true))
+        assertEquals(false, streak.record(GATE_CLOSED, true, true))
     }
 
     @Test
@@ -119,14 +131,14 @@ class ReconnectFailureStreakTest {
         var clock = 0L
         val streak = ReconnectGateClosedStreak { clock }
         val threshold = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        streak.record(GATE_CLOSED, true)
+        streak.record(GATE_CLOSED, true, true)
         clock = threshold
-        assertEquals(true, streak.record(GATE_CLOSED, true))
-        assertEquals(false, streak.record(FAILED, true))
+        assertEquals(true, streak.record(GATE_CLOSED, true, true))
+        assertEquals(false, streak.record(FAILED, true, true))
         clock = threshold + 1
-        assertEquals(false, streak.record(GATE_CLOSED, true))
+        assertEquals(false, streak.record(GATE_CLOSED, true, true))
         clock = threshold * 2 + 1
-        assertEquals(true, streak.record(GATE_CLOSED, true))
+        assertEquals(true, streak.record(GATE_CLOSED, true, true))
     }
 
     @Test
@@ -134,13 +146,13 @@ class ReconnectFailureStreakTest {
         var clock = 0L
         val streak = ReconnectGateClosedStreak { clock }
         val threshold = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        streak.record(GATE_CLOSED, true)
+        streak.record(GATE_CLOSED, true, true)
         clock = threshold - 1
-        assertEquals(false, streak.record(GATE_CLOSED, false))
+        assertEquals(false, streak.record(GATE_CLOSED, false, true))
         clock = threshold
-        assertEquals(false, streak.record(GATE_CLOSED, true))
+        assertEquals(false, streak.record(GATE_CLOSED, true, true))
         clock = threshold * 2
-        assertEquals(true, streak.record(GATE_CLOSED, true))
+        assertEquals(true, streak.record(GATE_CLOSED, true, true))
     }
 
     @Test
@@ -148,12 +160,32 @@ class ReconnectFailureStreakTest {
         var clock = 0L
         val streak = ReconnectGateClosedStreak { clock }
         val threshold = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        streak.record(GATE_CLOSED, true)
+        streak.record(GATE_CLOSED, true, true)
         clock = threshold
-        assertEquals(true, streak.record(GATE_CLOSED, true))
+        assertEquals(true, streak.record(GATE_CLOSED, true, true))
         streak.reset()
-        assertEquals(false, streak.record(GATE_CLOSED, true))
+        assertEquals(false, streak.record(GATE_CLOSED, true, true))
         clock = threshold * 2
-        assertEquals(true, streak.record(GATE_CLOSED, true))
+        assertEquals(true, streak.record(GATE_CLOSED, true, true))
+    }
+
+    @Test
+    fun `unknown foreground notifies after the short wait, known other app keeps the long wait`() {
+        val short = AppConstants.ReconnectTapConstants.GATE_UNKNOWN_NOTIFY_MS
+        val long = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
+        var clock = 0L
+        val unknown = ReconnectGateClosedStreak { clock }
+        unknown.record(GATE_CLOSED, true, false)
+        clock = short - 1
+        assertEquals(false, unknown.record(GATE_CLOSED, true, false))
+        clock = short
+        assertEquals(true, unknown.record(GATE_CLOSED, true, false))
+        clock = 0L
+        val known = ReconnectGateClosedStreak { clock }
+        known.record(GATE_CLOSED, true, true)
+        clock = short
+        assertEquals(false, known.record(GATE_CLOSED, true, true))
+        clock = long
+        assertEquals(true, known.record(GATE_CLOSED, true, true))
     }
 }
