@@ -37,6 +37,11 @@ object ReconnectControlDetector {
     private const val MIN_HALF_ASPECT = 0.2f
     private const val MAX_HALF_ASPECT = 0.6f
 
+    // A merged lower half is clipped to this many upper-half radii (anti-aliased rim), then must fill this share of the
+    // half-disc. Measured: the ball's lower half fills about 0.76, the dot alone 0.14.
+    private const val CLIP_RADIUS = 1.1f
+    private const val MIN_CLIP_FILL = 0.5f
+
     // Search ring: a near-white arc at this many ball radii that spins, so it is counted in sectors, not at one angle.
     private const val RING_INNER = 1.15f
     private const val RING_OUTER = 1.55f
@@ -44,6 +49,12 @@ object ReconnectControlDetector {
     private const val RING_WHITE_MIN = 190
     private const val RING_WHITE_SPREAD = 45
     private const val RING_SECTOR_SHARE = 0.3f
+
+    // The arc is brighter than the map just outside it; a pale sky is as bright outside as inside, so it is no ring.
+    // Measured at a contrast of 10: ring frames keep 8 to 10 sectors, a pale sky behind an idle OFF ball 2.
+    private const val RING_OUTSIDE_INNER = 1.6f
+    private const val RING_OUTSIDE_OUTER = 1.9f
+    private const val RING_MIN_CONTRAST = 10
 
     // Measured on device frames: ring frames fill 9 to 12 sectors, idle OFF frames 0.
     private const val RING_MIN_SECTORS = 6
@@ -75,19 +86,24 @@ object ReconnectControlDetector {
         val x0 = searchX0(width)
         val y1 = searchY1(height)
         require(cropX <= x0) { "cropX $cropX is right of the search window at $x0" }
-        val flats = flatRegions(pixels, width, x0, y1, cropX)
+        val regions = flatRegions(pixels, width, x0, y1, cropX)
+        val flats = regions.flats
         val shortSide = minOf(width, height)
-        val halves =
-            flats.filter {
-                it.width >= shortSide * MIN_HALF_WIDTH &&
-                    it.width <= shortSide * MAX_HALF_WIDTH &&
-                    it.height >= it.width * MIN_HALF_ASPECT &&
-                    it.height <= it.width * MAX_HALF_ASPECT
-            }
+
+        fun isHalf(f: Flat) =
+            f.width >= shortSide * MIN_HALF_WIDTH &&
+                f.width <= shortSide * MAX_HALF_WIDTH &&
+                f.height >= f.width * MIN_HALF_ASPECT &&
+                f.height <= f.width * MAX_HALF_ASPECT
+        val halves = flats.filter(::isHalf)
         var off: ReconnectControl? = null
         for (u in halves) {
-            for (l in halves) {
-                if (!stacked(u, l)) continue
+            // The OFF ball is translucent, so its lower half can merge with a same-colour background into one region.
+            val lowers =
+                halves.filter { stacked(u, it) }.ifEmpty {
+                    flats.mapNotNull { clippedLowerHalf(u, it, regions) }.filter { isHalf(it) && stacked(u, it) }
+                }
+            for (l in lowers) {
                 val split = (u.bottom + l.top) / 2
                 val dot = flats.firstOrNull { isDot(it, l, split) } ?: continue
                 when (stateOf(l, dot)) {
@@ -116,7 +132,10 @@ object ReconnectControlDetector {
         return ReconnectControl(ReconnectState.ON, dot.centerX, dot.centerY)
     }
 
-    /** True when the band around the ball holds near-white pixels in at least [RING_MIN_SECTORS] sectors. */
+    /**
+     * True when the band around the ball holds near-white pixels, brighter than the band outside it, in at least
+     * [RING_MIN_SECTORS] sectors.
+     */
     private fun hasSearchRing(
         pixels: IntArray,
         width: Int,
@@ -129,21 +148,76 @@ object ReconnectControlDetector {
         val stride = width - cropX
         val total = IntArray(RING_SECTORS)
         val white = IntArray(RING_SECTORS)
-        val reach = (radius * RING_OUTER).toInt() + 1
+        val gray = LongArray(RING_SECTORS)
+        val outside = IntArray(RING_SECTORS)
+        val outsideGray = LongArray(RING_SECTORS)
+        val reach = (radius * RING_OUTSIDE_OUTER).toInt() + 1
         for (y in maxOf(cy - reach, 0)..minOf(cy + reach, y1 - 1)) {
             for (x in maxOf(cx - reach, cropX)..minOf(cx + reach, width - 1)) {
                 val d = hypot((x - cx).toFloat(), (y - cy).toFloat())
-                if (d < radius * RING_INNER || d > radius * RING_OUTER) continue
+                val inBand = d >= radius * RING_INNER && d <= radius * RING_OUTER
+                if (!inBand && (d < radius * RING_OUTSIDE_INNER || d > radius * RING_OUTSIDE_OUTER)) continue
                 val sector = (atan2((y - cy).toFloat(), (x - cx).toFloat()) / (2 * PI) * RING_SECTORS).toInt().mod(RING_SECTORS)
                 val p = pixels[y * stride + (x - cropX)]
                 val r = (p shr 16) and 0xFF
                 val g = (p shr 8) and 0xFF
                 val b = p and 0xFF
+                if (!inBand) {
+                    outside[sector]++
+                    outsideGray[sector] += (r + g + b) / 3
+                    continue
+                }
                 total[sector]++
+                gray[sector] += (r + g + b) / 3
                 if (minOf(r, g, b) >= RING_WHITE_MIN && maxOf(r, g, b) - minOf(r, g, b) <= RING_WHITE_SPREAD) white[sector]++
             }
         }
-        return total.indices.count { total[it] > 0 && white[it] >= RING_SECTOR_SHARE * total[it] } >= RING_MIN_SECTORS
+        return total.indices.count {
+            total[it] > 0 &&
+                white[it] >= RING_SECTOR_SHARE * total[it] &&
+                outside[it] > 0 &&
+                gray[it] / total[it] - outsideGray[it] / outside[it] >= RING_MIN_CONTRAST
+        } >= RING_MIN_SECTORS
+    }
+
+    /**
+     * The pixels of [f] inside the half-disc under the upper half [u], as a region of their own. Null when they fill
+     * too little of that half-disc to be its lower half, which rejects the dot and thin background strips.
+     */
+    private fun clippedLowerHalf(
+        u: Flat,
+        f: Flat,
+        regions: Regions,
+    ): Flat? {
+        if (f === u || f.right < u.left || f.left > u.right || f.bottom <= u.bottom || f.top > u.bottom + 0.15f * u.width) return null
+        val radius = u.width / 2f
+        val reach = radius * CLIP_RADIUS
+        val cx = (u.left + u.right) / 2f
+        val cy = u.bottom.toFloat()
+        var l = Int.MAX_VALUE
+        var t = Int.MAX_VALUE
+        var r = Int.MIN_VALUE
+        var b = Int.MIN_VALUE
+        var n = 0
+        var sr = 0L
+        var sg = 0L
+        var sb = 0L
+        for (y in maxOf(f.top, u.bottom + 1)..minOf(f.bottom, (cy + reach).toInt())) {
+            for (x in maxOf(f.left, (cx - reach).toInt())..minOf(f.right, (cx + reach).toInt())) {
+                if (regions.label(x, y) != f.id || hypot(x - cx, y - cy) > reach) continue
+                val p = regions.pixel(x, y)
+                l = minOf(l, x)
+                r = maxOf(r, x)
+                t = minOf(t, y)
+                b = maxOf(b, y)
+                sr += (p shr 16) and 0xFF
+                sg += (p shr 8) and 0xFF
+                sb += p and 0xFF
+                n++
+            }
+        }
+        if (n < MIN_CLIP_FILL * PI * radius * radius / 2) return null
+        return Flat(f.id, l, t, r, b, (sr / n).toInt(), (sg / n).toInt(), (sb / n).toInt())
     }
 
     /** [u] sits directly above [l], both about as wide and as centered as one ball's halves, forming a circle. */
@@ -198,8 +272,9 @@ object ReconnectControlDetector {
         return dotGreen > 0 && dotGreen >= 0.4f * d.g
     }
 
-    /** A flat region: bounding box and mean color. */
+    /** A flat region: its label in [Regions], bounding box and mean color. */
     private class Flat(
+        val id: Int,
         val left: Int,
         val top: Int,
         val right: Int,
@@ -214,6 +289,27 @@ object ReconnectControlDetector {
         val centerY get() = (top + bottom) / 2
     }
 
+    /** The flat regions of the search window, with each window pixel's region label so a region can be clipped later. */
+    private class Regions(
+        val flats: List<Flat>,
+        private val labels: IntArray,
+        private val pixels: IntArray,
+        private val x0: Int,
+        private val w: Int,
+        private val stride: Int,
+        private val cropX: Int,
+    ) {
+        fun label(
+            x: Int,
+            y: Int,
+        ) = labels[y * w + x - x0]
+
+        fun pixel(
+            x: Int,
+            y: Int,
+        ) = pixels[y * stride + x - cropX]
+    }
+
     /** 4-connected components of flat pixels (columns [x0] until [width], rows 0 until [y1]), at least [MIN_PIXELS] big. */
     private fun flatRegions(
         pixels: IntArray,
@@ -221,10 +317,10 @@ object ReconnectControlDetector {
         x0: Int,
         y1: Int,
         cropX: Int,
-    ): List<Flat> {
+    ): Regions {
         val w = width - x0
         val stride = width - cropX
-        if (w <= 0 || y1 <= 0) return emptyList()
+        if (w <= 0 || y1 <= 0) return Regions(emptyList(), IntArray(0), pixels, x0, 0, stride, cropX)
 
         fun at(
             x: Int,
@@ -238,29 +334,32 @@ object ReconnectControlDetector {
             abs(((a shr 8) and 0xFF) - ((b shr 8) and 0xFF)) <= FLAT_STEP &&
             abs((a and 0xFF) - (b and 0xFF)) <= FLAT_STEP
 
-        val flat = BooleanArray(w * y1)
+        // 0: not flat. UNVISITED: flat, no region yet. Above 0: the region id.
+        val label = IntArray(w * y1)
         for (y in 0 until y1) {
             for (x in 0 until w) {
                 val p = at(x, y)
-                flat[y * w + x] =
+                val flat =
                     (x == 0 || close(p, at(x - 1, y))) &&
-                    (x == w - 1 || close(p, at(x + 1, y))) &&
-                    (y == 0 || close(p, at(x, y - 1))) &&
-                    (y == y1 - 1 || close(p, at(x, y + 1)))
+                        (x == w - 1 || close(p, at(x + 1, y))) &&
+                        (y == 0 || close(p, at(x, y - 1))) &&
+                        (y == y1 - 1 || close(p, at(x, y + 1)))
+                if (flat) label[y * w + x] = UNVISITED
             }
         }
         val out = ArrayList<Flat>()
         val stack = ArrayDeque<Int>()
+        var id = 0
 
         fun push(j: Int) {
-            if (!flat[j]) return
-            flat[j] = false
+            if (label[j] != UNVISITED) return
+            label[j] = id
             stack.add(j)
         }
-        for (start in flat.indices) {
-            if (!flat[start]) continue
-            flat[start] = false
-            stack.add(start)
+        for (start in label.indices) {
+            if (label[start] != UNVISITED) continue
+            id++
+            push(start)
             var l = w
             var t = y1
             var rt = 0
@@ -288,9 +387,11 @@ object ReconnectControlDetector {
                 if (y < y1 - 1) push(i + w)
             }
             if (n >= MIN_PIXELS) {
-                out.add(Flat(x0 + l, t, x0 + rt, b, (sr / n).toInt(), (sg / n).toInt(), (sb / n).toInt()))
+                out.add(Flat(id, x0 + l, t, x0 + rt, b, (sr / n).toInt(), (sg / n).toInt(), (sb / n).toInt()))
             }
         }
-        return out
+        return Regions(out, label, pixels, x0, w, stride, cropX)
     }
+
+    private const val UNVISITED = -1
 }

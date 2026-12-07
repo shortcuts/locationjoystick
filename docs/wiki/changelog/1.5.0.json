@@ -2,6 +2,7 @@
   "version": "1.5.0",
   "date": "2026-12-04",
   "entries": [
-    { "category": "feat", "scope": "Localization", "summary": "Added Korean (한국어) as a display language." }
+    { "category": "feat", "scope": "Localization", "summary": "Added Korean (한국어) as a display language." },
+    { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now finds a disconnected accessory button when the map behind it has a similar colour, such as a pale sky or blue buildings." }
   ]
 }
