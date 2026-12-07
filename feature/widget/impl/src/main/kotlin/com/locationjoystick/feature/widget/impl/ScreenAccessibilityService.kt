@@ -24,6 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import java.io.File
 import javax.inject.Inject
 import kotlin.coroutines.resume
 
@@ -60,6 +61,11 @@ class ScreenAccessibilityService :
     @Volatile private var lastControl: ReconnectControl? = null
 
     private var reconnectLoop: Job? = null
+
+    // Debug builds only: release builds keep nothing from the screen.
+    private val cropArchive by lazy {
+        if (BuildConfig.DEBUG) getExternalFilesDir(null)?.let { NoControlCropArchive(File(it, "reconnect-crops")) } else null
+    }
 
     private val notifier = ReconnectNotifier(this)
     private val screenshotReader = ScreenshotReader(this)
@@ -109,7 +115,9 @@ class ScreenAccessibilityService :
         val y1 = ReconnectControlDetector.searchY1(h)
         val pixels = IntArray((w - x0) * y1)
         bitmap.getPixels(pixels, 0, w - x0, x0, 0, w - x0, y1)
-        return ReconnectControlDetector.detect(pixels, w, h, cropX = x0, hint = lastControl).also { if (it != null) lastControl = it }
+        val control = ReconnectControlDetector.detect(pixels, w, h, cropX = x0, hint = lastControl)
+        if (control != null) lastControl = control else cropArchive?.save(pixels, w - x0, y1)
+        return control
     }
 
     private suspend fun runReconnectCheck() {
