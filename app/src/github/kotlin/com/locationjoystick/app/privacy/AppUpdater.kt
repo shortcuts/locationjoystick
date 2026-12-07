@@ -147,15 +147,17 @@ class AppUpdater
                 try {
                     val body = open(AppConstants.UpdateCheckConstants.GITHUB_RELEASES_URL).inputStream.use { it.readBytes() }
                     // shortcut: one fetch per version, capped; publish a single index JSON if users skip many releases.
-                    parseNewerVersions(body.decodeToString(), AppConstants.AppInfo.VERSION_NAME).take(MAX_NOTES_VERSIONS).mapNotNull { version ->
-                        val notes =
-                            try {
-                                open(AppConstants.WhatsNewConstants.websiteUrl(version)).inputStream.use { it.readBytes() }
-                            } catch (e: IOException) {
-                                return@mapNotNull null
-                            }
-                        parseWhatsNewEntries(notes.decodeToString())?.let { VersionNotes(version, it) }
-                    }
+                    parseNewerVersions(body.decodeToString(), AppConstants.AppInfo.VERSION_NAME)
+                        .take(MAX_NOTES_VERSIONS)
+                        .mapNotNull { version ->
+                            val notes =
+                                try {
+                                    open(AppConstants.WhatsNewConstants.websiteUrl(version)).inputStream.use { it.readBytes() }
+                                } catch (e: IOException) {
+                                    return@mapNotNull null
+                                }
+                            parseWhatsNewEntries(notes.decodeToString())?.let { VersionNotes(version, it) }
+                        }
                 } catch (e: IOException) {
                     emptyList()
                 }
