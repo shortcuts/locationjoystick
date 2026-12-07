@@ -146,7 +146,7 @@ class ScreenAccessibilityService :
             )
         Log.d(TAG, "Reconnect check: $result")
         screenCaptureSource.reportReconnect(ReconnectStatus(result, System.currentTimeMillis()))
-        notifier.onResult(result, getSystemService(PowerManager::class.java).isInteractive)
+        notifier.onResult(result, getSystemService(PowerManager::class.java).isInteractive, foregroundPackage != null)
     }
 
     private suspend fun dispatchTap(

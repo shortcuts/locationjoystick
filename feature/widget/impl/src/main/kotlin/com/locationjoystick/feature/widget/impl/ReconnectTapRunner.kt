@@ -44,15 +44,17 @@ internal class ReconnectFailureStreak {
 }
 
 /**
- * Counts consecutive NOT_FOUND runs; [record] returns true once per streak. Any other result found
- * the control (or the gate was closed, so the game was not in front) and re-arms.
+ * Times consecutive NOT_FOUND runs; [record] returns true once when the streak reaches the threshold. Any other
+ * result found the control (or the gate was closed, so the game was not in front) and re-arms.
  */
-internal class ReconnectNotFoundStreak {
-    private var misses = 0
+internal class ReconnectNotFoundStreak(
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    private var startedAt: Long? = null
     private var notified = false
 
     fun reset() {
-        misses = 0
+        startedAt = null
         notified = false
     }
 
@@ -61,14 +63,18 @@ internal class ReconnectNotFoundStreak {
             reset()
             return false
         }
-        misses++
-        if (misses < ReconnectTapConstants.NOT_FOUND_NOTIFY_THRESHOLD || notified) return false
+        val current = now()
+        val start = startedAt ?: current.also { startedAt = it }
+        if (notified || current - start < ReconnectTapConstants.NOT_FOUND_NOTIFY_MS) return false
         notified = true
         return true
     }
 }
 
-/** Times GATE_CLOSED with the screen on; [record] returns true once when the wait reaches the threshold. */
+/**
+ * Times GATE_CLOSED with the screen on; [record] returns true once when the wait reaches the threshold.
+ * An unknown foreground package waits the shorter [ReconnectTapConstants.GATE_UNKNOWN_NOTIFY_MS].
+ */
 internal class ReconnectGateClosedStreak(
     private val now: () -> Long = System::currentTimeMillis,
 ) {
@@ -83,6 +89,7 @@ internal class ReconnectGateClosedStreak(
     fun record(
         result: ReconnectRunResult,
         screenInteractive: Boolean,
+        foregroundKnown: Boolean,
     ): Boolean {
         if (result != ReconnectRunResult.GATE_CLOSED || !screenInteractive) {
             reset()
@@ -90,7 +97,9 @@ internal class ReconnectGateClosedStreak(
         }
         val current = now()
         val start = startedAt ?: current.also { startedAt = it }
-        if (notified || current - start < ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS) return false
+        val threshold =
+            if (foregroundKnown) ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS else ReconnectTapConstants.GATE_UNKNOWN_NOTIFY_MS
+        if (notified || current - start < threshold) return false
         notified = true
         return true
     }
