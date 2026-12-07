@@ -94,6 +94,47 @@ class ReconnectControlDetectorTest {
     @Test
     fun idleOffBesideBusyMap_readsOff() = assertCropControl("reconnect/ring_idle_off.png", ReconnectState.OFF)
 
+    // The OFF ball is translucent: its lower half blends into the skyline building behind it, so the two form one flat region.
+    @Test
+    fun translucentOffOverSameColourBackground_readsOff() =
+        assertCropControl("reconnect/off_translucent_over_skyline.png", ReconnectState.OFF)
+
+    /**
+     * Places the 1080x2340 crop [path] at the top right of a [screenWidth]x[screenHeight] search window, scaled by the
+     * short side as the game scales its HUD. Rows or columns the crop does not cover stay gray.
+     */
+    private fun detectCropOnScreen(
+        path: String,
+        screenWidth: Int,
+        screenHeight: Int,
+    ): Pair<ReconnectControl?, Float> {
+        val k = minOf(screenWidth, screenHeight) / SEARCH_SCREEN_WIDTH.toFloat()
+        val s = load(path)
+        val cw = (s.width * k).toInt()
+        val ch = (s.height * k).toInt()
+        val scaled = scaled(path, cw, ch)
+        val x0 = ReconnectControlDetector.searchX0(screenWidth)
+        val y1 = ReconnectControlDetector.searchY1(screenHeight)
+        val w = screenWidth - x0
+        val px = IntArray(w * y1) { 0xFF808080.toInt() }
+        for (y in 0 until minOf(y1, ch)) {
+            for (x in 0 until minOf(w, cw)) px[y * w + (w - 1 - x)] = scaled.pixels[y * cw + (cw - 1 - x)]
+        }
+        return ReconnectControlDetector.detect(px, screenWidth, screenHeight, cropX = x0) to k
+    }
+
+    @Test
+    fun translucentOffOverSameColourBackground_readsOff_onOtherScreens() {
+        // Taller 20:9, QHD+, HD+ and a landscape tablet or unfolded foldable.
+        for ((sw, sh) in listOf(1080 to 2400, 1440 to 3120, 720 to 1600, 2560 to 1600)) {
+            val (c, k) = detectCropOnScreen("reconnect/off_translucent_over_skyline.png", sw, sh)
+            val got = checkNotNull(c) { "${sw}x$sh: no control" }
+            assertEquals("${sw}x$sh", ReconnectState.OFF, got.state)
+            assertTrue("${sw}x$sh x=${got.centerX}", abs(got.centerX - (sw - (SEARCH_SCREEN_WIDTH - 987) * k)) <= 6 * k + 2)
+            assertTrue("${sw}x$sh y=${got.centerY}", abs(got.centerY - 299 * k) <= 6 * k + 2)
+        }
+    }
+
     // The reward pill covers the top half and the strip under the dot, so no whole ball exists; only the hint reads it.
     @Test
     fun pillOverBall_readsOn_onlyWithAHintAtTheBall() {
