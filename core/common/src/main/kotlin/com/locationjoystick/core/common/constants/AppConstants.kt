@@ -697,12 +697,14 @@ object AppConstants {
         // The user is told when the tap budget is spent; fixed, no setting.
         const val FAILURE_NOTIFY_THRESHOLD = MAX_FAILED_TAPS_PER_OUTAGE
 
-        // Consecutive in-game checks that find no control before the user is told: 30 minutes at
-        // CHECK_INTERVAL_MS, long enough to rule out a loading screen or a menu hiding the HUD.
-        const val NOT_FOUND_NOTIFY_THRESHOLD = 120
+        // In-game checks that find no control for this long before the user is told: rules out a loading screen or a menu hiding the HUD.
+        const val NOT_FOUND_NOTIFY_MS = 10 * 60_000L
 
         // A closed gate lasts until the game relaunches, so the user hears about it after this long.
         const val GATE_CLOSED_NOTIFY_MS = 15 * 60_000L
+
+        // An empty foreground package means no window event since the service started, so the game may already be in front.
+        const val GATE_UNKNOWN_NOTIFY_MS = 60_000L
 
         // Gesture stroke length and tap offset spread, as fractions of the short screen side (the
         // ball is ~7.2% of it, so sigma 1.1% / clamp 2.5% keeps the tap inside it).
