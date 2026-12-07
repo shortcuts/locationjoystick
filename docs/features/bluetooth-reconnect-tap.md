@@ -110,6 +110,10 @@ The check runs in the background, so the user cannot see it fail. `ReconnectFail
 
 The widget's Debug stats block shows the last check's result because the loop is invisible otherwise. It appears only while Debug stats and Reconnect accessory are both on. It travels through `ScreenCaptureSource` (the existing service-to-core bridge), in memory only: a persisted "last check" would mislead after a reboot, so it clears when the loop stops or the service unbinds. `GATE_CLOSED` is its own result so "game not in front" is not read as "connected"; both streaks treat it as neutral. The result also reaches the Control API as `reconnect` (result name and age, not an epoch, because phone clocks differ): the leader reads its own on `/state`, and a follower sends its on the poll so the leader lists it in `followerStates`. There is no reopen command, since the gate reopens itself.
 
+## Blind-spot crops
+
+A scripted disconnect makes the game unpair the accessory, so frames of the OFF control cannot be gathered on demand. A debug build instead saves the search crop (`NoControlCropArchive`) whenever the gate is open and a read finds no control, and normal play then shows the next blind spot. Debug builds only: a release build keeps nothing from the screen, so Play policy and the disclosure stay unchanged. Pull the PNGs from the app's external files folder with `adb pull`. The folder is capped and a near-identical crop is skipped, so a long session cannot fill the disk.
+
 ## Open work
 
 - Prove reliability on real devices: repeated disconnect and reconnect cycles, with the adapter-toggle faithfulness measured first.
