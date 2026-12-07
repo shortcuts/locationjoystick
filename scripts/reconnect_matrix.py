@@ -386,27 +386,20 @@ def toggle_adapter(serial):
         return False
 
 
-def bonded_suffixes(dumpsys_text):
-    """Masked address tails of the 'Bonded devices' section, upper-case."""
-    section = re.search(r"Bonded devices:.*?(?=\n\s*Other devices:|\Z)", dumpsys_text, re.S)
-    return {m.group(1).upper() for m in re.finditer(r"XX:XX:XX:XX:(\w\w:\w\w)\(", section.group(0))} if section else set()
-
-
-def require_bond(serial, mac_suffix):
-    """Abort when the companion is unbonded: every later trial would run against nothing."""
-    if mac_suffix.upper() not in bonded_suffixes(adb(serial, "shell", "dumpsys", "bluetooth_manager")):
-        sys.exit(f"companion ...{mac_suffix} is not bonded: re-pair the Pokemon GO Plus, then rerun")
-
-
-def disconnect_companion(serial, mac_suffix):
+def disconnect_companion(serial):
     """Drop the companion link by cycling the phone's Bluetooth adapter. Returns (link dropped, method).
 
-    The game calls removeBond on the accessory after either path: tapping its connect control off, or the
-    adapter coming back on. The accessory then needs a physical re-pair, so a run
-    aborts through require_bond after one trial. No scripted disconnect keeps the bond.
+    The stack unpairs the accessory when the adapter returns. The game pairs it again by itself on the
+    next connect, with no button press on the accessory, so a run needs no bond check. The stack restart
+    clears the ACL history, so a "Disconnected" line never appears: the toggle itself is the proof.
+    The returning adapter raises a system window event that the game never answers, so the app's gate stays
+    closed. Opening and closing the shade makes the game raise its own event again.
     """
-    require_bond(serial, mac_suffix)
-    return toggle_adapter(serial) and wait_for_link(serial, mac_suffix, "Disconnected", 60), "adapter"
+    toggled = toggle_adapter(serial)
+    adb(serial, "shell", "cmd", "statusbar", "expand-notifications")
+    time.sleep(2)
+    adb(serial, "shell", "cmd", "statusbar", "collapse")
+    return toggled, "adapter"
 
 
 GAME_PACKAGE = "com.nianticlabs.pokemongo"
@@ -439,7 +432,7 @@ def cmd_auto(args):
     print(f"auto: {args.device_slug} block {args.block}, {args.cycles} cycles, companion ...{args.mac_suffix}", flush=True)
     for cycle in range(1, args.cycles + 1):
         print(f"[{args.block} {cycle}/{args.cycles}]", flush=True)
-        acl_dropped, method = disconnect_companion(args.serial, args.mac_suffix)
+        acl_dropped, method = disconnect_companion(args.serial)
         say(f"disconnect via {method}: companion link dropped={acl_dropped}")
         if args.block == "c":
             screen_off_then_foreground(args.serial)
@@ -544,7 +537,7 @@ def cmd_headsup(args):
     for offset in HEADSUP_OFFSETS_S:
         for _ in range(args.trials):
             cycle += 1
-            dropped, _method = disconnect_companion(args.serial, args.mac_suffix)
+            dropped, _method = disconnect_companion(args.serial)
             if not dropped:
                 print("  could not drop the companion link; row not recorded", file=sys.stderr)
                 continue
