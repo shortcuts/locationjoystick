@@ -185,7 +185,7 @@ class ScreenAccessibilityService :
                     .enabledInputMethodList
                     .map { it.packageName }
                     .toSet()
-            foregroundPackage =
+            val next =
                 foregroundAfterWindowEvent(
                     foregroundPackage,
                     event.packageName?.toString(),
@@ -193,6 +193,9 @@ class ScreenAccessibilityService :
                     packageName,
                     imePackages,
                 )
+            // A gate stuck closed otherwise leaves no trace of the window that closed it.
+            if (next != foregroundPackage) Log.d(TAG, "Gate foreground: $foregroundPackage -> $next (${event.className})")
+            foregroundPackage = next
         }
     }
 
