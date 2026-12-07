@@ -99,6 +99,11 @@ class ReconnectControlDetectorTest {
     fun translucentOffOverSameColourBackground_readsOff() =
         assertCropControl("reconnect/off_translucent_over_skyline.png", ReconnectState.OFF)
 
+    // The upper half takes the colour of the area beside it, so the two form one flat region and no whole upper half exists.
+    @Test
+    fun translucentOffUpperHalfMergedIntoBackground_readsOff() =
+        assertCropControl("reconnect/off_upper_merged_into_background.png", ReconnectState.OFF)
+
     /**
      * Places the 1080x2340 crop [path] at the top right of a [screenWidth]x[screenHeight] search window, scaled by the
      * short side as the game scales its HUD. Rows or columns the crop does not cover stay gray.
@@ -126,12 +131,14 @@ class ReconnectControlDetectorTest {
     @Test
     fun translucentOffOverSameColourBackground_readsOff_onOtherScreens() {
         // Taller 20:9, QHD+, HD+ and a landscape tablet or unfolded foldable.
-        for ((sw, sh) in listOf(1080 to 2400, 1440 to 3120, 720 to 1600, 2560 to 1600)) {
-            val (c, k) = detectCropOnScreen("reconnect/off_translucent_over_skyline.png", sw, sh)
-            val got = checkNotNull(c) { "${sw}x$sh: no control" }
-            assertEquals("${sw}x$sh", ReconnectState.OFF, got.state)
-            assertTrue("${sw}x$sh x=${got.centerX}", abs(got.centerX - (sw - (SEARCH_SCREEN_WIDTH - 987) * k)) <= 6 * k + 2)
-            assertTrue("${sw}x$sh y=${got.centerY}", abs(got.centerY - 299 * k) <= 6 * k + 2)
+        for (path in listOf("reconnect/off_translucent_over_skyline.png", "reconnect/off_upper_merged_into_background.png")) {
+            for ((sw, sh) in listOf(1080 to 2400, 1440 to 3120, 720 to 1600, 2560 to 1600)) {
+                val (c, k) = detectCropOnScreen(path, sw, sh)
+                val got = checkNotNull(c) { "$path ${sw}x$sh: no control" }
+                assertEquals("$path ${sw}x$sh", ReconnectState.OFF, got.state)
+                assertTrue("$path ${sw}x$sh x=${got.centerX}", abs(got.centerX - (sw - (SEARCH_SCREEN_WIDTH - 987) * k)) <= 6 * k + 2)
+                assertTrue("$path ${sw}x$sh y=${got.centerY}", abs(got.centerY - 299 * k) <= 6 * k + 2)
+            }
         }
     }
 
