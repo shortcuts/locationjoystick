@@ -37,7 +37,7 @@ object ReconnectControlDetector {
     private const val MIN_HALF_ASPECT = 0.2f
     private const val MAX_HALF_ASPECT = 0.6f
 
-    // A merged lower half is clipped to this many upper-half radii (anti-aliased rim), then must fill this share of the
+    // A merged half is clipped to this many radii of the other half (anti-aliased rim), then must fill this share of the
     // half-disc. Measured: the ball's lower half fills about 0.76, the dot alone 0.14.
     private const val CLIP_RADIUS = 1.1f
     private const val MIN_CLIP_FILL = 0.5f
@@ -97,25 +97,31 @@ object ReconnectControlDetector {
                 f.height <= f.width * MAX_HALF_ASPECT
         val halves = flats.filter(::isHalf)
         var off: ReconnectControl? = null
-        for (u in halves) {
-            // The OFF ball is translucent, so its lower half can merge with a same-colour background into one region.
-            val lowers =
-                halves.filter { stacked(u, it) }.ifEmpty {
-                    flats.mapNotNull { clippedLowerHalf(u, it, regions) }.filter { isHalf(it) && stacked(u, it) }
-                }
-            for (l in lowers) {
-                val split = (u.bottom + l.top) / 2
-                val dot = flats.firstOrNull { isDot(it, l, split) } ?: continue
-                when (stateOf(l, dot)) {
-                    ReconnectState.ON -> return ReconnectControl(ReconnectState.ON, dot.centerX, dot.centerY)
-                    ReconnectState.SEARCHING -> Unit
-                    ReconnectState.OFF ->
-                        if (off == null) {
-                            val ring = hasSearchRing(pixels, width, y1, cropX, dot.centerX, split, l.width / 2f)
-                            off = ReconnectControl(if (ring) ReconnectState.SEARCHING else ReconnectState.OFF, dot.centerX, split)
-                        }
-                    null -> Unit
-                }
+        // The OFF ball is translucent, so one half can merge with a same-colour background into one region.
+        val wholeOrLowerMerged =
+            halves.flatMap { u ->
+                halves
+                    .filter { stacked(u, it) }
+                    .ifEmpty {
+                        flats.mapNotNull { clippedHalf(u, it, regions, below = true) }.filter { isHalf(it) && stacked(u, it) }
+                    }.map { u to it }
+            }
+        val upperMerged =
+            halves.filter { l -> halves.none { stacked(it, l) } }.flatMap { l ->
+                flats.mapNotNull { clippedHalf(l, it, regions, below = false) }.filter { isHalf(it) && stacked(it, l) }.map { it to l }
+            }
+        for ((u, l) in wholeOrLowerMerged + upperMerged) {
+            val split = (u.bottom + l.top) / 2
+            val dot = flats.firstOrNull { isDot(it, l, split) } ?: continue
+            when (stateOf(l, dot)) {
+                ReconnectState.ON -> return ReconnectControl(ReconnectState.ON, dot.centerX, dot.centerY)
+                ReconnectState.SEARCHING -> Unit
+                ReconnectState.OFF ->
+                    if (off == null) {
+                        val ring = hasSearchRing(pixels, width, y1, cropX, dot.centerX, split, l.width / 2f)
+                        off = ReconnectControl(if (ring) ReconnectState.SEARCHING else ReconnectState.OFF, dot.centerX, split)
+                    }
+                null -> Unit
             }
         }
         if (off != null || hint == null) return off
@@ -181,19 +187,29 @@ object ReconnectControlDetector {
     }
 
     /**
-     * The pixels of [f] inside the half-disc under the upper half [u], as a region of their own. Null when they fill
-     * too little of that half-disc to be its lower half, which rejects the dot and thin background strips.
+     * The pixels of [f] inside the half-disc under (or, when not [below], over) the half [a], as a region of their own. Null when they
+     * fill too little of that half-disc to be the other half, which rejects the dot and thin background strips.
      */
-    private fun clippedLowerHalf(
-        u: Flat,
+    private fun clippedHalf(
+        a: Flat,
         f: Flat,
         regions: Regions,
+        below: Boolean,
     ): Flat? {
-        if (f === u || f.right < u.left || f.left > u.right || f.bottom <= u.bottom || f.top > u.bottom + 0.15f * u.width) return null
-        val radius = u.width / 2f
+        if (f === a || f.right < a.left || f.left > a.right) return null
+        val gap = 0.15f * a.width
+        if (below && (f.bottom <= a.bottom || f.top > a.bottom + gap)) return null
+        if (!below && (f.top >= a.top || f.bottom < a.top - gap)) return null
+        val radius = a.width / 2f
         val reach = radius * CLIP_RADIUS
-        val cx = (u.left + u.right) / 2f
-        val cy = u.bottom.toFloat()
+        val cx = (a.left + a.right) / 2f
+        val cy = (if (below) a.bottom else a.top).toFloat()
+        val rows =
+            if (below) {
+                maxOf(f.top, a.bottom + 1)..minOf(f.bottom, (cy + reach).toInt())
+            } else {
+                maxOf(f.top, (cy - reach).toInt())..minOf(f.bottom, a.top - 1)
+            }
         var l = Int.MAX_VALUE
         var t = Int.MAX_VALUE
         var r = Int.MIN_VALUE
@@ -202,7 +218,7 @@ object ReconnectControlDetector {
         var sr = 0L
         var sg = 0L
         var sb = 0L
-        for (y in maxOf(f.top, u.bottom + 1)..minOf(f.bottom, (cy + reach).toInt())) {
+        for (y in rows) {
             for (x in maxOf(f.left, (cx - reach).toInt())..minOf(f.right, (cx + reach).toInt())) {
                 if (regions.label(x, y) != f.id || hypot(x - cx, y - cy) > reach) continue
                 val p = regions.pixel(x, y)
