@@ -18,24 +18,24 @@ class ReconnectFailureStreakTest {
     }
 
     @Test
-    fun `notifies on second failure only`() {
-        assertEquals(listOf(false, true, false, false), run(FAILED, FAILED, FAILED, FAILED))
+    fun `notifies on third failure only`() {
+        assertEquals(listOf(false, false, true, false), run(FAILED, FAILED, FAILED, FAILED))
     }
 
     @Test
     fun `not off re-arms`() {
         assertEquals(
-            listOf(false, true, false, false, true),
-            run(FAILED, FAILED, NOT_OFF, FAILED, FAILED),
+            listOf(false, false, true, false, false, false, true),
+            run(FAILED, FAILED, FAILED, NOT_OFF, FAILED, FAILED, FAILED),
         )
     }
 
     @Test
     fun `reset re-arms both streaks`() {
         val failures = ReconnectFailureStreak()
-        repeat(3) { failures.record(FAILED) }
+        repeat(4) { failures.record(FAILED) }
         failures.reset()
-        assertEquals(listOf(false, true, false), List(3) { failures.record(FAILED) })
+        assertEquals(listOf(false, false, true, false), List(4) { failures.record(FAILED) })
         var clock = 0L
         val misses = ReconnectNotFoundStreak { clock }
         val threshold = AppConstants.ReconnectTapConstants.NOT_FOUND_NOTIFY_MS
@@ -51,15 +51,15 @@ class ReconnectFailureStreakTest {
 
     @Test
     fun `gate closed and paused neither count nor reset`() {
-        assertEquals(listOf(false, false, true), run(FAILED, GATE_CLOSED, FAILED))
-        assertEquals(listOf(false, true, false, false), run(FAILED, FAILED, PAUSED, FAILED))
+        assertEquals(listOf(false, false, false, true), run(FAILED, GATE_CLOSED, FAILED, FAILED))
+        assertEquals(listOf(false, false, true, false), run(FAILED, FAILED, FAILED, PAUSED))
     }
 
     @Test
     fun `reconnect re-arms`() {
         assertEquals(
-            listOf(false, true, false, false, true),
-            run(FAILED, FAILED, RECONNECTED, FAILED, FAILED),
+            listOf(false, false, true, false, false, false, true),
+            run(FAILED, FAILED, FAILED, RECONNECTED, FAILED, FAILED, FAILED),
         )
     }
 
@@ -69,9 +69,9 @@ class ReconnectFailureStreakTest {
     }
 
     @Test
-    fun `exhausted flips on the second failure and clears on not off, reconnect and reset`() {
+    fun `exhausted flips on the third failure and clears on not off, reconnect and reset`() {
         val streak = ReconnectFailureStreak()
-        streak.record(FAILED)
+        repeat(2) { streak.record(FAILED) }
         assertEquals(false, streak.exhausted)
         streak.record(FAILED)
         assertEquals(true, streak.exhausted)
@@ -81,10 +81,10 @@ class ReconnectFailureStreakTest {
         assertEquals(true, streak.exhausted)
         streak.record(NOT_OFF)
         assertEquals(false, streak.exhausted)
-        repeat(2) { streak.record(FAILED) }
+        repeat(3) { streak.record(FAILED) }
         streak.record(RECONNECTED)
         assertEquals(false, streak.exhausted)
-        repeat(2) { streak.record(FAILED) }
+        repeat(3) { streak.record(FAILED) }
         streak.reset()
         assertEquals(false, streak.exhausted)
     }
