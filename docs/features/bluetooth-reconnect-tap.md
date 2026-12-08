@@ -92,9 +92,9 @@ The game opens a prompt after too many consecutive failed connects, and the user
 - `RECONNECTED` and `NOT_OFF` reset the budget: the companion is connected. Turning the setting off and on resets it too.
 - `NOT_FOUND`, `GATE_CLOSED` and `PAUSED` keep the budget.
 - Debug builds ignore the budget, because the reliability matrix needs hundreds of unattended cycles at a steady short interval.
-- The check interval is a flat `CHECK_INTERVAL_MS`. The old doubling backoff is gone: two taps per outage leave nothing for it to protect.
+- The check interval is a flat `CHECK_INTERVAL_MS`. The old doubling backoff is gone: so few taps per outage leave nothing for it to protect.
 - A late connect (after the post-tap reads end, about 16 s after the tap) ends `FAILED` and counts. The next check reads on and resets the budget.
-- Prompt threshold: the failed-tap count that triggers the prompt is not measured. A controlled count needs an accessory that is physically unreachable. An adapter toggle always lets the game reconnect in seconds, so no scripted run keeps the accessory out of reach. The budget stays at 2 until such a run counts the taps before the prompt.
+- Prompt threshold: the game shows its prompt after the fourth failed connect in one outage, so the budget is one tap below it. Three counted outages with the accessory powered off gave the same count each time. An adapter toggle cannot reproduce it, because the game reconnects in seconds; only a physically unreachable accessory fails every tap. Re-measure when the game updates.
 
 ## Battery and CPU cost
 
