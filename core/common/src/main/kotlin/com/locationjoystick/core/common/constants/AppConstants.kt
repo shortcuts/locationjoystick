@@ -692,7 +692,7 @@ object AppConstants {
         const val SETTLE_POLL_INTERVAL_MS = 2000L
 
         // Failed taps per outage before reconnect stops tapping: the game opens a prompt after too many consecutive failures.
-        const val MAX_FAILED_TAPS_PER_OUTAGE = 2
+        const val MAX_FAILED_TAPS_PER_OUTAGE = 3
 
         // The user is told when the tap budget is spent; fixed, no setting.
         const val FAILURE_NOTIFY_THRESHOLD = MAX_FAILED_TAPS_PER_OUTAGE
