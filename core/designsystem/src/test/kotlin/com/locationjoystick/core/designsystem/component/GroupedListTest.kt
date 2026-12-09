@@ -1,6 +1,8 @@
 package com.locationjoystick.core.designsystem.component
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GroupedListTest {
@@ -74,5 +76,11 @@ class GroupedListTest {
         val sections = group(listOf(Item("a", "G"), Item("b", "H")))
         assertEquals(null, moveKey(sections, { it.id }, "a", "b"))
         assertEquals(null, moveKey(sections, { it.id }, "a", GroupHeaderKey(true, "H")))
+    }
+
+    @Test
+    fun `rename to another group's name merges, a fresh name does not`() {
+        assertTrue(mergesIntoOtherGroup(" Work ", listOf("Home", "Work")))
+        assertFalse(mergesIntoOtherGroup("Gym", listOf("Home", "Work")))
     }
 }
