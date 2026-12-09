@@ -16,7 +16,8 @@
     <string name="settings_hub_export">"내보내기"</string>
     <string name="settings_hub_import">"가져오기"</string>
     <string name="settings_hub_report">"문제 신고"</string>
-    <string name="settings_hub_menu_hint">"내보내기, 가져오기, 초기화는 위쪽 ⋮ 메뉴에 있습니다. 새 휴대폰으로 옮길 때 사용하세요."</string>
+    <string name="settings_hub_backup">"백업 및 전송"</string>
+    <string name="settings_hub_backup_desc">"내보내기, 가져오기, 새 휴대폰으로 옮기기, 모든 데이터 초기화."</string>
     <string name="settings_hub_movement_and_gps">"이동 및 GPS"</string>
     <string name="settings_hub_movement_and_gps_desc">"이동 속도와 단위(km/h, mph)."</string>
     <string name="settings_hub_realism">"자연스러운 움직임"</string>

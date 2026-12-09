@@ -17,6 +17,7 @@
     <string name="map_sheet_walk_via_roads">"沿道路行走"</string>
     <string name="map_sheet_add_next_point">"添加下一个点"</string>
     <string name="map_sheet_add_next_point_via_roads">"沿道路添加下一个点"</string>
+    <string name="map_sheet_road_route_loading">"正在查找道路路线"</string>
     <string name="map_sheet_close">"关闭"</string>
     <string name="map_sheet_save_current_location">"保存当前位置"</string>
     <string name="map_sheet_name">"名称"</string>
@@ -35,6 +36,7 @@
     <string name="map_fab_stop_roaming_cd">"停止漫游"</string>
     <string name="map_fab_search_location_cd">"搜索位置"</string>
     <string name="map_fab_clear_map_cd">"清除地图"</string>
+    <string name="map_fab_more_cd">"更多地图操作"</string>
     <string name="map_fab_resume_walk_cd">"继续行走"</string>
     <string name="map_fab_pause_walk_cd">"暂停行走"</string>
     <string name="map_fab_route_active_cd">"路线进行中"</string>

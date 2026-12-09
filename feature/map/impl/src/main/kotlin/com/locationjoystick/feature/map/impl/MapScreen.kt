@@ -22,9 +22,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -121,6 +125,9 @@ fun NavGraphBuilder.mapScreen(
         MapRoute(onOpenDrawer = onOpenDrawer, onNavigateToRoutes = onNavigateToRoutes, bottomBar = bottomBar)
     }
 }
+
+// Scaffold keeps the FAB column this far above the bottom bar.
+private val FAB_EDGE_MARGIN = 16.dp
 
 @Composable
 fun MapRoute(
@@ -295,6 +302,8 @@ internal fun MapScreen(
         if (centerWgs != null) map.moveCamera(CameraUpdateFactory.newLatLng(centerWgs.toMapLatLng()))
     }
 
+    var fabMaxHeight by remember { mutableStateOf(10_000.dp) }
+
     LjScaffold(
         title = stringResource(R.string.map_screen_title),
         isSpoofing = spoofToggle.isSpoofing,
@@ -313,15 +322,20 @@ internal fun MapScreen(
                     lastFollowedPosition = lastFollowedPosition.value,
                     onAction = onAction,
                     onToggleSearch = { showSearch.value = !showSearch.value },
+                    maxHeight = fabMaxHeight,
                 )
             }
         },
     ) { paddingValues ->
+        val density = LocalDensity.current
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(bottom = paddingValues.calculateBottomPadding()),
+                    .padding(bottom = paddingValues.calculateBottomPadding())
+                    .onSizeChanged {
+                        fabMaxHeight = with(density) { it.height.toDp() } - paddingValues.calculateTopPadding() - FAB_EDGE_MARGIN
+                    },
         ) {
             AndroidView(
                 factory = { _ ->

@@ -63,7 +63,9 @@ import com.locationjoystick.core.designsystem.component.LjSegmentedControl
 import com.locationjoystick.core.designsystem.component.LjSelectionMode
 import com.locationjoystick.core.designsystem.component.LjSelectionRow
 import com.locationjoystick.core.designsystem.component.LjTextButton
+import com.locationjoystick.core.designsystem.component.formatDistance
 import com.locationjoystick.core.designsystem.component.readPlainText
+import com.locationjoystick.core.designsystem.component.rememberCooldownStringLookup
 import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.map.geojson.buildSegmentsGeoJson
 import com.locationjoystick.core.map.geojson.buildWaypointsGeoJson
@@ -83,7 +85,6 @@ import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
-import java.util.Locale
 import org.maplibre.android.geometry.LatLng as MapLatLng
 
 @Composable
@@ -500,12 +501,7 @@ internal fun PasteCoordinatesScreen(
                         state.previewWaypoints.zipWithNext().sumOf { (from, to) ->
                             haversineDistance(from, to)
                         }
-                    val distanceLabel =
-                        if (distanceMeters >= 1000) {
-                            String.format(Locale.US, "%.2f km", distanceMeters / 1000.0)
-                        } else {
-                            "${distanceMeters.toInt()} m"
-                        }
+                    val distanceLabel = formatDistance(distanceMeters, rememberCooldownStringLookup())
                     Text(
                         pluralStringResource(
                             R.plurals.paste_coordinates_screen_waypoints_summary,

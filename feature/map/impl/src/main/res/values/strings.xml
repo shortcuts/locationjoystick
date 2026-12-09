@@ -17,6 +17,7 @@
     <string name="map_sheet_walk_via_roads">"Walk via roads"</string>
     <string name="map_sheet_add_next_point">"Add next point"</string>
     <string name="map_sheet_add_next_point_via_roads">"Add next point via roads"</string>
+    <string name="map_sheet_road_route_loading">"Finding a road route"</string>
     <string name="map_sheet_close">"Close"</string>
     <string name="map_sheet_save_current_location">"Save current location"</string>
     <string name="map_sheet_name">"Name"</string>
@@ -35,6 +36,7 @@
     <string name="map_fab_stop_roaming_cd">"Stop roaming"</string>
     <string name="map_fab_search_location_cd">"Search location"</string>
     <string name="map_fab_clear_map_cd">"Clear map"</string>
+    <string name="map_fab_more_cd">"More map actions"</string>
     <string name="map_fab_resume_walk_cd">"Resume walk"</string>
     <string name="map_fab_pause_walk_cd">"Pause walk"</string>
     <string name="map_fab_route_active_cd">"Route active"</string>

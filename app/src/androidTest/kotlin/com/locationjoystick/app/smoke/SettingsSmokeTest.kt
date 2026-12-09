@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -69,9 +68,12 @@ class SettingsSmokeTest : BaseSmokeTest() {
     }
 
     @Test
-    fun export_button_no_crash() {
-        composeRule.onNodeWithContentDescription("More actions").performClick()
+    fun settings_shows_backup_and_transfer_without_a_menu() {
+        composeRule.onNodeWithText("Backup and transfer").performScrollTo().performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithText("Export via QR code").assertIsDisplayed()
+        composeRule.onNodeWithText("Import from file").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Reset all data").performScrollTo().assertIsDisplayed()
     }
 
     @Test

@@ -17,6 +17,7 @@ class CooldownTextTest {
             R.string.cooldown_badge_suggested_wait to "wait",
             R.string.cooldown_badge_distance_away to "away",
             R.string.cooldown_badge_no_wait to "nowait",
+            R.string.route_meta_line to "meta",
         )
     private val fake: StringLookup = { id, args -> "${names.getValue(id)}(${args.joinToString(",")})" }
 
@@ -64,4 +65,10 @@ class CooldownTextTest {
 
     @Test
     fun `badge no wait when no position`() = assertEquals("nowait()", cooldownBadgeText(null, null, fake))
+
+    @Test
+    fun `route meta line puts distance after waypoint text`() = assertEquals("meta(3 wp,km(3.2))", routeMetaLine("3 wp", 3200.0, fake))
+
+    @Test
+    fun `route meta line without distance is the waypoint text`() = assertEquals("1 wp", routeMetaLine("1 wp", null, fake))
 }

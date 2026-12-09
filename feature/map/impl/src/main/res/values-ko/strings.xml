@@ -17,6 +17,7 @@
     <string name="map_sheet_walk_via_roads">"도로 따라 걷기"</string>
     <string name="map_sheet_add_next_point">"다음 지점 추가"</string>
     <string name="map_sheet_add_next_point_via_roads">"도로로 다음 지점 추가"</string>
+    <string name="map_sheet_road_route_loading">"도로 경로 찾는 중"</string>
     <string name="map_sheet_close">"닫기"</string>
     <string name="map_sheet_save_current_location">"현재 위치 저장"</string>
     <string name="map_sheet_name">"이름"</string>
@@ -35,6 +36,7 @@
     <string name="map_fab_stop_roaming_cd">"랜덤 이동 중지"</string>
     <string name="map_fab_search_location_cd">"위치 검색"</string>
     <string name="map_fab_clear_map_cd">"지도 지우기"</string>
+    <string name="map_fab_more_cd">"더보기"</string>
     <string name="map_fab_resume_walk_cd">"계속 걷기"</string>
     <string name="map_fab_pause_walk_cd">"걷기 일시정지"</string>
     <string name="map_fab_route_active_cd">"경로 진행 중"</string>

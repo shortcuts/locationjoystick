@@ -16,6 +16,7 @@
     <string name="map_sheet_walk_via_roads">"沿道路行走"</string>
     <string name="map_sheet_add_next_point">"新增下一個點"</string>
     <string name="map_sheet_add_next_point_via_roads">"沿道路新增下一個點"</string>
+    <string name="map_sheet_road_route_loading">"正在尋找道路路線"</string>
     <string name="map_sheet_close">"關閉"</string>
     <string name="map_sheet_save_current_location">"儲存目前位置"</string>
     <string name="map_sheet_name">"名稱"</string>
@@ -34,6 +35,7 @@
     <string name="map_fab_stop_roaming_cd">"停止漫遊"</string>
     <string name="map_fab_search_location_cd">"搜尋位置"</string>
     <string name="map_fab_clear_map_cd">"清除地圖"</string>
+    <string name="map_fab_more_cd">"更多地圖操作"</string>
     <string name="map_fab_resume_walk_cd">"繼續行走"</string>
     <string name="map_fab_pause_walk_cd">"暫停行走"</string>
     <string name="map_fab_route_active_cd">"路線進行中"</string>

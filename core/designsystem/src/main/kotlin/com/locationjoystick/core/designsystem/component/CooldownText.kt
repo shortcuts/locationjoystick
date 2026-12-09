@@ -124,7 +124,7 @@ fun TeleportStandingCooldown(
     }
 }
 
-private fun formatDistance(
+fun formatDistance(
     meters: Double,
     getString: StringLookup,
 ): String =
@@ -133,3 +133,27 @@ private fun formatDistance(
     } else {
         getString(R.string.cooldown_distance_m, arrayOf(meters))
     }
+
+/** "12 waypoints · 3.2 km", or the waypoint text alone without a distance. */
+fun routeMetaLine(
+    waypointText: String,
+    distanceMeters: Double?,
+    getString: StringLookup,
+): String =
+    if (distanceMeters == null) {
+        waypointText
+    } else {
+        getString(R.string.route_meta_line, arrayOf(waypointText, formatDistance(distanceMeters, getString)))
+    }
+
+@Composable
+fun rememberRouteMetaLine(
+    waypointCount: Int,
+    distanceMeters: Double?,
+): String {
+    val resources = LocalResources.current
+    val getString = rememberCooldownStringLookup()
+    return remember(resources, waypointCount, distanceMeters) {
+        routeMetaLine(resources.getQuantityString(R.plurals.route_waypoint_count, waypointCount, waypointCount), distanceMeters, getString)
+    }
+}

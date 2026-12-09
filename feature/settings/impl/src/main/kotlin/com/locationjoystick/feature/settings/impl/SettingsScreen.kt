@@ -28,7 +28,7 @@ import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.feature.settings.api.SettingsExtension
 import com.locationjoystick.feature.settings.impl.R
 
-internal enum class SettingsSection { GPS, REALISM, MENUS, SCREEN_HELPERS, GENERAL, FAVORITES_ROUTES, ROAMING, CAPTURE }
+internal enum class SettingsSection { GPS, REALISM, MENUS, SCREEN_HELPERS, GENERAL, FAVORITES_ROUTES, ROAMING, CAPTURE, BACKUP }
 
 private sealed class PendingImport {
     data class File(
@@ -565,7 +565,6 @@ internal fun SettingsScreen(
                 isSpoofing = isSpoofing,
                 onToggleSpoofing = onToggleSpoofing,
                 locationLabel = locationLabel,
-                onAction = onAction,
                 bottomBar = bottomBar,
                 snackbarHost = snackbarHost,
             )
@@ -677,6 +676,18 @@ internal fun SettingsScreen(
                 locationLabel = locationLabel,
                 onAction = onAction,
                 launchableApps = launchableApps,
+                bottomBar = bottomBar,
+                snackbarHost = snackbarHost,
+            )
+        }
+
+        SettingsSection.BACKUP -> {
+            SettingsBackupSubScreen(
+                onNavigateBack = back,
+                isSpoofing = isSpoofing,
+                onToggleSpoofing = onToggleSpoofing,
+                locationLabel = locationLabel,
+                onAction = onAction,
                 bottomBar = bottomBar,
                 snackbarHost = snackbarHost,
             )
