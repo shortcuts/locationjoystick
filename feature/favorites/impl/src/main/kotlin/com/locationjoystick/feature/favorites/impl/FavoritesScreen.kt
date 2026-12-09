@@ -261,7 +261,7 @@ internal fun FavoritesScreen(
                         takenAtMs = snapshot.takenAtMs,
                         cooldownState = cooldownStates[LAST_KNOWN_ID] ?: CooldownState.Ready,
                         currentPosition = getCurrentPosition(),
-                        onClick = { if (isSpoofing || uiState.hideTeleportFeatures) targetFavorite = favorite else onTeleport(favorite) },
+                        onClick = { targetFavorite = favorite },
                         modifier = Modifier.padding(horizontal = LjSpacing.md, vertical = LjSpacing.sm),
                     )
                 }
@@ -341,7 +341,6 @@ internal fun FavoritesScreen(
                                         onToggleHome = { onToggleHome(it.id) },
                                         cooldownState = cooldownStates[favorite.id] ?: CooldownState.Ready,
                                         currentPosition = getCurrentPosition(),
-                                        // Spoofing off: no movement to interrupt, so keep the instant teleport.
                                         selected = selectedIds?.let { favorite.id in it },
                                         onRowClick = {
                                             if (selectedIds != null) {
@@ -349,12 +348,8 @@ internal fun FavoritesScreen(
                                                     selectedIds =
                                                         selectedIds?.let { if (favorite.id in it) it - favorite.id else it + favorite.id }
                                                 }
-                                            } else if (isSpoofing ||
-                                                uiState.hideTeleportFeatures
-                                            ) {
-                                                targetFavorite = favorite
                                             } else {
-                                                onTeleport(favorite)
+                                                targetFavorite = favorite
                                             }
                                         },
                                         onEdit = { editingFavorite = it },
@@ -454,7 +449,7 @@ internal fun FavoritesScreen(
                                 entry = entry,
                                 onClick = {
                                     showHistorySheet = false
-                                    if (isSpoofing || uiState.hideTeleportFeatures) targetFavorite = favorite else onTeleport(favorite)
+                                    targetFavorite = favorite
                                 },
                                 onSave = {
                                     prefillLat = entry.lat.toString()
