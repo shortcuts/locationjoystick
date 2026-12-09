@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locationjoystick.core.common.util.copyCoordinatesToClipboard
 import com.locationjoystick.core.common.util.formatCapturedPoint
 import com.locationjoystick.core.common.util.haversineDistance
+import com.locationjoystick.core.common.util.isInvalidCoordinateText
 import com.locationjoystick.core.common.util.isValidLatLng
 import com.locationjoystick.core.common.util.shareCurrentLocationCoordinates
 import com.locationjoystick.core.common.util.toLocaleDoubleOrNull
@@ -179,6 +180,8 @@ internal fun FavoritesScreen(
     getCurrentPosition: () -> com.locationjoystick.core.model.LatLng? = { null },
     bottomBar: @Composable () -> Unit = {},
 ) {
+    val scope = rememberCoroutineScope()
+    val noPositionMessage = stringResource(R.string.favorites_no_position_yet)
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var showAddOptionsSheet by rememberSaveable { mutableStateOf(false) }
     var showPasteSheet by rememberSaveable { mutableStateOf(false) }
@@ -479,11 +482,15 @@ internal fun FavoritesScreen(
                     icon = LjIcons.LocationOn,
                     title = stringResource(R.string.favorites_screen_use_current_location),
                     onClick = {
-                        showAddOptionsSheet = false
                         val pos = getCurrentPosition()
-                        prefillLat = pos?.latitude?.toString() ?: ""
-                        prefillLon = pos?.longitude?.toString() ?: ""
-                        showAddSheet = true
+                        if (pos == null) {
+                            scope.launch { snackbarHostState.showSnackbar(noPositionMessage) }
+                        } else {
+                            showAddOptionsSheet = false
+                            prefillLat = pos.latitude.toString()
+                            prefillLon = pos.longitude.toString()
+                            showAddSheet = true
+                        }
                     },
                 )
                 Spacer(Modifier.height(LjSpacing.sm))
@@ -770,6 +777,7 @@ private fun AddFavoriteSheet(
             value = name,
             onValueChange = { name = it },
             label = { Text(stringResource(R.string.common_name)) },
+            singleLine = true,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -787,6 +795,13 @@ private fun AddFavoriteSheet(
                 value = lat,
                 onValueChange = { lat = it },
                 label = { Text(stringResource(R.string.favorites_screen_latitude)) },
+                isError = isInvalidCoordinateText(lat, 90.0),
+                supportingText =
+                    if (isInvalidCoordinateText(lat, 90.0)) {
+                        { Text(stringResource(R.string.favorites_invalid_latitude)) }
+                    } else {
+                        null
+                    },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -795,6 +810,13 @@ private fun AddFavoriteSheet(
                 value = lon,
                 onValueChange = { lon = it },
                 label = { Text(stringResource(R.string.favorites_screen_longitude)) },
+                isError = isInvalidCoordinateText(lon, 180.0),
+                supportingText =
+                    if (isInvalidCoordinateText(lon, 180.0)) {
+                        { Text(stringResource(R.string.favorites_invalid_longitude)) }
+                    } else {
+                        null
+                    },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -944,6 +966,7 @@ private fun EditFavoriteDialog(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text(stringResource(R.string.common_name)) },
+                singleLine = true,
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -953,6 +976,15 @@ private fun EditFavoriteDialog(
                 value = lat,
                 onValueChange = { lat = it },
                 label = { Text(stringResource(R.string.favorites_screen_latitude_2)) },
+                isError = isInvalidCoordinateText(lat, 90.0),
+                supportingText =
+                    if (isInvalidCoordinateText(lat, 90.0)) {
+                        { Text(stringResource(R.string.favorites_invalid_latitude)) }
+                    } else {
+                        null
+                    },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -962,6 +994,15 @@ private fun EditFavoriteDialog(
                 value = lon,
                 onValueChange = { lon = it },
                 label = { Text(stringResource(R.string.favorites_screen_longitude_2)) },
+                isError = isInvalidCoordinateText(lon, 180.0),
+                supportingText =
+                    if (isInvalidCoordinateText(lon, 180.0)) {
+                        { Text(stringResource(R.string.favorites_invalid_longitude)) }
+                    } else {
+                        null
+                    },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(LjSpacing.smMd))

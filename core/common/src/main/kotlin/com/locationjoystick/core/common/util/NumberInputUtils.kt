@@ -12,3 +12,9 @@ fun isValidLatLng(
     lat: Double?,
     lon: Double?,
 ): Boolean = lat != null && lat in -90.0..90.0 && lon != null && lon in -180.0..180.0
+
+/** True if [text] is non-empty and is not a number within -[limit]..[limit]; an empty field shows no error. */
+fun isInvalidCoordinateText(
+    text: String,
+    limit: Double,
+): Boolean = text.isNotEmpty() && text.toLocaleDoubleOrNull()?.let { it !in -limit..limit } != false

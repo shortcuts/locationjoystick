@@ -14,4 +14,7 @@
     <string name="favorites_no_favorites_match_your_search">"검색과 일치하는 즐겨찾기가 없습니다"</string>
     <string name="favorites_decimal_or_degrees_with_n_s_and_e_w">"소수 좌표 또는 N/S, E/W가 붙은 도 단위 좌표"</string>
     <string name="favorites_no_coordinates">"좌표를 찾을 수 없습니다"</string>
+    <string name="favorites_invalid_latitude">"위도는 -90에서 90 사이여야 합니다"</string>
+    <string name="favorites_invalid_longitude">"경도는 -180에서 180 사이여야 합니다"</string>
+    <string name="favorites_no_position_yet">"아직 위치가 없습니다. 먼저 시작하거나 순간이동하세요."</string>
 </resources>

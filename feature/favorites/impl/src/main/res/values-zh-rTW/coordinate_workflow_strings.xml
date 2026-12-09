@@ -14,4 +14,7 @@
     <string name="favorites_no_favorites_match_your_search">"沒有相符的收藏"</string>
     <string name="favorites_decimal_or_degrees_with_n_s_and_e_w">"十進位座標，或帶 N/S 和 E/W 的度數"</string>
     <string name="favorites_no_coordinates">"沒有有效座標"</string>
+    <string name="favorites_invalid_latitude">"緯度必須介於 -90 到 90 之間"</string>
+    <string name="favorites_invalid_longitude">"經度必須介於 -180 到 180 之間"</string>
+    <string name="favorites_no_position_yet">"尚無位置。請先啟動或傳送。"</string>
 </resources>

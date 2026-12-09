@@ -40,4 +40,18 @@ class NumberInputUtilsTest {
         assertFalse(isValidLatLng(-91.0, 0.0))
         assertFalse(isValidLatLng(0.0, -181.0))
     }
+
+    @Test
+    fun `isInvalidCoordinateText flags unreadable and out-of-range text`() {
+        assertTrue(isInvalidCoordinateText("abc", 90.0))
+        assertTrue(isInvalidCoordinateText("91", 90.0))
+        assertTrue(isInvalidCoordinateText("-181,5", 180.0))
+    }
+
+    @Test
+    fun `isInvalidCoordinateText accepts empty and in-range text`() {
+        assertFalse(isInvalidCoordinateText("", 90.0))
+        assertFalse(isInvalidCoordinateText("-90", 90.0))
+        assertFalse(isInvalidCoordinateText("179,9", 180.0))
+    }
 }
