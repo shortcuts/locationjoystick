@@ -2,6 +2,7 @@
   "version": "1.5.0",
   "date": "2026-12-04",
   "entries": [
+    { "category": "fix", "scope": "Onboarding", "summary": "Setup now shows the step that is still open, whichever permission you grant first, and the help links wrap on a narrow screen." },
     { "category": "feat", "scope": "Localization", "summary": "Added Korean (한국어) as a display language." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now finds a disconnected accessory button when the map behind it has a similar colour, such as a pale sky or blue buildings." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now tells you sooner when it cannot find the reconnect button, after 10 minutes, and when the game is not in front, after 1 minute with the screen on." },
@@ -13,6 +14,7 @@
     { "category": "fix", "scope": "Map", "summary": "The red Clear map button on the map now clears only a pending tap or roaming preview. It no longer stops a walk in progress; use the walk's own Stop button." },
     { "category": "fix", "scope": "Widget", "summary": "With TalkBack on, double-tapping the widget's app icon now opens and closes the panel." },
     { "category": "fix", "scope": "Routes", "summary": "Stopping a route now needs a second tap, so a stray tap no longer ends it. Pause and Stop now sit in the same order on the map, the widget and the Routes screen, with Stop in red and farthest from the button that opens the controls." },
-    { "category": "fix", "scope": "Group Sync", "summary": "Leave group as leader and Regenerate key now ask first. They say that followers stop following you and that tools using the old key stop working." }
+    { "category": "fix", "scope": "Group Sync", "summary": "Leave group as leader and Regenerate key now ask first. They say that followers stop following you and that tools using the old key stop working." },
+    { "category": "fix", "scope": "Joystick", "summary": "Pushing the joystick diagonally up and left near its edge no longer picks up the whole joystick and moves it. Only the grip in the corner moves it now." }
   ]
 }

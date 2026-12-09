@@ -9,7 +9,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +34,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -145,6 +145,7 @@ fun OnboardingRoute(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OnboardingScreen(
     uiState: OnboardingUiState,
@@ -197,7 +198,7 @@ internal fun OnboardingScreen(
     ) { paddingValues ->
         WideContentClamp(
             modifier = Modifier.fillMaxSize().padding(paddingValues),
-            contentModifier = Modifier.verticalScroll(remember { ScrollState(0) }).padding(horizontal = 20.dp),
+            contentModifier = Modifier.verticalScroll(remember { ScrollState(0) }).padding(horizontal = LjSpacing.md),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(modifier = Modifier.height(LjSpacing.sm))
@@ -227,9 +228,10 @@ internal fun OnboardingScreen(
                 textAlign = TextAlign.Center,
             )
 
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.Center,
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(R.string.onboarding_trouble_setting_up),
@@ -277,7 +279,7 @@ internal fun OnboardingScreen(
                 ).count { it }
 
             Text(
-                text = stringResource(R.string.onboarding_step_x_of_4, grantedStepCount.coerceAtMost(2) + 1),
+                text = stringResource(R.string.onboarding_step_x_of_4, uiState.currentStep),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -362,7 +364,7 @@ internal fun OnboardingScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(LjSpacing.smMd))
         }
     }
 
