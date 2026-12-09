@@ -339,11 +339,9 @@ class MapViewModel
                 }
 
                 MapAction.ClearMap -> {
-                    mapController.stopWalk()
                     _uiState.update {
                         it.copy(
                             pendingTapPosition = null,
-                            isWalkControlsExpanded = false,
                             roamingPreviewWaypoints = null,
                         )
                     }

@@ -312,15 +312,9 @@ internal fun MapFabColumn(
             }
         }
 
-        // ClearMap — visible when there's clearable content
+        // Walk and replay own their Stop controls, so Clear map covers only the markers they do not.
         val hasClearableContent =
-            !uiState.isRoaming &&
-                (
-                    uiState.roamingPreviewWaypoints != null ||
-                        uiState.ephemeralWaypoints.isNotEmpty() ||
-                        uiState.walkTarget != null ||
-                        uiState.pendingTapPosition != null
-                )
+            !uiState.isRoaming && (uiState.roamingPreviewWaypoints != null || uiState.pendingTapPosition != null)
         if (hasClearableContent) {
             LjMapIconButton(
                 icon = LjIcons.Delete,

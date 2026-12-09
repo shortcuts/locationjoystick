@@ -32,6 +32,7 @@ import com.locationjoystick.core.model.SpeedProfile
 import com.locationjoystick.core.routing.OsrmClient
 import com.locationjoystick.core.routing.RoutingErrorReporter
 import com.locationjoystick.core.testing.FakePreferencesDataStore
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -1196,8 +1197,11 @@ class MapViewModelTest {
         }
 
     @Test
-    fun `ClearMap stops walk and resets roaming sheet state`() =
+    fun `ClearMap resets roaming sheet state and leaves a walk running`() =
         runTest {
+            viewModel.onAction(MapAction.LongPressTapToWalk(LatLng(1.0, 2.0)))
+            testDispatcher.scheduler.advanceUntilIdle()
+            clearMocks(walkCoordinator, answers = false)
             viewModel.onAction(MapAction.OpenRoamingSheet)
             assertEquals(true, viewModel.uiState.value.showRoamingSheet)
 
@@ -1206,6 +1210,7 @@ class MapViewModelTest {
 
             assertEquals(false, viewModel.uiState.value.showRoamingSheet)
             assertNull(viewModel.uiState.value.roamingDraft)
+            verify(exactly = 0) { walkCoordinator.cancel() }
         }
 
     @Test
