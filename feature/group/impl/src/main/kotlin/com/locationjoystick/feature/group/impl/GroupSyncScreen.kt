@@ -423,6 +423,23 @@ private fun EnterCodeDialog(
 }
 
 @Composable
+private fun DestructiveConfirmDialog(
+    title: String,
+    message: String,
+    confirmLabel: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    LjAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(message) },
+        confirmButton = { LjTextButton(onClick = onConfirm, destructive = true) { Text(confirmLabel) } },
+        dismissButton = { LjTextButton(onClick = onDismiss) { Text(stringResource(R.string.group_sync_cancel)) } },
+    )
+}
+
+@Composable
 private fun LeaderContent(
     groupState: GroupState.Leader,
     qrBitmap: Bitmap?,
@@ -531,8 +548,21 @@ private fun LeaderContent(
 
         Spacer(modifier = Modifier.height(LjSpacing.sm))
 
+        var confirmLeave by rememberSaveable { mutableStateOf(false) }
+        if (confirmLeave) {
+            DestructiveConfirmDialog(
+                title = stringResource(R.string.group_sync_leave_group),
+                message = stringResource(R.string.group_sync_leave_confirm_message),
+                confirmLabel = stringResource(R.string.group_sync_leave_group),
+                onDismiss = { confirmLeave = false },
+                onConfirm = {
+                    confirmLeave = false
+                    onLeaveGroup()
+                },
+            )
+        }
         LjButton(
-            onClick = onLeaveGroup,
+            onClick = { confirmLeave = true },
             modifier = Modifier.fillMaxWidth(),
             colors =
                 ButtonDefaults.buttonColors(
@@ -687,7 +717,20 @@ private fun ApiAccessSection(
                 ApiCredentialRow(stringResource(R.string.group_sync_api_host), host.orEmpty())
                 ApiCredentialRow(stringResource(R.string.group_sync_api_port), port?.toString().orEmpty())
                 ApiCredentialRow(stringResource(R.string.group_sync_api_key), apiKey.orEmpty())
-                LjTextButton(onClick = onRegenerateApiKey) {
+                var confirmRegenerate by rememberSaveable { mutableStateOf(false) }
+                if (confirmRegenerate) {
+                    DestructiveConfirmDialog(
+                        title = stringResource(R.string.group_sync_api_regenerate_key),
+                        message = stringResource(R.string.group_sync_api_regenerate_confirm_message),
+                        confirmLabel = stringResource(R.string.group_sync_api_regenerate_key),
+                        onDismiss = { confirmRegenerate = false },
+                        onConfirm = {
+                            confirmRegenerate = false
+                            onRegenerateApiKey()
+                        },
+                    )
+                }
+                LjTextButton(onClick = { confirmRegenerate = true }) {
                     Text(stringResource(R.string.group_sync_api_regenerate_key))
                 }
                 Text(
