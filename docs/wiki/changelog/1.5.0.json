@@ -13,6 +13,7 @@
     { "category": "fix", "scope": "Backup", "summary": "The import choice now stacks Add to my data, Replace all data and Cancel, and says that Replace deletes your current favorites, routes and settings first." },
     { "category": "fix", "scope": "Routes", "summary": "Removing a stop from a route now shows Undo. The route name now saves when you leave the screen, and deleting a route that has no stops asks first." },
     { "category": "fix", "scope": "Routes", "summary": "The route creator now asks before you leave with stops placed, so Back or a swipe no longer throws them away." },
+    { "category": "fix", "scope": "Routes", "summary": "Switching to another app while you add a favorite or build a route, for example to check a place in a maps app, now keeps the screen open as you left it." },
     { "category": "fix", "scope": "Top bar", "summary": "On narrow phones the top bar no longer squeezes the Favorites buttons or cuts the screen title short, and the Start and Stop button is easier to tap." },
     { "category": "fix", "scope": "Favorites", "summary": "Clear history in the Favorites history sheet now asks you to confirm first." },
     { "category": "fix", "scope": "Map", "summary": "The red Clear map button on the map now clears only a pending tap or roaming preview. It no longer stops a walk in progress; use the walk's own Stop button." },

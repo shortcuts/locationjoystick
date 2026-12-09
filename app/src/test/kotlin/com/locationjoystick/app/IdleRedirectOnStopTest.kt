@@ -7,6 +7,7 @@ import com.locationjoystick.feature.map.api.MAP_ROUTE
 import com.locationjoystick.feature.onboarding.api.ONBOARDING_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTES_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_CREATOR_ROUTE
+import com.locationjoystick.feature.routes.api.ROUTE_DETAIL_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_PASTE_CREATOR_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_CAPTURE_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_ROUTE
@@ -36,10 +37,15 @@ class IdleRedirectOnStopTest {
     }
 
     @Test
-    fun `map and creator still return to idle`() {
+    fun `route creator, route detail and map picker stay put so checking another app does not drop the work`() {
+        assertTrue(shouldSkipIdleRedirect("$ROUTE_CREATOR_ROUTE/{routeType}?routeId={routeId}"))
+        assertTrue(shouldSkipIdleRedirect("$ROUTE_DETAIL_ROUTE/{routeId}"))
+        assertTrue(shouldSkipIdleRedirect(MAP_PICKER_ROUTE))
+    }
+
+    @Test
+    fun `map still returns to idle`() {
         assertFalse(shouldSkipIdleRedirect(MAP_ROUTE))
-        assertFalse(shouldSkipIdleRedirect(MAP_PICKER_ROUTE))
-        assertFalse(shouldSkipIdleRedirect("$ROUTE_CREATOR_ROUTE/STRAIGHT"))
         assertFalse(shouldSkipIdleRedirect(null))
     }
 }

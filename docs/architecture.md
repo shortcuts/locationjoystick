@@ -64,7 +64,7 @@ Data flow: ViewModel → Repository → DataSource (Room / DataStore / LocationM
 
 Navigation graphs are nested so that back stays inside a feature (the routes and favorites flows each have their own graph). The start destination is chosen once from the spoofing state, and onboarding always wins. The graph code is the reference for which destinations exist and how they connect.
 
-On app stop, the app returns to Idle so map-heavy screens unload. The screens that must survive a stop are listed in the shouldSkipIdleRedirect function. They are the screens where the user leaves the app on purpose to copy coordinates or to pick a file. Keep that list in step with those flows.
+On app stop, the app returns to Idle so map-heavy screens unload. The screens that must survive a stop are listed in the shouldSkipIdleRedirect function. They are the screens where the user leaves the app on purpose to copy coordinates or to pick a file, and the favorites and routes screens, where a draft may be in progress. Keep that list in step with those flows.
 
 Feature view models that share a graph share its back-stack entry, so state survives moves inside that graph.
 

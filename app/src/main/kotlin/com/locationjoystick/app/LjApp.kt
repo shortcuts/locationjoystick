@@ -31,11 +31,13 @@ import com.locationjoystick.app.navigation.entryRouteFor
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.feature.favorites.api.FAVORITES_ROUTE
+import com.locationjoystick.feature.favorites.api.MAP_PICKER_ROUTE
 import com.locationjoystick.feature.map.api.CAPTURE_ROUTE
 import com.locationjoystick.feature.map.api.MAP_ROUTE
 import com.locationjoystick.feature.onboarding.api.ONBOARDING_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTES_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_CREATOR_ROUTE
+import com.locationjoystick.feature.routes.api.ROUTE_DETAIL_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_PASTE_CREATOR_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_CAPTURE_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_ROUTE
@@ -195,8 +197,8 @@ fun LjApp(
  * Idle/onboarding are already the hub. Settings and Routes launch SAF file pickers, and leaving
  * Routes would cancel its GPX import mid-write. Paste coordinates
  * (routes), Favorites (paste/from-coordinates sheets), and Capture (Android default-app
- * settings) are in-progress editors: users leave the app then return. Other MapLibre-heavy
- * screens still dump to Idle so the map is unloaded while backgrounded.
+ * settings) the map picker, the route creator and route detail are in-progress editors: users leave the app then return.
+ * Other MapLibre-heavy screens still dump to Idle so the map is unloaded while backgrounded.
  */
 internal fun shouldSkipIdleRedirect(route: String?): Boolean =
     route == IDLE_ROUTE ||
@@ -206,4 +208,8 @@ internal fun shouldSkipIdleRedirect(route: String?): Boolean =
         route == ROUTES_ROUTE ||
         route == ROUTE_PASTE_CREATOR_ROUTE ||
         route == FAVORITES_ROUTE ||
-        route == CAPTURE_ROUTE
+        route == CAPTURE_ROUTE ||
+        route == MAP_PICKER_ROUTE ||
+        // The creator and detail routes carry `/{arg}` parts, so match the prefix.
+        route?.startsWith("$ROUTE_CREATOR_ROUTE/") == true ||
+        route?.startsWith("$ROUTE_DETAIL_ROUTE/") == true
