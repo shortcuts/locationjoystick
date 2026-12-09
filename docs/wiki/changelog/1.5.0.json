@@ -5,6 +5,7 @@
     { "category": "feat", "scope": "Localization", "summary": "Added Korean (한국어) as a display language." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now finds a disconnected accessory button when the map behind it has a similar colour, such as a pale sky or blue buildings." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now tells you sooner when it cannot find the reconnect button, after 10 minutes, and when the game is not in front, after 1 minute with the screen on." },
+    { "category": "fix", "scope": "Backup", "summary": "The import choice now stacks Add to my data, Replace all data and Cancel, and says that Replace deletes your current favorites, routes and settings first." },
     { "category": "fix", "scope": "Routes", "summary": "The route creator now asks before you leave with stops placed, so Back or a swipe no longer throws them away." }
   ]
 }

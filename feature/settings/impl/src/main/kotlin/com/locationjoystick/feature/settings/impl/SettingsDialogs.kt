@@ -2,7 +2,6 @@ package com.locationjoystick.feature.settings.impl
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -20,6 +19,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.component.LjAlertDialog
+import com.locationjoystick.core.designsystem.component.LjButton
+import com.locationjoystick.core.designsystem.component.LjOutlinedButton
 import com.locationjoystick.core.designsystem.component.LjTextButton
 import com.locationjoystick.feature.settings.impl.R
 
@@ -32,15 +33,21 @@ internal fun ImportConfirmDialog(
     LjAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_import_data)) },
-        text = { Text(stringResource(R.string.settings_how_would_you_like_to_handle)) },
-        confirmButton = {
-            Row {
-                LjTextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
-                LjTextButton(onClick = onAdd) { Text(stringResource(R.string.settings_add)) }
-                LjTextButton(onClick = onReplace, destructive = true) { Text(stringResource(R.string.settings_replace)) }
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(LjSpacing.sm)) {
+                Text(stringResource(R.string.settings_how_would_you_like_to_handle))
+                LjButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.settings_add))
+                }
+                LjOutlinedButton(onClick = onReplace, modifier = Modifier.fillMaxWidth(), destructive = true) {
+                    Text(stringResource(R.string.settings_replace))
+                }
+                LjTextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.common_cancel))
+                }
             }
         },
-        dismissButton = {},
+        confirmButton = {},
     )
 }
 

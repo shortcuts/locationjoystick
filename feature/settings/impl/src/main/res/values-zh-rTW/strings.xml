@@ -205,9 +205,9 @@
     <string name="settings_import_from_yamla">"從 YAMLA 匯入"</string>
     <string name="settings_reset_all_data">"重設所有資料"</string>
     <string name="settings_import_data">"匯入資料"</string>
-    <string name="settings_how_would_you_like_to_handle">"你希望如何處理現有資料？"</string>
-    <string name="settings_add">"新增"</string>
-    <string name="settings_replace">"取代"</string>
+    <string name="settings_how_would_you_like_to_handle">"取代會先刪除你目前的收藏、路線和設定。新增則會保留它們。"</string>
+    <string name="settings_add">"新增到我的資料"</string>
+    <string name="settings_replace">"取代所有資料"</string>
     <string name="settings_reset_all_data_2">"重設所有資料？"</string>
     <string name="settings_all_favorites_routes_and_settings_will">"所有收藏、路線與設定都將被永久刪除，且無法復原。"</string>
     <string name="settings_reset">"重設"</string>

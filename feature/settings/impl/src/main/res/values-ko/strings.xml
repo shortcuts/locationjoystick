@@ -221,9 +221,9 @@
     <string name="settings_import_from_yamla">"YAMLA에서 가져오기"</string>
     <string name="settings_reset_all_data">"모든 데이터 초기화"</string>
     <string name="settings_import_data">"데이터 가져오기"</string>
-    <string name="settings_how_would_you_like_to_handle">"기존 데이터를 어떻게 처리할까요?"</string>
-    <string name="settings_add">"추가"</string>
-    <string name="settings_replace">"바꾸기"</string>
+    <string name="settings_how_would_you_like_to_handle">"바꾸면 현재 즐겨찾기, 경로, 설정을 먼저 삭제합니다. 추가하면 그대로 유지됩니다."</string>
+    <string name="settings_add">"내 데이터에 추가"</string>
+    <string name="settings_replace">"모든 데이터 바꾸기"</string>
     <string name="settings_reset_all_data_2">"모든 데이터를 초기화할까요?"</string>
     <string name="settings_all_favorites_routes_and_settings_will">"즐겨찾기, 경로, 설정이 모두 삭제되며 되돌릴 수 없습니다."</string>
     <string name="settings_reset">"초기화"</string>

@@ -68,16 +68,19 @@ fun LjOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    destructive: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val scale = rememberPressScale(interactionSource)
+    val error = MaterialTheme.colorScheme.error
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.defaultMinSize(minHeight = 48.dp).scale(scale),
         enabled = enabled,
         shape = LjPillShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = if (destructive) ButtonDefaults.outlinedButtonColors(contentColor = error) else ButtonDefaults.outlinedButtonColors(),
+        border = BorderStroke(1.dp, if (destructive) error else MaterialTheme.colorScheme.outlineVariant),
         interactionSource = interactionSource,
         contentPadding = PaddingValues(horizontal = LjSpacing.lg, vertical = 12.dp),
         content = content,
