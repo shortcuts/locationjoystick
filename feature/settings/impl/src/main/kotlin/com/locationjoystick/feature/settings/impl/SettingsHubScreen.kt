@@ -10,6 +10,7 @@ import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.component.DestinationCardSpec
 import com.locationjoystick.core.designsystem.component.DestinationHub
 import com.locationjoystick.core.designsystem.component.LjOverflowMenu
+import com.locationjoystick.core.designsystem.component.LjOverflowMenuDivider
 import com.locationjoystick.core.designsystem.component.LjOverflowMenuSectionLabel
 import com.locationjoystick.core.designsystem.component.LjScaffold
 import com.locationjoystick.core.model.GuidedPath
@@ -91,7 +92,7 @@ internal fun SettingsHubScreen(
                         onAction(SettingsAction.ImportYamla)
                     },
                 )
-                LjOverflowMenuSectionLabel(stringResource(R.string.settings_hub_danger))
+                LjOverflowMenuDivider()
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.settings_reset_all_data), color = MaterialTheme.colorScheme.error) },
                     leadingIcon = { Icon(LjIcons.Delete, null, tint = MaterialTheme.colorScheme.error) },

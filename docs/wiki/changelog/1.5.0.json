@@ -8,7 +8,10 @@
     { "category": "fix", "scope": "Backup", "summary": "The import choice now stacks Add to my data, Replace all data and Cancel, and says that Replace deletes your current favorites, routes and settings first." },
     { "category": "fix", "scope": "Routes", "summary": "Removing a stop from a route now shows Undo. The route name now saves when you leave the screen, and deleting a route that has no stops asks first." },
     { "category": "fix", "scope": "Routes", "summary": "The route creator now asks before you leave with stops placed, so Back or a swipe no longer throws them away." },
+    { "category": "fix", "scope": "Top bar", "summary": "On narrow phones the top bar no longer squeezes the Favorites buttons or cuts the screen title short, and the Start and Stop button is easier to tap." },
     { "category": "fix", "scope": "Favorites", "summary": "Clear history in the Favorites history sheet now asks you to confirm first." },
+    { "category": "fix", "scope": "Map", "summary": "The red Clear map button on the map now clears only a pending tap or roaming preview. It no longer stops a walk in progress; use the walk's own Stop button." },
+    { "category": "fix", "scope": "Widget", "summary": "With TalkBack on, double-tapping the widget's app icon now opens and closes the panel." },
     { "category": "fix", "scope": "Routes", "summary": "Stopping a route now needs a second tap, so a stray tap no longer ends it. Pause and Stop now sit in the same order on the map, the widget and the Routes screen, with Stop in red and farthest from the button that opens the controls." }
   ]
 }

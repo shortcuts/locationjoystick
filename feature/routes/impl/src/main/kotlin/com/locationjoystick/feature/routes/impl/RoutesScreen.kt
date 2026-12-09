@@ -60,7 +60,7 @@ import com.locationjoystick.core.designsystem.component.LjListItemCard
 import com.locationjoystick.core.designsystem.component.LjListItemCardSkeletonList
 import com.locationjoystick.core.designsystem.component.LjListItemLeadingIcon
 import com.locationjoystick.core.designsystem.component.LjModalBottomSheet
-import com.locationjoystick.core.designsystem.component.LjOverflowMenuSectionLabel
+import com.locationjoystick.core.designsystem.component.LjOverflowMenuDivider
 import com.locationjoystick.core.designsystem.component.LjPrimaryButton
 import com.locationjoystick.core.designsystem.component.LjScaffold
 import com.locationjoystick.core.designsystem.component.LjSnackbarHost
@@ -532,7 +532,7 @@ private fun RouteCard(
                             },
                             leadingIcon = { Icon(LjIcons.FileDownload, contentDescription = null) },
                         )
-                        LjOverflowMenuSectionLabel(stringResource(R.string.routes_screen_danger))
+                        LjOverflowMenuDivider()
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.routes_screen_delete), color = MaterialTheme.colorScheme.error) },
                             onClick = {
