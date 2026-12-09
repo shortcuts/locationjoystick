@@ -9,6 +9,8 @@
     <string name="route_creator_seconds_to_wait_here">"在此停留的秒數"</string>
     <string name="route_creator_confirm">"確認"</string>
     <string name="route_creator_cancel_2">"取消"</string>
+    <string name="route_creator_discard_title">"捨棄此路線？"</string>
+    <string name="route_creator_keep_editing">"繼續編輯"</string>
     <string name="route_detail_discard">"捨棄"</string>
     <string name="route_detail_route_name">"路線名稱"</string>
     <string name="route_detail_name_cannot_be_empty">"名稱不能為空"</string>

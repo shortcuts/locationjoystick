@@ -1,6 +1,7 @@
 package com.locationjoystick.feature.routes.impl
 
 import android.content.Intent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -172,6 +173,7 @@ internal fun RouteCreatorScreen(
     val waypointsSource = remember { mutableStateOf<GeoJsonSource?>(null) }
 
     var showSaveDialog by rememberSaveable { mutableStateOf(false) }
+    val requestBack = rememberDiscardGuardedBack(hasWaypoints = state.waypoints.isNotEmpty(), onBack = onBack)
     var showSearch by remember { mutableStateOf(false) }
     var showFavoritesSheet by remember { mutableStateOf(false) }
     var pendingWaitPrompt by remember { mutableStateOf<LatLng?>(null) }
@@ -263,7 +265,7 @@ internal fun RouteCreatorScreen(
         isSpoofing = isSpoofing,
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
-        onNavigationClick = onBack,
+        onNavigationClick = requestBack,
         navigationIcon = LjIcons.ArrowBack,
         contentWindowInsets = WindowInsets.safeDrawing,
         containerColor = MaterialTheme.colorScheme.background,
@@ -592,6 +594,39 @@ private fun FavoriteStopConfirmSheet(
             }
         }
     }
+}
+
+@Composable
+internal fun rememberDiscardGuardedBack(
+    hasWaypoints: Boolean,
+    onBack: () -> Unit,
+): () -> Unit {
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    val requestBack = { if (hasWaypoints) showDialog = true else onBack() }
+    BackHandler(enabled = hasWaypoints, onBack = requestBack)
+    if (showDialog) DiscardRouteDialog(onDiscard = onBack, onKeepEditing = { showDialog = false })
+    return requestBack
+}
+
+@Composable
+private fun DiscardRouteDialog(
+    onDiscard: () -> Unit,
+    onKeepEditing: () -> Unit,
+) {
+    LjAlertDialog(
+        onDismissRequest = onKeepEditing,
+        title = { Text(stringResource(R.string.route_creator_discard_title)) },
+        confirmButton = {
+            LjTextButton(onClick = onDiscard) {
+                Text(stringResource(R.string.route_detail_discard), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            LjTextButton(onClick = onKeepEditing) {
+                Text(stringResource(R.string.route_creator_keep_editing))
+            }
+        },
+    )
 }
 
 @Composable
