@@ -6,7 +6,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
 import android.os.Build
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -17,6 +16,7 @@ import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.designsystem.LjAccent
 import kotlin.math.atan2
 import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 
 private fun Double.toDegrees(): Double = Math.toDegrees(this)
@@ -25,6 +25,19 @@ private fun packedRgb(rgb: Int): Int = Color.rgb((rgb shr 16) and 0xFF, (rgb shr
 
 private const val SNAP_BACK_DURATION_MS = 180L
 private const val SNAP_BACK_OVERSHOOT_TENSION = 1.5f
+private const val MIN_HANDLE_TOUCH_TARGET_DP = 48f
+
+/** The handle's touch target: a circle around it, never reaching onto the stick ring. */
+internal fun isOnMoveHandle(
+    x: Float,
+    y: Float,
+    handleCx: Float,
+    handleCy: Float,
+    hitRadius: Float,
+    ringCx: Float,
+    ringCy: Float,
+    ringRadius: Float,
+): Boolean = hypot(x - handleCx, y - handleCy) <= hitRadius && hypot(x - ringCx, y - ringCy) > ringRadius
 
 data class JoystickInput(
     val angleDegrees: Float,
@@ -179,7 +192,7 @@ class JoystickView
         private var handleCx = 0f
         private var handleCy = 0f
         private var handleRadius = 0f
-        private var dragHandleHitRect = RectF()
+        private var handleHitRadius = 0f
 
         private var knobOffsetX = 0f
         private var knobOffsetY = 0f
@@ -188,6 +201,10 @@ class JoystickView
         private var dragPointerId = -1
 
         private var snapBackAnimator: ValueAnimator? = null
+
+        init {
+            contentDescription = context.getString(R.string.joystick_overlay_cd)
+        }
 
         override fun onSizeChanged(
             w: Int,
@@ -206,8 +223,7 @@ class JoystickView
             handleRadius = w * 0.13f
             handleCx = handleRadius * 1.1f
             handleCy = handleRadius * 1.1f
-            dragHandleHitRect =
-                RectF(0f, 0f, w * joystickConstants.DRAG_HANDLE_FRACTION, h * joystickConstants.DRAG_HANDLE_FRACTION)
+            handleHitRadius = max(handleRadius, MIN_HANDLE_TOUCH_TARGET_DP / 2f * resources.displayMetrics.density)
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -235,7 +251,7 @@ class JoystickView
         private fun isDragTouch(
             x: Float,
             y: Float,
-        ): Boolean = dragHandleHitRect.contains(x, y)
+        ): Boolean = isOnMoveHandle(x, y, handleCx, handleCy, handleHitRadius, centerX, centerY, outerRadius)
 
         // MotionEvent#getRawX(int)/getRawY(int) (per-pointer overload) require API 29 — below
         // that, derive raw coords from this view's screen offset instead.
