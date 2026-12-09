@@ -9,6 +9,8 @@
     <string name="route_creator_seconds_to_wait_here">"Seconds to wait here"</string>
     <string name="route_creator_confirm">"Confirm"</string>
     <string name="route_creator_cancel_2">"Cancel"</string>
+    <string name="route_creator_discard_title">"Discard this route?"</string>
+    <string name="route_creator_keep_editing">"Keep editing"</string>
     <string name="route_detail_discard">"Discard"</string>
     <string name="route_detail_save">"Save"</string>
     <string name="route_detail_route_name">"Route name"</string>
