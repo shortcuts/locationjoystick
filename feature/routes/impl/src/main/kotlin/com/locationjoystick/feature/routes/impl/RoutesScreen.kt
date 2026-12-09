@@ -72,7 +72,9 @@ import com.locationjoystick.core.designsystem.component.groupedItems
 import com.locationjoystick.core.designsystem.component.rememberCollapsedGroups
 import com.locationjoystick.core.designsystem.component.rememberGroupReorder
 import com.locationjoystick.core.designsystem.component.rememberLjSheetState
+import com.locationjoystick.core.designsystem.component.rememberRouteMetaLine
 import com.locationjoystick.core.designsystem.component.writePlainText
+import com.locationjoystick.core.designsystem.tabular
 import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.RouteStartConfig
@@ -427,22 +429,9 @@ private fun RouteCard(
     var showStartDialog by remember { mutableStateOf(false) }
     val startSheetState = rememberLjSheetState()
 
-    val distanceText =
+    val distanceMeters =
         remember(route.waypoints) {
-            if (route.waypoints.size < 2) {
-                ""
-            } else {
-                val totalMeters =
-                    route.waypoints
-                        .zipWithNext { a, b ->
-                            a.position.distanceTo(b.position)
-                        }.sum()
-                if (totalMeters >= 1000.0) {
-                    "%.1f km".format(totalMeters / 1000.0)
-                } else {
-                    "%.0f m".format(totalMeters)
-                }
-            }
+            if (route.waypoints.size < 2) null else route.waypoints.zipWithNext { a, b -> a.position.distanceTo(b.position) }.sum()
         }
 
     Column(
@@ -551,11 +540,10 @@ private fun RouteCard(
                 }
             },
         ) {
-            val label = if (distanceText.isNotEmpty()) "${route.name} — $distanceText" else route.name
-            Text(label, style = MaterialTheme.typography.titleMedium)
+            Text(route.name, style = MaterialTheme.typography.titleMedium)
             Text(
-                "${route.waypoints.size} waypoints",
-                style = MaterialTheme.typography.bodySmall,
+                rememberRouteMetaLine(route.waypoints.size, distanceMeters),
+                style = MaterialTheme.typography.bodySmall.tabular(),
             )
         }
     }

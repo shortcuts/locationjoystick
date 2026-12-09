@@ -90,4 +90,9 @@
     <string name="grouped_list_drag_group_cd">"Drag to reorder group %1$s"</string>
     <string name="grouped_list_move_up">"Move up"</string>
     <string name="grouped_list_move_down">"Move down"</string>
+    <plurals name="route_waypoint_count">
+        <item quantity="one">"%1$d waypoint"</item>
+        <item quantity="other">"%1$d waypoints"</item>
+    </plurals>
+    <string name="route_meta_line">"%1$s · %2$s"</string>
 </resources>

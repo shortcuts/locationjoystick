@@ -11,6 +11,7 @@
     { "category": "fix", "scope": "Top bar", "summary": "On narrow phones the top bar no longer squeezes the Favorites buttons or cuts the screen title short, and the Start and Stop button is easier to tap." },
     { "category": "fix", "scope": "Favorites", "summary": "Clear history in the Favorites history sheet now asks you to confirm first." },
     { "category": "fix", "scope": "Map", "summary": "The red Clear map button on the map now clears only a pending tap or roaming preview. It no longer stops a walk in progress; use the walk's own Stop button." },
-    { "category": "fix", "scope": "Widget", "summary": "With TalkBack on, double-tapping the widget's app icon now opens and closes the panel." }
+    { "category": "fix", "scope": "Widget", "summary": "With TalkBack on, double-tapping the widget's app icon now opens and closes the panel." },
+    { "category": "fix", "scope": "Routes", "summary": "Route rows now read \"1 waypoint\" in the singular and show the distance under the name, in your language, instead of after it." }
   ]
 }
