@@ -143,6 +143,18 @@ class RouteRepository
                 }
             }
 
+        suspend fun restoreWaypoint(
+            routeId: String,
+            waypoint: Waypoint,
+        ): Result<Unit> =
+            withContext(ioDispatcher) {
+                runCatching {
+                    routeDao.insertWaypoints(listOf(waypoint.toEntity(routeId)))
+                }.onFailure { e ->
+                    Log.e(TAG, "Failed to restore waypoint: ${waypoint.id}", e)
+                }
+            }
+
         suspend fun setWaypointWaitSeconds(
             waypointId: String,
             waitSeconds: Int,

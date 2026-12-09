@@ -12,12 +12,13 @@
     <string name="route_creator_discard_title">"放弃此路线？"</string>
     <string name="route_creator_keep_editing">"继续编辑"</string>
     <string name="route_detail_discard">"放弃"</string>
-    <string name="route_detail_save">"保存"</string>
     <string name="route_detail_route_name">"路线名称"</string>
     <string name="route_detail_name_cannot_be_empty">"名称不能为空"</string>
     <string name="route_detail_speed_profile">"速度预设"</string>
     <string name="route_detail_waypoints">"途经点"</string>
     <string name="route_detail_remove_waypoint_cd">"移除途经点"</string>
+    <string name="route_detail_waypoint_removed">"已移除途经点"</string>
+    <string name="route_detail_undo">"撤销"</string>
     <string name="route_detail_speed_profile_none">"无"</string>
     <string name="route_detail_waypoint_number">"途经点 %1$d"</string>
     <string name="route_detail_wait_seconds">"在此等待：%1$d 秒"</string>
