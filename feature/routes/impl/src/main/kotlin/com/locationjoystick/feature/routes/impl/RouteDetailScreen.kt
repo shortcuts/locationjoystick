@@ -26,6 +26,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,12 +56,15 @@ import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LocalGuidedPath
+import com.locationjoystick.core.designsystem.component.DeleteItemType
+import com.locationjoystick.core.designsystem.component.LjDeleteConfirmDialog
 import com.locationjoystick.core.designsystem.component.LjListItemCard
 import com.locationjoystick.core.designsystem.component.LjOutlinedButton
 import com.locationjoystick.core.designsystem.component.LjOverflowMenu
 import com.locationjoystick.core.designsystem.component.LjScaffold
 import com.locationjoystick.core.designsystem.component.LjSelectionMode
 import com.locationjoystick.core.designsystem.component.LjSelectionRow
+import com.locationjoystick.core.designsystem.component.LjSnackbarHost
 import com.locationjoystick.core.designsystem.component.formatLatLng
 import com.locationjoystick.core.designsystem.component.speedProfileLabel
 import com.locationjoystick.core.designsystem.tabular
@@ -66,6 +72,7 @@ import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.core.model.SpeedProfile
+import com.locationjoystick.core.model.Waypoint
 import com.locationjoystick.core.model.isHot
 import com.locationjoystick.feature.routes.impl.R
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -116,30 +123,26 @@ class RouteDetailViewModel
             }
         }
 
-        fun deleteRoute() {
-            viewModelScope.launch(Dispatchers.IO) {
-                try {
-                    routeRepository.deleteRoute(routeId)
-                } catch (e: Exception) {
-                    Log.e(TAG, "delete failed", e)
-                }
+        fun restoreWaypoint(waypoint: Waypoint) {
+            viewModelScope.launch {
+                routeRepository.restoreWaypoint(routeId, waypoint)
             }
         }
 
-        suspend fun renameRoute(name: String) {
+        // Suspends so the caller navigates away only after the write, not into a cancelled viewModelScope.
+        suspend fun deleteRoute() {
+            routeRepository.deleteRoute(routeId)
+        }
+
+        /** Returns true when the name is saved, false when it is blank or the write fails. */
+        suspend fun renameRoute(name: String): Boolean {
             if (name.isBlank()) {
                 _nameError.value = true
-                return
+                return false
             }
-            _nameError.value = false
-            viewModelScope.launch(Dispatchers.IO) {
-                try {
-                    routeRepository.renameRoute(routeId, name)
-                } catch (e: Exception) {
-                    Log.e(TAG, "rename failed", e)
-                    _nameError.value = true
-                }
-            }
+            val saved = routeRepository.renameRoute(routeId, name).isSuccess
+            _nameError.value = !saved
+            return saved
         }
 
         fun setSpeedProfile(speedProfileId: String?) {
@@ -238,6 +241,10 @@ fun RouteDetailScreen(
     var isNameInitialized by rememberSaveable { mutableStateOf(false) }
     var editingWaypointId by remember { mutableStateOf<String?>(null) }
     var isSettingAllWait by remember { mutableStateOf(false) }
+    var confirmingDelete by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val waypointRemovedMessage = stringResource(R.string.route_detail_waypoint_removed)
+    val undoLabel = stringResource(R.string.route_detail_undo)
 
     LaunchedEffect(route) {
         if (route != null && !isNameInitialized) {
@@ -246,14 +253,20 @@ fun RouteDetailScreen(
         }
     }
 
+    fun saveNameThen(onSaved: () -> Unit = {}) {
+        val current = route ?: return
+        if (editedName == current.name) {
+            onSaved()
+        } else {
+            coroutineScope.launch { if (viewModel.renameRoute(editedName)) onSaved() }
+        }
+    }
+
     BackHandler {
         if (route?.waypoints?.isEmpty() == true) {
-            coroutineScope.launch {
-                viewModel.deleteRoute()
-                onNavigateBack()
-            }
+            confirmingDelete = true
         } else {
-            onNavigateBack()
+            saveNameThen(onNavigateBack)
         }
     }
 
@@ -264,6 +277,7 @@ fun RouteDetailScreen(
         locationLabel = spoofToggle.locationLabel,
         onNavigationClick = onOpenDrawer,
         bottomBar = bottomBar,
+        snackbarHost = { LjSnackbarHost(snackbarHostState) },
         actions = {
             if (route != null && editedName != route!!.name) {
                 LjOverflowMenu { dismiss ->
@@ -272,20 +286,6 @@ fun RouteDetailScreen(
                         onClick = {
                             dismiss()
                             editedName = route!!.name
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.route_detail_save)) },
-                        onClick = {
-                            dismiss()
-                            coroutineScope.launch {
-                                if (route?.waypoints?.isEmpty() == true) {
-                                    viewModel.deleteRoute()
-                                } else if (editedName.isNotBlank()) {
-                                    viewModel.renameRoute(editedName)
-                                }
-                                onNavigateBack()
-                            }
                         },
                     )
                 }
@@ -309,11 +309,14 @@ fun RouteDetailScreen(
                                 value = editedName,
                                 onValueChange = { editedName = it },
                                 label = { Text(stringResource(R.string.route_detail_route_name)) },
-                                isError = nameError,
-                                modifier = Modifier.fillMaxWidth(),
+                                isError = nameError && editedName.isBlank(),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .onFocusChanged { if (!it.isFocused) saveNameThen() },
                                 singleLine = true,
                             )
-                            if (nameError) {
+                            if (nameError && editedName.isBlank()) {
                                 Text(
                                     stringResource(R.string.route_detail_name_cannot_be_empty),
                                     color = MaterialTheme.colorScheme.error,
@@ -471,7 +474,20 @@ fun RouteDetailScreen(
                                         )
                                     }
                                 }
-                                IconButton(onClick = { viewModel.removeWaypoint(waypoint.id) }) {
+                                IconButton(
+                                    onClick = {
+                                        viewModel.removeWaypoint(waypoint.id)
+                                        coroutineScope.launch {
+                                            val result =
+                                                snackbarHostState.showSnackbar(
+                                                    message = waypointRemovedMessage,
+                                                    actionLabel = undoLabel,
+                                                    duration = SnackbarDuration.Short,
+                                                )
+                                            if (result == SnackbarResult.ActionPerformed) viewModel.restoreWaypoint(waypoint)
+                                        }
+                                    },
+                                ) {
                                     Icon(
                                         LjIcons.Delete,
                                         contentDescription = stringResource(R.string.route_detail_remove_waypoint_cd),
@@ -511,6 +527,21 @@ fun RouteDetailScreen(
             onConfirm = { seconds ->
                 viewModel.setAllWaypointsWaitSeconds(seconds)
                 isSettingAllWait = false
+            },
+        )
+    }
+
+    if (confirmingDelete) {
+        LjDeleteConfirmDialog(
+            name = route?.name.orEmpty(),
+            itemType = DeleteItemType.ROUTE,
+            onDismiss = { confirmingDelete = false },
+            onConfirm = {
+                confirmingDelete = false
+                coroutineScope.launch {
+                    viewModel.deleteRoute()
+                    onNavigateBack()
+                }
             },
         )
     }

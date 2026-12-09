@@ -10,12 +10,13 @@
     <string name="route_creator_confirm">"확인"</string>
     <string name="route_creator_cancel_2">"취소"</string>
     <string name="route_detail_discard">"변경 취소"</string>
-    <string name="route_detail_save">"저장"</string>
     <string name="route_detail_route_name">"경로 이름"</string>
     <string name="route_detail_name_cannot_be_empty">"이름을 입력하세요"</string>
     <string name="route_detail_speed_profile">"속도 조절"</string>
     <string name="route_detail_waypoints">"경유지"</string>
     <string name="route_detail_remove_waypoint_cd">"경유지 제거"</string>
+    <string name="route_detail_waypoint_removed">"경유지를 삭제했습니다"</string>
+    <string name="route_detail_undo">"실행 취소"</string>
     <string name="route_detail_speed_profile_none">"없음"</string>
     <string name="route_detail_waypoint_number">"경유지 %1$d"</string>
     <string name="route_detail_wait_seconds">"여기서 대기: %1$d s"</string>

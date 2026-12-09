@@ -301,6 +301,26 @@ class RouteRepositoryTest {
             }
         }
 
+    @Test
+    fun `restoreWaypoint puts a removed waypoint back at its old position`() =
+        runTest {
+            val waypoints =
+                listOf(
+                    Waypoint(id = "wp-1", position = LatLng(0.0, 0.0), orderIndex = 0),
+                    Waypoint(id = "wp-2", position = LatLng(1.0, 0.0), orderIndex = 1, waitSeconds = 7),
+                    Waypoint(id = "wp-3", position = LatLng(2.0, 0.0), orderIndex = 2),
+                )
+            repository.insertRoute(createRoute("route-1", "Test", waypoints = waypoints))
+            repository.removeWaypoint("wp-2")
+
+            assertTrue(repository.restoreWaypoint("route-1", waypoints[1]).isSuccess)
+
+            repository.getRouteWithWaypoints("route-1").test {
+                assertEquals(waypoints, awaitItem()!!.waypoints)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
     // renameRoute
 
     @Test

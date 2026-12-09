@@ -10,12 +10,13 @@
     <string name="route_creator_confirm">"確認"</string>
     <string name="route_creator_cancel_2">"取消"</string>
     <string name="route_detail_discard">"捨棄"</string>
-    <string name="route_detail_save">"儲存"</string>
     <string name="route_detail_route_name">"路線名稱"</string>
     <string name="route_detail_name_cannot_be_empty">"名稱不能為空"</string>
     <string name="route_detail_speed_profile">"速度預設"</string>
     <string name="route_detail_waypoints">"途經點"</string>
     <string name="route_detail_remove_waypoint_cd">"移除途經點"</string>
+    <string name="route_detail_waypoint_removed">"已移除途經點"</string>
+    <string name="route_detail_undo">"復原"</string>
     <string name="route_detail_speed_profile_none">"無"</string>
     <string name="route_detail_waypoint_number">"途經點 %1$d"</string>
     <string name="route_detail_wait_seconds">"在此停留：%1$d 秒"</string>

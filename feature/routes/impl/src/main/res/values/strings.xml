@@ -10,12 +10,13 @@
     <string name="route_creator_confirm">"Confirm"</string>
     <string name="route_creator_cancel_2">"Cancel"</string>
     <string name="route_detail_discard">"Discard"</string>
-    <string name="route_detail_save">"Save"</string>
     <string name="route_detail_route_name">"Route name"</string>
     <string name="route_detail_name_cannot_be_empty">"Name cannot be empty"</string>
     <string name="route_detail_speed_profile">"Speed profile"</string>
     <string name="route_detail_waypoints">"Waypoints"</string>
     <string name="route_detail_remove_waypoint_cd">"Remove waypoint"</string>
+    <string name="route_detail_waypoint_removed">"Waypoint removed"</string>
+    <string name="route_detail_undo">"Undo"</string>
     <string name="route_detail_speed_profile_none">"None"</string>
     <string name="route_detail_waypoint_number">"Waypoint %1$d"</string>
     <string name="route_detail_wait_seconds">"Wait here: %1$d s"</string>
