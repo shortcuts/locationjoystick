@@ -197,6 +197,22 @@ class FavoritesViewModelTest {
         }
 
     @Test
+    fun moveToGroup_moves_every_selected_favorite_into_the_group() =
+        runTest {
+            favoriteRepository.addFavorite("a", "A", LatLng(0.0, 0.0), 1L)
+            favoriteRepository.addFavorite("b", "B", LatLng(1.0, 1.0), 2L)
+            favoriteRepository.addFavorite("c", "C", LatLng(2.0, 2.0), 3L)
+
+            viewModel.moveToGroup(listOf("a", "b"), "Trip")
+
+            viewModel.uiState.test {
+                val byId = awaitItem().favorites.associate { it.id to it.category }
+                assertEquals(mapOf("a" to "Trip", "b" to "Trip", "c" to null), byId)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun setPendingDeleteId_updates_ui_state() =
         runTest {
             viewModel.setPendingDeleteId("target-id")

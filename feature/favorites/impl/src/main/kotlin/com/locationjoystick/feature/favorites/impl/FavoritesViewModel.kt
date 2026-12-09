@@ -152,10 +152,10 @@ class FavoritesViewModel
         }
 
         fun moveToGroup(
-            favoriteId: String,
+            favoriteIds: List<String>,
             group: String?,
         ) {
-            viewModelScope.launch { favoriteRepository.setCategory(favoriteId, group) }
+            viewModelScope.launch { favoriteIds.forEach { favoriteRepository.setCategory(it, group) } }
         }
 
         /** [to] null ungroups the members (group delete). */
