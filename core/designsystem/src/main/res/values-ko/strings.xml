@@ -90,4 +90,5 @@
     <string name="grouped_list_drag_group_cd">"드래그하여 %1$s 그룹 순서 변경"</string>
     <string name="grouped_list_move_up">"위로 이동"</string>
     <string name="grouped_list_move_down">"아래로 이동"</string>
+    <string name="stop_confirm_again_cd">"한 번 더 눌러 중지"</string>
 </resources>
