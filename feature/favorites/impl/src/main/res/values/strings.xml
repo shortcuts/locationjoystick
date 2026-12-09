@@ -22,7 +22,6 @@
     <string name="favorites_screen_edit">"Edit"</string>
     <string name="favorites_screen_share">"Share"</string>
     <string name="favorites_screen_delete">"Delete"</string>
-    <string name="favorites_screen_danger">"Danger"</string>
     <string name="favorites_screen_add_favorite_location">"Add favorite location"</string>
     <string name="common_name">"Name"</string>
     <string name="favorites_screen_latitude">"Latitude"</string>

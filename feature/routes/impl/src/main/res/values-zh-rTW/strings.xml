@@ -48,7 +48,6 @@
     <string name="routes_screen_edit">"編輯"</string>
     <string name="routes_screen_export">"匯出"</string>
     <string name="routes_screen_delete">"刪除"</string>
-    <string name="routes_screen_danger">"危險操作"</string>
     <string name="routes_screen_start_route">"開始路線"</string>
     <string name="route_creator_route_imported">"已匯入路線：%1$s"</string>
     <plurals name="route_creator_routes_imported">

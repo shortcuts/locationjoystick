@@ -218,17 +218,21 @@ fun LjOverflowMenuSectionLabel(
     text: String,
     showDivider: Boolean = true,
 ) {
-    if (showDivider) {
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = LjSpacing.xs),
-            color = MaterialTheme.colorScheme.outlineVariant,
-        )
-    }
+    if (showDivider) LjOverflowMenuDivider()
     Text(
-        text = text.uppercase(),
+        text = text,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = LjSpacing.md, vertical = LjSpacing.sm),
+    )
+}
+
+/** Divider that sets a destructive menu row apart. The red row carries the risk, so no label. */
+@Composable
+fun LjOverflowMenuDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = LjSpacing.xs),
+        color = MaterialTheme.colorScheme.outlineVariant,
     )
 }
 
@@ -250,7 +254,7 @@ private fun LjOverflowMenuSectionLabelPreview() {
         Column {
             LjOverflowMenuSectionLabel("Export", showDivider = false)
             LjOverflowMenuSectionLabel("Import")
-            LjOverflowMenuSectionLabel("Danger")
+            LjOverflowMenuDivider()
         }
     }
 }

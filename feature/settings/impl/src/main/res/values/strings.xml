@@ -15,7 +15,6 @@
     <string name="settings_hub_settings">"Settings"</string>
     <string name="settings_hub_export">"Export"</string>
     <string name="settings_hub_import">"Import"</string>
-    <string name="settings_hub_danger">"Danger"</string>
     <string name="settings_hub_report">"Report"</string>
     <string name="settings_hub_menu_hint">"Export, import, and reset are in the ⋮ menu at the top. Use them to move to a new phone."</string>
     <string name="settings_hub_movement_and_gps">"Movement &amp; GPS"</string>
