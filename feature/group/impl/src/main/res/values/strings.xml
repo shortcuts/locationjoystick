@@ -60,4 +60,6 @@
     <string name="group_sync_api_copy_cd">"Copy %1$s"</string>
     <string name="group_sync_api_regenerate_key">"Regenerate key"</string>
     <string name="group_sync_api_warning">"Anyone on your Wi-Fi with this key can control your location. The connection is not encrypted."</string>
+    <string name="group_sync_leave_confirm_message">"Followers stop following you and the group ends. Leave anyway?"</string>
+    <string name="group_sync_api_regenerate_confirm_message">"Tools and scripts that use the old key stop working until you give them the new key."</string>
 </resources>

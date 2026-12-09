@@ -2,8 +2,6 @@ package com.locationjoystick.feature.routes.impl
 
 import android.content.Intent
 import android.widget.Toast
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,8 +72,10 @@ import com.locationjoystick.core.designsystem.component.groupedItems
 import com.locationjoystick.core.designsystem.component.rememberCollapsedGroups
 import com.locationjoystick.core.designsystem.component.rememberGroupReorder
 import com.locationjoystick.core.designsystem.component.rememberLjSheetState
+import com.locationjoystick.core.designsystem.component.rememberRouteMetaLine
 import com.locationjoystick.core.designsystem.component.rememberStopConfirm
 import com.locationjoystick.core.designsystem.component.writePlainText
+import com.locationjoystick.core.designsystem.tabular
 import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.RouteStartConfig
@@ -358,7 +358,7 @@ internal fun RoutesScreen(
                 Text(stringResource(R.string.routes_screen_add_a_route), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(LjSpacing.smMd))
                 LjActionSheetRow(
-                    icon = LjIcons.Map,
+                    icon = LjIcons.Gesture,
                     title = stringResource(R.string.routes_screen_draw_on_map),
                     onClick = {
                         showAddOptionsSheet = false
@@ -366,7 +366,7 @@ internal fun RoutesScreen(
                     },
                 )
                 LjActionSheetRow(
-                    icon = LjIcons.Map,
+                    icon = LjIcons.Directions,
                     title = stringResource(R.string.routes_screen_draw_on_map_follow_roads),
                     onClick = {
                         showAddOptionsSheet = false
@@ -374,7 +374,7 @@ internal fun RoutesScreen(
                     },
                 )
                 LjActionSheetRow(
-                    icon = LjIcons.Map,
+                    icon = LjIcons.MyLocation,
                     title = stringResource(R.string.routes_screen_draw_on_map_teleport),
                     onClick = {
                         showAddOptionsSheet = false
@@ -390,7 +390,7 @@ internal fun RoutesScreen(
                     },
                 )
                 LjActionSheetRow(
-                    icon = LjIcons.Add,
+                    icon = LjIcons.FileUpload,
                     title = stringResource(R.string.routes_screen_import_gpx_file),
                     onClick = {
                         showAddOptionsSheet = false
@@ -431,22 +431,9 @@ private fun RouteCard(
     var showStartDialog by remember { mutableStateOf(false) }
     val startSheetState = rememberLjSheetState()
 
-    val distanceText =
+    val distanceMeters =
         remember(route.waypoints) {
-            if (route.waypoints.size < 2) {
-                ""
-            } else {
-                val totalMeters =
-                    route.waypoints
-                        .zipWithNext { a, b ->
-                            a.position.distanceTo(b.position)
-                        }.sum()
-                if (totalMeters >= 1000.0) {
-                    "%.1f km".format(totalMeters / 1000.0)
-                } else {
-                    "%.0f m".format(totalMeters)
-                }
-            }
+            if (route.waypoints.size < 2) null else route.waypoints.zipWithNext { a, b -> a.position.distanceTo(b.position) }.sum()
         }
 
     Column(
@@ -459,38 +446,20 @@ private fun RouteCard(
                     isPlaying -> {
                         RouteStopButton(onStopReplay)
                         IconButton(onClick = onPauseReplay) {
-                            Crossfade(
-                                targetState = LjIcons.Pause,
-                                animationSpec = tween(150),
-                                label = "routePlayIcon",
-                            ) { icon ->
-                                Icon(icon, contentDescription = stringResource(R.string.routes_screen_pause))
-                            }
+                            Icon(LjIcons.Pause, contentDescription = stringResource(R.string.routes_screen_pause))
                         }
                     }
 
                     isPaused -> {
                         RouteStopButton(onStopReplay)
                         IconButton(onClick = onResumeReplay) {
-                            Crossfade(
-                                targetState = LjIcons.PlayArrow,
-                                animationSpec = tween(150),
-                                label = "routePlayIcon",
-                            ) { icon ->
-                                Icon(icon, contentDescription = stringResource(R.string.routes_screen_resume))
-                            }
+                            Icon(LjIcons.PlayArrow, contentDescription = stringResource(R.string.routes_screen_resume))
                         }
                     }
 
                     else -> {
                         IconButton(onClick = { showStartDialog = true }) {
-                            Crossfade(
-                                targetState = LjIcons.PlayArrow,
-                                animationSpec = tween(150),
-                                label = "routePlayIcon",
-                            ) { icon ->
-                                Icon(icon, contentDescription = stringResource(R.string.routes_screen_start_route))
-                            }
+                            Icon(LjIcons.PlayArrow, contentDescription = stringResource(R.string.routes_screen_start_route))
                         }
                     }
                 }
@@ -551,11 +520,10 @@ private fun RouteCard(
                 }
             },
         ) {
-            val label = if (distanceText.isNotEmpty()) "${route.name} — $distanceText" else route.name
-            Text(label, style = MaterialTheme.typography.titleMedium)
+            Text(route.name, style = MaterialTheme.typography.titleMedium)
             Text(
-                "${route.waypoints.size} waypoints",
-                style = MaterialTheme.typography.bodySmall,
+                rememberRouteMetaLine(route.waypoints.size, distanceMeters),
+                style = MaterialTheme.typography.bodySmall.tabular(),
             )
         }
     }

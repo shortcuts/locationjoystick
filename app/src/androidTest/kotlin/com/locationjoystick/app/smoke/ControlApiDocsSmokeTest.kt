@@ -115,5 +115,16 @@ class ControlApiDocsSmokeTest : BaseSmokeTest() {
                     .toSet()
             assertEquals("$path: documented methods differ from exposed", methods, allow)
         }
+
+        // The leader's destructive actions ask first: cancelling keeps the key and the group.
+        composeRule.onNodeWithText("Regenerate key").performScrollTo().performClick()
+        composeRule.onNodeWithText("Tools and scripts that use the old key", substring = true).assertExists()
+        composeRule.onNodeWithText("Cancel").performClick()
+        assertEquals(key, runBlocking { groupRepository.getOrCreateApiKey() })
+
+        composeRule.onNodeWithText("Leave group").performScrollTo().performClick()
+        composeRule.onNodeWithText("Followers stop following you", substring = true).assertExists()
+        composeRule.onNodeWithText("Cancel").performClick()
+        assertTrue(runBlocking { groupRepository.groupState.first() } is GroupState.Leader)
     }
 }

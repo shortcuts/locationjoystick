@@ -111,7 +111,7 @@ fun RoutesPickerList(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(route.name, style = MaterialTheme.typography.titleMedium, color = textColor)
                             Text(
-                                "${route.waypoints.size} waypoints",
+                                rememberRouteMetaLine(route.waypoints.size, null),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = textColor,
                             )

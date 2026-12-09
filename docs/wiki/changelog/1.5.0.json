@@ -14,7 +14,9 @@
     { "category": "fix", "scope": "Favorites", "summary": "Clear history in the Favorites history sheet now asks you to confirm first." },
     { "category": "fix", "scope": "Map", "summary": "The red Clear map button on the map now clears only a pending tap or roaming preview. It no longer stops a walk in progress; use the walk's own Stop button." },
     { "category": "fix", "scope": "Widget", "summary": "With TalkBack on, double-tapping the widget's app icon now opens and closes the panel." },
+    { "category": "fix", "scope": "Routes", "summary": "Route rows now read \"1 waypoint\" in the singular and show the distance under the name, in your language, instead of after it." },
     { "category": "fix", "scope": "Routes", "summary": "Stopping a route now needs a second tap, so a stray tap no longer ends it. Pause and Stop now sit in the same order on the map, the widget and the Routes screen, with Stop in red and farthest from the button that opens the controls." },
+    { "category": "fix", "scope": "Group Sync", "summary": "Leave group as leader and Regenerate key now ask first. They say that followers stop following you and that tools using the old key stop working." },
     { "category": "fix", "scope": "Joystick", "summary": "Pushing the joystick diagonally up and left near its edge no longer picks up the whole joystick and moves it. Only the grip in the corner moves it now." }
   ]
 }

@@ -57,4 +57,6 @@
     <string name="group_sync_api_copy_cd">"複製%1$s"</string>
     <string name="group_sync_api_regenerate_key">"重新產生金鑰"</string>
     <string name="group_sync_api_warning">"同一 Wi-Fi 下持有此金鑰的任何人都可以控制你的位置。連線未加密。"</string>
+    <string name="group_sync_leave_confirm_message">"成員將不再跟隨你，群組也會結束。仍要退出嗎？"</string>
+    <string name="group_sync_api_regenerate_confirm_message">"使用舊金鑰的工具和腳本在換成新金鑰之前將無法使用。"</string>
 </resources>
