@@ -87,6 +87,23 @@ class RoutesViewModelUiStateTest {
         }
 
     @Test
+    fun uiState_flags_manual_order_when_a_drag_order_is_stored() =
+        runTest {
+            every { settingsRepository.getRoutesManualOrder() } returns MutableStateFlow(listOf("id2", "id1"))
+            val dragged =
+                RoutesViewModel(routeRepository, locationRepository, settingsRepository, teleportUseCase, startRouteReplayUseCase, context)
+
+            viewModel.uiState.test {
+                assertEquals(false, awaitItem().isManualOrder)
+                cancelAndIgnoreRemainingEvents()
+            }
+            dragged.uiState.test {
+                assertEquals(true, awaitItem().isManualOrder)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun uiState_sorts_routes_newest_first() =
         runTest {
             routesFlow.value =

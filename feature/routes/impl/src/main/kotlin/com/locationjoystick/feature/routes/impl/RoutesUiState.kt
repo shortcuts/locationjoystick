@@ -8,6 +8,7 @@ data class RoutesUiState(
     val routes: List<Route> = emptyList(),
     val isLoading: Boolean = false,
     val sortMode: SavedItemSortMode = SavedItemSortMode.NEWEST_FIRST,
+    val isManualOrder: Boolean = false,
     val hideTeleportFeatures: Boolean = false,
     val isRoadRouteFetchInFlight: Boolean = false,
     val lastRouteStartConfig: RouteStartConfig? = null,

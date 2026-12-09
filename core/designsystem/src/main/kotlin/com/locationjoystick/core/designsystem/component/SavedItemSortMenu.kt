@@ -19,17 +19,26 @@ import com.locationjoystick.core.model.SavedItemSortMode
 fun SavedItemSortMenu(
     selected: SavedItemSortMode,
     onSelected: (SavedItemSortMode) -> Unit,
+    manualOrderActive: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(false) }
     IconButton(onClick = { expanded = true }) {
         Icon(LjIcons.SwapVert, contentDescription = stringResource(R.string.saved_item_sort_menu_sort))
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        if (manualOrderActive) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.saved_sort_custom)) },
+                leadingIcon = { Icon(LjIcons.Check, contentDescription = null) },
+                onClick = {},
+                enabled = false,
+            )
+        }
         SavedItemSortMode.entries.forEach { mode ->
             DropdownMenuItem(
                 text = { Text(mode.label) },
                 leadingIcon = {
-                    if (mode == selected) Icon(LjIcons.Check, contentDescription = null)
+                    if (mode == selected && !manualOrderActive) Icon(LjIcons.Check, contentDescription = null)
                 },
                 onClick = {
                     expanded = false

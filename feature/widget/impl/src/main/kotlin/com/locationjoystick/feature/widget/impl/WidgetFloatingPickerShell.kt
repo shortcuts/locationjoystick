@@ -68,6 +68,7 @@ internal fun FloatingPickerShell(
     onShareCurrentLocation: () -> Unit = {},
     sortMode: SavedItemSortMode? = null,
     onSortModeSelected: (SavedItemSortMode) -> Unit = {},
+    manualOrderActive: Boolean = false,
     searchLabel: String = stringResource(R.string.widget_search),
     compactOverlay: Boolean = false,
     minimized: Boolean = false,
@@ -121,6 +122,7 @@ internal fun FloatingPickerShell(
                         onShareCurrentLocation = onShareCurrentLocation,
                         sortMode = sortMode,
                         onSortModeSelected = onSortModeSelected,
+                        manualOrderActive = manualOrderActive,
                         onDismiss = onDismiss,
                         onToggleMinimize = null,
                         minimized = false,
@@ -176,6 +178,7 @@ private fun CompactFloatingPickerShell(
                 onToggleSearch = {},
                 sortMode = null,
                 onSortModeSelected = {},
+                manualOrderActive = false,
                 onDismiss = onDismiss,
                 onToggleMinimize = onToggleMinimize,
                 minimized = minimized,
@@ -221,6 +224,7 @@ private fun FloatingPickerTitleRow(
     onShareCurrentLocation: () -> Unit = {},
     sortMode: SavedItemSortMode?,
     onSortModeSelected: (SavedItemSortMode) -> Unit,
+    manualOrderActive: Boolean,
     onDismiss: () -> Unit,
     onToggleMinimize: (() -> Unit)?,
     minimized: Boolean,
@@ -251,7 +255,7 @@ private fun FloatingPickerTitleRow(
             }
         }
         if (!hasBack && sortMode != null) {
-            SavedItemSortMenu(selected = sortMode, onSelected = onSortModeSelected)
+            SavedItemSortMenu(selected = sortMode, onSelected = onSortModeSelected, manualOrderActive = manualOrderActive)
         }
         if (!hasBack && searchEnabled) {
             IconButton(onClick = onToggleSearch) {

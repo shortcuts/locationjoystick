@@ -68,6 +68,7 @@
     <string name="saved_sort_name_descending">Z–A</string>
     <string name="saved_sort_newest">Newest saved</string>
     <string name="saved_sort_oldest">Oldest saved</string>
+    <string name="saved_sort_custom">Custom order</string>
     <string name="paste_form_title">Paste coordinates</string>
     <string name="paste_form_coordinate_example" translatable="false">11.0127769, 79.48065</string>
     <string name="capture_empty">"No captured points yet"</string>

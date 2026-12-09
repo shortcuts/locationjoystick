@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -38,6 +39,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -278,7 +280,7 @@ private fun GroupHeader(
         )
         if (onRename != null || onDelete != null) {
             Box {
-                IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = { menuExpanded = true }) {
                     Icon(LjIcons.MoreVert, contentDescription = stringResource(R.string.grouped_list_group_options_cd, title))
                 }
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
@@ -354,6 +356,7 @@ fun <T> GroupDialogs(
     state.renaming?.let { from ->
         GroupNameDialog(
             initial = from,
+            otherGroups = groupNames - from,
             onConfirm = {
                 if (it != from) onRename(from, it)
                 state.renaming = null
@@ -389,27 +392,21 @@ private fun MoveToGroupDialog(
             Column {
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                     (listOf<String?>(null) + groupNames).forEach { name ->
+                        val selected = name == current
                         Row(
-                            modifier = Modifier.fillMaxWidth().clickable { onSelect(name) }.padding(vertical = 10.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(name) })
+                                    .padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                LjIcons.Folder,
-                                contentDescription = null,
-                                tint =
-                                    if (name ==
-                                        current
-                                    ) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                            )
+                            Icon(LjIcons.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
                                 name ?: stringResource(R.string.grouped_list_ungrouped),
-                                modifier = Modifier.padding(start = 12.dp),
-                                color = if (name == current) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                                modifier = Modifier.padding(start = 12.dp).weight(1f),
                             )
+                            if (selected) Icon(LjIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -417,6 +414,12 @@ private fun MoveToGroupDialog(
                     value = newName,
                     onValueChange = { newName = it },
                     label = { Text(stringResource(R.string.grouped_list_new_group)) },
+                    supportingText =
+                        if (newName.trim() in groupNames) {
+                            { Text(stringResource(R.string.grouped_list_move_join_hint)) }
+                        } else {
+                            null
+                        },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
@@ -433,13 +436,20 @@ private fun MoveToGroupDialog(
     )
 }
 
+internal fun mergesIntoOtherGroup(
+    name: String,
+    otherGroups: List<String>,
+): Boolean = name.trim() in otherGroups
+
 @Composable
 private fun GroupNameDialog(
     initial: String,
+    otherGroups: List<String>,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(initial) }
+    val merges = mergesIntoOtherGroup(name, otherGroups)
     LjAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.grouped_list_rename_group)) },
@@ -448,13 +458,14 @@ private fun GroupNameDialog(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text(stringResource(R.string.grouped_list_group_name)) },
+                supportingText = if (merges) ({ Text(stringResource(R.string.grouped_list_merge_hint)) }) else null,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         confirmButton = {
             LjTextButton(onClick = { onConfirm(name.trim()) }, enabled = name.isNotBlank()) {
-                Text(stringResource(R.string.grouped_list_save))
+                Text(stringResource(if (merges) R.string.grouped_list_merge else R.string.grouped_list_save))
             }
         },
         dismissButton = {

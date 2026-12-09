@@ -55,6 +55,7 @@ class FavoritesViewModel
                     isLoading = false,
                     pendingDeleteId = pendingDeleteId,
                     sortMode = sortMode,
+                    isManualOrder = manualOrder.isNotEmpty(),
                     hideTeleportFeatures = hideTeleportFeatures,
                     homeFavoriteId = homeFavoriteId,
                 )

@@ -70,6 +70,7 @@ class RoutesViewModel
                     routes = routes.sortedBySavedItemMode(sortMode, manualOrder, { it.id }) { it.name },
                     isLoading = false,
                     sortMode = sortMode,
+                    isManualOrder = manualOrder.isNotEmpty(),
                     hideTeleportFeatures = hideTeleportFeatures,
                     isRoadRouteFetchInFlight = isRoadRouteFetchInFlight,
                 )
