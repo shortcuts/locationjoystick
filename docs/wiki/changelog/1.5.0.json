@@ -6,6 +6,7 @@
     { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now finds a disconnected accessory button when the map behind it has a similar colour, such as a pale sky or blue buildings." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now tells you sooner when it cannot find the reconnect button, after 10 minutes, and when the game is not in front, after 1 minute with the screen on." },
     { "category": "fix", "scope": "Routes", "summary": "Removing a stop from a route now shows Undo. The route name now saves when you leave the screen, and deleting a route that has no stops asks first." },
-    { "category": "fix", "scope": "Routes", "summary": "The route creator now asks before you leave with stops placed, so Back or a swipe no longer throws them away." }
+    { "category": "fix", "scope": "Routes", "summary": "The route creator now asks before you leave with stops placed, so Back or a swipe no longer throws them away." },
+    { "category": "fix", "scope": "Top bar", "summary": "On narrow phones the top bar no longer squeezes the Favorites buttons or cuts the screen title short, and the Start and Stop button is easier to tap." }
   ]
 }
