@@ -9,7 +9,9 @@ Key files: the joystick overlay service and the joystick view in `:feature:joyst
 - The overlay permission is required.
 - The window must not take focus. A focusable overlay steals the keyboard from the app underneath. It must also not be modal, so touches outside the stick reach the app below.
 - Overlay helpers are shared through the overlay module.
-- The pad must read on both light and dark apps. The colours are tuned to be visible on a white screen without going solid on a dark one.
+- The pad must read on both light and dark apps. A white rim and a dark-edged frosted fill carry it on a white screen without going solid on a dark one. Drawing lives in `JoystickView`.
+- The knob glow grows with the pull, so force reads without a number. Locked tints the disc and rim with the accent. An ignored stick fades as a whole, with a plain white knob and no glow, so it reads as disabled and not as an error. The move handle stays at full strength because it still works.
+- No shadow layer: hardware-accelerated canvases before API 29 ignore it for shapes, so the glow is a radial gradient.
 
 ## Movement
 

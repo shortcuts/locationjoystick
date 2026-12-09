@@ -6,6 +6,9 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.os.Build
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -21,11 +24,39 @@ import kotlin.math.min
 
 private fun Double.toDegrees(): Double = Math.toDegrees(this)
 
-private fun packedRgb(rgb: Int): Int = Color.rgb((rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF)
+private fun withAlpha(
+    argb: Int,
+    alpha: Int,
+): Int = (argb and 0x00FFFFFF) or (alpha shl 24)
 
 private const val SNAP_BACK_DURATION_MS = 180L
 private const val SNAP_BACK_OVERSHOOT_TENSION = 1.5f
 private const val MIN_HANDLE_TOUCH_TARGET_DP = 48f
+
+// The stick fades as a whole when a route or roam owns movement; the move handle stays at full strength.
+private const val IGNORED_LAYER_ALPHA = 115
+private const val INNER_RING_FRACTION = 0.6f
+private const val CHEVRON_RADIUS_FRACTION = 0.84f
+private const val CHEVRON_HALF_WIDTH_DP = 4f
+private const val GLOW_RADIUS_KNOB_FRACTION = 1.9f
+private const val GLOW_ALPHA_MIN = 140
+private const val GLOW_ALPHA_FORCE_BOOST = 115
+private const val KNOB_HIGHLIGHT_ARGB = 0xFFFFD0A8.toInt()
+private const val KNOB_SHADE_ARGB = 0xFFE07A35.toInt()
+private const val DISC_TOP_ARGB = 0x42FFFFFF
+private const val DISC_EDGE_ARGB = 0x571E1E28
+private const val HANDLE_BG_ARGB = 0x8C141420.toInt()
+private const val HANDLE_DOT_ARGB = 0xD9FFFFFF.toInt()
+private const val RIM_ALPHA = 140
+private const val RIM_WIDTH_DP = 1.5f
+private const val INNER_RING_ALPHA = 77
+private const val CHEVRON_WIDTH_DP = 1.5f
+private const val CHEVRON_ALPHA = 165
+private const val KNOB_RIM_WIDTH_DP = 1.25f
+private const val KNOB_RIM_ALPHA = 180
+private const val RIM_LOCKED_ALPHA = 240
+private const val LOCKED_TINT_ALPHA = 60
+private const val IGNORED_KNOB_ARGB = 0x99FFFFFF.toInt()
 
 /** The handle's touch target: a circle around it, never reaching onto the stick ring. */
 internal fun isOnMoveHandle(
@@ -56,7 +87,7 @@ class JoystickView
         var onReleased: (() -> Unit)? = null
         var shouldResetOnRelease: (() -> Boolean)? = null
 
-        /** When true, outer circle turns accent colour and knob stays at last position. */
+        /** When true, the rim and disc tint turn accent colour and the knob stays at its last position. */
         var isLocked: Boolean = false
             set(value) {
                 val wasLocked = field
@@ -67,20 +98,18 @@ class JoystickView
                     knobOffsetY = 0f
                     onInputChanged?.invoke(JoystickInput(angleDegrees = 0f, force = 0f))
                 }
-                updateLockedAppearance()
                 invalidate()
             }
 
         /**
          * When true, a higher-priority engine (playing route or running roam) owns movement.
-         * The stick stays visible; the knob fades toward the outer circle so ignored input
+         * The stick stays visible but fades, with a plain white knob, so ignored input
          * reads as a disabled control rather than a warning colour.
          */
         var inputIgnored: Boolean = false
             set(value) {
                 if (field == value) return
                 field = value
-                updateLockedAppearance()
                 invalidate()
             }
 
@@ -93,94 +122,21 @@ class JoystickView
 
         private val accentArgb = LjAccent.toArgb()
         private val joystickConstants = AppConstants.JoystickConstants
+        private val density = resources.displayMetrics.density
 
-        private val outerRingColor = packedRgb(joystickConstants.OUTER_BORDER_RGB)
-        private val knobEdgeColor = packedRgb(joystickConstants.KNOB_EDGE_RGB)
-
-        private val outerPaint =
+        private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val strokePaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                alpha = joystickConstants.OUTER_ALPHA
-                style = Paint.Style.FILL
-            }
-
-        private val outerBorderPaint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = outerRingColor
-                alpha = joystickConstants.OUTER_BORDER_ALPHA
                 style = Paint.Style.STROKE
-                strokeWidth = 4f
-            }
-
-        private fun updateLockedAppearance() {
-            when {
-                inputIgnored -> {
-                    // Knob almost matches the outer fill so the control looks washed out.
-                    outerPaint.color = Color.WHITE
-                    outerPaint.alpha = joystickConstants.OUTER_ALPHA
-                    outerBorderPaint.color = outerRingColor
-                    outerBorderPaint.alpha = 90
-                    knobPaint.color = Color.WHITE
-                    knobPaint.alpha = joystickConstants.OUTER_ALPHA + 16
-                    knobEdgePaint.color = knobEdgeColor
-                    knobEdgePaint.alpha = 40
-                }
-                isLocked -> {
-                    outerPaint.color = accentArgb
-                    outerPaint.alpha = 180
-                    outerBorderPaint.color = accentArgb
-                    outerBorderPaint.alpha = 220
-                    knobPaint.color = Color.WHITE
-                    knobPaint.alpha = joystickConstants.KNOB_ALPHA
-                    knobEdgePaint.color = knobEdgeColor
-                    knobEdgePaint.alpha = 120
-                }
-                else -> {
-                    outerPaint.color = Color.WHITE
-                    outerPaint.alpha = joystickConstants.OUTER_ALPHA
-                    outerBorderPaint.color = outerRingColor
-                    outerBorderPaint.alpha = joystickConstants.OUTER_BORDER_ALPHA
-                    knobPaint.color = Color.WHITE
-                    knobPaint.alpha = joystickConstants.KNOB_ALPHA
-                    knobEdgePaint.color = knobEdgeColor
-                    knobEdgePaint.alpha = joystickConstants.KNOB_EDGE_ALPHA
-                }
-            }
-        }
-
-        private val knobPaint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                alpha = joystickConstants.KNOB_ALPHA
-                style = Paint.Style.FILL
-            }
-
-        /** Soft dark ring so the light stick separates from the more opaque disc. */
-        private val knobEdgePaint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = knobEdgeColor
-                alpha = joystickConstants.KNOB_EDGE_ALPHA
-                style = Paint.Style.STROKE
-                strokeWidth = 3f
-            }
-
-        /** Background circle for the drag handle. */
-        private val handleBgPaint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                alpha = 180
-                style = Paint.Style.FILL
-            }
-
-        /** Grip lines drawn inside the drag handle. */
-        private val handleLinePaint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.DKGRAY
-                alpha = 200
-                style = Paint.Style.STROKE
-                strokeWidth = 2.5f
                 strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
             }
+        private val chevronPath = Path()
+
+        // Shaders hold absolute coordinates, so they are rebuilt whenever the view size changes.
+        private var discShader: Shader? = null
+        private var knobShader: Shader? = null
+        private var glowShader: Shader? = null
 
         private var centerX = 0f
         private var centerY = 0f
@@ -219,6 +175,34 @@ class JoystickView
             knobRadius = outerRadius * joystickConstants.KNOB_RADIUS_FRACTION
             deadzoneRadius = outerRadius * joystickConstants.DEADZONE_FRACTION
 
+            discShader =
+                RadialGradient(
+                    centerX,
+                    centerY - outerRadius * 0.3f,
+                    outerRadius * 1.3f,
+                    DISC_TOP_ARGB,
+                    DISC_EDGE_ARGB,
+                    Shader.TileMode.CLAMP,
+                )
+            knobShader =
+                RadialGradient(
+                    -knobRadius * 0.3f,
+                    -knobRadius * 0.35f,
+                    knobRadius * 1.3f,
+                    intArrayOf(KNOB_HIGHLIGHT_ARGB, accentArgb, KNOB_SHADE_ARGB),
+                    floatArrayOf(0f, 0.55f, 1f),
+                    Shader.TileMode.CLAMP,
+                )
+            glowShader =
+                RadialGradient(
+                    0f,
+                    0f,
+                    knobRadius * GLOW_RADIUS_KNOB_FRACTION,
+                    intArrayOf(accentArgb, withAlpha(accentArgb, 0)),
+                    floatArrayOf(0.5f, 1f),
+                    Shader.TileMode.CLAMP,
+                )
+
             // Drag handle sits at top-left; radius is ~13% of the view width
             handleRadius = w * 0.13f
             handleCx = handleRadius * 1.1f
@@ -228,23 +212,89 @@ class JoystickView
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            // Joystick
-            canvas.drawCircle(centerX, centerY, outerRadius, outerPaint)
-            canvas.drawCircle(centerX, centerY, outerRadius, outerBorderPaint)
-            val knobX = centerX + knobOffsetX
-            val knobY = centerY + knobOffsetY
-            canvas.drawCircle(knobX, knobY, knobRadius, knobPaint)
-            canvas.drawCircle(knobX, knobY, knobRadius, knobEdgePaint)
+            val layer =
+                if (inputIgnored) {
+                    canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), IGNORED_LAYER_ALPHA)
+                } else {
+                    -1
+                }
+            drawDisc(canvas)
+            drawKnob(canvas)
+            if (layer >= 0) canvas.restoreToCount(layer)
+            drawHandle(canvas)
+        }
 
-            // Drag handle background
-            canvas.drawCircle(handleCx, handleCy, handleRadius, handleBgPaint)
+        private fun drawDisc(canvas: Canvas) {
+            fillPaint.shader = discShader
+            canvas.drawCircle(centerX, centerY, outerRadius, fillPaint)
+            fillPaint.shader = null
+            if (isLocked) {
+                fillPaint.color = withAlpha(accentArgb, LOCKED_TINT_ALPHA)
+                canvas.drawCircle(centerX, centerY, outerRadius, fillPaint)
+            }
 
-            // Three grip lines centred in the handle
-            val lineHalfLen = handleRadius * 0.55f
-            val spacing = handleRadius * 0.28f
-            for (i in -1..1) {
-                val ly = handleCy + i * spacing
-                canvas.drawLine(handleCx - lineHalfLen, ly, handleCx + lineHalfLen, ly, handleLinePaint)
+            strokePaint.strokeWidth = RIM_WIDTH_DP * density
+            strokePaint.color =
+                if (isLocked) {
+                    withAlpha(accentArgb, RIM_LOCKED_ALPHA)
+                } else {
+                    withAlpha(Color.WHITE, RIM_ALPHA)
+                }
+            canvas.drawCircle(centerX, centerY, outerRadius, strokePaint)
+
+            strokePaint.strokeWidth = density
+            strokePaint.color = withAlpha(Color.WHITE, INNER_RING_ALPHA)
+            canvas.drawCircle(centerX, centerY, outerRadius * INNER_RING_FRACTION, strokePaint)
+
+            // Four chevrons point at the cardinal directions.
+            strokePaint.strokeWidth = CHEVRON_WIDTH_DP * density
+            strokePaint.color = withAlpha(Color.WHITE, CHEVRON_ALPHA)
+            val half = CHEVRON_HALF_WIDTH_DP * density
+            val tipY = centerY - outerRadius * CHEVRON_RADIUS_FRACTION
+            chevronPath.rewind()
+            chevronPath.moveTo(centerX - half, tipY + half * 0.8f)
+            chevronPath.lineTo(centerX, tipY)
+            chevronPath.lineTo(centerX + half, tipY + half * 0.8f)
+            for (i in 0 until 4) {
+                canvas.save()
+                canvas.rotate(90f * i, centerX, centerY)
+                canvas.drawPath(chevronPath, strokePaint)
+                canvas.restore()
+            }
+        }
+
+        private fun drawKnob(canvas: Canvas) {
+            canvas.save()
+            canvas.translate(centerX + knobOffsetX, centerY + knobOffsetY)
+            if (inputIgnored) {
+                fillPaint.color = IGNORED_KNOB_ARGB
+            } else {
+                val force = hypot(knobOffsetX, knobOffsetY) / (outerRadius - knobRadius)
+                fillPaint.shader = glowShader
+                fillPaint.alpha = (GLOW_ALPHA_MIN + GLOW_ALPHA_FORCE_BOOST * force.coerceIn(0f, 1f)).toInt()
+                canvas.drawCircle(0f, 0f, knobRadius * GLOW_RADIUS_KNOB_FRACTION, fillPaint)
+                fillPaint.alpha = 255
+                fillPaint.shader = knobShader
+            }
+            canvas.drawCircle(0f, 0f, knobRadius, fillPaint)
+            fillPaint.shader = null
+
+            strokePaint.strokeWidth = KNOB_RIM_WIDTH_DP * density
+            strokePaint.color = withAlpha(Color.WHITE, KNOB_RIM_ALPHA)
+            canvas.drawCircle(0f, 0f, knobRadius, strokePaint)
+            canvas.restore()
+        }
+
+        /** Six dots on a dark disc. Quieter than a bright grip, still findable on any app. */
+        private fun drawHandle(canvas: Canvas) {
+            fillPaint.color = HANDLE_BG_ARGB
+            canvas.drawCircle(handleCx, handleCy, handleRadius, fillPaint)
+            fillPaint.color = HANDLE_DOT_ARGB
+            val step = handleRadius * 0.3f
+            for (col in intArrayOf(-1, 1)) {
+                for (row in -1..1) {
+                    canvas.drawCircle(handleCx + col * step, handleCy + row * step, handleRadius * 0.11f, fillPaint)
+                }
             }
         }
 

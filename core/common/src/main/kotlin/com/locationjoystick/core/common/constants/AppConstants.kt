@@ -459,18 +459,6 @@ object AppConstants {
         const val KNOB_RADIUS_FRACTION = 0.25f
         const val DEADZONE_FRACTION = 0.15f
         const val LOCK_SNAP_FRACTION = 0.35f
-
-        /** Outer disc fill. High enough to read on light apps, still see-through on dark ones. */
-        const val OUTER_ALPHA = 128
-        const val OUTER_BORDER_ALPHA = 190
-        const val KNOB_ALPHA = 255
-        const val KNOB_EDGE_ALPHA = 140
-
-        /** Stick ring, packed RGB. */
-        const val KNOB_EDGE_RGB = 0x303036
-
-        /** Outer disc ring. Same gray family as [KNOB_EDGE_RGB], slightly lighter for white apps. */
-        const val OUTER_BORDER_RGB = 0x686870
     }
 
     object RouteConstants {
