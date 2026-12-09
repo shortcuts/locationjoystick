@@ -2,6 +2,7 @@
   "version": "1.5.0",
   "date": "2026-12-04",
   "entries": [
+    { "category": "feat", "scope": "Settings", "summary": "Export, import, moving to a new phone and Reset all data now have their own Backup and transfer card in Settings, instead of the menu at the top right." },
     { "category": "fix", "scope": "Onboarding", "summary": "Setup now shows the step that is still open, whichever permission you grant first, and the help links wrap on a narrow screen." },
     { "category": "feat", "scope": "Localization", "summary": "Added Korean (한국어) as a display language." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now finds a disconnected accessory button when the map behind it has a similar colour, such as a pale sky or blue buildings." },

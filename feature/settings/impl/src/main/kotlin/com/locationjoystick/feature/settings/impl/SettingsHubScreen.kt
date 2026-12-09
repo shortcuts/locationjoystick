@@ -1,17 +1,10 @@
 package com.locationjoystick.feature.settings.impl
 
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.component.DestinationCardSpec
 import com.locationjoystick.core.designsystem.component.DestinationHub
-import com.locationjoystick.core.designsystem.component.LjOverflowMenu
-import com.locationjoystick.core.designsystem.component.LjOverflowMenuDivider
-import com.locationjoystick.core.designsystem.component.LjOverflowMenuSectionLabel
 import com.locationjoystick.core.designsystem.component.LjScaffold
 import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.feature.settings.api.SettingsExtension
@@ -27,7 +20,6 @@ internal fun SettingsHubScreen(
     isSpoofing: Boolean,
     onToggleSpoofing: () -> Unit,
     locationLabel: String? = null,
-    onAction: (SettingsAction) -> Unit,
     bottomBar: @Composable () -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
@@ -39,74 +31,9 @@ internal fun SettingsHubScreen(
         onNavigationClick = onOpenDrawer,
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
-        actions = {
-            LjOverflowMenu { dismiss ->
-                LjOverflowMenuSectionLabel(stringResource(R.string.settings_hub_export), showDivider = false)
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_export_via_qr_code)) },
-                    onClick = {
-                        dismiss()
-                        onAction(SettingsAction.QrShare)
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_export_settings)) },
-                    onClick = {
-                        dismiss()
-                        onAction(SettingsAction.Export)
-                    },
-                )
-                LjOverflowMenuSectionLabel(stringResource(R.string.settings_hub_import))
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_import_from_qr_code)) },
-                    onClick = {
-                        dismiss()
-                        onAction(SettingsAction.QrScan)
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_import_via_code)) },
-                    onClick = {
-                        dismiss()
-                        onAction(SettingsAction.QrEnterCode)
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_import_from_file)) },
-                    onClick = {
-                        dismiss()
-                        onAction(SettingsAction.Import)
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_import_from_gps_joystick)) },
-                    onClick = {
-                        dismiss()
-                        onAction(SettingsAction.ImportGpsJoystick)
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_import_from_yamla)) },
-                    onClick = {
-                        dismiss()
-                        onAction(SettingsAction.ImportYamla)
-                    },
-                )
-                LjOverflowMenuDivider()
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_reset_all_data), color = MaterialTheme.colorScheme.error) },
-                    leadingIcon = { Icon(LjIcons.Delete, null, tint = MaterialTheme.colorScheme.error) },
-                    onClick = {
-                        dismiss()
-                        onAction(SettingsAction.ResetAllData)
-                    },
-                )
-            }
-        },
     ) { paddingValues ->
         DestinationHub(
             paddingValues = paddingValues,
-            footer = stringResource(R.string.settings_hub_menu_hint),
             cards =
                 listOf(
                     DestinationCardSpec(
@@ -160,6 +87,12 @@ internal fun SettingsHubScreen(
                             title = stringResource(R.string.settings_hub_capture),
                             description = stringResource(R.string.settings_hub_capture_desc),
                             onClick = { onNavigate(SettingsSection.CAPTURE) },
+                        ),
+                        DestinationCardSpec(
+                            icon = LjIcons.Save,
+                            title = stringResource(R.string.settings_hub_backup),
+                            description = stringResource(R.string.settings_hub_backup_desc),
+                            onClick = { onNavigate(SettingsSection.BACKUP) },
                         ),
                     ) +
                     extensions.map { extension ->

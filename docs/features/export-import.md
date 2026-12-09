@@ -60,6 +60,10 @@ Two other apps can be imported:
 - A GPS Joystick export: routes and favorites. Its list order is kept. Its routes become straight routes.
 - A YAMLA export: favorites and the walk, run and bike speeds. Its routes are not imported, by design. The speeds are the only part the app can map cleanly.
 
+## Where it lives
+
+Every export, import and Reset all data action sits on the Backup and transfer card of the Settings hub. An overflow menu hid them, and users who never opened it found backup only after losing data. Reset stays at the bottom, apart from the routine actions, and still asks for confirmation.
+
 ## Reset all data
 
 Reset clears all routes, favorites and settings, and keeps only the onboarding-complete flag. A user who resets should not need to re-grant system permissions, only re-enter their data. The action is irreversible, and the confirmation says so.
