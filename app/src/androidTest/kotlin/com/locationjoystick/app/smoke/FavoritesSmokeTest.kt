@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso
 import com.locationjoystick.core.data.FavoriteRepository
@@ -88,6 +89,26 @@ class FavoritesSmokeTest : BaseSmokeTest() {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Edit").assertIsDisplayed()
         composeRule.onNodeWithText("Delete").assertIsDisplayed()
+    }
+
+    @Test
+    fun move_to_group_dialog_scrolls_to_last_group() {
+        runBlocking {
+            repeat(30) { i ->
+                favoriteRepository.addFavorite("smoke-grp-$i", "Grouped $i", LatLng(48.0, 2.0), category = "Zone $i")
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNode(hasSetTextAction()).performTextInput("Smoke Favorite")
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Move to group").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("New group").assertIsDisplayed()
+        composeRule.onNodeWithText("Zone 29").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("New group").assertDoesNotExist()
     }
 
     @Test
