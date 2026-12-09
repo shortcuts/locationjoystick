@@ -2,7 +2,7 @@
 
 Save named locations and teleport or walk to them.
 
-Tapping a favorite does the following. While spoofing runs, a sheet offers teleport, walk, and walk via roads. The teleport choice is hidden when hide-teleport is on. While spoofing is off, the tap teleports at once. Any teleport first stops a running walk, roam or route, so two sessions never write the position together. Rename and delete are supported.
+Tapping a favorite does the following. A tap always opens a sheet that offers teleport, walk, and walk via roads, whether spoofing runs or not. The teleport choice is hidden when hide-teleport is on. A tap never teleports at once: a tap-down that turns into a tap while the user flicks a long list would otherwise start spoofing at a random favorite, with a large jump and a cooldown penalty. Any teleport first stops a running walk, roam or route, so two sessions never write the position together. Rename and delete are supported.
 
 Key files: the favorites feature module, its view model, and the favorites table in `:core:database`.
 
