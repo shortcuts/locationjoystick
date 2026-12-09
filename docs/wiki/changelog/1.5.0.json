@@ -17,6 +17,7 @@
     { "category": "fix", "scope": "Routes", "summary": "Route rows now read \"1 waypoint\" in the singular and show the distance under the name, in your language, instead of after it." },
     { "category": "fix", "scope": "Routes", "summary": "Stopping a route now needs a second tap, so a stray tap no longer ends it. Pause and Stop now sit in the same order on the map, the widget and the Routes screen, with Stop in red and farthest from the button that opens the controls." },
     { "category": "fix", "scope": "Group Sync", "summary": "Leave group as leader and Regenerate key now ask first. They say that followers stop following you and that tools using the old key stop working." },
-    { "category": "fix", "scope": "Joystick", "summary": "Pushing the joystick diagonally up and left near its edge no longer picks up the whole joystick and moves it. Only the grip in the corner moves it now." }
+    { "category": "fix", "scope": "Joystick", "summary": "Pushing the joystick diagonally up and left near its edge no longer picks up the whole joystick and moves it. Only the grip in the corner moves it now." },
+    { "category": "fix", "scope": "Map", "summary": "While a road route loads, Walk via roads and Add next point via roads now keep their label and tell TalkBack that they are loading." }
   ]
 }

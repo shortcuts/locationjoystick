@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.locationjoystick.core.common.util.copyCoordinatesToClipboard
@@ -323,13 +326,9 @@ internal fun PendingTapSheet(
                             onAction(MapAction.WalkViaRoadsTo(position))
                         },
                         enabled = !isRoadRouteFetchInFlight,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).roadRouteLoadingSemantics(isRoadRouteFetchInFlight),
                     ) {
-                        if (isRoadRouteFetchInFlight) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        } else {
-                            Text(stringResource(R.string.map_sheet_walk_via_roads))
-                        }
+                        RoadRouteButtonLabel(stringResource(R.string.map_sheet_walk_via_roads), isRoadRouteFetchInFlight)
                     }
                 }
                 if (isWalkActive) {
@@ -347,13 +346,12 @@ internal fun PendingTapSheet(
                         LjOutlinedButton(
                             onClick = { onAction(MapAction.AddEphemeralWaypoint(position, followRoads = true)) },
                             enabled = !isRoadRouteFetchInFlight,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).roadRouteLoadingSemantics(isRoadRouteFetchInFlight),
                         ) {
-                            if (isRoadRouteFetchInFlight) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            } else {
-                                Text(stringResource(R.string.map_sheet_add_next_point_via_roads))
-                            }
+                            RoadRouteButtonLabel(
+                                stringResource(R.string.map_sheet_add_next_point_via_roads),
+                                isRoadRouteFetchInFlight,
+                            )
                         }
                     }
                 }
@@ -367,6 +365,24 @@ internal fun PendingTapSheet(
             }
         }
     }
+}
+
+@Composable
+private fun Modifier.roadRouteLoadingSemantics(isLoading: Boolean): Modifier {
+    val loading = stringResource(R.string.map_sheet_road_route_loading)
+    return if (isLoading) semantics { stateDescription = loading } else this
+}
+
+@Composable
+private fun RoadRouteButtonLabel(
+    label: String,
+    isLoading: Boolean,
+) {
+    if (isLoading) {
+        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        Spacer(Modifier.width(LjSpacing.sm))
+    }
+    Text(label)
 }
 
 @Composable

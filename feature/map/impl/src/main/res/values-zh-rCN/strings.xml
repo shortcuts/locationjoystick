@@ -17,6 +17,7 @@
     <string name="map_sheet_walk_via_roads">"沿道路行走"</string>
     <string name="map_sheet_add_next_point">"添加下一个点"</string>
     <string name="map_sheet_add_next_point_via_roads">"沿道路添加下一个点"</string>
+    <string name="map_sheet_road_route_loading">"正在查找道路路线"</string>
     <string name="map_sheet_close">"关闭"</string>
     <string name="map_sheet_save_current_location">"保存当前位置"</string>
     <string name="map_sheet_name">"名称"</string>
