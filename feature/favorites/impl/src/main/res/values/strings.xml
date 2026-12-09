@@ -6,6 +6,8 @@
     <string name="favorites_screen_history">"History"</string>
     <string name="favorites_screen_history_empty">"No teleports yet"</string>
     <string name="favorites_screen_clear_history">"Clear history"</string>
+    <string name="favorites_screen_clear_history_title">"Clear history?"</string>
+    <string name="favorites_screen_clear_history_message">"This removes every place from the list. You cannot undo it."</string>
     <string name="favorites_screen_save_history_cd">"Save as favorite"</string>
     <string name="favorites_screen_last_known_position">"Last known position"</string>
     <string name="favorites_screen_no_saved_favorites_yet">"No saved favorites yet"</string>
