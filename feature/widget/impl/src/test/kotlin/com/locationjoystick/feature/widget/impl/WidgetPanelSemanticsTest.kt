@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import com.locationjoystick.core.model.ActiveMode
 import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.MockMode
@@ -33,6 +34,7 @@ class WidgetPanelSemanticsTest {
         sections: List<WidgetPanelSection> = emptyList(),
         features: List<AppFeature> = listOf(AppFeature.ROUTES),
         onFeatureClicked: (AppFeature) -> Unit = {},
+        onToggle: () -> Unit = {},
     ) {
         composeRule.setContent {
             WidgetPanel(
@@ -55,7 +57,7 @@ class WidgetPanelSemanticsTest {
                 roamingControls = RoamingControlsState(false, MovementState.Manual(MockMode.TELEPORT), {}, {}, {}),
                 isPanelExpanded = true,
                 hasPendingCompletion = hasPendingCompletion,
-                masterToggle = MasterToggleState(spoofingActive, {}),
+                masterToggle = MasterToggleState(spoofingActive, onToggle),
                 onFeatureClicked = onFeatureClicked,
                 sections = sections,
                 onDrag = { _, _ -> },
@@ -69,6 +71,16 @@ class WidgetPanelSemanticsTest {
         composeRule
             .onNodeWithContentDescription("Routes picker")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Paused"))
+    }
+
+    @Test
+    fun `master toggle icon toggles through the accessibility click action`() {
+        var toggles = 0
+        setPanel(onToggle = { toggles++ })
+        composeRule
+            .onNodeWithContentDescription("Collapse widget")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(1, toggles)
     }
 
     @Test
