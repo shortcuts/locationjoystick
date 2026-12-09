@@ -53,4 +53,5 @@
     <string name="map_walk_complete">"걷기 완료"</string>
     <string name="map_route_complete">"경로 완료"</string>
     <string name="map_roaming_complete">"랜덤 이동 완료"</string>
+    <string name="map_speed_strip_with_eta">"%1$s · ~%2$s"</string>
 </resources>

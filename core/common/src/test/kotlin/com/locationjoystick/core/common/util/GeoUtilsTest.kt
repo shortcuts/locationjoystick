@@ -471,4 +471,32 @@ class GeoUtilsTest {
         assertEquals(listOf(from, b, a, b), remainingRoute(route, from))
         assertEquals(listOf(from, b), remainingRoute(route, from, fromSegment = 2))
     }
+
+    // remainingPathMeters / etaSeconds
+
+    @Test
+    fun `remainingPathMeters sums the leg to the next waypoint and every later leg`() {
+        val path = listOf(LatLng(0.0, 0.0), LatLng(0.0, 1.0), LatLng(1.0, 1.0))
+        // 0.5 degree of longitude to waypoint 1, then 1 degree of latitude to waypoint 2.
+        assertEquals(55_597.0 + 111_195.0, remainingPathMeters(LatLng(0.0, 0.5), path, 1), 500.0)
+    }
+
+    @Test
+    fun `remainingPathMeters is zero once the next index is past the last waypoint`() {
+        val path = listOf(LatLng(0.0, 0.0), LatLng(0.0, 1.0))
+        assertEquals(0.0, remainingPathMeters(LatLng(0.0, 1.0), path, 2), 0.0)
+    }
+
+    @Test
+    fun `etaSeconds rounds distance over speed to whole seconds`() {
+        assertEquals(125L, etaSeconds(remainingMeters = 250.0, speedMps = 2f))
+    }
+
+    @Test
+    fun `etaSeconds is null without a path, while stopped, or under five seconds out`() {
+        assertEquals(null, etaSeconds(null, 2f))
+        assertEquals(null, etaSeconds(250.0, 0f))
+        assertEquals(null, etaSeconds(250.0, null))
+        assertEquals(null, etaSeconds(8.0, 2f))
+    }
 }

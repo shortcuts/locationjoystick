@@ -97,4 +97,5 @@
     </plurals>
     <string name="route_meta_line">"%1$s · %2$s"</string>
     <string name="stop_confirm_again_cd">"한 번 더 눌러 중지"</string>
+    <string name="eta_badge_content_description">"남은 예상 시간 %1$s"</string>
 </resources>

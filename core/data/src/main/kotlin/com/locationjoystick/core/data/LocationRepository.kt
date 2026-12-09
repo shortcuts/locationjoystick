@@ -422,8 +422,19 @@ class LocationRepository
         /** Named-stop progress while a route replay is loaded. Null when no replay is active. */
         val routeProgress: StateFlow<RouteProgress?> = _routeProgress.asStateFlow()
 
+        /** Clearing the progress also clears [remainingMeters]: both end with the replay. */
         fun setRouteProgress(progress: RouteProgress?) {
             _routeProgress.value = progress
+            if (progress == null) _remainingMeters.value = null
+        }
+
+        private val _remainingMeters = MutableStateFlow<Double?>(null)
+
+        /** Meters left on the active walk or route replay. Null when none is active. */
+        val remainingMeters: StateFlow<Double?> = _remainingMeters.asStateFlow()
+
+        fun setRemainingMeters(meters: Double?) {
+            _remainingMeters.value = meters
         }
     }
 

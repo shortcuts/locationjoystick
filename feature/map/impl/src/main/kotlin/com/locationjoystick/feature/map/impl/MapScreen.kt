@@ -489,6 +489,7 @@ internal fun MapScreen(
                 MapSpeedStrip(
                     speedMps = uiState.currentSpeedMps,
                     unit = uiState.speedUnit,
+                    etaSeconds = uiState.etaSeconds,
                     modifier =
                         Modifier
                             .align(Alignment.TopStart)

@@ -78,6 +78,8 @@ The button order and visibility rules are in [widget.md](widget.md), "Configurab
 
 A small strip at the top left shows the current speed while spoofing runs or is paused. It is hidden while search is open. Units follow the settings. It reads zero when paused or stopped.
 
+The strip adds the time left (ETA) beside the speed while a walk or route replay runs. The time is remaining path distance over the reported speed, so it hides when the speed is zero. `LocationRepository.remainingMeters` carries the distance: `WalkCoordinator` and `ReplayOrchestrator` publish it, and `etaSeconds` in `:core:common` divides it by the speed. The widget icon column shows the same value in its route chip. Roaming and teleport-between routes have no ETA, because roaming never ends and hops have no walked distance.
+
 ## Search
 
 Place search goes through a process-wide geocoder that tries providers in order, with a shared cooldown after a provider fails. Providers that the user has unchecked in settings are never called. The UI refuses to uncheck the last one, since a search with no provider would be useless.

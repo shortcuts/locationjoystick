@@ -2,6 +2,7 @@
   "version": "1.5.0",
   "date": "2026-12-04",
   "entries": [
+    { "category": "feat", "scope": "Map", "summary": "While you walk or replay a route, the speed readout on the map and the chip in the widget now show how long is left, such as 5m 51s. The time updates when you change speed and hides while you are paused." },
     { "category": "feat", "scope": "Joystick", "summary": "The floating joystick has a cleaner look: a frosted dial with direction marks and a glowing knob that brightens as you pull. It still reads on light and dark apps." },
     { "category": "fix", "scope": "Favorites", "summary": "After you drag a favorite or a route, the sort menu now shows Custom order as the active order instead of a name or date sort." },
     { "category": "fix", "scope": "Favorites", "summary": "Renaming a group to the name of another group now says the two will merge. The group menu button is easier to tap, and Move to group shows a check on the current group." },

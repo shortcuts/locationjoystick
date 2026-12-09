@@ -3,6 +3,7 @@ package com.locationjoystick.core.designsystem.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,7 +24,7 @@ import com.locationjoystick.core.designsystem.UiConstants
 
 /**
  * Compact `current/total` chip shown at the bottom of the map FAB column and widget icon list
- * while a route replay is active. Visual size matches [UiConstants.FAB_CONTAINER_SIZE]; callers
+ * while a route replay is active. [secondaryLabel] adds the ETA as a second line. Visual size matches [UiConstants.FAB_CONTAINER_SIZE]; callers
  * add the same outer inset as the neighbouring icon buttons so left edges line up.
  */
 @Composable
@@ -31,6 +32,7 @@ fun RouteProgressBadge(
     label: String,
     contentDescription: String,
     modifier: Modifier = Modifier,
+    secondaryLabel: String? = null,
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -43,12 +45,23 @@ fun RouteProgressBadge(
                 .padding(horizontal = 10.dp)
                 .semantics { this.contentDescription = contentDescription },
     ) {
-        Text(
-            text = label,
-            color = LjSuccess,
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = label,
+                color = LjSuccess,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+            )
+            // Two lines fit the fixed chip height; the ETA never grows the icon column.
+            if (secondaryLabel != null) {
+                Text(
+                    text = secondaryLabel,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 

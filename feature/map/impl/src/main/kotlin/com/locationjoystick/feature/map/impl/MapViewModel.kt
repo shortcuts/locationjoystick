@@ -3,6 +3,7 @@ package com.locationjoystick.feature.map.impl
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.locationjoystick.core.common.util.etaSeconds
 import com.locationjoystick.core.common.util.formatCapturedPointsForClipboard
 import com.locationjoystick.core.common.util.parsePastedCoordinates
 import com.locationjoystick.core.data.CaptureCoordinatesRepository
@@ -162,6 +163,11 @@ class MapViewModel
             // Separate from sharedState: speed ticks would re-emit its distinct-key flow.
             viewModelScope.launch {
                 mapController.currentSpeedMps.collect { s -> _uiState.update { it.copy(currentSpeedMps = s) } }
+            }
+            viewModelScope.launch {
+                combine(mapController.remainingMeters, mapController.currentSpeedMps, ::etaSeconds)
+                    .distinctUntilChanged()
+                    .collect { eta -> _uiState.update { it.copy(etaSeconds = eta) } }
             }
             viewModelScope.launch {
                 mapController.sharedState

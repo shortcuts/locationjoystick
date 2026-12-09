@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.designsystem.LjSpacing
+import com.locationjoystick.core.designsystem.component.etaLabel
 import com.locationjoystick.core.model.SpeedUnit
 
 private const val MPS_TO_KMH = 3.6
@@ -21,19 +22,21 @@ internal fun speedInUnit(
     unit: SpeedUnit,
 ): Double = (mps ?: 0f) * if (unit == SpeedUnit.KMH) MPS_TO_KMH else MPS_TO_MPH
 
-/** Live speed readout laid over the map while spoofing; same recipe as the hint pill. */
+/** Live speed readout laid over the map while spoofing, with the ETA beside it while a walk or route runs. */
 @Composable
 internal fun MapSpeedStrip(
     speedMps: Float?,
     unit: SpeedUnit,
+    etaSeconds: Long?,
     modifier: Modifier = Modifier,
 ) {
+    val speedText =
+        stringResource(
+            if (unit == SpeedUnit.KMH) R.string.map_speed_strip_kmh else R.string.map_speed_strip_mph,
+            speedInUnit(speedMps, unit),
+        )
     Text(
-        text =
-            stringResource(
-                if (unit == SpeedUnit.KMH) R.string.map_speed_strip_kmh else R.string.map_speed_strip_mph,
-                speedInUnit(speedMps, unit),
-            ),
+        text = if (etaSeconds == null) speedText else stringResource(R.string.map_speed_strip_with_eta, speedText, etaLabel(etaSeconds)),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,

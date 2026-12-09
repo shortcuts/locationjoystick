@@ -34,6 +34,37 @@ fun haversineDistance(
 }
 
 /**
+ * Meters left on a path: straight from [from] to `waypoints[nextIndex]`, then leg by leg to the last
+ * waypoint. A [nextIndex] past the last waypoint means the path is finished.
+ */
+fun remainingPathMeters(
+    from: LatLng,
+    waypoints: List<LatLng>,
+    nextIndex: Int,
+): Double {
+    if (nextIndex >= waypoints.size) return 0.0
+    val first = nextIndex.coerceAtLeast(0)
+    var meters = haversineDistance(from, waypoints[first])
+    for (i in first until waypoints.lastIndex) meters += haversineDistance(waypoints[i], waypoints[i + 1])
+    return meters
+}
+
+private const val ETA_MIN_SPEED_MPS = 0.1f
+private const val ETA_MIN_SECONDS = 5L
+
+/**
+ * Whole seconds to cover [remainingMeters] at [speedMps], or null when there is nothing worth showing:
+ * no path, a stopped or paused mover, or an arrival under [ETA_MIN_SECONDS] away.
+ */
+fun etaSeconds(
+    remainingMeters: Double?,
+    speedMps: Float?,
+): Long? {
+    if (remainingMeters == null || speedMps == null || speedMps < ETA_MIN_SPEED_MPS) return null
+    return Math.round(remainingMeters / speedMps).takeIf { it >= ETA_MIN_SECONDS }
+}
+
+/**
  * Calculates the great-circle distance between two points using raw coordinates.
  * @return distance in meters
  */

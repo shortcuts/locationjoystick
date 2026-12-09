@@ -97,4 +97,5 @@
     </plurals>
     <string name="route_meta_line">"%1$s · %2$s"</string>
     <string name="stop_confirm_again_cd">"再點一次以停止"</string>
+    <string name="eta_badge_content_description">"預計剩餘時間 %1$s"</string>
 </resources>

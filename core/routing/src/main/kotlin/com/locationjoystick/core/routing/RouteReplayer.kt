@@ -29,6 +29,9 @@ interface RouteReplayer {
     /** Stop progress for the active replay, or null when none is loaded. */
     fun currentProgress(): RouteProgress?
 
+    /** Meters left to walk on the active replay, or null when none is loaded or nothing is walked. */
+    fun remainingMeters(): Double?
+
     fun jumpToNextWaypoint(
         onPositionUpdate: (LatLng) -> Unit,
         onComplete: () -> Unit,

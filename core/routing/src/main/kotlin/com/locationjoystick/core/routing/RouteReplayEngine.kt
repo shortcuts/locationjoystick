@@ -3,6 +3,7 @@ package com.locationjoystick.core.routing
 import android.util.Log
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.hopLingerDurationMs
+import com.locationjoystick.core.common.util.remainingPathMeters
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.computeRouteProgress
@@ -192,6 +193,13 @@ class RouteReplayEngine
                 // The return leg counts down from the last stop, so the chip keeps the route's own numbers.
                 if (snapshot.legReversed) RouteProgress(it.total + 1 - it.current, it.total) else it
             }
+        }
+
+        override fun remainingMeters(): Double? {
+            val snapshot = state.get().snapshot
+            val position = snapshot.position ?: return null
+            if (snapshot.waypoints.isEmpty()) return null
+            return remainingPathMeters(position, snapshot.waypoints, snapshot.waypointIndex)
         }
 
         /**

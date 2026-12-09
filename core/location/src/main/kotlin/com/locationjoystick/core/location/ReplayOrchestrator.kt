@@ -465,6 +465,7 @@ internal class ReplayOrchestrator(
 
     private fun publishProgress() {
         locationRepository.setRouteProgress(activeReplayer.currentProgress())
+        locationRepository.setRemainingMeters(activeReplayer.remainingMeters())
     }
 
     /**

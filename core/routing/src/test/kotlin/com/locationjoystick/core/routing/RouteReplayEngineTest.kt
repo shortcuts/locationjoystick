@@ -39,6 +39,19 @@ class RouteReplayEngineTest {
     }
 
     @Test
+    fun `remainingMeters is the whole route right after start and null with no replay loaded`() {
+        assertEquals(null, engine.remainingMeters())
+        engine.start(
+            waypoints = listOf(LatLng(0.0, 0.0), LatLng(0.0, 1.0), LatLng(1.0, 1.0)),
+            speedMs = 1.4,
+            onPositionUpdate = {},
+            onComplete = {},
+        )
+        // One degree of longitude, then one of latitude, on the equator.
+        assertEquals(2 * 111_195.0, engine.remainingMeters()!!, 1_000.0)
+    }
+
+    @Test
     fun `pause after start does not throw`() {
         engine.start(
             waypoints = listOf(LatLng(0.0, 0.0), LatLng(1.0, 0.0)),

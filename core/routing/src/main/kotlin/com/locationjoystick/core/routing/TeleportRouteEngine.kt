@@ -84,6 +84,9 @@ class TeleportRouteEngine
             return if (size == 0) null else RouteProgress(resumeIndex + 1, size)
         }
 
+        // Hops wait a fixed delay and cover no walked distance, so there is no walking ETA.
+        override fun remainingMeters(): Double? = null
+
         override suspend fun stop() {
             jobController.cancelAndJoinActive()
             savedWaypointsRef.set(emptyList())

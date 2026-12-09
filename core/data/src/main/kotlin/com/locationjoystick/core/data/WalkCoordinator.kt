@@ -1,6 +1,7 @@
 package com.locationjoystick.core.data
 
 import android.util.Log
+import com.locationjoystick.core.common.util.remainingPathMeters
 import com.locationjoystick.core.model.CompletionKind
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockMode
@@ -133,6 +134,7 @@ class WalkCoordinator
                                 if (isCurrent(walkGeneration)) {
                                     lastBearing = bearing
                                     locationRepository.moveTo(newPos)
+                                    locationRepository.setRemainingMeters(remainingPathMeters(newPos, waypoints, waypointIndex))
                                     onPositionUpdate?.invoke(newPos, speedMs, bearing)
                                 }
                             },
@@ -152,6 +154,7 @@ class WalkCoordinator
                                 synchronized(lock) {
                                     if (generation == walkGeneration) {
                                         locationRepository.setWalkTarget(null)
+                                        locationRepository.setRemainingMeters(null)
                                     }
                                 }
                             },
@@ -168,6 +171,7 @@ class WalkCoordinator
                 activeWalkJob?.cancel()
                 activeWalkJob = null
                 locationRepository.setWalkTarget(null)
+                locationRepository.setRemainingMeters(null)
                 locationRepository.setRouteWaypoints(null)
             }
         }

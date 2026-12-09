@@ -58,6 +58,8 @@ import com.locationjoystick.core.designsystem.LjSuccess
 import com.locationjoystick.core.designsystem.UiConstants
 import com.locationjoystick.core.designsystem.activityState
 import com.locationjoystick.core.designsystem.component.RouteProgressBadge
+import com.locationjoystick.core.designsystem.component.etaContentDescription
+import com.locationjoystick.core.designsystem.component.etaLabel
 import com.locationjoystick.core.designsystem.component.rememberStopConfirm
 import com.locationjoystick.core.designsystem.component.routeProgressStopContentDescription
 import com.locationjoystick.core.model.AppFeature
@@ -207,6 +209,7 @@ internal fun WidgetPanel(
     reconnectStatus: ReconnectStatus? = null,
     reconnectEnabled: Boolean = false,
     routeProgress: RouteProgress? = null,
+    etaSeconds: Long? = null,
     onDrag: (dx: Float, dy: Float) -> Unit,
 ) {
     Column(horizontalAlignment = Alignment.Start) {
@@ -480,11 +483,19 @@ internal fun WidgetPanel(
                 }
             }
             val progress = routeProgress
+            val eta = etaSeconds
+            // Same 4.dp inset as WidgetIconButton so the chip's left edge matches the icon column.
             if (controlsEnabled && routeControls.isReplay && progress != null) {
                 RouteProgressBadge(
                     label = progress.label,
+                    secondaryLabel = eta?.let { etaLabel(it) },
                     contentDescription = routeProgressStopContentDescription(progress.current, progress.total),
-                    // Same 4.dp inset as WidgetIconButton so the chip's left edge matches the icon column.
+                    modifier = Modifier.padding(LjSpacing.xs),
+                )
+            } else if (controlsEnabled && eta != null) {
+                RouteProgressBadge(
+                    label = etaLabel(eta),
+                    contentDescription = etaContentDescription(eta),
                     modifier = Modifier.padding(LjSpacing.xs),
                 )
             }

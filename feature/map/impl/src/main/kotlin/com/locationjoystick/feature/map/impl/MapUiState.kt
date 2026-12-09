@@ -55,6 +55,7 @@ data class MapUiState(
     val isRoadRouteFetchInFlight: Boolean = false,
     val routeProgress: RouteProgress? = null,
     val currentSpeedMps: Float? = null,
+    val etaSeconds: Long? = null,
 )
 
 enum class PasteSheetTitle { DEFAULT, GPX }

@@ -53,4 +53,5 @@
     <string name="map_walk_complete">"步行完成"</string>
     <string name="map_route_complete">"路线完成"</string>
     <string name="map_roaming_complete">"漫游完成"</string>
+    <string name="map_speed_strip_with_eta">"%1$s · ~%2$s"</string>
 </resources>

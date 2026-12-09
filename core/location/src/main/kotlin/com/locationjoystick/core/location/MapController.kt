@@ -120,6 +120,8 @@ class MapController
 
         val currentSpeedMps get() = locationRepository.reportedSpeedMps
 
+        val remainingMeters get() = locationRepository.remainingMeters
+
         val isSpoofing: StateFlow<Boolean> =
             locationRepository.mockLocationState
                 .map { it != MockLocationState.IDLE }

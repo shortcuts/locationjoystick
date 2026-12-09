@@ -48,7 +48,7 @@ fun cooldownStandingLabel(
     getString: StringLookup,
 ): String = getString(R.string.cooldown_standing_label, arrayOf(cooldownDurationLabel(remainingSeconds, getString), endText))
 
-private fun cooldownDurationLabel(
+internal fun cooldownDurationLabel(
     remainingSeconds: Long,
     getString: StringLookup,
 ): String {

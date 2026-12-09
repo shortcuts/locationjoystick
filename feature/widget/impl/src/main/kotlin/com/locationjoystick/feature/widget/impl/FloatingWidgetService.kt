@@ -18,6 +18,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.common.util.etaSeconds
 import com.locationjoystick.core.data.CaptureCoordinatesRepository
 import com.locationjoystick.core.data.FavoriteRepository
 import com.locationjoystick.core.data.LocationRepository
@@ -53,6 +54,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -156,6 +158,9 @@ class FloatingWidgetService :
     private val barMovement by lazy { mapController.sharedState.map { it.movement }.distinctUntilChanged() }
     private val barMockLocationState by lazy { mapController.sharedState.map { it.mockLocationState }.distinctUntilChanged() }
     private val barRouteProgress by lazy { mapController.sharedState.map { it.routeProgress }.distinctUntilChanged() }
+    private val barEtaSeconds by lazy {
+        combine(locationRepository.remainingMeters, locationRepository.reportedSpeedMps, ::etaSeconds).distinctUntilChanged()
+    }
     private val profilesFlow = MutableStateFlow<List<com.locationjoystick.core.model.SpeedProfile>>(emptyList())
 
     // One expand/collapse StateFlow per panel section (route, roaming, paste/capture,
@@ -366,6 +371,7 @@ class FloatingWidgetService :
             val reconnectStatus by screenCaptureSource.reconnectStatus.collectAsStateWithLifecycle()
             val reconnectEnabled by settingsRepository.getEffectiveReconnect().collectAsStateWithLifecycle(initialValue = false)
             val routeProgress by barRouteProgress.collectAsStateWithLifecycle(initialValue = null)
+            val etaSeconds by barEtaSeconds.collectAsStateWithLifecycle(initialValue = null)
 
             val themeMode by settingsRepository.getThemeMode().collectAsStateWithLifecycle(
                 initialValue = ThemeMode.DARK,
@@ -455,6 +461,7 @@ class FloatingWidgetService :
                     reconnectStatus = reconnectStatus,
                     reconnectEnabled = reconnectEnabled,
                     routeProgress = routeProgress,
+                    etaSeconds = etaSeconds,
                     onDrag = { dx, dy ->
                         dragOffsetX += dx
                         dragOffsetY += dy
