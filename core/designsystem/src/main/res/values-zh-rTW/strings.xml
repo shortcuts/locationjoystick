@@ -94,4 +94,5 @@
         <item quantity="other">"%1$d 個途經點"</item>
     </plurals>
     <string name="route_meta_line">"%1$s · %2$s"</string>
+    <string name="stop_confirm_again_cd">"再點一次以停止"</string>
 </resources>

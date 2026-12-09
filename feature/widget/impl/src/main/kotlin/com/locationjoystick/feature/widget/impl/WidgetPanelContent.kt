@@ -58,6 +58,7 @@ import com.locationjoystick.core.designsystem.LjSuccess
 import com.locationjoystick.core.designsystem.UiConstants
 import com.locationjoystick.core.designsystem.activityState
 import com.locationjoystick.core.designsystem.component.RouteProgressBadge
+import com.locationjoystick.core.designsystem.component.rememberStopConfirm
 import com.locationjoystick.core.designsystem.component.routeProgressStopContentDescription
 import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.MockMode
@@ -67,6 +68,7 @@ import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.isActive
 import com.locationjoystick.core.model.isPaused
 import com.locationjoystick.feature.widget.impl.R
+import com.locationjoystick.core.designsystem.R as DesignR
 
 /** Tint for disabled controls and ignored roam starts, still readable on the black circle. */
 private val WidgetIgnoredTint = Color.White.copy(alpha = 0.42f)
@@ -86,6 +88,7 @@ private fun WidgetIconButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
     stateDescription: String? = null,
+    background: Color = Color.Black,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -117,7 +120,7 @@ private fun WidgetIconButton(
                     Modifier
                         .size(UiConstants.FAB_CONTAINER_SIZE)
                         .scale(scale)
-                        .background(Color.Black, CircleShape),
+                        .background(background, CircleShape),
             ) {
                 Crossfade(
                     targetState = icon,
@@ -312,12 +315,21 @@ internal fun WidgetPanel(
                                         onClick = routeControls.onPauseResume,
                                     )
                                 }
+                                val stopConfirm = rememberStopConfirm()
                                 WidgetIconButton(
-                                    icon = LjIcons.Stop,
-                                    contentDescription = stringResource(R.string.widget_panel_stop_cd),
-                                    tint = MaterialTheme.colorScheme.error,
+                                    icon = if (stopConfirm.armed) LjIcons.Check else LjIcons.Stop,
+                                    contentDescription =
+                                        stringResource(
+                                            if (stopConfirm.armed) {
+                                                DesignR.string.stop_confirm_again_cd
+                                            } else {
+                                                R.string.widget_panel_stop_cd
+                                            },
+                                        ),
+                                    tint = MaterialTheme.colorScheme.onError,
+                                    background = MaterialTheme.colorScheme.error,
                                     enabled = controlsEnabled,
-                                    onClick = routeControls.onStop,
+                                    onClick = { stopConfirm.tap(routeControls.onStop) },
                                 )
                                 if (routeControls.isReplay &&
                                     !routeControls.hideTeleportFeatures &&
@@ -386,7 +398,8 @@ internal fun WidgetPanel(
                                 WidgetIconButton(
                                     icon = LjIcons.Stop,
                                     contentDescription = stringResource(R.string.widget_panel_content_stop_roaming),
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = MaterialTheme.colorScheme.onError,
+                                    background = MaterialTheme.colorScheme.error,
                                     enabled = controlsEnabled,
                                     onClick = roamingControls.onStop,
                                 )

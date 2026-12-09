@@ -95,4 +95,5 @@
         <item quantity="other">"%1$d waypoints"</item>
     </plurals>
     <string name="route_meta_line">"%1$s · %2$s"</string>
+    <string name="stop_confirm_again_cd">"Tap again to stop"</string>
 </resources>
