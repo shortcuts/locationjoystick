@@ -1,7 +1,5 @@
 package com.locationjoystick.core.designsystem.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -103,7 +101,7 @@ fun FavoritesList(
                 onQueryChange = { internalQuery = it },
                 label = stringResource(R.string.list_search_field_search_favorites),
                 textColor = textColor,
-                modifier = Modifier.padding(top = if (title != null) 8.dp else 0.dp),
+                modifier = Modifier.padding(top = if (title != null) LjSpacing.sm else 0.dp),
             )
         }
 
@@ -119,14 +117,14 @@ fun FavoritesList(
                 stringResource(R.string.favorites_list_no_favorites_match_your_search),
                 style = MaterialTheme.typography.bodyMedium,
                 color = textColor,
-                modifier = Modifier.padding(top = 16.dp),
+                modifier = Modifier.padding(top = LjSpacing.md),
             )
         } else {
             LazyColumn(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(top = 12.dp),
+                        .padding(top = LjSpacing.smMd),
                 contentPadding = PaddingValues(vertical = LjSpacing.xs),
                 verticalArrangement = Arrangement.spacedBy(LjSpacing.sm),
             ) {
@@ -137,30 +135,27 @@ fun FavoritesList(
                     itemKey = { it.id },
                     textColor = textColor,
                 ) { favorite ->
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(rowBackground)
-                                .clickable { onSelect(favorite) }
-                                .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(favorite.name, style = MaterialTheme.typography.titleMedium, color = textColor)
-                            Text(
-                                formatLatLng(favorite.position.latitude, favorite.position.longitude),
-                                style = MaterialTheme.typography.bodySmall.tabular(),
-                                color = textColor,
-                            )
-                            if (cooldownBadgeText != null) {
-                                Spacer(Modifier.height(6.dp))
-                                CooldownAdvisoryBadge(cooldownBadgeText(favorite))
+                    LjListItemCard(
+                        onClick = { onSelect(favorite) },
+                        containerColor = rowBackground,
+                        leading = { LjListItemLeadingIcon(if (favorite.id == homeFavoriteId) LjIcons.Home else LjIcons.Favorite) },
+                        trailing = {
+                            if (onToggleHome != null) {
+                                HomeToggleButton(isHome = favorite.id == homeFavoriteId, onClick = { onToggleHome(favorite) })
+                            } else {
+                                Spacer(Modifier.width(LjSpacing.sm))
                             }
-                        }
-                        if (onToggleHome != null) {
-                            HomeToggleButton(isHome = favorite.id == homeFavoriteId, onClick = { onToggleHome(favorite) })
+                        },
+                    ) {
+                        Text(favorite.name, style = MaterialTheme.typography.titleMedium, color = textColor)
+                        Text(
+                            formatLatLng(favorite.position.latitude, favorite.position.longitude),
+                            style = MaterialTheme.typography.bodySmall.tabular(),
+                            color = textColor,
+                        )
+                        if (cooldownBadgeText != null) {
+                            Spacer(Modifier.height(LjSpacing.xs))
+                            CooldownAdvisoryBadge(cooldownBadgeText(favorite))
                         }
                     }
                 }

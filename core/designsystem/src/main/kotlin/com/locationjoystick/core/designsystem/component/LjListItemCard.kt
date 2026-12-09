@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.designsystem.LjSpacing
@@ -31,6 +32,7 @@ import com.locationjoystick.core.designsystem.LjSpacing
 fun LjListItemCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
     leading: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
@@ -41,6 +43,7 @@ fun LjListItemCard(
         modifier = modifier.fillMaxWidth().scale(scale),
         onClick = onClick,
         interactionSource = interactionSource,
+        containerColor = containerColor,
     ) {
         Row(
             modifier =
