@@ -60,6 +60,7 @@ internal fun FavoritesFloatingView(
     onShareOpened: () -> Unit = onDismiss,
     sortMode: SavedItemSortMode = SavedItemSortMode.NEWEST_FIRST,
     onSortModeSelected: (SavedItemSortMode) -> Unit = {},
+    manualOrderActive: Boolean = false,
     homeFavoriteId: String? = null,
     onToggleHome: ((FavoriteLocation) -> Unit)? = null,
 ) {
@@ -103,6 +104,7 @@ internal fun FavoritesFloatingView(
         showShareCurrentLocation = selectedFavorite == null,
         sortMode = if (selectedFavorite == null) sortMode else null,
         onSortModeSelected = onSortModeSelected,
+        manualOrderActive = manualOrderActive,
         searchLabel = stringResource(R.string.widget_search_favorites),
     ) {
         val selected = selectedFavorite

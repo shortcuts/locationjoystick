@@ -304,6 +304,8 @@ internal class WidgetPanelPresenter(
             val sortMode by settingsRepository.getFavoritesSortMode().collectAsStateWithLifecycle(
                 initialValue = com.locationjoystick.core.model.SavedItemSortMode.NEWEST_FIRST,
             )
+            val manualOrderActive by remember { settingsRepository.getFavoritesManualOrder().map { it.isNotEmpty() } }
+                .collectAsStateWithLifecycle(initialValue = false)
             val hideTeleportFeatures by settingsRepository.getHideTeleportFeatures().collectAsStateWithLifecycle(initialValue = false)
             FavoritesFloatingView(
                 favorites = shared.favorites,
@@ -323,6 +325,7 @@ internal class WidgetPanelPresenter(
                 hideTeleport = hideTeleportFeatures,
                 sortMode = sortMode,
                 onSortModeSelected = { mode -> serviceScope.launch { settingsRepository.setFavoritesSortMode(mode) } },
+                manualOrderActive = manualOrderActive,
                 homeFavoriteId = shared.homeFavoriteId,
                 onToggleHome = { mapController.toggleHomeFavorite(it.id) },
             )
@@ -392,6 +395,8 @@ internal class WidgetPanelPresenter(
             val sortMode by settingsRepository.getRoutesSortMode().collectAsStateWithLifecycle(
                 initialValue = com.locationjoystick.core.model.SavedItemSortMode.NEWEST_FIRST,
             )
+            val manualOrderActive by remember { settingsRepository.getRoutesManualOrder().map { it.isNotEmpty() } }
+                .collectAsStateWithLifecycle(initialValue = false)
             RoutesFloatingView(
                 routes = routes,
                 onDismiss = { hidePanelView() },
@@ -408,6 +413,7 @@ internal class WidgetPanelPresenter(
                 cooldownFor = mapController::cooldownForPosition.asAdvisory(),
                 sortMode = sortMode,
                 onSortModeSelected = { mode -> serviceScope.launch { settingsRepository.setRoutesSortMode(mode) } },
+                manualOrderActive = manualOrderActive,
             )
         }
     }

@@ -68,6 +68,7 @@
     <string name="saved_sort_name_descending">Z–A</string>
     <string name="saved_sort_newest">最新保存</string>
     <string name="saved_sort_oldest">最早保存</string>
+    <string name="saved_sort_custom">自定义顺序</string>
     <string name="paste_form_title">粘贴坐标</string>
     <string name="capture_empty">"尚未采集任何点"</string>
     <string name="capture_original_order">"保留原始顺序"</string>

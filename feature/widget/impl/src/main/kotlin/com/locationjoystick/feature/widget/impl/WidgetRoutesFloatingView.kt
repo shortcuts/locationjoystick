@@ -46,6 +46,7 @@ internal fun RoutesFloatingView(
     cooldownFor: ((LatLng) -> Flow<Pair<Long, Double>?>)? = null,
     sortMode: SavedItemSortMode = SavedItemSortMode.NEWEST_FIRST,
     onSortModeSelected: (SavedItemSortMode) -> Unit = {},
+    manualOrderActive: Boolean = false,
 ) {
     var selectedRouteId by remember { mutableStateOf<String?>(null) }
     var searchVisible by remember { mutableStateOf(false) }
@@ -78,6 +79,7 @@ internal fun RoutesFloatingView(
         searchLabel = stringResource(R.string.widget_search_routes),
         sortMode = if (selectedRouteId == null) sortMode else null,
         onSortModeSelected = onSortModeSelected,
+        manualOrderActive = manualOrderActive,
     ) {
         if (selectedRouteId != null) {
             val routeId = selectedRouteId!!

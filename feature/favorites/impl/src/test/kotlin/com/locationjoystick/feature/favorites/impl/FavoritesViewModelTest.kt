@@ -91,6 +91,22 @@ class FavoritesViewModelTest {
         }
 
     @Test
+    fun uiState_flags_manual_order_when_a_drag_order_is_stored() =
+        runTest {
+            every { settingsRepository.getFavoritesManualOrder() } returns flowOf(listOf("b", "a"))
+            val dragged = FavoritesViewModel(favoriteRepository, locationRepository, settingsRepository, teleportUseCase, mapController)
+
+            viewModel.uiState.test {
+                assertEquals(false, awaitItem().isManualOrder)
+                cancelAndIgnoreRemainingEvents()
+            }
+            dragged.uiState.test {
+                assertEquals(true, awaitItem().isManualOrder)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun toggleHome_sets_moves_and_clears() =
         runTest {
             viewModel.toggleHome("a")

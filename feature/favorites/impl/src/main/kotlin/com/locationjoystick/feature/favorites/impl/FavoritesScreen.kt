@@ -225,7 +225,11 @@ internal fun FavoritesScreen(
                 IconButton(onClick = { selectedIds = emptySet() }) {
                     Icon(LjIcons.Check, contentDescription = stringResource(R.string.favorites_screen_select_cd))
                 }
-                SavedItemSortMenu(selected = uiState.sortMode, onSelected = onSortModeSelected)
+                SavedItemSortMenu(
+                    selected = uiState.sortMode,
+                    onSelected = onSortModeSelected,
+                    manualOrderActive = uiState.isManualOrder,
+                )
                 IconButton(onClick = { showHistorySheet = true }) {
                     Icon(LjIcons.History, contentDescription = stringResource(R.string.favorites_screen_history))
                 }

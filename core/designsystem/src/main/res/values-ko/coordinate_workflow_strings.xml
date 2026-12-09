@@ -68,6 +68,7 @@
     <string name="saved_sort_name_descending">"이름 내림차순"</string>
     <string name="saved_sort_newest">"최근 저장순"</string>
     <string name="saved_sort_oldest">"오래된 저장순"</string>
+    <string name="saved_sort_custom">"사용자 지정 순서"</string>
     <string name="paste_form_title">"좌표 붙여넣기"</string>
     <string name="capture_empty">"수집한 지점이 없습니다"</string>
     <string name="capture_original_order">"원래 순서 유지"</string>

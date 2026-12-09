@@ -207,7 +207,11 @@ internal fun RoutesScreen(
         bottomBar = bottomBar,
         snackbarHost = { LjSnackbarHost(snackbarHostState) },
         actions = {
-            SavedItemSortMenu(selected = uiState.sortMode, onSelected = onSortModeSelected)
+            SavedItemSortMenu(
+                selected = uiState.sortMode,
+                onSelected = onSortModeSelected,
+                manualOrderActive = uiState.isManualOrder,
+            )
         },
         floatingActionButton = {
             LjFloatingActionButton(onClick = { showAddOptionsSheet = true }) {
