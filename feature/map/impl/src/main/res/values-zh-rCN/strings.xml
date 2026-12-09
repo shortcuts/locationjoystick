@@ -35,6 +35,7 @@
     <string name="map_fab_stop_roaming_cd">"停止漫游"</string>
     <string name="map_fab_search_location_cd">"搜索位置"</string>
     <string name="map_fab_clear_map_cd">"清除地图"</string>
+    <string name="map_fab_more_cd">"更多地图操作"</string>
     <string name="map_fab_resume_walk_cd">"继续行走"</string>
     <string name="map_fab_pause_walk_cd">"暂停行走"</string>
     <string name="map_fab_route_active_cd">"路线进行中"</string>

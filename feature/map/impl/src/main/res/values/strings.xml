@@ -35,6 +35,7 @@
     <string name="map_fab_stop_roaming_cd">"Stop roaming"</string>
     <string name="map_fab_search_location_cd">"Search location"</string>
     <string name="map_fab_clear_map_cd">"Clear map"</string>
+    <string name="map_fab_more_cd">"More map actions"</string>
     <string name="map_fab_resume_walk_cd">"Resume walk"</string>
     <string name="map_fab_pause_walk_cd">"Pause walk"</string>
     <string name="map_fab_route_active_cd">"Route active"</string>

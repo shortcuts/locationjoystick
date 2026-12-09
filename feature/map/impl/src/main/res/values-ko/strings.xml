@@ -35,6 +35,7 @@
     <string name="map_fab_stop_roaming_cd">"랜덤 이동 중지"</string>
     <string name="map_fab_search_location_cd">"위치 검색"</string>
     <string name="map_fab_clear_map_cd">"지도 지우기"</string>
+    <string name="map_fab_more_cd">"더보기"</string>
     <string name="map_fab_resume_walk_cd">"계속 걷기"</string>
     <string name="map_fab_pause_walk_cd">"걷기 일시정지"</string>
     <string name="map_fab_route_active_cd">"경로 진행 중"</string>
