@@ -2,8 +2,6 @@ package com.locationjoystick.feature.routes.impl
 
 import android.content.Intent
 import android.widget.Toast
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -360,7 +358,7 @@ internal fun RoutesScreen(
                 Text(stringResource(R.string.routes_screen_add_a_route), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(LjSpacing.smMd))
                 LjActionSheetRow(
-                    icon = LjIcons.Map,
+                    icon = LjIcons.Gesture,
                     title = stringResource(R.string.routes_screen_draw_on_map),
                     onClick = {
                         showAddOptionsSheet = false
@@ -368,7 +366,7 @@ internal fun RoutesScreen(
                     },
                 )
                 LjActionSheetRow(
-                    icon = LjIcons.Map,
+                    icon = LjIcons.Directions,
                     title = stringResource(R.string.routes_screen_draw_on_map_follow_roads),
                     onClick = {
                         showAddOptionsSheet = false
@@ -376,7 +374,7 @@ internal fun RoutesScreen(
                     },
                 )
                 LjActionSheetRow(
-                    icon = LjIcons.Map,
+                    icon = LjIcons.MyLocation,
                     title = stringResource(R.string.routes_screen_draw_on_map_teleport),
                     onClick = {
                         showAddOptionsSheet = false
@@ -392,7 +390,7 @@ internal fun RoutesScreen(
                     },
                 )
                 LjActionSheetRow(
-                    icon = LjIcons.Add,
+                    icon = LjIcons.FileUpload,
                     title = stringResource(R.string.routes_screen_import_gpx_file),
                     onClick = {
                         showAddOptionsSheet = false
@@ -448,38 +446,20 @@ private fun RouteCard(
                     isPlaying -> {
                         RouteStopButton(onStopReplay)
                         IconButton(onClick = onPauseReplay) {
-                            Crossfade(
-                                targetState = LjIcons.Pause,
-                                animationSpec = tween(150),
-                                label = "routePlayIcon",
-                            ) { icon ->
-                                Icon(icon, contentDescription = stringResource(R.string.routes_screen_pause))
-                            }
+                            Icon(LjIcons.Pause, contentDescription = stringResource(R.string.routes_screen_pause))
                         }
                     }
 
                     isPaused -> {
                         RouteStopButton(onStopReplay)
                         IconButton(onClick = onResumeReplay) {
-                            Crossfade(
-                                targetState = LjIcons.PlayArrow,
-                                animationSpec = tween(150),
-                                label = "routePlayIcon",
-                            ) { icon ->
-                                Icon(icon, contentDescription = stringResource(R.string.routes_screen_resume))
-                            }
+                            Icon(LjIcons.PlayArrow, contentDescription = stringResource(R.string.routes_screen_resume))
                         }
                     }
 
                     else -> {
                         IconButton(onClick = { showStartDialog = true }) {
-                            Crossfade(
-                                targetState = LjIcons.PlayArrow,
-                                animationSpec = tween(150),
-                                label = "routePlayIcon",
-                            ) { icon ->
-                                Icon(icon, contentDescription = stringResource(R.string.routes_screen_start_route))
-                            }
+                            Icon(LjIcons.PlayArrow, contentDescription = stringResource(R.string.routes_screen_start_route))
                         }
                     }
                 }
