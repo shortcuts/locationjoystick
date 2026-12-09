@@ -59,7 +59,6 @@ import com.locationjoystick.core.designsystem.component.EmptyState
 import com.locationjoystick.core.designsystem.component.FavoriteTargetDetail
 import com.locationjoystick.core.designsystem.component.GroupDialogState
 import com.locationjoystick.core.designsystem.component.GroupDialogs
-import com.locationjoystick.core.designsystem.component.HomeToggleButton
 import com.locationjoystick.core.designsystem.component.ListSearchField
 import com.locationjoystick.core.designsystem.component.LjActionSheetRow
 import com.locationjoystick.core.designsystem.component.LjAlertDialog
@@ -696,7 +695,6 @@ private fun FavoriteCard(
             }
         },
         trailing = {
-            HomeToggleButton(isHome = isHome, onClick = { onToggleHome(favorite) })
             Box {
                 IconButton(onClick = { menuExpanded = true }) {
                     Icon(LjIcons.MoreVert, contentDescription = stringResource(R.string.favorites_screen_more_options_cd))

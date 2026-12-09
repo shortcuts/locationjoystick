@@ -23,6 +23,7 @@
     { "category": "fix", "scope": "Favorites", "summary": "The add and edit favorite forms now say when a latitude or longitude is not valid, and the edit form uses the number keyboard. Use current location now says when there is no position yet instead of opening an empty form." },
     { "category": "fix", "scope": "Backup", "summary": "Importing a GPS Joystick database file now brings in the waypoints of every route, not only the favorites." },
     { "category": "feat", "scope": "Favorites", "summary": "Select several favorites at once and move them to an existing or a new group." },
-    { "category": "fix", "scope": "Favorites", "summary": "Favorites and routes no longer move by accident while you scroll. Touch and hold a row or group, then drag it to reorder. The two-bar handle is gone, so names get more room." }
+    { "category": "fix", "scope": "Favorites", "summary": "Favorites and routes no longer move by accident while you scroll. Touch and hold a row or group, then drag it to reorder. The two-bar handle is gone, so names get more room." },
+    { "category": "fix", "scope": "Favorites", "summary": "The Favorites screen no longer has a small house button beside the menu that moved Home by accident. Use Set as home in the menu. Where the button remains, it is full size and shows an outlined house when the favorite is not Home." }
   ]
 }

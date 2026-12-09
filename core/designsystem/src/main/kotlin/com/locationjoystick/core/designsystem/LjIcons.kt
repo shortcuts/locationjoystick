@@ -79,6 +79,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.outlined.Home as OutlinedHome
 
 object LjIcons {
     val NorthUp: ImageVector by lazy {
@@ -150,6 +151,7 @@ object LjIcons {
     val Hiking = Icons.Rounded.Hiking
     val History = Icons.Rounded.History
     val Home = Icons.Rounded.Home
+    val HomeOutlined = Icons.Outlined.OutlinedHome
     val Info = Icons.Rounded.Info
     val Joystick = Icons.Rounded.SportsEsports
     val KeyboardArrowDown = Icons.Rounded.KeyboardArrowDown

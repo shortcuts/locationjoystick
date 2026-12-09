@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -170,20 +169,19 @@ fun FavoritesList(
     }
 }
 
-/** Tappable house icon: primary when this favorite is Home, dimmed otherwise. */
+/** Tappable house icon: filled and primary when this favorite is Home, outlined otherwise. */
 @Composable
 fun HomeToggleButton(
     isHome: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(onClick = onClick, modifier = modifier.size(36.dp)) {
+    IconButton(onClick = onClick, modifier = modifier) {
         Icon(
-            LjIcons.Home,
+            if (isHome) LjIcons.Home else LjIcons.HomeOutlined,
             contentDescription =
                 stringResource(if (isHome) R.string.favorites_list_remove_home_cd else R.string.favorites_list_set_home_cd),
-            tint = if (isHome) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-            modifier = Modifier.size(20.dp),
+            tint = if (isHome) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
