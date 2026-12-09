@@ -18,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -33,8 +32,11 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -44,6 +46,7 @@ import com.locationjoystick.core.model.GroupedListKind
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -138,6 +141,21 @@ private fun <T> Modifier.moveActions(
     }
 }
 
+@Composable
+private fun ReorderableCollectionItemScope.longPressDrag(
+    onStarted: () -> Unit = {},
+    onStopped: () -> Unit,
+): Modifier {
+    val haptic = LocalHapticFeedback.current
+    return Modifier.longPressDraggableHandle(
+        onDragStarted = {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            onStarted()
+        },
+        onDragStopped = onStopped,
+    )
+}
+
 // "u:"/"h:" keeps a user group and a same-named hot country distinct.
 private fun <T> sectionKey(group: ListGroup<T>): String = (if (group.isUserGroup) "u:" else "h:") + group.name.orEmpty()
 
@@ -146,7 +164,7 @@ private fun <T> sectionKey(group: ListGroup<T>): String = (if (group.isUserGroup
  * collapsible header per section, then its rows.
  *
  * @param forceExpanded True while a search query is active, so matches are never hidden.
- * @param reorder When non-null, rows and user-group headers get a drag handle.
+ * @param reorder When non-null, rows and user-group headers drag after a long press.
  * @param onRenameGroup When non-null, user groups show Rename in the header menu.
  * @param onDeleteGroup When non-null, user groups show Delete in the header menu.
  */
@@ -168,7 +186,7 @@ fun <T> LazyListScope.groupedItems(
         val expanded = (forceExpanded || key !in collapsed) && reorder?.isDraggingGroup != true
         if (showHeaders) {
             item(key = headerKey) {
-                val header: @Composable (Modifier?) -> Unit = { handle ->
+                val header: @Composable (Modifier) -> Unit = { dragModifier ->
                     GroupHeader(
                         title = group.name ?: stringResource(R.string.grouped_list_ungrouped),
                         count = group.items.size,
@@ -177,24 +195,23 @@ fun <T> LazyListScope.groupedItems(
                         onToggle = { if (key in collapsed) collapsed.remove(key) else collapsed.add(key) },
                         onRename = if (group.isUserGroup && onRenameGroup != null) ({ onRenameGroup(group.name.orEmpty()) }) else null,
                         onDelete = if (group.isUserGroup && onDeleteGroup != null) ({ onDeleteGroup(group.name.orEmpty()) }) else null,
-                        dragHandle = handle,
+                        modifier = dragModifier,
                     )
                 }
                 if (reorder != null && group.isUserGroup) {
                     ReorderableItem(reorder.state, key = headerKey) {
                         header(
-                            Modifier
-                                .draggableHandle(
-                                    onDragStarted = { reorder.dragging.value = true },
-                                    onDragStopped = {
-                                        reorder.commit()
-                                        reorder.dragging.value = false
-                                    },
-                                ).moveActions(reorder, headerKey),
+                            longPressDrag(
+                                onStarted = { reorder.dragging.value = true },
+                                onStopped = {
+                                    reorder.commit()
+                                    reorder.dragging.value = false
+                                },
+                            ).moveActions(reorder, headerKey),
                         )
                     }
                 } else {
-                    header(null)
+                    header(Modifier)
                 }
             }
         }
@@ -204,16 +221,18 @@ fun <T> LazyListScope.groupedItems(
                     itemContent(row)
                 } else {
                     val scope = this
+                    val moveCd = stringResource(R.string.grouped_list_drag_cd)
                     ReorderableItem(reorder.state, key = itemKey(row)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                LjIcons.DragHandle,
-                                contentDescription = stringResource(R.string.grouped_list_drag_cd),
-                                modifier =
-                                    Modifier
-                                        .draggableHandle(onDragStopped = reorder.commit)
-                                        .moveActions(reorder, itemKey(row))
-                                        .minimumInteractiveComponentSize(),
+                        Row(
+                            modifier = longPressDrag(onStopped = reorder.commit),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // TalkBack needs a focusable node to expose the move actions.
+                            Box(
+                                Modifier
+                                    .size(1.dp)
+                                    .semantics { contentDescription = moveCd }
+                                    .moveActions(reorder, itemKey(row)),
                             )
                             Box(Modifier.weight(1f)) { scope.itemContent(row) }
                         }
@@ -234,20 +253,12 @@ private fun GroupHeader(
     onRename: (() -> Unit)?,
     onDelete: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    dragHandle: Modifier? = null,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     Row(
         modifier = modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (dragHandle != null) {
-            Icon(
-                LjIcons.DragHandle,
-                contentDescription = stringResource(R.string.grouped_list_drag_group_cd, title),
-                modifier = dragHandle.minimumInteractiveComponentSize(),
-            )
-        }
         Icon(
             if (expanded) LjIcons.ExpandLess else LjIcons.ExpandMore,
             contentDescription =

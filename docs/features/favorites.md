@@ -24,7 +24,7 @@ A favorite's group is a plain name. No group is stored as a separate table: a gr
 - Renaming a group renames it on every member. Deleting a group keeps its members and makes them ungrouped.
 - Collapsed groups are saved on the device, one set for favorites lists and one for routes lists, shared by the screens and pickers. They stay out of export: the keys are group names, so a restore on another phone would fold the wrong sections. An active search expands every group, so matches stay visible.
 - Order: user groups first, then ungrouped favorites, then hot-list groups. Local places stay above the curated list. A user group may share a name with a hot-list country, and the two stay as separate sections.
-- Drag a row or a group header to set your own order. Picking a sort mode replaces it.
+- Long-press a row or a group header, then drag, to set your own order. Picking a sort mode replaces it. There is no always-on handle: a thumb on the row edge scrolls or taps, and a handle there reordered by accident. Move up and move down accessibility actions stay.
 
 Hot-list favorites are read-only and cannot be moved. Their group is their country.
 

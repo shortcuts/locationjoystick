@@ -4,6 +4,7 @@
   "entries": [
     { "category": "feat", "scope": "Localization", "summary": "Added Korean (한국어) as a display language." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now finds a disconnected accessory button when the map behind it has a similar colour, such as a pale sky or blue buildings." },
-    { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now tells you sooner when it cannot find the reconnect button, after 10 minutes, and when the game is not in front, after 1 minute with the screen on." }
+    { "category": "fix", "scope": "Reconnect accessory", "summary": "Reconnect accessory now tells you sooner when it cannot find the reconnect button, after 10 minutes, and when the game is not in front, after 1 minute with the screen on." },
+    { "category": "fix", "scope": "Favorites", "summary": "Favorites and routes no longer move by accident while you scroll. Touch and hold a row or group, then drag it to reorder. The two-bar handle is gone, so names get more room." }
   ]
 }
