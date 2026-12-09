@@ -26,8 +26,8 @@ class JoystickViewRawCoordinatesTest {
         view.onDragHandleMoved = { x, y -> captured = Pair(x, y) }
 
         val downTime = SystemClock.uptimeMillis()
-        // (10f, 10f) is inside the top-left grip rect, so it registers as a drag.
-        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 10f, 10f, 0)
+        // (40f, 40f) is inside the drawn move handle, so it registers as a drag.
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 40f, 40f, 0)
         view.dispatchTouchEvent(down)
         down.recycle()
 

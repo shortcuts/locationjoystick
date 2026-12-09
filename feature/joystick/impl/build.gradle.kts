@@ -4,6 +4,10 @@ plugins {
 
 android {
     namespace = "com.locationjoystick.feature.joystick.impl"
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
