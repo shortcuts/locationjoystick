@@ -86,6 +86,9 @@
     <string name="grouped_list_create_and_move">"만들고 이동"</string>
     <string name="grouped_list_group_name">"그룹 이름"</string>
     <string name="grouped_list_save">"저장"</string>
+    <string name="grouped_list_merge">"합치기"</string>
+    <string name="grouped_list_merge_hint">"같은 이름의 그룹이 있습니다. 항목이 합쳐집니다."</string>
+    <string name="grouped_list_move_join_hint">"이 이름의 그룹에 항목이 추가됩니다."</string>
     <string name="grouped_list_drag_cd">"드래그하여 순서 변경"</string>
     <string name="grouped_list_move_up">"위로 이동"</string>
     <string name="grouped_list_move_down">"아래로 이동"</string>

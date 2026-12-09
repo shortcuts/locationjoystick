@@ -86,6 +86,9 @@
     <string name="grouped_list_create_and_move">"Create and move"</string>
     <string name="grouped_list_group_name">"Group name"</string>
     <string name="grouped_list_save">"Save"</string>
+    <string name="grouped_list_merge">"Merge"</string>
+    <string name="grouped_list_merge_hint">"A group with this name exists. Its items will merge."</string>
+    <string name="grouped_list_move_join_hint">"The item will join the group with this name."</string>
     <string name="grouped_list_drag_cd">"Drag to reorder"</string>
     <string name="grouped_list_move_up">"Move up"</string>
     <string name="grouped_list_move_down">"Move down"</string>
