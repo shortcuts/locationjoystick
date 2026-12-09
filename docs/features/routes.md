@@ -88,6 +88,8 @@ Replay of the temporary route is a route replay, not the walk-and-add-point ephe
 - Pause keeps pushing the frozen position on every tick. Stopping ticks would make the mock fix go stale, and other apps would fall back to the real GPS until the replay resumed.
 - Route replay takes precedence over roaming. Starting roaming during a replay is a no-op. A paused route is stopped before roaming starts, so the two engines never write at the same time.
 - Moving the joystick pauses the route and keeps its progress. Releasing the stick leaves it paused, so the user decides when to resume. See [joystick.md](joystick.md).
+- Stop is a two-tap action on every surface: the map button, the widget popups and the Routes row. The first tap arms it and the button shows a check; a second tap within a few seconds stops. A stopped replay restarts from the configured start, so its progress is gone, and undoing a stop would need the engine to resume from a stored waypoint. Two taps were chosen over Undo because they need no engine change, and over hold-to-stop because a hold is hard to do on the small overlay.
+- Pause and Stop use one order and one style everywhere. Stop is a filled error button on the side of the controls away from the toggle, so the toggle never sits beside it. Walk, route and roaming controls share the layout; only the route replay Stop asks for the second tap.
 
 ### Progress
 

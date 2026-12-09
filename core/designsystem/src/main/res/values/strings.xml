@@ -90,4 +90,5 @@
     <string name="grouped_list_drag_group_cd">"Drag to reorder group %1$s"</string>
     <string name="grouped_list_move_up">"Move up"</string>
     <string name="grouped_list_move_down">"Move down"</string>
+    <string name="stop_confirm_again_cd">"Tap again to stop"</string>
 </resources>

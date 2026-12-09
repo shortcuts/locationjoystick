@@ -20,8 +20,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -72,6 +74,7 @@ import com.locationjoystick.core.designsystem.component.groupedItems
 import com.locationjoystick.core.designsystem.component.rememberCollapsedGroups
 import com.locationjoystick.core.designsystem.component.rememberGroupReorder
 import com.locationjoystick.core.designsystem.component.rememberLjSheetState
+import com.locationjoystick.core.designsystem.component.rememberStopConfirm
 import com.locationjoystick.core.designsystem.component.writePlainText
 import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.GroupedListKind
@@ -84,6 +87,7 @@ import com.locationjoystick.core.model.startWaypoint
 import com.locationjoystick.feature.routes.impl.R
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import com.locationjoystick.core.designsystem.R as DesignR
 
 @Composable
 fun RoutesRoute(
@@ -453,6 +457,7 @@ private fun RouteCard(
             trailing = {
                 when {
                     isPlaying -> {
+                        RouteStopButton(onStopReplay)
                         IconButton(onClick = onPauseReplay) {
                             Crossfade(
                                 targetState = LjIcons.Pause,
@@ -462,12 +467,10 @@ private fun RouteCard(
                                 Icon(icon, contentDescription = stringResource(R.string.routes_screen_pause))
                             }
                         }
-                        IconButton(onClick = onStopReplay) {
-                            Icon(LjIcons.Stop, contentDescription = stringResource(R.string.routes_screen_stop_cd))
-                        }
                     }
 
                     isPaused -> {
+                        RouteStopButton(onStopReplay)
                         IconButton(onClick = onResumeReplay) {
                             Crossfade(
                                 targetState = LjIcons.PlayArrow,
@@ -476,9 +479,6 @@ private fun RouteCard(
                             ) { icon ->
                                 Icon(icon, contentDescription = stringResource(R.string.routes_screen_resume))
                             }
-                        }
-                        IconButton(onClick = onStopReplay) {
-                            Icon(LjIcons.Stop, contentDescription = stringResource(R.string.routes_screen_stop_cd))
                         }
                     }
 
@@ -650,4 +650,25 @@ private fun RouteShareDialog(
             }
         },
     )
+}
+
+@Composable
+private fun RouteStopButton(onStop: () -> Unit) {
+    val stopConfirm = rememberStopConfirm()
+    FilledIconButton(
+        onClick = { stopConfirm.tap(onStop) },
+        colors =
+            IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError,
+            ),
+    ) {
+        Icon(
+            if (stopConfirm.armed) LjIcons.Check else LjIcons.Stop,
+            contentDescription =
+                stringResource(
+                    if (stopConfirm.armed) DesignR.string.stop_confirm_again_cd else R.string.routes_screen_stop_cd,
+                ),
+        )
+    }
 }

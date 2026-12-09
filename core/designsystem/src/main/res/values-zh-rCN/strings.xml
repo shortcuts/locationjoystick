@@ -90,4 +90,5 @@
     <string name="grouped_list_drag_group_cd">"拖动以重新排序分组 %1$s"</string>
     <string name="grouped_list_move_up">"上移"</string>
     <string name="grouped_list_move_down">"下移"</string>
+    <string name="stop_confirm_again_cd">"再点一次以停止"</string>
 </resources>

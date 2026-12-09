@@ -9,13 +9,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import com.locationjoystick.core.designsystem.ActivityState
-import com.locationjoystick.core.designsystem.LjBg
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSuccess
 import com.locationjoystick.core.designsystem.UiConstants
 import com.locationjoystick.core.designsystem.activityState
 import com.locationjoystick.core.designsystem.component.LjMapIconButton
 import com.locationjoystick.core.designsystem.component.RouteProgressBadgeInMapFabSlot
+import com.locationjoystick.core.designsystem.component.rememberStopConfirm
 import com.locationjoystick.core.designsystem.component.routeProgressStopContentDescription
 import com.locationjoystick.core.designsystem.containerColor
 import com.locationjoystick.core.designsystem.contentColor
@@ -23,6 +23,7 @@ import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.feature.map.impl.R
+import com.locationjoystick.core.designsystem.R as DesignR
 import com.locationjoystick.core.map.R as CoreMapR
 
 @Composable
@@ -63,6 +64,13 @@ internal fun MapFabColumn(
                 AnimatedVisibility(visible = uiState.isWalkControlsExpanded) {
                     Row(horizontalArrangement = Arrangement.spacedBy(UiConstants.FAB_CONTAINER_SIZE / 4)) {
                         LjMapIconButton(
+                            icon = LjIcons.Stop,
+                            contentDescription = stringResource(R.string.map_fab_stop_walk_cd),
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
+                            onClick = { onAction(MapAction.StopWalk) },
+                        )
+                        LjMapIconButton(
                             icon = if (uiState.isWalkPaused) LjIcons.PlayArrow else LjIcons.Pause,
                             contentDescription =
                                 stringResource(
@@ -81,13 +89,6 @@ internal fun MapFabColumn(
                                     onAction(MapAction.PauseWalk)
                                 }
                             },
-                        )
-                        LjMapIconButton(
-                            icon = LjIcons.Stop,
-                            contentDescription = stringResource(R.string.map_fab_stop_walk_cd),
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError,
-                            onClick = { onAction(MapAction.StopWalk) },
                         )
                     }
                 }
@@ -116,7 +117,7 @@ internal fun MapFabColumn(
                     }
                 }
 
-                // Routes — expandable: icon always, pause/stop expand when replay active
+                // Routes — expandable: icon always, stop/pause expand when replay active
                 AppFeature.ROUTES -> {
                     if (enabled || uiState.isRouteReplay) {
                         val routeState = activityState(uiState.isRouteReplay, uiState.isRoutePaused)
@@ -126,6 +127,19 @@ internal fun MapFabColumn(
                         ) {
                             AnimatedVisibility(visible = uiState.isRouteReplay && uiState.isRouteControlsExpanded) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(UiConstants.FAB_CONTAINER_SIZE / 4)) {
+                                    val stopConfirm = rememberStopConfirm()
+                                    LjMapIconButton(
+                                        icon = if (stopConfirm.armed) LjIcons.Check else LjIcons.Stop,
+                                        contentDescription =
+                                            if (stopConfirm.armed) {
+                                                stringResource(DesignR.string.stop_confirm_again_cd)
+                                            } else {
+                                                stringResource(R.string.map_fab_stop_route_cd)
+                                            },
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onError,
+                                        onClick = { stopConfirm.tap { onAction(MapAction.StopRouteReplay) } },
+                                    )
                                     LjMapIconButton(
                                         icon = if (uiState.isRoutePaused) LjIcons.PlayArrow else LjIcons.Pause,
                                         contentDescription =
@@ -145,13 +159,6 @@ internal fun MapFabColumn(
                                                 onAction(MapAction.PauseRouteReplay)
                                             }
                                         },
-                                    )
-                                    LjMapIconButton(
-                                        icon = LjIcons.Stop,
-                                        contentDescription = stringResource(R.string.map_fab_stop_route_cd),
-                                        containerColor = MaterialTheme.colorScheme.error,
-                                        contentColor = MaterialTheme.colorScheme.onError,
-                                        onClick = { onAction(MapAction.StopRouteReplay) },
                                     )
                                     if (!uiState.hideTeleportFeatures && uiState.showRouteJumpButtons) {
                                         LjMapIconButton(
@@ -212,8 +219,8 @@ internal fun MapFabColumn(
                                     LjMapIconButton(
                                         icon = LjIcons.Stop,
                                         contentDescription = stringResource(R.string.map_fab_stop_roaming_cd),
-                                        containerColor = LjBg,
-                                        contentColor = MaterialTheme.colorScheme.error,
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onError,
                                         onClick = { onAction(MapAction.StopRoaming) },
                                     )
                                     LjMapIconButton(
@@ -312,15 +319,9 @@ internal fun MapFabColumn(
             }
         }
 
-        // ClearMap — visible when there's clearable content
+        // Walk and replay own their Stop controls, so Clear map covers only the markers they do not.
         val hasClearableContent =
-            !uiState.isRoaming &&
-                (
-                    uiState.roamingPreviewWaypoints != null ||
-                        uiState.ephemeralWaypoints.isNotEmpty() ||
-                        uiState.walkTarget != null ||
-                        uiState.pendingTapPosition != null
-                )
+            !uiState.isRoaming && (uiState.roamingPreviewWaypoints != null || uiState.pendingTapPosition != null)
         if (hasClearableContent) {
             LjMapIconButton(
                 icon = LjIcons.Delete,

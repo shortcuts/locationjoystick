@@ -12,9 +12,11 @@ import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LjSuccess
 import com.locationjoystick.core.designsystem.activityState
 import com.locationjoystick.core.designsystem.component.LjMapIconButton
+import com.locationjoystick.core.designsystem.component.rememberStopConfirm
 import com.locationjoystick.core.designsystem.containerColor
 import com.locationjoystick.core.designsystem.contentColor
 import com.locationjoystick.core.model.AppFeature
+import com.locationjoystick.core.designsystem.R as DesignR
 
 /**
  * Route replay controls (Stop/Pause/Resume/jump) plus the Route toggle icon on the floating
@@ -44,14 +46,20 @@ internal fun MapFloatingRouteControlsRow(
         ) {
             AnimatedVisibility(visible = isRouteReplay && isRouteControlsExpanded) {
                 Row(horizontalArrangement = Arrangement.spacedBy(LjSpacing.xs)) {
+                    val stopConfirm = rememberStopConfirm()
                     LjMapIconButton(
-                        icon = LjIcons.Stop,
-                        contentDescription = stringResource(R.string.overlay_stop_route_cd),
+                        icon = if (stopConfirm.armed) LjIcons.Check else LjIcons.Stop,
+                        contentDescription =
+                            stringResource(
+                                if (stopConfirm.armed) DesignR.string.stop_confirm_again_cd else R.string.overlay_stop_route_cd,
+                            ),
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
                         onClick = {
-                            onRouteControlsExpandedChange(false)
-                            onStopRouteReplay()
+                            stopConfirm.tap {
+                                onRouteControlsExpandedChange(false)
+                                onStopRouteReplay()
+                            }
                         },
                     )
                     LjMapIconButton(
