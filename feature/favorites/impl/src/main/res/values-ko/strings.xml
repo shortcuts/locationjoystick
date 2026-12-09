@@ -6,6 +6,8 @@
     <string name="favorites_screen_history">"기록"</string>
     <string name="favorites_screen_history_empty">"순간이동 기록이 없습니다"</string>
     <string name="favorites_screen_clear_history">"기록 지우기"</string>
+    <string name="favorites_screen_clear_history_title">"기록을 지울까요?"</string>
+    <string name="favorites_screen_clear_history_message">"목록의 모든 장소가 삭제됩니다. 되돌릴 수 없습니다."</string>
     <string name="favorites_screen_save_history_cd">"즐겨찾기로 저장"</string>
     <string name="favorites_screen_last_known_position">"마지막 실제 위치"</string>
     <string name="favorites_screen_no_saved_favorites_yet">"저장한 즐겨찾기가 없습니다"</string>

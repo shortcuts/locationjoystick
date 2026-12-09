@@ -76,7 +76,7 @@ Real GPS is unreadable while the mock provider runs, so the app cannot offer a r
 - Entries match when their coordinates agree to about 1 m. Pasted links carry different trailing digits for the same spot, so exact equality would miss repeats. The newer entry replaces the older one.
 - It opens from a toolbar sheet, not a list section. A section would collide with the group reorder and the empty-favorites state, and the entry point stays visible with zero favorites.
 - A row stores coordinates and time only. Resolving a place name needs the network, and the app stays offline-first.
-- Clear acts at once with no confirmation. The data is cheap to recreate.
+- Clear asks for confirmation. History is the only record of places that were never saved, so a stray tap must not wipe it. A confirm dialog replaced Undo because the list lives in DataStore, and a held copy would be lost if the app dies before the Undo times out.
 
 ## Hot locations
 

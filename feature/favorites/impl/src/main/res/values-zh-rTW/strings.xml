@@ -6,6 +6,8 @@
     <string name="favorites_screen_history">"歷史記錄"</string>
     <string name="favorites_screen_history_empty">"尚無傳送記錄"</string>
     <string name="favorites_screen_clear_history">"清除歷史記錄"</string>
+    <string name="favorites_screen_clear_history_title">"清除歷史記錄？"</string>
+    <string name="favorites_screen_clear_history_message">"這將移除清單中的所有地點，且無法復原。"</string>
     <string name="favorites_screen_save_history_cd">"儲存為收藏"</string>
     <string name="favorites_screen_last_known_position">"上次已知位置"</string>
     <string name="favorites_screen_no_saved_favorites_yet">"尚無收藏"</string>

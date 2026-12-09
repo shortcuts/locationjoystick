@@ -60,6 +60,7 @@ import com.locationjoystick.core.designsystem.component.GroupDialogs
 import com.locationjoystick.core.designsystem.component.HomeToggleButton
 import com.locationjoystick.core.designsystem.component.ListSearchField
 import com.locationjoystick.core.designsystem.component.LjActionSheetRow
+import com.locationjoystick.core.designsystem.component.LjAlertDialog
 import com.locationjoystick.core.designsystem.component.LjDeleteConfirmDialog
 import com.locationjoystick.core.designsystem.component.LjFloatingActionButton
 import com.locationjoystick.core.designsystem.component.LjListItemCard
@@ -182,6 +183,7 @@ internal fun FavoritesScreen(
     var showAddOptionsSheet by rememberSaveable { mutableStateOf(false) }
     var showPasteSheet by rememberSaveable { mutableStateOf(false) }
     var showHistorySheet by rememberSaveable { mutableStateOf(false) }
+    var showClearHistoryConfirm by rememberSaveable { mutableStateOf(false) }
     var prefillLat by rememberSaveable { mutableStateOf("") }
     var prefillLon by rememberSaveable { mutableStateOf("") }
     var editingFavorite by remember { mutableStateOf<com.locationjoystick.core.model.FavoriteLocation?>(null) }
@@ -339,6 +341,30 @@ internal fun FavoritesScreen(
         }
     }
 
+    if (showClearHistoryConfirm) {
+        LjAlertDialog(
+            onDismissRequest = { showClearHistoryConfirm = false },
+            title = { Text(stringResource(R.string.favorites_screen_clear_history_title)) },
+            text = { Text(stringResource(R.string.favorites_screen_clear_history_message)) },
+            confirmButton = {
+                LjTextButton(
+                    onClick = {
+                        onClearHistory()
+                        showClearHistoryConfirm = false
+                    },
+                    destructive = true,
+                ) {
+                    Text(stringResource(R.string.favorites_screen_clear_history))
+                }
+            },
+            dismissButton = {
+                LjTextButton(onClick = { showClearHistoryConfirm = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
+    }
+
     targetFavorite?.let { target ->
         LjModalBottomSheet(
             onDismissRequest = { targetFavorite = null },
@@ -374,7 +400,7 @@ internal fun FavoritesScreen(
                         modifier = Modifier.weight(1f),
                     )
                     if (spoofHistory.isNotEmpty()) {
-                        LjTextButton(onClick = onClearHistory, destructive = true) {
+                        LjTextButton(onClick = { showClearHistoryConfirm = true }, destructive = true) {
                             Text(stringResource(R.string.favorites_screen_clear_history))
                         }
                     }
