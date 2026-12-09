@@ -110,9 +110,9 @@ class GpsJoystickMigratorTest {
     private class RealmBuilder {
         private val buf = ByteArrayOutputStream()
 
-        /** Appends [block] and returns its byte offset in the eventual file (header excluded). */
+        /** Appends [block] and returns its byte offset in the eventual file, after the 24-byte file header. */
         private fun emit(block: ByteArray): Int {
-            val offset = buf.size()
+            val offset = buf.size() + 24
             buf.write(block)
             return offset
         }
@@ -164,6 +164,25 @@ class GpsJoystickMigratorTest {
             return emit(header(hasRefs = false, widthIdx = widthIdx, size = names.size) + body)
         }
 
+        /** A 64-bit ref array; [inner] sets the B+tree inner-node flag. */
+        fun wideRefArray(
+            refs: List<Long>,
+            inner: Boolean = false,
+        ): Int {
+            val body = ByteArray(refs.size * 8)
+            refs.forEachIndexed { i, r -> for (b in 0 until 8) body[i * 8 + b] = ((r ushr (b * 8)) and 0xff).toByte() }
+            val flags = 7 or 0x40 or (if (inner) 0x80 else 0)
+            val head = header(hasRefs = true, widthIdx = 7, size = refs.size)
+            head[4] = flags.toByte()
+            return emit(head + body)
+        }
+
+        /** An 8-bit unsigned int array, the shape of a link list's target indices. */
+        fun byteArray(values: List<Int>): Int =
+            emit(
+                header(hasRefs = false, widthIdx = 4, size = values.size) + ByteArray(values.size) { values[it].toByte() },
+            )
+
         /** Prepends the 24-byte Realm file header with `topRef` pointing at [rootRef]. */
         fun build(rootRef: Int): ByteArray {
             val header = ByteArray(24)
@@ -190,6 +209,41 @@ class GpsJoystickMigratorTest {
         val tablesRef = b.refArray(listOf(tableRef.toLong()))
         val rootRef = b.refArray(listOf(schemaRef.toLong(), tablesRef.toLong()))
         return b.build(rootRef)
+    }
+
+    @Test
+    fun `route waypoints resolve when coordinate columns span several B+tree leaves`() {
+        val b = RealmBuilder()
+
+        fun tagged(n: Int) = (n.toLong() shl 1) or 1L
+
+        fun split(values: List<Double>): Int {
+            val first = b.doublesArray(values.subList(0, 2))
+            val second = b.doublesArray(values.subList(2, 3))
+            return b.wideRefArray(listOf(tagged(2), first.toLong(), second.toLong(), tagged(3)), inner = true)
+        }
+        val lats = split(listOf(1.0, 2.0, 3.0))
+        val lons = split(listOf(10.0, 20.0, 30.0))
+        val coordSpec = b.wideRefArray(listOf(0L, b.stringArrayShort(listOf("latitude", "longitude")).toLong()))
+        val coordTable = b.wideRefArray(listOf(coordSpec.toLong(), b.wideRefArray(listOf(lats.toLong(), lons.toLong())).toLong()))
+
+        val link = b.byteArray(listOf(0, 1, 2))
+        val routeSpec = b.wideRefArray(listOf(0L, b.stringArrayShort(listOf("name", "coordinates")).toLong()))
+        val routeCols =
+            b.wideRefArray(listOf(b.stringArrayShort(listOf("Loop")).toLong(), b.wideRefArray(listOf(link.toLong())).toLong()))
+        val routeTable = b.wideRefArray(listOf(routeSpec.toLong(), routeCols.toLong()))
+
+        val schema = b.stringArrayShort(listOf("class_CoordinateData", "class_RouteData"))
+        val tables = b.wideRefArray(listOf(coordTable.toLong(), routeTable.toLong()))
+        val root = b.wideRefArray(listOf(schema.toLong(), tables.toLong()))
+
+        val route =
+            GpsJoystickMigrator
+                .parse(b.build(root))
+                .getOrThrow()
+                .routes
+                .single()
+        assertEquals(listOf(1.0 to 10.0, 2.0 to 20.0, 3.0 to 30.0), route.waypoints.map { it.position.latitude to it.position.longitude })
     }
 
     @Test

@@ -221,7 +221,7 @@ internal object GpsJoystickMigrator {
                 val sortOrder = rSortOrders.getOrNull(ri)
                 val order = if (sortOrder != null && sortOrder >= 0) sortOrder else routes.size
                 val linkRef = readRef(bytes, coordsRef + 8, ri, crEb).toInt()
-                val indices = if (linkRef > 0) readUintArray(bytes, linkRef) else emptyList()
+                val indices = if (linkRef > 0) readTree(bytes, linkRef, ::readUintArray) else emptyList()
                 val waypoints =
                     indices.mapIndexedNotNull { wi, idx ->
                         if (idx in allLats.indices && idx in allLons.indices) {
@@ -274,7 +274,21 @@ internal object GpsJoystickMigrator {
     ): List<T> {
         if (colIdx == -1) return emptyList()
         val ref = readRef(bytes, leaf + 8, colIdx + slotOffset, leafElemBytes).toInt()
-        return reader(bytes, ref)
+        return readTree(bytes, ref, reader)
+    }
+
+    /** Flattens a column B+tree: Realm splits a column past 1000 values into leaves under an inner node. */
+    private fun <T> readTree(
+        bytes: ByteArray,
+        ref: Int,
+        reader: (ByteArray, Int) -> List<T>,
+    ): List<T> {
+        val hdr = parseArrayHeader(bytes, ref)
+        if (hdr == null || !hdr.hasRefs || (hdr.flags and 0x80) == 0 || hdr.elemBytes < 1) return reader(bytes, ref)
+        // Slot 0 holds the child offsets and the last slot the total count; the children sit between.
+        return (1 until hdr.size - 1).flatMap { i ->
+            readTree(bytes, readRef(bytes, ref + 8, i, hdr.elemBytes).toInt(), reader)
+        }
     }
 
     /** Reads one column's value array across every leaf of a table, concatenated in leaf order. */
