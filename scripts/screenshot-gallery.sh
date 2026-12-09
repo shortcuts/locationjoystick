@@ -1200,10 +1200,8 @@ if should_run_step "12"; then
   go_idle
   tap_text_below "Settings" "$CARD_Y_MIN"
   wait_s 2 "Settings loading"
-  # Export/Import actions live behind the "More actions" overflow menu, not
-  # standalone top-bar buttons.
-  tap_text "More actions"
-  wait_s 1 "Overflow menu opening"
+  tap_text "Backup and transfer"
+  wait_s 1 "Backup screen opening"
   tap_text "Export via QR code"
   wait_s 2 "QR share dialog opening"
   # Dialog opens on a loading state ("Starting local export server…") until the

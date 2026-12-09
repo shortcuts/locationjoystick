@@ -17,6 +17,7 @@
     <string name="map_sheet_walk_via_roads">"도로 따라 걷기"</string>
     <string name="map_sheet_add_next_point">"다음 지점 추가"</string>
     <string name="map_sheet_add_next_point_via_roads">"도로로 다음 지점 추가"</string>
+    <string name="map_sheet_road_route_loading">"도로 경로 찾는 중"</string>
     <string name="map_sheet_close">"닫기"</string>
     <string name="map_sheet_save_current_location">"현재 위치 저장"</string>
     <string name="map_sheet_name">"이름"</string>
