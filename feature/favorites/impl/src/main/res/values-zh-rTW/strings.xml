@@ -36,4 +36,8 @@
     <string name="map_picker_pick_location">"選取位置"</string>
     <string name="map_picker_save_location">"儲存位置"</string>
     <string name="map_picker_search_location_cd">"搜尋位置"</string>
+    <string name="favorites_screen_selected_count">"已選擇 %1$d 項"</string>
+    <string name="favorites_screen_select_cd">"選擇收藏"</string>
+    <string name="favorites_screen_move_selected_cd">"將所選項移至群組"</string>
+    <string name="favorites_screen_cancel_select_cd">"取消選擇"</string>
 </resources>

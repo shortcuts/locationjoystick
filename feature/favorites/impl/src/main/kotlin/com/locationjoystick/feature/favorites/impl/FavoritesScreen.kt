@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -174,7 +175,7 @@ internal fun FavoritesScreen(
     locationLabel: String? = null,
     onSortModeSelected: (com.locationjoystick.core.model.SavedItemSortMode) -> Unit = {},
     onToggleHome: (String) -> Unit = {},
-    onMoveToGroup: (String, String?) -> Unit = { _, _ -> },
+    onMoveToGroup: (List<String>, String?) -> Unit = { _, _ -> },
     onRenameGroup: (String, String?) -> Unit = { _, _ -> },
     onReorder: (List<String>) -> Unit = {},
     getCurrentPosition: () -> com.locationjoystick.core.model.LatLng? = { null },
@@ -194,10 +195,13 @@ internal fun FavoritesScreen(
 
     var searchQuery by remember { mutableStateOf("") }
     val collapsedGroups = rememberCollapsedGroups(GroupedListKind.FAVORITES)
-    val groupDialogs = remember { GroupDialogState<com.locationjoystick.core.model.FavoriteLocation>() }
+    val groupDialogs = remember { GroupDialogState<List<com.locationjoystick.core.model.FavoriteLocation>>() }
+    var selectedIds by remember { mutableStateOf<Set<String>?>(null) }
 
     LjScaffold(
-        title = stringResource(R.string.favorites_screen_title),
+        title =
+            selectedIds?.let { stringResource(R.string.favorites_screen_selected_count, it.size) }
+                ?: stringResource(R.string.favorites_screen_title),
         isSpoofing = isSpoofing,
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
@@ -206,14 +210,30 @@ internal fun FavoritesScreen(
         snackbarHost = { LjSnackbarHost(snackbarHostState) },
         actions = {
             val context = LocalContext.current
-            SavedItemSortMenu(selected = uiState.sortMode, onSelected = onSortModeSelected)
-            IconButton(onClick = { showHistorySheet = true }) {
-                Icon(LjIcons.History, contentDescription = stringResource(R.string.favorites_screen_history))
-            }
-            IconButton(
-                onClick = { shareCurrentLocationCoordinates(context, getCurrentPosition()) },
-            ) {
-                Icon(LjIcons.Share, contentDescription = stringResource(R.string.favorites_screen_share_current_location))
+            val selection = selectedIds
+            if (selection != null) {
+                IconButton(
+                    enabled = selection.isNotEmpty(),
+                    onClick = { groupDialogs.moving = uiState.favorites.filter { it.id in selection } },
+                ) {
+                    Icon(LjIcons.Folder, contentDescription = stringResource(R.string.favorites_screen_move_selected_cd))
+                }
+                IconButton(onClick = { selectedIds = null }) {
+                    Icon(LjIcons.Close, contentDescription = stringResource(R.string.favorites_screen_cancel_select_cd))
+                }
+            } else {
+                IconButton(onClick = { selectedIds = emptySet() }) {
+                    Icon(LjIcons.Check, contentDescription = stringResource(R.string.favorites_screen_select_cd))
+                }
+                SavedItemSortMenu(selected = uiState.sortMode, onSelected = onSortModeSelected)
+                IconButton(onClick = { showHistorySheet = true }) {
+                    Icon(LjIcons.History, contentDescription = stringResource(R.string.favorites_screen_history))
+                }
+                IconButton(
+                    onClick = { shareCurrentLocationCoordinates(context, getCurrentPosition()) },
+                ) {
+                    Icon(LjIcons.Share, contentDescription = stringResource(R.string.favorites_screen_share_current_location))
+                }
             }
         },
         floatingActionButton = {
@@ -310,7 +330,7 @@ internal fun FavoritesScreen(
                                     groups = if (searching) filteredSections else reorder.groups,
                                     collapsed = collapsedGroups,
                                     forceExpanded = searching,
-                                    reorder = if (searching) null else reorder,
+                                    reorder = if (searching || selectedIds != null) null else reorder,
                                     itemKey = { it.id },
                                     onRenameGroup = { groupDialogs.renaming = it },
                                     onDeleteGroup = { groupDialogs.deleting = it },
@@ -322,8 +342,14 @@ internal fun FavoritesScreen(
                                         cooldownState = cooldownStates[favorite.id] ?: CooldownState.Ready,
                                         currentPosition = getCurrentPosition(),
                                         // Spoofing off: no movement to interrupt, so keep the instant teleport.
+                                        selected = selectedIds?.let { favorite.id in it },
                                         onRowClick = {
-                                            if (isSpoofing ||
+                                            if (selectedIds != null) {
+                                                if (!favorite.isHot()) {
+                                                    selectedIds =
+                                                        selectedIds?.let { if (favorite.id in it) it - favorite.id else it + favorite.id }
+                                                }
+                                            } else if (isSpoofing ||
                                                 uiState.hideTeleportFeatures
                                             ) {
                                                 targetFavorite = favorite
@@ -332,7 +358,7 @@ internal fun FavoritesScreen(
                                             }
                                         },
                                         onEdit = { editingFavorite = it },
-                                        onMoveToGroup = if (favorite.isHot()) null else ({ groupDialogs.moving = it }),
+                                        onMoveToGroup = if (favorite.isHot()) null else ({ groupDialogs.moving = listOf(it) }),
                                         onDelete = { onSetPendingDeleteId(it.id) },
                                     )
                                 }
@@ -555,8 +581,11 @@ internal fun FavoritesScreen(
                     .distinct()
                     .sorted()
             },
-        currentGroupOf = { it.category },
-        onMove = { favorite, group -> onMoveToGroup(favorite.id, group) },
+        currentGroupOf = { favorites -> favorites.map { it.category }.distinct().singleOrNull() },
+        onMove = { favorites, group ->
+            onMoveToGroup(favorites.map { it.id }, group)
+            selectedIds = null
+        },
         onRename = { from, to -> onRenameGroup(from, to) },
         onDelete = { onRenameGroup(it, null) },
     )
@@ -649,6 +678,7 @@ private fun FavoriteCard(
     onEdit: (com.locationjoystick.core.model.FavoriteLocation) -> Unit,
     onDelete: (com.locationjoystick.core.model.FavoriteLocation) -> Unit,
     modifier: Modifier = Modifier,
+    selected: Boolean? = null,
     onMoveToGroup: ((com.locationjoystick.core.model.FavoriteLocation) -> Unit)? = null,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -658,7 +688,13 @@ private fun FavoriteCard(
     LjListItemCard(
         modifier = modifier,
         onClick = { onRowClick(favorite) },
-        leading = { LjListItemLeadingIcon(if (isHome) LjIcons.Home else LjIcons.Favorite) },
+        leading = {
+            if (selected != null) {
+                Checkbox(checked = selected, onCheckedChange = null, enabled = !favorite.isHot())
+            } else {
+                LjListItemLeadingIcon(if (isHome) LjIcons.Home else LjIcons.Favorite)
+            }
+        },
         trailing = {
             HomeToggleButton(isHome = isHome, onClick = { onToggleHome(favorite) })
             Box {

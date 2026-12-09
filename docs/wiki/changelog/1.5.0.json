@@ -20,6 +20,8 @@
     { "category": "fix", "scope": "Joystick", "summary": "Pushing the joystick diagonally up and left near its edge no longer picks up the whole joystick and moves it. Only the grip in the corner moves it now." },
     { "category": "fix", "scope": "Map", "summary": "On a short phone or in landscape, map buttons that no longer fit now move into a More button, so none runs under the top bar or off the screen. A running route or roaming stays on the map." },
     { "category": "fix", "scope": "Map", "summary": "While a road route loads, Walk via roads and Add next point via roads now keep their label and tell TalkBack that they are loading." },
-    { "category": "fix", "scope": "Favorites", "summary": "The add and edit favorite forms now say when a latitude or longitude is not valid, and the edit form uses the number keyboard. Use current location now says when there is no position yet instead of opening an empty form." }
+    { "category": "fix", "scope": "Favorites", "summary": "The add and edit favorite forms now say when a latitude or longitude is not valid, and the edit form uses the number keyboard. Use current location now says when there is no position yet instead of opening an empty form." },
+    { "category": "fix", "scope": "Backup", "summary": "Importing a GPS Joystick database file now brings in the waypoints of every route, not only the favorites." },
+    { "category": "feat", "scope": "Favorites", "summary": "Select several favorites at once and move them to an existing or a new group." }
   ]
 }

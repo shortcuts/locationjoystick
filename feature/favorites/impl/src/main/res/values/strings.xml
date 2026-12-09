@@ -36,4 +36,8 @@
     <string name="map_picker_pick_location">"Pick location"</string>
     <string name="map_picker_save_location">"Save location"</string>
     <string name="map_picker_search_location_cd">"Search location"</string>
+    <string name="favorites_screen_selected_count">"%1$d selected"</string>
+    <string name="favorites_screen_select_cd">"Select favorites"</string>
+    <string name="favorites_screen_move_selected_cd">"Move selected to group"</string>
+    <string name="favorites_screen_cancel_select_cd">"Cancel selection"</string>
 </resources>

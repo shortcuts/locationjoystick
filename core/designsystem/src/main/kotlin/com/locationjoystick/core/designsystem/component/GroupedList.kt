@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -374,21 +376,30 @@ private fun MoveToGroupDialog(
         title = { Text(stringResource(R.string.grouped_list_move_to_group)) },
         text = {
             Column {
-                (listOf<String?>(null) + groupNames).forEach { name ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { onSelect(name) }.padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            LjIcons.Folder,
-                            contentDescription = null,
-                            tint = if (name == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            name ?: stringResource(R.string.grouped_list_ungrouped),
-                            modifier = Modifier.padding(start = 12.dp),
-                            color = if (name == current) MaterialTheme.colorScheme.primary else Color.Unspecified,
-                        )
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    (listOf<String?>(null) + groupNames).forEach { name ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { onSelect(name) }.padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                LjIcons.Folder,
+                                contentDescription = null,
+                                tint =
+                                    if (name ==
+                                        current
+                                    ) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                            )
+                            Text(
+                                name ?: stringResource(R.string.grouped_list_ungrouped),
+                                modifier = Modifier.padding(start = 12.dp),
+                                color = if (name == current) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                            )
+                        }
                     }
                 }
                 OutlinedTextField(

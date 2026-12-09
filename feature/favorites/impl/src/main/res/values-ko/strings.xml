@@ -36,4 +36,8 @@
     <string name="map_picker_pick_location">"위치 선택"</string>
     <string name="map_picker_save_location">"위치 저장"</string>
     <string name="map_picker_search_location_cd">"위치 검색"</string>
+    <string name="favorites_screen_selected_count">"%1$d개 선택됨"</string>
+    <string name="favorites_screen_select_cd">"즐겨찾기 선택"</string>
+    <string name="favorites_screen_move_selected_cd">"선택 항목을 그룹으로 이동"</string>
+    <string name="favorites_screen_cancel_select_cd">"선택 취소"</string>
 </resources>
