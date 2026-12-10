@@ -1200,6 +1200,8 @@ if should_run_step "12"; then
   go_idle
   tap_text_below "Settings" "$CARD_Y_MIN"
   wait_s 2 "Settings loading"
+  # The hub is taller than the screen, so Backup is below the fold.
+  scroll_until_text "Backup and transfer" || true
   tap_text "Backup and transfer"
   wait_s 1 "Backup screen opening"
   tap_text "Export via QR code"
@@ -1534,10 +1536,13 @@ if should_run_step "27"; then
   go_idle
   tap_text_below "Favorites" "$CARD_Y_MIN"
   wait_s 2 "Favorites loading"
-  tap_text_exact "Tokyo" || true
-  wait_s 2 "Teleporting"
-  tap_text_exact "Paris" || true
-  wait_s 2 "Teleporting"
+  # A row tap opens the target sheet; "Set location" does the teleport.
+  for place in Tokyo Paris; do
+    tap_text_exact "$place" || true
+    wait_s 1 "Target sheet opening"
+    tap_text_exact "Set location" || true
+    wait_s 2 "Teleporting"
+  done
   tap_text "History"
   wait_s 2 "History sheet opening"
   screenshot "27_favorites_history"
