@@ -138,6 +138,8 @@
     <string name="settings_menus_hide_app">"隐藏应用"</string>
     <string name="settings_menus_hide_teleport_features">"隐藏瞬移功能"</string>
     <string name="settings_menus_hide_teleport_features_desc">"移除应用内所有瞬移入口 — 地图、收藏、路线、群组同步和悬浮窗。仅保留步行和路线回放。"</string>
+    <string name="settings_menus_hide_cooldown_hints">"隐藏冷却提示"</string>
+    <string name="settings_menus_hide_cooldown_hints_desc">"移除地图、收藏、路线、群组同步和悬浮窗中的冷却标记与倒计时。瞬移仍可使用。"</string>
     <string name="settings_menus_floating_map_quick_walk">"悬浮地图快速行走"</string>
     <string name="settings_menus_floating_map_quick_walk_desc">"在悬浮地图上点击时跳过确认弹窗，直接走向该位置。"</string>
     <string name="settings_menus_hide_floating_widget">"隐藏悬浮窗"</string>

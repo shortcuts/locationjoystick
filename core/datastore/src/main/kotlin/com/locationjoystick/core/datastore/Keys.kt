@@ -60,6 +60,7 @@ internal object Keys {
     val REALISM_SATELLITE_EXTRAS_ENABLED = booleanPreferencesKey("realism_satellite_extras_enabled")
     val REALISM_SUSPENDED_MOCKING_ENABLED = booleanPreferencesKey("realism_suspended_mocking_enabled")
     val HIDE_TELEPORT_FEATURES = booleanPreferencesKey("hide_teleport_features")
+    val HIDE_COOLDOWN_HINTS = booleanPreferencesKey("hide_cooldown_hints")
     val HIDE_WIDGET_OVERLAY = booleanPreferencesKey("hide_widget_overlay")
     val HIDE_FOREGROUND_NOTIFICATION = booleanPreferencesKey("hide_foreground_notification")
     val SHOW_ROUTE_JUMP_BUTTONS = booleanPreferencesKey("show_route_jump_buttons")

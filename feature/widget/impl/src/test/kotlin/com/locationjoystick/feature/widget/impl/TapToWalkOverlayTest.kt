@@ -32,6 +32,7 @@ class TapToWalkOverlayTest {
             onMove = { _, _ -> },
             chooser = MutableStateFlow(null),
             cooldownForPosition = { flowOf(CooldownState.Ready) },
+            hideCooldownHints = flowOf(false),
             getPosition = { null },
             onDismissed = {},
         )

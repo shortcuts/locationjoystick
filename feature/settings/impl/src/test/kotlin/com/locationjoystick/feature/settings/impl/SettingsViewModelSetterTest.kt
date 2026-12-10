@@ -218,6 +218,14 @@ class SettingsViewModelSetterTest {
         }
 
     @Test
+    fun `setHideCooldownHints`() =
+        runTest(testDispatcher) {
+            backgroundScope.launch(testDispatcher) { viewModel.screenState.collect {} }
+            viewModel.setHideCooldownHints(true)
+            assertTrue(viewModel.loaded.settings.hideCooldownHints)
+        }
+
+    @Test
     fun `setHideTeleportFeatures`() =
         runTest(testDispatcher) {
             backgroundScope.launch(testDispatcher) { viewModel.screenState.collect {} }

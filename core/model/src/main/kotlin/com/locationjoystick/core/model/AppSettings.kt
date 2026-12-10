@@ -20,6 +20,7 @@ data class AppSettings(
     val satelliteExtrasEnabled: Boolean = true,
     val suspendedMockingEnabled: Boolean = false,
     val hideTeleportFeatures: Boolean = false,
+    val hideCooldownHints: Boolean = false,
     val hideWidgetOverlay: Boolean = false,
     val hideForegroundNotification: Boolean = false,
     val showRouteJumpButtons: Boolean = false,

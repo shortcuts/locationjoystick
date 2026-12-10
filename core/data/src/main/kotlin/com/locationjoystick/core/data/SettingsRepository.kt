@@ -378,6 +378,10 @@ class SettingsRepository
 
         suspend fun setHideTeleportFeatures(enabled: Boolean) = dataSource.setHideTeleportFeatures(enabled)
 
+        fun getHideCooldownHints(): Flow<Boolean> = dataSource.getHideCooldownHints()
+
+        suspend fun setHideCooldownHints(enabled: Boolean) = dataSource.setHideCooldownHints(enabled)
+
         fun getHideWidgetOverlay(): Flow<Boolean> = dataSource.getHideWidgetOverlay()
 
         suspend fun setHideWidgetOverlay(enabled: Boolean) = dataSource.setHideWidgetOverlay(enabled)

@@ -74,6 +74,7 @@ internal class TapToWalkOverlay(
     private val onMove: (GroundTap, TapToWalkMove) -> Unit,
     private val chooser: StateFlow<TapToWalkState.Choosing?>,
     private val cooldownForPosition: (LatLng) -> Flow<CooldownState>,
+    private val hideCooldownHints: Flow<Boolean>,
     private val getPosition: () -> LatLng?,
     private val onDismissed: () -> Unit,
 ) {
@@ -90,7 +91,8 @@ internal class TapToWalkOverlay(
                 setViewTreeLifecycleOwner(lifecycleOwner)
                 setViewTreeSavedStateRegistryOwner(savedStateRegistryOwner)
                 setContent {
-                    LjTheme(guidedPath = GuidedPath.DEFAULT) {
+                    val hideHints = hideCooldownHints.collectAsState(initial = false).value
+                    LjTheme(guidedPath = GuidedPath.DEFAULT, hideCooldownHints = hideHints) {
                         TapToWalkOverlayContent(
                             hint = hint,
                             chooser = chooser.collectAsState().value,

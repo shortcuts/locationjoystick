@@ -112,6 +112,7 @@ internal class TapToWalkController(
                 onMove = ::moveTo,
                 chooser = chooser,
                 cooldownForPosition = mapController::cooldownForPosition,
+                hideCooldownHints = settingsRepository.getHideCooldownHints(),
                 getPosition = { mapController.sharedState.value.currentPosition },
                 onDismissed = { transition(TapToWalkEvent.OverlayClosed) },
             )

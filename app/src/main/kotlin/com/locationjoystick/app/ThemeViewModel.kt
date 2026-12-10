@@ -24,6 +24,12 @@ class ThemeViewModel
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = ThemeMode.DARK,
             )
+        val hideCooldownHints: StateFlow<Boolean> =
+            settingsRepository.getHideCooldownHints().stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = false,
+            )
         val guidedPath: StateFlow<GuidedPath> =
             settingsRepository.getGuidedPath().stateIn(
                 scope = viewModelScope,

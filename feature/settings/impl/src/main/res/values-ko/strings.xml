@@ -138,6 +138,8 @@
     <string name="settings_menus_hide_app">"앱 숨기기"</string>
     <string name="settings_menus_hide_teleport_features">"순간이동 기능 숨기기"</string>
     <string name="settings_menus_hide_teleport_features_desc">"지도, 즐겨찾기, 경로, 그룹 동기화, 위젯에서 순간이동 옵션을 모두 없앱니다. 걷기와 경로 재생만 남습니다."</string>
+    <string name="settings_menus_hide_cooldown_hints">"쿨다운 힌트 숨기기"</string>
+    <string name="settings_menus_hide_cooldown_hints_desc">"지도, 즐겨찾기, 경로, 그룹 동기화, 위젯에서 쿨다운 배지와 카운트다운을 없앱니다. 순간이동은 그대로 작동합니다."</string>
     <string name="settings_menus_floating_map_quick_walk">"팝업 지도에서 바로 걷기"</string>
     <string name="settings_menus_floating_map_quick_walk_desc">"팝업 지도를 탭하면 확인 창 없이 바로 그곳으로 걸어갑니다."</string>
     <string name="settings_menus_hide_floating_widget">"플로팅 위젯 숨기기"</string>

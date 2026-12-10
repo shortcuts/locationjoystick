@@ -116,6 +116,7 @@ internal class SettingsSnapshotStore(
             prefs[Keys.REALISM_SATELLITE_EXTRAS_ENABLED] = settings.satelliteExtrasEnabled
             prefs[Keys.REALISM_SUSPENDED_MOCKING_ENABLED] = settings.suspendedMockingEnabled
             prefs[Keys.HIDE_TELEPORT_FEATURES] = settings.hideTeleportFeatures
+            prefs[Keys.HIDE_COOLDOWN_HINTS] = settings.hideCooldownHints
             prefs[Keys.HIDE_WIDGET_OVERLAY] = settings.hideWidgetOverlay
             prefs[Keys.HIDE_FOREGROUND_NOTIFICATION] = settings.hideForegroundNotification
             prefs[Keys.SHOW_ROUTE_JUMP_BUTTONS] = settings.showRouteJumpButtons
@@ -169,6 +170,7 @@ private fun Preferences.toSettingsSnapshot(): SettingsSnapshot {
                 satelliteExtrasEnabled = prefs[Keys.REALISM_SATELLITE_EXTRAS_ENABLED] ?: true,
                 suspendedMockingEnabled = prefs[Keys.REALISM_SUSPENDED_MOCKING_ENABLED] ?: false,
                 hideTeleportFeatures = prefs[Keys.HIDE_TELEPORT_FEATURES] ?: false,
+                hideCooldownHints = prefs[Keys.HIDE_COOLDOWN_HINTS] ?: false,
                 hideWidgetOverlay = prefs[Keys.HIDE_WIDGET_OVERLAY] ?: false,
                 hideForegroundNotification = prefs[Keys.HIDE_FOREGROUND_NOTIFICATION] ?: false,
                 showRouteJumpButtons =

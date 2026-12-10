@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
+import com.locationjoystick.core.designsystem.LocalHideCooldownHints
 import com.locationjoystick.core.designsystem.R
 import com.locationjoystick.core.designsystem.tabular
 import com.locationjoystick.core.model.FavoriteLocation
@@ -194,6 +195,7 @@ fun CooldownAdvisoryBadge(
     label: String,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalHideCooldownHints.current) return
     Text(
         text = label,
         style = MaterialTheme.typography.bodySmall.tabular(),

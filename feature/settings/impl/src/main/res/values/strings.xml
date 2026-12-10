@@ -138,6 +138,8 @@
     <string name="settings_menus_hide_app">"Hide the app"</string>
     <string name="settings_menus_hide_teleport_features">"Hide teleport features"</string>
     <string name="settings_menus_hide_teleport_features_desc">"Removes every teleport option from the map, favorites, routes, Group Sync, and the widget. Only walking and route replay remain."</string>
+    <string name="settings_menus_hide_cooldown_hints">"Hide cooldown hints"</string>
+    <string name="settings_menus_hide_cooldown_hints_desc">"Removes the cooldown badges and the countdown from the map, favorites, routes, Group Sync, and the widget. Teleports still work."</string>
     <string name="settings_menus_floating_map_quick_walk">"Floating map quick walk"</string>
     <string name="settings_menus_floating_map_quick_walk_desc">"Skips the confirmation sheet on floating-map taps and walks there directly."</string>
     <string name="settings_menus_hide_floating_widget">"Hide floating widget"</string>

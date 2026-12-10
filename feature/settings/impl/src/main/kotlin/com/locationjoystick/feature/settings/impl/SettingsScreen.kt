@@ -343,6 +343,10 @@ fun SettingsRoute(
                     viewModel.setHideTeleportFeatures(action.enabled)
                 }
 
+                is SettingsAction.SetHideCooldownHints -> {
+                    viewModel.setHideCooldownHints(action.enabled)
+                }
+
                 is SettingsAction.SetHideWidgetOverlay -> {
                     viewModel.setHideWidgetOverlay(action.enabled)
                 }

@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.designsystem.LjSpacing
+import com.locationjoystick.core.designsystem.LocalHideCooldownHints
 import com.locationjoystick.core.designsystem.R
 import com.locationjoystick.core.designsystem.tabular
 import com.locationjoystick.core.model.LatLng
@@ -106,7 +107,7 @@ fun TeleportStandingCooldown(
             value = System.currentTimeMillis()
         }
     }
-    if (now >= endMs) return
+    if (now >= endMs || LocalHideCooldownHints.current) return
     val context = LocalContext.current
     val endText = remember(endMs) { DateFormat.getTimeFormat(context).format(Date(endMs)) }
     val label = cooldownStandingLabel((endMs - now + 999L) / 1000L, endText, rememberCooldownStringLookup())

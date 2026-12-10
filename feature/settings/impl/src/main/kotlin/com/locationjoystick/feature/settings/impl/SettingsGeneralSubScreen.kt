@@ -308,6 +308,14 @@ private fun TeleportWalkingSection(
     Spacer(Modifier.height(LjSpacing.sm))
     LjSelectionRow(
         mode = LjSelectionMode.Multi,
+        checked = uiState.settings.hideCooldownHints,
+        onCheckedChange = { onAction(SettingsAction.SetHideCooldownHints(it)) },
+        title = stringResource(R.string.settings_menus_hide_cooldown_hints),
+        description = stringResource(R.string.settings_menus_hide_cooldown_hints_desc),
+    )
+    Spacer(Modifier.height(LjSpacing.sm))
+    LjSelectionRow(
+        mode = LjSelectionMode.Multi,
         checked = uiState.settings.floatingMapQuickWalk,
         onCheckedChange = { onAction(SettingsAction.SetFloatingMapQuickWalk(it)) },
         title = stringResource(R.string.settings_menus_floating_map_quick_walk),

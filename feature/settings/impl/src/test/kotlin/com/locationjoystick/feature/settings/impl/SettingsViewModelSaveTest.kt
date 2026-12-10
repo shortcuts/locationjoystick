@@ -931,6 +931,10 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setHideTeleportFeatures(enabled: Boolean) = editSettings { copy(hideTeleportFeatures = enabled) }
 
+    override fun getHideCooldownHints(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun setHideCooldownHints(enabled: Boolean) = editSettings { copy(hideCooldownHints = enabled) }
+
     override fun getHideWidgetOverlay(): Flow<Boolean> = flowOf(false)
 
     override suspend fun setHideWidgetOverlay(enabled: Boolean) = Unit

@@ -31,6 +31,7 @@
     { "category": "fix", "scope": "Favorites", "summary": "Favorites and routes no longer move by accident while you scroll. Touch and hold a row or group, then drag it to reorder. The two-bar handle is gone, so names get more room." },
     { "category": "fix", "scope": "Favorites", "summary": "Tapping a favorite, the last known position or a history row now always opens the choices first, so a stray tap while you scroll no longer starts a teleport." },
     { "category": "fix", "scope": "Favorites", "summary": "The Favorites screen no longer has a small house button beside the menu that moved Home by accident. Use Set as home in the menu. Where the button remains, it is full size and shows an outlined house when the favorite is not Home." },
-    { "category": "fix", "scope": "Favorites", "summary": "The favorite pickers on the map and in the widget now look like the Favorites screen: same spacing, press feedback and a heart or house icon in front of each name." }
+    { "category": "fix", "scope": "Favorites", "summary": "The favorite pickers on the map and in the widget now look like the Favorites screen: same spacing, press feedback and a heart or house icon in front of each name." },
+    { "category": "feat", "scope": "Settings", "summary": "New Hide cooldown hints switch in Settings removes the cooldown badges and the countdown after a teleport. It is off by default." }
   ]
 }

@@ -89,6 +89,7 @@ internal object SettingsExportCodec {
         settingsObj.put("realismSatelliteExtrasEnabled", data.settings.satelliteExtrasEnabled)
         settingsObj.put("realismSuspendedMockingEnabled", data.settings.suspendedMockingEnabled)
         settingsObj.put("hideTeleportFeatures", data.settings.hideTeleportFeatures)
+        settingsObj.put("hideCooldownHints", data.settings.hideCooldownHints)
         settingsObj.put("mapTileSource", data.settings.mapTileSource.name)
         settingsObj.put("guidedPath", data.settings.guidedPath.name)
         settingsObj.put("disabledGeocodingProviders", JSONArray(data.settings.disabledGeocodingProviders.map { it.name }))
@@ -273,6 +274,7 @@ internal object SettingsExportCodec {
                 AppConstants.RealismConstants.SUSPENDED_MOCKING_ENABLED_DEFAULT,
             )
         val hideTeleportFeatures = settingsObj.optBoolean("hideTeleportFeatures", false)
+        val hideCooldownHints = settingsObj.optBoolean("hideCooldownHints", false)
         val mapTileSource = MapTileSource.fromName(settingsObj.optString("mapTileSource"))
         val guidedPath = GuidedPath.fromName(settingsObj.optString("guidedPath"))
         val disabledGeocodingProviders =
@@ -381,6 +383,7 @@ internal object SettingsExportCodec {
                 satelliteExtrasEnabled = satelliteExtrasEnabled,
                 suspendedMockingEnabled = suspendedMockingEnabled,
                 hideTeleportFeatures = hideTeleportFeatures,
+                hideCooldownHints = hideCooldownHints,
                 mapTileSource = mapTileSource,
                 guidedPath = guidedPath,
                 disabledGeocodingProviders = disabledGeocodingProviders,

@@ -122,6 +122,8 @@
     <string name="settings_menus_hide_app">"隱藏應用程式"</string>
     <string name="settings_menus_hide_teleport_features">"隱藏瞬移功能"</string>
     <string name="settings_menus_hide_teleport_features_desc">"移除應用程式內所有瞬移入口 — 地圖、收藏、路線、群組同步與浮動小工具。僅保留步行與路線重播。"</string>
+    <string name="settings_menus_hide_cooldown_hints">"隱藏冷卻提示"</string>
+    <string name="settings_menus_hide_cooldown_hints_desc">"移除地圖、收藏、路線、群組同步與浮動小工具中的冷卻標記與倒數。瞬移仍可使用。"</string>
     <string name="settings_menus_floating_map_quick_walk">"懸浮地圖快速行走"</string>
     <string name="settings_menus_floating_map_quick_walk_desc">"在懸浮地圖上點擊時略過確認對話框，直接走向該位置。"</string>
     <string name="settings_menus_hide_floating_widget">"隱藏浮動小工具"</string>

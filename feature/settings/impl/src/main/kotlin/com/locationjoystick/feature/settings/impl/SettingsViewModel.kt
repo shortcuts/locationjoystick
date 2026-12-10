@@ -510,6 +510,10 @@ class SettingsViewModel
             save { settingsRepository.setHideTeleportFeatures(enabled) }
         }
 
+        fun setHideCooldownHints(enabled: Boolean) {
+            save { settingsRepository.setHideCooldownHints(enabled) }
+        }
+
         fun setHideWidgetOverlay(enabled: Boolean) {
             save { settingsRepository.setHideWidgetOverlay(enabled) }
         }

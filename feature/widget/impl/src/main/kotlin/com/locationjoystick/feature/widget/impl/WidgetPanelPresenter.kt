@@ -281,7 +281,12 @@ internal class WidgetPanelPresenter(
                     initialValue = ThemeMode.DARK,
                 )
                 val guidedPath by settingsRepository.getGuidedPath().collectAsStateWithLifecycle(initialValue = GuidedPath.DEFAULT)
-                LjTheme(guidedPath = guidedPath, darkTheme = themeMode == ThemeMode.DARK) { content() }
+                val hideCooldownHints by settingsRepository.getHideCooldownHints().collectAsStateWithLifecycle(initialValue = false)
+                LjTheme(
+                    guidedPath = guidedPath,
+                    darkTheme = themeMode == ThemeMode.DARK,
+                    hideCooldownHints = hideCooldownHints,
+                ) { content() }
             }
             hidePanelView()
             if (!isActive) {

@@ -241,6 +241,12 @@ interface PreferencesDataSource :
     /** Sets whether every teleport entry point in the app is hidden. */
     suspend fun setHideTeleportFeatures(enabled: Boolean)
 
+    /** Gets whether every cooldown hint is hidden. */
+    fun getHideCooldownHints(): Flow<Boolean>
+
+    /** Sets whether every cooldown hint is hidden. */
+    suspend fun setHideCooldownHints(enabled: Boolean)
+
     /** Gets whether the floating widget overlay is hidden. */
     fun getHideWidgetOverlay(): Flow<Boolean>
 
@@ -714,6 +720,10 @@ class AppPreferencesDataSource
         override fun getHideTeleportFeatures(): Flow<Boolean> = pref(Keys.HIDE_TELEPORT_FEATURES, false)
 
         override suspend fun setHideTeleportFeatures(enabled: Boolean) = setPref(Keys.HIDE_TELEPORT_FEATURES, enabled)
+
+        override fun getHideCooldownHints(): Flow<Boolean> = pref(Keys.HIDE_COOLDOWN_HINTS, false)
+
+        override suspend fun setHideCooldownHints(enabled: Boolean) = setPref(Keys.HIDE_COOLDOWN_HINTS, enabled)
 
         override fun getHideWidgetOverlay(): Flow<Boolean> = pref(Keys.HIDE_WIDGET_OVERLAY, false)
 

@@ -1808,6 +1808,14 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
         hotLocationsEnabledFlow.value = enabled
     }
 
+    private val hideCooldownHintsFlow = MutableStateFlow(false)
+
+    override fun getHideCooldownHints(): Flow<Boolean> = hideCooldownHintsFlow
+
+    override suspend fun setHideCooldownHints(enabled: Boolean) {
+        hideCooldownHintsFlow.value = enabled
+    }
+
     private val hideTeleportFeaturesFlow = MutableStateFlow(false)
 
     override fun getHideTeleportFeatures(): Flow<Boolean> = hideTeleportFeaturesFlow

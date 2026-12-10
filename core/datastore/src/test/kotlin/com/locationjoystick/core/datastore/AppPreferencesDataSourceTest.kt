@@ -41,6 +41,14 @@ class AppPreferencesDataSourceTest {
     }
 
     @Test
+    fun `hideCooldownHints defaults to false and round-trips true`() =
+        runTest {
+            assertFalse(dataSource.getHideCooldownHints().first())
+            dataSource.setHideCooldownHints(true)
+            assertTrue(dataSource.getHideCooldownHints().first())
+        }
+
+    @Test
     fun `hideTeleportFeatures defaults to false and round-trips true`() =
         runTest {
             assertFalse(dataSource.getHideTeleportFeatures().first())
@@ -138,6 +146,7 @@ class AppPreferencesDataSourceTest {
                 AppSettings(
                     agpsResetOnStartEnabled = true,
                     hideTeleportFeatures = true,
+                    hideCooldownHints = true,
                     warmupEnabled = true,
                     bearingHoldOnIdle = false,
                     altitudeJitterRadiusMeters = 2.0,
