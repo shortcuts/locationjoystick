@@ -9,6 +9,7 @@ WARNING: it uninstalls the app first, which deletes its data. Use test phones on
 Usage: release_smoke.py <apk>
 """
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -138,8 +139,10 @@ def open_card(card):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    if "\tdevice" not in adb("devices"):
+    devices = [line.split("\t")[0] for line in adb("devices").splitlines() if line.endswith("\tdevice")]
+    if not devices:
         sys.exit("error: no adb device attached")
+    os.environ.setdefault("ANDROID_SERIAL", devices[0])
     wake()
     install(sys.argv[1])
     failures = [failure for failure in map(open_card, CARDS) if failure]
