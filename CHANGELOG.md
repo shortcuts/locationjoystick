@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.5.0](https://github.com/shortcuts/locationjoystick/compare/v1.4.1...v1.5.0) (2026-12-11)
+
+
+### Features
+
+* **favorites:** select mode to move several favorites into a group ([9b9baf4](https://github.com/shortcuts/locationjoystick/commit/9b9baf47f5ea8a009d4b4da4fc74b778012cea6c))
+* **i18n:** add Korean localization ([#131](https://github.com/shortcuts/locationjoystick/issues/131)) ([92d413b](https://github.com/shortcuts/locationjoystick/commit/92d413bf5ae28bdca16f29e14cb809c42e504002))
+* **joystick:** add new design ([232fc3e](https://github.com/shortcuts/locationjoystick/commit/232fc3e100d3f0529179b1d7340bbf372056a254))
+* **map:** show ETA beside speed and in the widget chip ([023cdec](https://github.com/shortcuts/locationjoystick/commit/023cdecc2aa1d4a065e4f3cea9f309054d2cd85f))
+* **reconnect:** save no-control search crops in debug builds ([7384235](https://github.com/shortcuts/locationjoystick/commit/73842351aacf3cab20bd95bcd35566b87ffcd596))
+* **settings:** Backup and transfer card replaces the overflow menu ([8cfb833](https://github.com/shortcuts/locationjoystick/commit/8cfb8334928a6bd9de8db0ade874a3b7abb7746d))
+* **ui:** allow hiding cooldown hints ([c0b2224](https://github.com/shortcuts/locationjoystick/commit/c0b222414b0c63bf760dcc672d44b03c0207dc91))
+
+
+### Bug Fixes
+
+* **favorites:** a row tap always opens the target sheet ([c3551cb](https://github.com/shortcuts/locationjoystick/commit/c3551cb9c0f2f3356a6742f09314eacac981e803))
+* **favorites:** confirm before clearing history ([f19bcc9](https://github.com/shortcuts/locationjoystick/commit/f19bcc9515d14bc70d4ffd8ed169e8bf610fd460))
+* **favorites:** drag rows and groups only after a long press ([0d56fb3](https://github.com/shortcuts/locationjoystick/commit/0d56fb38c3e8169b892b9d069284188ea72b7af3))
+* **favorites:** drop the small home toggle from the Favorites row ([3e13a48](https://github.com/shortcuts/locationjoystick/commit/3e13a487a9ea6273ad6c11a6c1dedd9ad091e7f3))
+* **favorites:** render picker rows through LjListItemCard ([d9e6da7](https://github.com/shortcuts/locationjoystick/commit/d9e6da7749e60e4dad5ca8edcc3852380a6ea885))
+* **favorites:** show why add and edit refuse to save ([c0ec32e](https://github.com/shortcuts/locationjoystick/commit/c0ec32e56fcebc1b4f810f659f252b7fd1b0f049))
+* **favorites:** warn before a group rename merges, mark the current group ([b926370](https://github.com/shortcuts/locationjoystick/commit/b9263709c48b2c2516baf4dbb1630b8144cc2d1d))
+* **group:** confirm before leader leaves group or regenerates API key ([1ca9f9a](https://github.com/shortcuts/locationjoystick/commit/1ca9f9a1745300c293384c79deb3d3f11486dd35))
+* **groups:** scroll the move-to-group list ([a9ad61e](https://github.com/shortcuts/locationjoystick/commit/a9ad61ec11ce1e498e5e5ca071408818158a5349))
+* **import:** read GPS Joystick routes whose coordinates span several B+tree leaves ([c52e69a](https://github.com/shortcuts/locationjoystick/commit/c52e69a21784b9f08273c704f201fe370ea4d737))
+* **joystick:** hit-test the move handle as a circle outside the stick ring ([e5c39d9](https://github.com/shortcuts/locationjoystick/commit/e5c39d94f880fe1d48b89aeb91473f08666954b7))
+* **map:** Clear map no longer stops a walk ([10b0f34](https://github.com/shortcuts/locationjoystick/commit/10b0f34a1eac74ad63e44425cd12dd957b9e33f6))
+* **map:** fold FAB buttons into a More menu when the screen is too short ([9512116](https://github.com/shortcuts/locationjoystick/commit/9512116b0ec97fd9e4cc3d76f339026264cd69c3))
+* **map:** keep road-walk button labels while loading ([4e9e345](https://github.com/shortcuts/locationjoystick/commit/4e9e34510f7b2fd02eb64ddbff13e87dcf4335da))
+* **nav:** keep favorites and routes screens on app switch ([72bb682](https://github.com/shortcuts/locationjoystick/commit/72bb6820f7ed546a36822aeed5679a49f87a6b9a))
+* **onboarding:** wrap help links and number the step by first open card ([2765863](https://github.com/shortcuts/locationjoystick/commit/27658638b092e77056e699a72f2ceaa085709a34))
+* **reconnect:** raise failed-tap budget to 3 from the measured prompt count ([e493248](https://github.com/shortcuts/locationjoystick/commit/e49324894ed6e14b45863a83d1fcf81efb921b2f))
+* **reconnect:** read an OFF ball whose upper half merges into the map ([169f22d](https://github.com/shortcuts/locationjoystick/commit/169f22d45be326acecf3bcddefbc9c0bce927b73))
+* **reconnect:** scripted adapter toggle keeps the proof running ([c878b87](https://github.com/shortcuts/locationjoystick/commit/c878b87b6fda25f3e1dc4d726dffd38279e62c7b))
+* **reconnect:** shorten not-found and unknown-foreground notices ([a1b60ed](https://github.com/shortcuts/locationjoystick/commit/a1b60eda0a1dea660bc46109546846877bfb6a43))
+* **release-smoke:** pin one device when several are attached ([9c32afd](https://github.com/shortcuts/locationjoystick/commit/9c32afd137b54585e02c81aa45e94589b3f0884e))
+* **routes:** confirm before the route creator discards placed stops ([792ef87](https://github.com/shortcuts/locationjoystick/commit/792ef87fd9b3d487f914cba49039fb9df25930af))
+* **routes:** give each add-route option its own icon ([4cded6c](https://github.com/shortcuts/locationjoystick/commit/4cded6c4011f1e81611276fc85829ddaaaeae31f))
+* **routes:** localise waypoint count and distance in route rows ([86e9212](https://github.com/shortcuts/locationjoystick/commit/86e921220a7d3c352b053de9d231f204981c9669))
+* **routes:** one stop order and style, two taps to stop a replay ([8ec2b02](https://github.com/shortcuts/locationjoystick/commit/8ec2b023929d3bc43bf583fbefa9b1ee01e8f677))
+* **routes:** undo waypoint removal, save name on exit, confirm empty-route delete ([f4e61d1](https://github.com/shortcuts/locationjoystick/commit/f4e61d113702bf4a96d77bb8685331477b971a4a))
+* **ScreenAccessibilityService:** prevent stuck closed ([6b7b090](https://github.com/shortcuts/locationjoystick/commit/6b7b090a069e68487487a76071b65c09c93e802c))
+* **settings:** stack import choices and name what Replace deletes ([53a0621](https://github.com/shortcuts/locationjoystick/commit/53a0621831df899dc81beea2df7a93117823d8b0))
+* **sort-menu:** show Custom order after a drag ([f9cf3ce](https://github.com/shortcuts/locationjoystick/commit/f9cf3cee5534336b2801e7ae2064418722a30d4a))
+* **top-bar:** size bar to content so actions and title keep their width ([0594547](https://github.com/shortcuts/locationjoystick/commit/0594547cfdf84b2cc90f2f52647b6bc07b510cba))
+* **ui:** drop Danger label from overflow menus, keep divider ([a54940f](https://github.com/shortcuts/locationjoystick/commit/a54940f955d129b46ff5ca161bb6feb8f399a6ff))
+* **widget:** expose a click action on the app icon for TalkBack ([c073b6c](https://github.com/shortcuts/locationjoystick/commit/c073b6caedd2abf38a12501a2f29b58c9e38d376))
+
 ## [1.4.1](https://github.com/shortcuts/locationjoystick/compare/v1.4.0...v1.4.1) (2026-12-02)
 
 
