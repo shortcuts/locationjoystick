@@ -38,7 +38,8 @@ install-on-phone:
 	./gradlew :app:installGithubDebug
 
 reinstall-on-phone:
-	adb uninstall com.locationjoystick.app || true && ./gradlew :app:installGithubDebug
+	@for s in $${ANDROID_SERIAL:-$$(adb devices | awk 'NR>1 && $$2=="device" {print $$1}')}; do adb -s $$s uninstall com.locationjoystick.app || true; done
+	./gradlew :app:installGithubDebug
 
 start-on-phone:
 	adb shell am start -n com.locationjoystick.app/com.locationjoystick.app.MainActivity
