@@ -50,6 +50,8 @@ Code in `app/src/github` ships in the APK only. Play policy restricts `REQUEST_I
 
 The clone builder (`CloneBuilder`, in the `github` set) rewrites the installed APK into a renamed, re-signed copy for Privacy Mode. ARSCLib, apksig and Bouncy Castle are `github`-only dependencies for that reason.
 
+The `play` source set works the other way. `MainActivityExtension` in `:app` is an empty multibinding that `play` fills with the Play review prompt, so the APK never carries the Play review library. See [features/review-prompt.md](features/review-prompt.md).
+
 `make bundle` runs `scripts/check_play_strip.py`. It fails when the AAB declares `REQUEST_INSTALL_PACKAGES` or contains `com.reandroid` or `com.android.apksig` classes. See [testing.md](testing.md).
 
 ## MVVM + Repository Pattern

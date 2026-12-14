@@ -146,6 +146,7 @@ Working memory for long-running features: a feature doc with a "Status" line (no
 | Hide Teleport Features | docs/features/hide-teleport.md |
 | What's New Popup | docs/features/whats-new.md |
 | Update Available Check | docs/features/update-check.md |
+| Play Review Prompt (Play build only) | docs/features/review-prompt.md |
 | External Teleport (Pokemod command) | docs/features/external-teleport.md |
 | Localization | docs/features/localization.md |
 
@@ -216,6 +217,7 @@ Any UI or UX change must respect docs/design-system.md. Run /maintain-design to 
 | `AppUpdater` | `:app` (`github`) | Class (`@Singleton`) | Downloads the latest release for Settings, App update. Installs only an APK signed by the original's signers; inside a copy it rewrites the APK first. See [features/privacy-mode.md](docs/features/privacy-mode.md). |
 | `CloneInstaller` | `:app` (`github`) | Class (`@Singleton`) | Hands the clone APK to the system installer and reports the result. The UI, not the receiver, starts the confirm screen. |
 | `ReconnectNotifier` | `:feature:widget:impl` | Class | Maps each reconnect result to a post or cancel of the failure, not-found and gate-closed notices. Owns their streaks and channel. |
+| `ReviewPrompt` | `:app` (`play`) | Class (`@Singleton`) | Counts finished replays and roams, then asks once for a Play review while the main screen is in front. See [features/review-prompt.md](docs/features/review-prompt.md). |
 | `TapToWalkController` | `:feature:widget:impl` | Class (not service) | Owns the tap to walk overlay, the tap being walked and its re-aim. The service only wires it. |
 
 ---

@@ -52,6 +52,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var gpxOpenRepository: GpxOpenRepository
 
+    @Inject lateinit var extensions: Set<@JvmSuppressWildcards MainActivityExtension>
+
     private val navigateToMapMutableFlow = MutableSharedFlow<Unit>(replay = 1)
     internal val navigateToMapFlow = navigateToMapMutableFlow.asSharedFlow()
     private val navigateToRouteCreatorMutableFlow = MutableSharedFlow<Unit>(replay = 1)
@@ -141,6 +143,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        extensions.forEach { it.attach(this) }
         handleIntent(intent)
     }
 

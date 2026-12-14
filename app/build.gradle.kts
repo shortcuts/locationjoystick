@@ -16,7 +16,7 @@ android {
     }
     flavorDimensions += "distribution"
     productFlavors {
-        // Flavors differ only by app/src/github; Play must never gain it.
+        // Flavors differ by app/src/github and app/src/play; Play must never gain the github set.
         create("github") { dimension = "distribution" }
         create("play") { dimension = "distribution" }
     }
@@ -91,6 +91,10 @@ dependencies {
     "githubImplementation"(libs.reandroid.arsclib)
     "githubImplementation"(libs.apksig)
     "githubImplementation"(libs.bouncycastle.bcpkix)
+
+    // Play only: the GitHub APK is installed outside Play, where the review API does nothing.
+    "playImplementation"(libs.play.review)
+    "playImplementation"(libs.datastore.preferences)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.compose.ui.tooling.preview)
