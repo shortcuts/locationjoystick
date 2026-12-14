@@ -88,7 +88,6 @@
 -keep class org.maplibre.android.module.http.HttpRequestUtil { *; }
 -keep class org.maplibre.android.module.http.HttpRequestImpl { *; }
 -keepclassmembers class org.maplibre.android.module.http.HttpRequestImpl {
-    static java.lang.String userAgentString;
     static okhttp3.Call$Factory client;
 }
 -keep class com.locationjoystick.core.map.maplibre.** { *; }

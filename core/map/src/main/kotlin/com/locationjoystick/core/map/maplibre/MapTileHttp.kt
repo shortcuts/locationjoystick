@@ -96,7 +96,7 @@ object MapTileHttp {
         val userAgent = mapTileUserAgent()
         val client = mapTileHttpClient(MapTileUserAgentInterceptor(userAgent))
         HttpRequestUtil.setOkHttpClient(client)
-        overwriteMapLibreHttp(client, userAgent)
+        overwriteMapLibreHttp(client)
         installed = true
         Log.i(TAG, "OSM tile User-Agent installed: $userAgent")
         raiseAmbientCacheMax(app)
@@ -155,10 +155,7 @@ internal fun purgePoisonedTileCacheIfNeeded(context: Context) {
     }
 }
 
-internal fun overwriteMapLibreHttp(
-    client: Call.Factory,
-    userAgent: String,
-) {
+internal fun overwriteMapLibreHttp(client: Call.Factory) {
     val clazz =
         try {
             Class.forName("org.maplibre.android.module.http.HttpRequestImpl")
@@ -168,20 +165,16 @@ internal fun overwriteMapLibreHttp(
         }
     try {
         setStaticField(clazz, "client", client)
-        setStaticField(clazz, "userAgentString", userAgent)
     } catch (e: Exception) {
         Log.e(TAG, "Failed to overwrite MapLibre HTTP User-Agent", e)
         return
     }
-    // Debug-only self-check: a MapLibre upgrade that renames/removes these fields would
+    // Debug-only self-check: a MapLibre upgrade that renames/removes this field would
     // otherwise fail silently above (release just logs and ships blocked tiles). Read the
-    // fields straight back and crash loudly here so the break surfaces at dev/CI time instead.
+    // field straight back and crash loudly here so the break surfaces at dev/CI time instead.
     if (BuildConfig.DEBUG) {
         check(staticFieldEquals(clazz, "client", client)) {
             "MapLibre HttpRequestImpl.client overwrite did not take effect — MapLibre upgrade?"
-        }
-        check(staticFieldEquals(clazz, "userAgentString", userAgent)) {
-            "MapLibre HttpRequestImpl.userAgentString overwrite did not take effect — MapLibre upgrade?"
         }
     }
 }
