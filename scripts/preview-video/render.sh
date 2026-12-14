@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 REPO="$(cd ../.. && pwd)"
-[[ -d node_modules ]] || npm ci --no-audit --no-fund
+[[ -d node_modules ]] || pnpm install --frozen-lockfile
 mkdir -p public/stills out
 
 python3 - "$REPO" <<'PY'
@@ -30,7 +30,7 @@ props+='}}'
 echo "footage: $props"
 
 chrome="${CHROME_BIN:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
-npx --no-install remotion render src/index.jsx Preview out/locationjoystick-preview.mp4 \
+pnpm exec remotion render src/index.jsx Preview out/locationjoystick-preview.mp4 \
   --props="$props" --browser-executable="$chrome" --muted
 
 # GitHub plays a GIF in the README but not a relative MP4, so the repo gets a GIF copy only.

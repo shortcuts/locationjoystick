@@ -1,0 +1,3 @@
+# Remotion renders without the esbuild install script, so it never runs.
+allowBuilds:
+  esbuild: false
