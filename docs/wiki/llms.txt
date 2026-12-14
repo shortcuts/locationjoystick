@@ -1,0 +1,50 @@
+# locationjoystick
+
+> Free, open-source fake GPS app for Android. Move your location with a floating joystick, saved routes, random roaming or a tap on the map, and share it with other phones on the same Wi-Fi. No account and no root. Your data stays on your phone.
+
+## Start
+
+- [Getting Started](https://locationjoystick.shrtcts.fr/): locationjoystick is a free, open-source fake GPS app for Android. Install it, grant three permissions, and walk your fake location across the map.
+
+## Guides
+
+- [Common tasks](https://locationjoystick.shrtcts.fr/tasks.html): Step-by-step guides for one goal each: teleport to a place, loop a route, follow a friend, move to a new phone, tap to walk, or collect links into a route.
+- [Teleport to a place](https://locationjoystick.shrtcts.fr/teleport-to-a-place.html): Jump your fake GPS location to any place in the world. Search for a place name, address, landmark or coordinates on the map, then tap Teleport here.
+- [Loop a route](https://locationjoystick.shrtcts.fr/loop-a-route.html): Walk a saved route again and again until you stop it. Loop it from the first stop each time, or turn on Walk back and forth to turn around at the last stop.
+- [Follow a friend with Group Sync](https://locationjoystick.shrtcts.fr/follow-a-friend.html): Make one phone follow another phone's fake location with Group Sync. Put both phones on the same Wi-Fi, create a group on the leader, and scan its QR code.
+- [Move to a new phone](https://locationjoystick.shrtcts.fr/move-to-a-new-phone.html): Copy your routes, favorites and settings to a new phone with a QR code. Both phones must be on the same Wi-Fi network. Follow the export and import steps.
+- [Tap to walk in a game](https://locationjoystick.shrtcts.fr/tap-to-walk-in-a-game.html): Walk your fake location toward a spot by tapping your game's screen, without opening the app. Turn on the screen overlay and screen access, then tap to walk.
+- [Collect map links into a route](https://locationjoystick.shrtcts.fr/collect-links-into-a-route.html): Turn map links from other apps into one saved route. Turn on Capture mode, tap each link in the other app, then save the list of points as a route.
+
+## Features
+
+- [Map](https://locationjoystick.shrtcts.fr/map.html): Move your fake GPS location on the map. Tap a spot to walk or teleport there, search for a place, paste coordinates, or open routes, favorites and roaming.
+- [Roaming](https://locationjoystick.shrtcts.fr/roaming.html): Roaming moves your fake location on its own. Walk around the block picks random spots near you, and Planting walks a spiral. It keeps going with the screen off.
+- [Planting](https://locationjoystick.shrtcts.fr/planting.html): Planting walks a spiral around a point, or a circle around each stop of a route, to cover an area. Set the loop count and start it from the map.
+- [Overlays](https://locationjoystick.shrtcts.fr/overlays.html): Control your fake location on top of other apps with a floating joystick, a floating widget, or Tap to Walk. See every control and how to turn each one on.
+- [Reconnect accessory](https://locationjoystick.shrtcts.fr/reconnect-accessory.html): Let the app tap the connect button for you when your Bluetooth accessory drops in your game. Needs Android 11 or newer. See the steps, limits and risks.
+- [Privacy Mode](https://locationjoystick.shrtcts.fr/privacy-mode.html): Privacy Mode installs a renamed copy of the app, so other apps on your phone do not see its name. It is only in the GitHub download.
+- [Routes](https://locationjoystick.shrtcts.fr/routes.html): Create, save and replay GPS routes at your chosen speed. Choose straight, road-following or teleport routes, loop them, and import routes from GPX files.
+- [Favorites](https://locationjoystick.shrtcts.fr/favorites.html): Save named places as favorites, then walk or teleport to them. Add places by coordinates, pasted text, the map or your current location, and group them.
+- [Location links](https://locationjoystick.shrtcts.fr/location-links.html): Share your fake position or any point as a link or coordinates. Open a map link from another app or person, see the spot, and choose how to move there.
+- [Capture](https://locationjoystick.shrtcts.fr/capture.html): Capture collects map links you tap in other apps into a list on your device. Save the list as a route, or jump to each link as it arrives.
+- [Draw a line](https://locationjoystick.shrtcts.fr/draw-line.html): Draw a line on the map with your finger, then walk along it or save it as a route. The line is followed exactly as you draw it and does not snap to roads.
+- [Group Sync](https://locationjoystick.shrtcts.fr/group.html): Share one fake GPS location across several phones on the same Wi-Fi network. One phone leads and the others follow. No account or internet connection is needed.
+
+## Configure
+
+- [Settings](https://locationjoystick.shrtcts.fr/settings.html): Every setting in locationjoystick, grouped as in the app: speeds, GPS realism, menus, screen helpers, language, roaming defaults and external services.
+- [Game setup](https://locationjoystick.shrtcts.fr/game-setup.html): Pick the game you play, and the app hides the features that game does not need. Nothing is deleted. See the three setups and how to switch.
+- [Backup & Transfer](https://locationjoystick.shrtcts.fr/backup-transfer.html): Back up your routes, favorites and settings to a file, restore them, or copy everything to another phone with a QR code. Also covers imports from other apps.
+
+## Help
+
+- [Troubleshooting](https://locationjoystick.shrtcts.fr/troubleshooting.html): Fix common fake GPS problems: the app is missing from the mock location list, the check fails, the location jumps back, or an overlay disappears.
+- [Control API (for developers)](https://locationjoystick.shrtcts.fr/control-api.html): HTTP API on the Group Sync leader for teleport, walk and route commands, plus favorites, routes and speed profiles, over your local Wi-Fi.
+
+## About
+
+- [Compare apps](https://locationjoystick.shrtcts.fr/compare.html): How locationjoystick compares with other fake GPS apps for Android on price, root, joystick, routes, automation, GPS realism and privacy, with sources.
+- [Changelog](https://locationjoystick.shrtcts.fr/changelog.html): See what is new in each locationjoystick release: new features, improvements and fixes, newest first. Download the latest APK from GitHub Releases.
+- [Privacy Policy](https://locationjoystick.shrtcts.fr/privacy.html): locationjoystick's privacy policy: no accounts, no servers, no data collection. Everything stays on your device. See which public services the app contacts.
+- [Acknowledgements](https://locationjoystick.shrtcts.fr/acknowledgements.html): The open-source libraries, map data and tools locationjoystick is built on, grouped by what they do in the app, with the license of each one.

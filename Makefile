@@ -50,6 +50,7 @@ test:
 	./gradlew testRelease
 	python3 scripts/test_wiki_style.py
 	python3 scripts/test_wiki_nav.py
+	python3 scripts/test_wiki_seo.py
 	python3 scripts/test_check_release_hilt.py
 	python3 scripts/test_check_play_strip.py
 	python3 scripts/test_release_smoke.py

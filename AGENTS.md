@@ -348,6 +348,7 @@ make wiki-serve   # http://localhost:8080
 | `docs/wiki/privacy.html` | Privacy policy |
 | `docs/wiki/acknowledgements.html` | Third-party credits |
 | `docs/wiki/style.css` | Single stylesheet — all pages share it |
+| `docs/wiki/sitemap.xml`, `docs/wiki/llms.txt` | Page lists for search engines and AI search tools. `scripts/test_wiki_seo.py` fails when a real page is missing from either |
 | `docs/wiki/screenshots/` | Phone screenshots (PNG, numbered 01–26, number = script step) |
 | `docs/wiki/screenshots/marketing/` | Play Store feature graphic (1024×500) and 8-image gallery (1080×1920), English at the root and one `<locale>/` folder per other app locale — **generated**, not hand-edited |
 

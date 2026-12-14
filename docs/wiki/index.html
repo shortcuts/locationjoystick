@@ -3,31 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Getting Started | locationjoystick</title>
+  <title>Fake GPS joystick app for Android | locationjoystick</title>
   <link rel="icon" href="icon.png" type="image/png">
-  <meta name="description" content="Install locationjoystick on Android, grant the three permissions, and start your first fake GPS walk in a few minutes.">
+  <meta name="description" content="locationjoystick is a free, open-source fake GPS app for Android. Install it, grant three permissions, and walk your fake location across the map.">
   <link rel="canonical" href="https://locationjoystick.shrtcts.fr/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="locationjoystick">
-  <meta property="og:title" content="Getting Started | locationjoystick">
-  <meta property="og:description" content="Install locationjoystick on Android, grant the three permissions, and start your first fake GPS walk in a few minutes.">
+  <meta property="og:title" content="Fake GPS joystick app for Android | locationjoystick">
+  <meta property="og:description" content="locationjoystick is a free, open-source fake GPS app for Android. Install it, grant three permissions, and walk your fake location across the map.">
   <meta property="og:url" content="https://locationjoystick.shrtcts.fr/">
   <meta property="og:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Getting Started | locationjoystick">
-  <meta name="twitter:description" content="Install locationjoystick on Android, grant the three permissions, and start your first fake GPS walk in a few minutes.">
+  <meta name="twitter:title" content="Fake GPS joystick app for Android | locationjoystick">
+  <meta name="twitter:description" content="locationjoystick is a free, open-source fake GPS app for Android. Install it, grant three permissions, and walk your fake location across the map.">
   <meta name="twitter:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "locationjoystick",
-    "operatingSystem": "Android",
-    "applicationCategory": "UtilitiesApplication",
-    "description": "Install locationjoystick on Android, grant the three permissions, and start your first fake GPS walk in a few minutes.",
-    "url": "https://locationjoystick.shrtcts.fr/",
-    "downloadUrl": "https://github.com/shortcuts/locationjoystick/releases",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://locationjoystick.shrtcts.fr/#website",
+        "name": "locationjoystick",
+        "url": "https://locationjoystick.shrtcts.fr/",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "MobileApplication",
+        "@id": "https://locationjoystick.shrtcts.fr/#app",
+        "name": "locationjoystick",
+        "operatingSystem": "Android",
+        "applicationCategory": "UtilitiesApplication",
+        "description": "Free, open-source fake GPS app for Android. Move your location with a floating joystick, saved routes, random roaming or a tap on the map.",
+        "url": "https://locationjoystick.shrtcts.fr/",
+        "installUrl": "https://play.google.com/store/apps/details?id=com.locationjoystick.app",
+        "downloadUrl": "https://github.com/shortcuts/locationjoystick/releases/latest",
+        "screenshot": "https://locationjoystick.shrtcts.fr/screenshots/01_idle.png",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "sameAs": [
+          "https://github.com/shortcuts/locationjoystick",
+          "https://play.google.com/store/apps/details?id=com.locationjoystick.app"
+        ]
+      }
+    ]
   }
   </script>
   <link rel="stylesheet" href="style.css">
@@ -40,6 +60,7 @@
     <div class="hero">
       <div class="hero-text">
         <h1 id="getting-started">Getting Started</h1>
+        <p>locationjoystick is a free, open-source fake GPS app for Android. It moves your location with a floating joystick, saved routes, or a tap on the map. It needs no root and no account.</p>
         <p>In this tutorial you install locationjoystick, grant three permissions, and walk your fake location across the map. It takes about ten minutes. Each step ends with a result you can check.</p>
         <p class="hero-actions"><a class="btn" href="https://play.google.com/store/apps/details?id=com.locationjoystick.app" target="_blank" rel="noopener">Install on Google Play</a> <a class="hero-alt" href="#option-b">Or download the APK</a></p>
       </div>
@@ -67,7 +88,7 @@
     <section class="has-shot">
     <h2 id="permissions">2. Grant the three permissions</h2>
     <aside class="shot" id="permissions-shot">
-      <img class="phone-shot" src="screenshots/19_onboarding_mock_location.png" alt="Setup screen asking to set locationjoystick as the mock location app">
+      <img class="phone-shot" src="screenshots/19_onboarding_mock_location.png" alt="Setup screen asking to set locationjoystick as the mock location app" width="1080" height="2400" loading="lazy" decoding="async">
     </aside>
     <p>The first time you open the app, a full-screen Accessibility notice appears first. Accept, Decline or Skip: the app works either way. Then it asks for three permissions. Once all three are granted, the last setup screen asks which game you play. See <a href="game-setup.html">Game setup</a>. Below the game choices is an optional Tap to Walk setup card. It asks for screen access. It is skipped on Android older than 11 and on game paths that hide <a href="overlays.html#tap-to-walk">Tap to Walk</a>. You can change the game later in Settings.</p>
     <ol class="quickstart">
@@ -96,7 +117,7 @@
     <section class="has-shot">
     <h2 id="first-walk">3. Take your first walk</h2>
     <aside class="shot" id="home-screen">
-      <img class="phone-shot" src="screenshots/01_idle.png" alt="Home screen with the start button at the top">
+      <img class="phone-shot" src="screenshots/01_idle.png" alt="Home screen with the start button at the top" width="1080" height="2400" loading="lazy" decoding="async">
     </aside>
     <ol class="quickstart">
       <li>On the Home screen, tap the start button at the top. It turns on spoofing.<br>
@@ -130,6 +151,7 @@
       <li><a href="map.html">Map</a> covers search, teleport, and routes.</li>
       <li><a href="overlays.html">Overlays</a> covers the joystick and floating widget for use inside other apps.</li>
       <li><a href="troubleshooting.html">Troubleshooting</a> covers setup problems.</li>
+      <li><a href="compare.html">Compare apps</a> shows how locationjoystick differs from other fake GPS apps.</li>
     </ul>
   </main>
 

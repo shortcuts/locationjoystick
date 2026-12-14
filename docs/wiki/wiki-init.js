@@ -248,18 +248,27 @@
     rail.appendChild(fig);
     var railImg = fig.querySelector('img');
     var shown = null;
+    // The landing hero hands its phone to the rail, so wide screens never show two phones side by side.
+    var heroShot = document.querySelector('main .hero-shot');
     // Show the shot of the last section whose top passed the reading line; keep it while text without a shot scrolls by.
     spyFns.push(function () {
-      var cur = shotSections[0];
+      var cur = heroShot || shotSections[0];
       shotSections.forEach(function (s) {
         if (s.getBoundingClientRect().top <= window.innerHeight * 0.3) cur = s;
       });
       if (cur === shown) return;
       shown = cur;
-      var src = cur.querySelector('.shot img');
+      var src = cur === heroShot ? heroShot : cur.querySelector('.shot img');
       railImg.src = src.getAttribute('src');
       railImg.alt = src.alt;
       fig.querySelector('figcaption').textContent = src.alt;
+      // Crossfade with a light blur so the two phone screens read as one change, not two images.
+      if (railImg.animate) {
+        var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        railImg.animate(still ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, filter: 'blur(4px)', transform: 'scale(0.98)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+          { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      }
     });
     fig.querySelector('button').addEventListener('click', function () { openBox(railImg); });
     document.querySelectorAll('main .shot img').forEach(function (img) {
@@ -280,7 +289,8 @@
 
   // "On this page" list: the sidebar outline is hidden behind the menu button on phones, so CSS shows this one only there.
   var tocHeads = document.querySelectorAll('main h2[id]:not(.item)');
-  var lead = mainEl.querySelector('h1 + p') || mainEl.querySelector('h1');
+  // On the landing page the list goes after the whole hero, not between its intro paragraphs.
+  var lead = mainEl.querySelector('.hero') || mainEl.querySelector('h1 + p') || mainEl.querySelector('h1');
   if (lead && tocHeads.length >= 2) {
     var toc = document.createElement('nav');
     toc.className = 'page-toc';

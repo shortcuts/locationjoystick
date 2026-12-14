@@ -22,7 +22,10 @@ def test_header_stays_sticky_on_phones():
 
 
 def test_nav_opens_as_fixed_panel_over_content():
-    assert re.search(r"\bnav\{[^}]*position:fixed", phone_block())
+    block = phone_block()
+    assert re.search(r"#site-nav\{[^}]*position:fixed", block)
+    # A bare nav selector also pins the page's "On this page" list over the text.
+    assert not re.search(r"(?<![\w#.-])nav\{[^}]*position:fixed", block)
 
 
 def test_escape_closes_nav():

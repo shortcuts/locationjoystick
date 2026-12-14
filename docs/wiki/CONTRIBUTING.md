@@ -42,7 +42,9 @@ Do not mix types on one page. If content fits multiple types (e.g. an explanatio
 
 ### Screenshots
 
-Put a screenshot in the section it illustrates. Wrap the section in `<section class="has-shot">` and place `<aside class="shot"><img class="phone-shot" …></aside>` right after the section heading. From 1200 px wide the right rail shows the screenshot of the section being read; click it to enlarge. Below 1200 px it sits under the heading. Use one screenshot per section.
+Put a screenshot in the section it illustrates. Wrap the section in `<section class="has-shot">` and place `<aside class="shot"><img class="phone-shot" …></aside>` right after the section heading. From 1200 px wide the right rail shows the screenshot of the section being read in a phone frame; click it to enlarge. Below that, the text column decides, not the window: a wide column wraps the text around the phone, and a narrow one keeps it under the heading. On the landing page the rail starts with the hero screenshot, so wide screens never show two phones. Use one screenshot per section.
+
+Check a layout change at every width with `scripts/wiki-widths.sh <out-dir> [page.html ...]`. It saves headless Chrome screenshots at phone, tablet, laptop and short-laptop sizes.
 
 Only the landing page carries a hero (`.hero`). Use `.btn` for the one primary action on a page, never two.
 
@@ -115,7 +117,7 @@ All nav items live in `docs/wiki/wiki-init.js`, in the `NAV_ITEMS` array. Each g
 
 1. Create `docs/wiki/<page>.html` following the same shell as any existing page (DOCTYPE, head with metadata and `style.css` + `@docsearch/css@4`, `<div class="layout"><main>…</main></div>`, `<script src="wiki-init.js"></script>`).
 2. Add `{ href: '<page>.html', label: '<Label>' }` to the `items` array of the group where it belongs. Use `&amp;` for ampersands in labels. See the table above to choose the right group.
-3. No other file needs to be edited — `wiki-init.js` injects the sidebar into every page at runtime.
+3. Add the page to `sitemap.xml` and `llms.txt`. `make test` fails until both list it. `wiki-init.js` injects the sidebar into every page at runtime, so no page needs a nav edit.
 
 External links (GitHub, issue tracker) go in `EXT_ITEMS` below `NAV_ITEMS`, not in `NAV_ITEMS`.
 
@@ -172,11 +174,14 @@ Every real page (not a redirect stub) must have:
 
 ### Meta tags
 
-- **Title:** `<title>` of the form "<Page name> — locationjoystick". Must be unique per page. Examples: "Map Screen — locationjoystick", "Settings — locationjoystick".
-- **Description:** A unique `<meta name="description">` containing one sentence under 160 characters in plain language. Describes what the page covers. Example: "Move your spoofed GPS location on the map: tap to teleport, long-press to walk, and control real-time position changes from one screen."
-- **Open Graph and Twitter:** Match title and description to `og:title`, `og:description`, `twitter:title`, `twitter:description` for social sharing.
+`scripts/test_wiki_seo.py` (run by `make test`) checks the length limits and that the tags below agree. It holds the numbers; this section holds the intent.
+
+- **Title:** `<title>` of the form "<what the page covers, in the words people search> | locationjoystick". Lead with the search words, such as "fake GPS", "route" or "teleport", because the start of a title is what a search result shows. Must be unique per page.
+- **Description:** A unique `<meta name="description">` of one or two plain sentences. Say what the reader can do on the page, using facts from the page only. Search engines rewrite a description that is too short to fill the snippet.
+- **Open Graph and Twitter:** Repeat the title and description in `og:title`, `og:description`, `twitter:title`, `twitter:description`.
 - **Canonical and URL:** `<link rel="canonical">` pointing to `https://locationjoystick.shrtcts.fr/<page>.html`. Set `og:url` to the same canonical URL.
 - **Stubs:** Stub canonicals and `og:image`/`twitter:image` also use `https://locationjoystick.shrtcts.fr`; `robots.txt` and `sitemap.xml` list real pages only.
+- **Structured data:** Only `index.html` carries JSON-LD. It states facts about the app that are true for every release, so it never needs a version bump.
 
 ### Headings and IDs
 
@@ -190,11 +195,16 @@ Every real page (not a redirect stub) must have:
 - Link to sibling pages using relative `href`s (e.g. `href="map.html"`, not full URLs).
 - Link each related page once per section; reuse the link text if you need to refer to it again.
 - Every image must have `alt` text describing its content.
+- Give every screenshot `width="1080" height="2400"`, so the page does not jump while it loads. Add `loading="lazy"` to every image except the landing page hero.
 
 ### Sitemap
 
 - Add new real pages to `sitemap.xml` with `<loc>https://locationjoystick.shrtcts.fr/<page>.html</loc>`.
 - Do not list redirect stubs in `sitemap.xml`.
+
+### llms.txt
+
+`llms.txt` lists every real page for AI search tools, grouped like the sidebar. Most of these tools do not run the script that draws the sidebar, so this file and the sitemap are how they find every page. Add a new page to both. Use the page's `<h1>` as the link text and its meta description as the summary.
 
 ---
 

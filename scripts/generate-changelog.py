@@ -37,17 +37,17 @@ HEAD = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Changelog | locationjoystick</title>
   <link rel="icon" href="icon.png" type="image/png">
-  <meta name="description" content="See what's new in each locationjoystick release: new features, improvements, and fixes.">
+  <meta name="description" content="See what is new in each locationjoystick release: new features, improvements and fixes, newest first. Download the latest APK from GitHub Releases.">
   <link rel="canonical" href="https://locationjoystick.shrtcts.fr/changelog.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="locationjoystick">
   <meta property="og:title" content="Changelog | locationjoystick">
-  <meta property="og:description" content="See what's new in each locationjoystick release: new features, improvements, and fixes.">
+  <meta property="og:description" content="See what is new in each locationjoystick release: new features, improvements and fixes, newest first. Download the latest APK from GitHub Releases.">
   <meta property="og:url" content="https://locationjoystick.shrtcts.fr/changelog.html">
   <meta property="og:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Changelog | locationjoystick">
-  <meta name="twitter:description" content="See what's new in each locationjoystick release: new features, improvements, and fixes.">
+  <meta name="twitter:description" content="See what is new in each locationjoystick release: new features, improvements and fixes, newest first. Download the latest APK from GitHub Releases.">
   <meta name="twitter:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@4">

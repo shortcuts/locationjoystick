@@ -20,7 +20,11 @@
   --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --sans: Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --nav-w: 260px;
-  --rail-w: 260px;
+  /* Rail widens with the window so the text column keeps its measure at 1200px. */
+  --rail-w: clamp(260px,22vw,340px);
+  /* Phone frame width; the rail caps it by height so the outline stays in view. */
+  --phone-w: 232px;
+  --ease-out: cubic-bezier(0.23,1,0.32,1);
   --r: 12px;
   --r-sm: 8px;
   --r-pill: 999px;
@@ -41,6 +45,7 @@
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
@@ -136,8 +141,10 @@ nav a:hover{color:var(--text);background:var(--accent-bg)}
 nav a.active{
   color:var(--accent);
   background:var(--accent-bg);
-  font-weight:500;
+  font-weight:600;
 }
+
+@media(hover:none){nav a:hover{background:none}}
 
 .sidebar-foot{
   padding:16px 24px;
@@ -152,19 +159,22 @@ nav a.active{
 
 /* ── Main ── */
 main{
-  max-width:760px;
+  max-width:708px;
   width:100%;
   margin:0 auto;
   padding:56px 48px 96px;
+  /* Shots and hero follow the text column's width, not the window's: the sidebar and rail change what is left. */
+  container-type:inline-size;
 }
 
 /* ── Type ── */
 /* Descending scale: h1 2rem > h2 1.4rem > h3 1.1rem > h4 1rem = body 16px.
    h2 is plain text with a rule above it: orange is reserved for links and state. */
 h1{
-  font-size:1.875rem;
-  font-weight:700;
-  line-height:1.15;
+  font-size:2.25rem;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  line-height:1.1;
   color:var(--text);
   margin:0 0 16px;
   text-wrap:balance;
@@ -175,13 +185,11 @@ h2{
   font-weight:600;
   line-height:1.25;
   color:var(--text);
-  margin:56px 0 16px;
-  padding-top:32px;
-  border-top:1px solid var(--rule);
+  margin:64px 0 16px;
   text-wrap:balance;
 }
 
-h2:first-child{margin-top:0;padding-top:0;border-top:none}
+main > h2:first-child{margin-top:0}
 
 h3{
   font-size:1.1rem;
@@ -205,6 +213,8 @@ h4{
 }
 
 h3.item,h4.item{
+  /* Own formatting context: the rule line stops at a floated phone instead of running behind it. */
+  display:flow-root;
   font-size:1rem;
   margin:16px 0 8px;
   padding-top:12px;
@@ -234,7 +244,7 @@ h1,h2,h3{position:relative}
   cursor:pointer;
   opacity:0;
   vertical-align:middle;
-  transition:opacity 0.1s,color 0.1s,transform 0.1s;
+  transition:opacity 150ms ease,color 150ms ease,transform 120ms var(--ease-out);
 }
 
 h1:hover .heading-link,h2:hover .heading-link,h3:hover .heading-link,.heading-link:focus-visible{opacity:1}
@@ -258,8 +268,19 @@ p{
 
 p:last-child{margin-bottom:0}
 
+main > h1 + p,.hero-text h1 + p{font-size:1.0625rem;color:var(--text)}
+
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
+/* Underline body links so they do not rely on colour alone. */
+main a:not(.btn):not(.card):not(.heading-link):not(.hero-alt){
+  text-decoration:underline;
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+  text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);
+  transition:text-decoration-color 150ms ease;
+}
+main a:not(.btn):not(.card):hover{text-decoration-color:var(--accent)}
 
 ul,ol{padding-left:16px;color:var(--muted)}
 li{margin-bottom:8px;line-height:1.65}
@@ -383,16 +404,27 @@ blockquote p, blockquote em{margin:0}
 
 /* ── Feature sections ── */
 /* Below 1200px there is no rail, so each shot stays under its heading. From 1200px the rail shows it instead. */
-.shot img{
+.shot img,.hero-shot,.rail-shot img{
   display:block;
   width:100%;
-  max-width:200px;
-  margin:0 0 16px;
-  border:1px solid var(--border);
-  border-radius:var(--r);
-  cursor:zoom-in;
+  height:auto;
+  padding:6px;
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-radius:26px;
 }
-@media(min-width:1200px){.has-shot > .shot{display:none}}
+.shot img{max-width:180px;margin:0 auto 24px;cursor:zoom-in}
+/* A wide text column wraps around the phone; a narrow one keeps it under the heading. */
+@container (min-width:560px){
+  .has-shot > .shot{float:right;width:168px;margin:4px 0 16px 32px}
+  .has-shot > .shot img{margin:0}
+  .has-shot::after{content:'';display:block;clear:both}
+}
+@media(min-width:1200px){
+  .has-shot > .shot{display:none}
+  main .hero{grid-template-columns:minmax(0,1fr)}
+  .hero .hero-shot{display:none}
+}
 
 /* ── Right rail ── */
 .rail{display:none}
@@ -400,29 +432,28 @@ blockquote p, blockquote em{margin:0}
   .rail{
     display:flex;
     flex-direction:column;
-    gap:24px;
+    gap:8px;
     position:sticky;
     top:0;
     height:100vh;
-    padding:56px 24px 24px 8px;
+    padding:40px 32px 24px 16px;
     overflow-y:auto;
   }
 }
 .rail-title{
   margin:0 0 8px;
-  font-size:0.75rem;
+  font-size:0.8125rem;
   font-weight:600;
-  letter-spacing:0.06em;
-  text-transform:uppercase;
-  color:var(--text);
+  color:var(--muted);
 }
 .rail .nav-outline{margin:0;border-left:2px solid var(--rule)}
-.rail-shot{margin:0;flex-shrink:0}
-.rail-shot button{display:block;padding:0;border:none;background:none;cursor:zoom-in;border-radius:var(--r)}
-.rail-shot img{display:block;width:100%;max-width:128px;border:1px solid var(--border);border-radius:var(--r)}
+.rail-shot{order:-1;align-self:center;margin:0 0 24px;flex-shrink:0}
+.rail-shot button{display:block;padding:0;border:none;background:none;cursor:zoom-in;border-radius:32px}
+/* 0.45 is the screenshots' width-to-height ratio: the phone never grows taller than the window minus the outline's first lines. */
+.rail-shot img{width:min(var(--phone-w),calc((100vh - 220px) * 0.45));border-radius:32px;padding:8px}
 .rail-shot button:hover img{border-color:var(--accent)}
 .rail-shot button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.rail-shot figcaption{margin-top:8px;font-size:0.75rem;color:var(--muted)}
+.rail-shot figcaption{margin:8px auto 0;max-width:var(--phone-w);font-size:0.75rem;color:var(--muted);text-align:center;text-wrap:balance}
 
 /* ── Screenshot lightbox ── */
 .lightbox{
@@ -432,7 +463,11 @@ blockquote p, blockquote em{margin:0}
   color:var(--text);
   align-items:center;justify-content:center;
 }
-.lightbox[open]{display:flex}
+.lightbox[open]{display:flex;transition:opacity 200ms var(--ease-out)}
+.lightbox::backdrop{background:transparent}
+.lightbox[open] img{transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+@starting-style{.lightbox[open]{opacity:0}.lightbox[open] img{opacity:0;transform:scale(0.96)}}
+@media(prefers-reduced-motion:reduce){.lightbox[open] img{transform:none}.btn:active{transform:none}}
 .lightbox img{max-width:100%;max-height:100%;object-fit:contain;border:1px solid var(--border);border-radius:var(--r);cursor:zoom-out}
 .lightbox-close{
   position:absolute;top:16px;right:16px;width:44px;height:44px;
@@ -457,11 +492,14 @@ blockquote p, blockquote em{margin:0}
 }
 
 .section-bullets li::before{
-  content:'—';
+  content:'';
   position:absolute;
   left:0;
-  color:var(--muted);
-  font-size:0.8rem;
+  top:0.7em;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:var(--accent);
 }
 
 /* ── Card grid (index): text-first rows ── */
@@ -507,6 +545,8 @@ ol.quickstart li{
   line-height:1.68;
   font-size:0.9rem;
 }
+ol.quickstart li::marker{color:var(--accent);font-weight:600}
+ol.quickstart li br + strong{color:var(--accent)}
 
 /* ── Troubleshooting list ── */
 ul.trouble{padding-left:16px}
@@ -600,28 +640,24 @@ ul.trouble li{
   color:var(--bg);
   font-weight:600;
   text-decoration:none;
+  transition:transform 160ms var(--ease-out),filter 150ms ease;
 }
 .btn:hover{filter:brightness(1.1);text-decoration:none}
+.btn:active{transform:scale(0.97)}
 .btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .hero{
   display:grid;
   grid-template-columns:minmax(0,1fr) 200px;
-  gap:32px;
+  gap:40px;
   align-items:center;
   margin-bottom:32px;
 }
-.hero-shot{
-  display:block;
-  width:100%;
-  max-width:200px;
-  height:auto;
-  border:1px solid var(--border);
-  border-radius:var(--r);
-}
+.hero-shot{border-radius:32px;padding:8px}
 .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
 .hero-alt{color:var(--muted)}
-@media(max-width:680px){
-  .hero{grid-template-columns:minmax(0,1fr)}
+@container (max-width:539px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:24px}
+  .hero-shot{max-width:180px;margin-inline:auto}
 }
 
 /* ── Nav extras ── */
@@ -642,11 +678,9 @@ h2[id],h3[id]{scroll-margin-top:16px}
   display:flex;
   align-items:center;
   gap:8px;
-  font-size:0.75rem;
+  font-size:0.8125rem;
   font-weight:600;
-  letter-spacing:0.04em;
-  text-transform:uppercase;
-  color:var(--text);
+  color:var(--muted);
   padding:24px 24px 8px;
 }
 .nav-group svg{flex-shrink:0;color:var(--muted)}
@@ -683,7 +717,7 @@ nav details > a{display:block}
 /* ── Responsive ── */
 @media(max-width:900px){
   :root{--nav-w:208px}
-  main{max-width:600px;padding:40px 32px 72px}
+  main{max-width:640px;padding:40px 32px 72px}
 }
 
 @media(max-width:680px){
@@ -721,7 +755,7 @@ nav details > a{display:block}
   .nav-toggle-btn:hover{color:var(--text);border-color:var(--accent)}
   .nav-toggle-btn:active{transform:scale(0.96)}
 
-  nav{
+  #site-nav{
     display:none;
     position:fixed;
     left:0;
@@ -734,7 +768,7 @@ nav details > a{display:block}
     border-top:1px solid var(--rule);
   }
 
-  nav.open{display:flex}
+  #site-nav.open{display:flex}
 
   nav a{
     padding:9px 12px 9px 32px;
@@ -746,8 +780,8 @@ nav details > a{display:block}
 
   main{padding:32px 16px 56px;min-width:0;overflow-wrap:anywhere}
 
-  h1{font-size:1.75rem}
-  h2{font-size:1.25rem;margin-top:44px;padding-top:24px}
+  h1{font-size:1.875rem}
+  h2{font-size:1.25rem;margin-top:48px}
   h3{font-size:1.05rem}
   nav a{font-size:0.9375rem}
   nav a.nav-ext{font-size:0.875rem}

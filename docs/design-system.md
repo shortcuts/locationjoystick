@@ -80,6 +80,8 @@ The wiki is user-facing and is written under `docs/wiki/CONTRIBUTING.md`. Keep i
 - Wiki colours, radii and fonts are defined once in the `:root` block of `docs/wiki/style.css`. Change them there, not per page, and take the values from the app's colour definitions so the two stay the same.
 - Light variants go under the light colour-scheme media query.
 - Hairline borders and flat surfaces only. No box shadows.
+- Screenshots sit in a flat phone frame (surface fill, hairline border), so a screen reads as the app on a phone, not as a loose image.
+- Layout breakpoints inside a page follow the text column's width (container queries), not the window's: the sidebar and the rail change how much room the text has.
 - The wiki uses the same typeface as the app, self-hosted inside `docs/wiki`. Never load a font from a CDN or web-font service. Keep the system stack as fallback.
 - Verify with `make wiki-serve`.
 
