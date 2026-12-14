@@ -219,8 +219,9 @@ The script automatically:
 1. Captures the numbered screenshots to `docs/wiki/screenshots/` (26 PNGs; the
    script header comment is the list of files and the step each one comes from)
 2. Re-saves any PNG over 1 MB as a 256-colour palette PNG (needs Pillow; skipped if absent)
-3. Generates the Play Store images: `marketing/feature_graphic.png` and the
-   8 `marketing/gallery/` images, built from the captures above
+3. Generates the Play Store images for every locale in `scripts/marketing-captions.json`:
+   `marketing/feature_graphic.png` and 8 `marketing/gallery/` images (English), and the same
+   under `marketing/<locale>/`, built from the captures above
 4. Displays a summary table
 
 If any file is missing:

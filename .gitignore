@@ -45,3 +45,8 @@ scripts/reconnect-matrix/
 **/walk_*/
 **/varycap*/
 .radin/
+
+# Preview video: render output, raw footage and npm packages stay local
+scripts/preview-video/node_modules/
+scripts/preview-video/out/
+scripts/preview-video/public/

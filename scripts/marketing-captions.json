@@ -1,0 +1,133 @@
+{
+  "shots": [
+    {
+      "key": "joystick",
+      "src": "30_joystick_on_map.png"
+    },
+    {
+      "key": "routes",
+      "src": "06_map_routes_sheet.png"
+    },
+    {
+      "key": "widget",
+      "src": "31_widget_on_map.png"
+    },
+    {
+      "key": "roaming",
+      "src": "08_map_roaming_sheet.png"
+    },
+    {
+      "key": "favorites",
+      "src": "07_map_favorites_sheet.png"
+    },
+    {
+      "key": "route_sources",
+      "src": "15_routes_add_button.png"
+    },
+    {
+      "key": "group",
+      "src": "17_group_sync.png"
+    },
+    {
+      "key": "proof"
+    }
+  ],
+  "locales": {
+    "en": {
+      "font": [
+        "/System/Library/Fonts/HelveticaNeue.ttc",
+        1
+      ],
+      "feature_headline": "Fake GPS with\na *joystick*",
+      "feature_tagline": "No root needed. No ads.",
+      "proof_rows": [
+        "No root needed",
+        "No ads",
+        "No account",
+        "Open source"
+      ],
+      "captions": {
+        "joystick": "Walk *anywhere*\nfrom your sofa",
+        "routes": "Save and replay your\n*favorite routes*",
+        "widget": "Control your location\nfrom *any app*",
+        "roaming": "Roam *freely* while\nfollowing roads",
+        "favorites": "Jump back to\n*saved places*",
+        "route_sources": "Draw a *route*\nin seconds",
+        "group": "Group devices to\n*automate control*",
+        "proof": "*Free*\nto use"
+      }
+    },
+    "ko": {
+      "font": [
+        "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+        6
+      ],
+      "feature_headline": "*조이스틱*으로\n가짜 GPS",
+      "feature_tagline": "루팅 필요 없음. 광고 없음.",
+      "proof_rows": [
+        "루팅 필요 없음",
+        "광고 없음",
+        "계정 없음",
+        "오픈 소스"
+      ],
+      "captions": {
+        "joystick": "소파에서\n*어디든* 걸어가요",
+        "routes": "좋아하는 경로를\n저장하고 *다시 재생*",
+        "widget": "어떤 앱에서든\n*내 위치*를 조작",
+        "roaming": "도로를 따라\n*자유롭게* 돌아다니기",
+        "favorites": "저장한 장소로\n*바로* 이동",
+        "route_sources": "몇 초 만에\n*경로* 그리기",
+        "group": "기기를 묶어\n*자동으로* 조작",
+        "proof": "*무료*로\n사용하세요"
+      }
+    },
+    "zh-CN": {
+      "font": [
+        "/System/Library/Fonts/Hiragino Sans GB.ttc",
+        2
+      ],
+      "feature_headline": "用*摇杆*\n虚拟 GPS 定位",
+      "feature_tagline": "无需 Root。无广告。",
+      "proof_rows": [
+        "无需 Root",
+        "无广告",
+        "无需账号",
+        "开源"
+      ],
+      "captions": {
+        "joystick": "躺在沙发上\n*走遍*各地",
+        "routes": "保存并回放\n*常用路线*",
+        "widget": "在任何应用里\n*控制位置*",
+        "roaming": "沿着道路\n*自由*漫游",
+        "favorites": "*一键*回到\n收藏地点",
+        "route_sources": "几秒\n*画*出路线",
+        "group": "多台设备组队\n*自动*控制",
+        "proof": "*免费*\n使用"
+      }
+    },
+    "zh-TW": {
+      "font": [
+        "/System/Library/Fonts/STHeiti Medium.ttc",
+        0
+      ],
+      "feature_headline": "用*搖桿*\n虛擬 GPS 定位",
+      "feature_tagline": "無需 Root。無廣告。",
+      "proof_rows": [
+        "無需 Root",
+        "無廣告",
+        "無需帳號",
+        "開源"
+      ],
+      "captions": {
+        "joystick": "躺在沙發上\n*走遍*各地",
+        "routes": "儲存並回放\n*常用路線*",
+        "widget": "在任何 App 裡\n*控制位置*",
+        "roaming": "沿著道路\n*自由*漫遊",
+        "favorites": "*一鍵*回到\n收藏地點",
+        "route_sources": "幾秒\n*畫*出路線",
+        "group": "多台裝置組隊\n*自動*控制",
+        "proof": "*免費*\n使用"
+      }
+    }
+  }
+}

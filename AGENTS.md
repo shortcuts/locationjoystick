@@ -349,7 +349,7 @@ make wiki-serve   # http://localhost:8080
 | `docs/wiki/acknowledgements.html` | Third-party credits |
 | `docs/wiki/style.css` | Single stylesheet — all pages share it |
 | `docs/wiki/screenshots/` | Phone screenshots (PNG, numbered 01–26, number = script step) |
-| `docs/wiki/screenshots/marketing/` | 8 curated 1024×500 Play Store marketing images (white bg, catch-phrase + phone screenshot) — **generated**, not hand-edited |
+| `docs/wiki/screenshots/marketing/` | Play Store feature graphic (1024×500) and 8-image gallery (1080×1920), English at the root and one `<locale>/` folder per other app locale — **generated**, not hand-edited |
 
 Nav groups (Start / Guides / Features / Configure / Help / About), order and labels are the single source of truth in the grouped `NAV_ITEMS` (`docs/wiki/wiki-init.js`) — every HTML page's sidebar renders from that script, so a new page needs an entry there, not a hand-edited `<nav>` block per file.
 
@@ -361,7 +361,7 @@ Screenshots are captured from a connected device/emulator via:
 make screenshot   # outputs to docs/wiki/screenshots/
 ```
 
-The script (`scripts/screenshot-gallery.sh`) navigates the app and captures the numbered screens (see the script's header comment for the current list — it is the source of truth, not this doc). Re-run after any UI change. Commit updated PNGs alongside the code change. `--marketing-only` regenerates the 8 `docs/wiki/screenshots/marketing/` images from existing screenshots without a device — the source screenshots and captions are listed in `generate_marketing_variants()` in the script. Overlay screens (joystick, widget) require manual activation — the script pauses and prompts at those steps.
+The script (`scripts/screenshot-gallery.sh`) navigates the app and captures the numbered screens (see the script's header comment for the current list — it is the source of truth, not this doc). Re-run after any UI change. Commit updated PNGs alongside the code change. `--marketing-only` regenerates the `docs/wiki/screenshots/marketing/` images for every locale from existing screenshots without a device. `scripts/marketing-captions.json` holds the gallery order, the captions and the font of each locale; `scripts/marketing_assets.py` holds the layout. English stays at the folder root because the wiki `og:image` tags point there. A new app locale needs a block in the JSON, and its machine-made captions need a native-speaker check like app strings. Steps 30 and 31 capture the joystick and the widget over the map for the gallery only, because the wiki overlay shots sit over Home. `make screenshot-locales` captures the gallery sources again in each app locale into `docs/wiki/screenshots/<locale>/`, so each locale's gallery shows translated screens; it taps labels through the app's own translations, so a renamed English label needs no change there. `scripts/preview-video/` holds the Play preview video and the README `preview.gif`; its README gives the steps. The MP4 goes to YouTube by hand, so it and the raw footage stay out of git. Overlay screens (joystick, widget) require manual activation — the script pauses and prompts at those steps.
 
 ### Regenerating the changelog
 

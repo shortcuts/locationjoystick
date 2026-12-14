@@ -16,7 +16,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/wiki/screenshots/marketing/feature_graphic.png" alt="Take control of your GPS" width="720">
+  <img src="docs/wiki/screenshots/marketing/feature_graphic.png" alt="Fake GPS with a joystick. No root needed. No ads." width="720">
+</p>
+
+<p align="center">
+  <img src="docs/wiki/screenshots/marketing/preview.gif" alt="Short preview: a joystick moves the location on the map, saved routes, the floating controls, and saved places" width="600">
 </p>
 
 Move a floating joystick, long-press the map to walk somewhere, replay a saved route, or let the app wander on its own. Your other apps see the new location and keep working as before.
@@ -28,30 +32,30 @@ Move a floating joystick, long-press the map to walk somewhere, replay a saved r
 
 <table>
   <tr>
-    <td align="center"><img src="docs/wiki/screenshots/marketing/gallery/02_map.png" alt="The map screen" width="200"></td>
-    <td align="center"><img src="docs/wiki/screenshots/marketing/gallery/08_map_roaming_sheet.png" alt="Roaming options on the map" width="200"></td>
-    <td align="center"><img src="docs/wiki/screenshots/marketing/gallery/14_widget_overlay.png" alt="The floating widget over another app" width="200"></td>
-    <td align="center"><img src="docs/wiki/screenshots/marketing/gallery/17_group_sync.png" alt="Group Sync" width="200"></td>
+    <td align="center" width="25%"><img src="docs/wiki/screenshots/marketing/gallery/1_joystick.png" alt="Walk anywhere from your sofa" width="180"></td>
+    <td align="center" width="25%"><img src="docs/wiki/screenshots/marketing/gallery/2_routes.png" alt="Save and replay your favorite routes" width="180"></td>
+    <td align="center" width="25%"><img src="docs/wiki/screenshots/marketing/gallery/3_widget.png" alt="Control your location from any app" width="180"></td>
+    <td align="center" width="25%"><img src="docs/wiki/screenshots/marketing/gallery/4_roaming.png" alt="Roam freely while following roads" width="180"></td>
   </tr>
   <tr>
-    <td align="center">Map</td>
-    <td align="center">Roaming</td>
-    <td align="center">Floating widget</td>
-    <td align="center">Group Sync</td>
+    <td align="center" width="25%"><img src="docs/wiki/screenshots/marketing/gallery/5_favorites.png" alt="Jump back to saved places" width="180"></td>
+    <td align="center" width="25%"><img src="docs/wiki/screenshots/marketing/gallery/6_route_sources.png" alt="Draw a route in seconds" width="180"></td>
+    <td align="center" width="25%"><img src="docs/wiki/screenshots/marketing/gallery/7_group.png" alt="Group devices to automate control" width="180"></td>
+    <td align="center" width="25%"><img src="docs/wiki/screenshots/marketing/gallery/8_proof.png" alt="Free to use" width="180"></td>
   </tr>
 </table>
 
 ## Features
 
-- Move with a [floating joystick and widget](https://locationjoystick.shrtcts.fr/overlays.html) that sit on top of any app.
+- Control your location from any app with a [floating joystick and widget](https://locationjoystick.shrtcts.fr/overlays.html) that sit on top of it.
 - Long-press the [map](https://locationjoystick.shrtcts.fr/map.html) to teleport or walk to a spot.
-- Draw or import [routes](https://locationjoystick.shrtcts.fr/routes.html) and replay them. Import GPX files or paste coordinates.
-- Save [favorites](https://locationjoystick.shrtcts.fr/favorites.html) and search and sort them.
+- Save and replay your favorite [routes](https://locationjoystick.shrtcts.fr/routes.html). Draw a route in seconds, import a GPX file or paste coordinates.
+- Jump back to saved places with [favorites](https://locationjoystick.shrtcts.fr/favorites.html), and search and sort them.
 - [Draw a line](https://locationjoystick.shrtcts.fr/draw-line.html) on the map with your finger, then walk it or save it as a route.
-- Let the app roam at random, or preview planting circles and spiral roaming.
+- Roam freely at random, following roads if you like, or preview planting circles and spiral roaming.
 - [Capture](https://locationjoystick.shrtcts.fr/capture.html) locations from shared map links, then save them as a route.
 - Tap the game screen to walk toward that spot, without opening the app. See [Tap to Walk](https://locationjoystick.shrtcts.fr/tap-to-walk-in-a-game.html).
-- Make other phones on the same Wi-Fi follow one leader phone with [Group Sync](https://locationjoystick.shrtcts.fr/group.html).
+- Group devices to automate control: other phones on the same Wi-Fi follow one leader phone with [Group Sync](https://locationjoystick.shrtcts.fr/group.html).
 - Pick your game during setup to hide the features it does not need. See [game setup](https://locationjoystick.shrtcts.fr/game-setup.html).
 - Reconnect a Bluetooth accessory when it drops. This is optional. See [reconnect accessory](https://locationjoystick.shrtcts.fr/reconnect-accessory.html).
 - Install a renamed copy of the app so other apps do not see its name. This is only in the GitHub download. See [Privacy Mode](https://locationjoystick.shrtcts.fr/privacy-mode.html).
