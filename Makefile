@@ -1,5 +1,5 @@
 .PHONY: stop clean build bundle format lint install-on-phone reinstall-on-phone start-on-phone tail-log-on-phone \
-	test coverage coverage-open screenshot screenshot-locales screenshot-playstore accessibility-video wiki-changelog wiki-serve \
+	test coverage coverage-open screenshot screenshot-locales preview-video screenshot-playstore accessibility-video wiki-changelog wiki-serve \
 	smoke-test smoke-test-one release-smoke reconnect-matrix reconnect-auto reconnect-already-on reconnect-summary reconnect-selfcheck tap-smoke tap-smoke-selfcheck
 
 stop:
@@ -67,6 +67,9 @@ screenshot:
 screenshot-locales:
 	for loc in ko zh-CN zh-TW; do ./scripts/screenshot-gallery.sh --auto --locale $$loc || exit 1; done
 	./scripts/screenshot-gallery.sh --marketing-only
+
+preview-video:
+	./scripts/preview-video/render.sh
 
 screenshot-playstore:
 	./scripts/screenshot-gallery.sh --marketing-only
