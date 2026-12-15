@@ -35,7 +35,6 @@ import com.locationjoystick.core.designsystem.component.DeleteItemType
 import com.locationjoystick.core.designsystem.component.FavoriteTargetDetail
 import com.locationjoystick.core.designsystem.component.FavoritesList
 import com.locationjoystick.core.designsystem.component.LjButton
-import com.locationjoystick.core.designsystem.component.LjDeleteConfirmDialog
 import com.locationjoystick.core.designsystem.component.LjTextButton
 import com.locationjoystick.core.designsystem.component.cooldownBadgeText
 import com.locationjoystick.core.designsystem.component.rememberCooldownStringLookup
@@ -244,7 +243,7 @@ internal fun FavoritesFloatingView(
         )
     }
     deletingFavorite?.let { favorite ->
-        LjDeleteConfirmDialog(
+        WidgetDeleteConfirmDialog(
             name = favorite.name,
             itemType = DeleteItemType.FAVORITE,
             onConfirm = {
