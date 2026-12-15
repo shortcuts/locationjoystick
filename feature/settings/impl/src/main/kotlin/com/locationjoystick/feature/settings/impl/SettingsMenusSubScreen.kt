@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -49,7 +51,6 @@ import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.FeatureSurface
 import com.locationjoystick.core.model.SpeedProfile
 import com.locationjoystick.feature.settings.impl.R
-import kotlin.math.roundToInt
 
 @Composable
 internal fun SettingsMenusSubScreen(
@@ -221,7 +222,8 @@ private fun featureMeta(feature: AppFeature): FeatureMeta =
         }
     }
 
-private val FEATURE_ROW_HEIGHT = 64.dp
+// Minimum only: a large system font scale grows the row, so a fixed height clips the subtitle.
+private val FEATURE_ROW_MIN_HEIGHT = 64.dp
 private val FEATURE_ROW_SPACING = LjSpacing.sm
 private val FEATURE_TOGGLE_INDENT = 48.dp
 
@@ -256,7 +258,8 @@ private fun AppFeaturesSection(
     }
 
     val order = uiState.settings.featureOrder
-    val rowHeightPx = with(LocalDensity.current) { (FEATURE_ROW_HEIGHT + FEATURE_ROW_SPACING).toPx() }
+    val rowSpacingPx = with(LocalDensity.current) { FEATURE_ROW_SPACING.toPx() }
+    val rowHeights = remember { HashMap<AppFeature, Int>() }
     var draggingIndex by remember { mutableStateOf<Int?>(null) }
     var dragDeltaY by remember { mutableFloatStateOf(0f) }
 
@@ -267,6 +270,7 @@ private fun AppFeaturesSection(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .onSizeChanged { rowHeights[feature] = it.height }
                         .zIndex(if (isDragging) 1f else 0f)
                         .let { mod ->
                             if (isDragging) {
@@ -290,7 +294,7 @@ private fun AppFeaturesSection(
                                 },
                                 onDragEnd = {
                                     val targetIndex =
-                                        (index + (dragDeltaY / rowHeightPx).roundToInt()).coerceIn(0, order.lastIndex)
+                                        dragTargetIndex(index, dragDeltaY, order.map { (rowHeights[it] ?: 0).toFloat() }, rowSpacingPx)
                                     if (targetIndex != index) {
                                         val newOrder = order.toMutableList()
                                         val moved = newOrder.removeAt(index)
@@ -366,6 +370,18 @@ private fun AppFeaturesSection(
     )
 }
 
+/** Index of the row under the dragged row's centre. Rows differ in height at large font scales. */
+internal fun dragTargetIndex(
+    index: Int,
+    deltaY: Float,
+    heights: List<Float>,
+    spacing: Float,
+): Int {
+    val tops = heights.runningFold(0f) { top, h -> top + h + spacing }
+    val center = tops[index] + heights[index] / 2 + deltaY
+    return tops.dropLast(1).indexOfLast { it <= center }.coerceAtLeast(0)
+}
+
 private fun Modifier.graphicsLayerTranslationY(ty: Float): Modifier = this.then(Modifier.graphicsLayer { translationY = ty })
 
 @Composable
@@ -413,7 +429,7 @@ private fun FeatureRow(
     val meta = featureMeta(feature)
     val rowEnabled = !meta.isRootGated || isRooted
     Row(
-        modifier = modifier.fillMaxWidth().height(FEATURE_ROW_HEIGHT),
+        modifier = modifier.fillMaxWidth().heightIn(min = FEATURE_ROW_MIN_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
