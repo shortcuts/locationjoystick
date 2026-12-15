@@ -93,6 +93,7 @@ class ScreenAccessibilityService :
                 settingsRepository
                     .getEffectiveReconnect()
                     .collectLatest { active ->
+                        Log.d(TAG, "Reconnect loop ${if (active) "active" else "gated off"}")
                         if (!active) {
                             screenCaptureSource.reportReconnect(null)
                             notifier.reset()
@@ -100,6 +101,7 @@ class ScreenAccessibilityService :
                         while (active) {
                             delay(checkIntervalMs)
                             guardedReconnectCheck(
+                                onTimeout = { Log.w(TAG, "Reconnect check timed out; next interval retries") },
                                 onError = { Log.e(TAG, "Reconnect check failed; next interval retries", it) },
                             ) { runReconnectCheck() }
                         }

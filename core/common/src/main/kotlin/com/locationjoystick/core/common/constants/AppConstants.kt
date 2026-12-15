@@ -678,6 +678,9 @@ object AppConstants {
         const val POST_TAP_READS = 4
         const val SETTLE_POLL_INTERVAL_MS = 2000L
 
+        // The slowest legitimate check takes about 45 s; past this a screenshot or gesture callback never fired.
+        const val CHECK_TIMEOUT_MS = 90_000L
+
         // Failed taps per outage before reconnect stops tapping: the game opens a prompt after too many consecutive failures.
         const val MAX_FAILED_TAPS_PER_OUTAGE = 3
 

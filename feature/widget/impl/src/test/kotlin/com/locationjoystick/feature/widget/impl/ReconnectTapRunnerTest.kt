@@ -361,6 +361,17 @@ class ReconnectTapRunnerTest {
         }
 
     @Test
+    fun `hung check times out and later checks still run`() =
+        runTest {
+            var timeouts = 0
+            var runs = 0
+            guardedReconnectCheck(timeoutMs = 1_000, onTimeout = { timeouts++ }, onError = {}) { kotlinx.coroutines.awaitCancellation() }
+            guardedReconnectCheck(timeoutMs = 1_000, onTimeout = { timeouts++ }, onError = {}) { runs++ }
+            assertEquals(1, timeouts)
+            assertEquals(1, runs)
+        }
+
+    @Test
     fun `cancellation still propagates`() =
         runTest {
             assertThrows(kotlinx.coroutines.CancellationException::class.java) {

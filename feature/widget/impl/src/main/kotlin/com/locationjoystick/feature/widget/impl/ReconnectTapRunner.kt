@@ -4,7 +4,9 @@ import com.locationjoystick.core.common.constants.AppConstants.GameConstants
 import com.locationjoystick.core.common.constants.AppConstants.ReconnectTapConstants
 import com.locationjoystick.core.model.ReconnectRunResult
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.ln
@@ -251,14 +253,19 @@ private suspend fun runGated(
 
 /**
  * Runs one periodic check so a throwing screenshot, bitmap copy, detector or gesture only skips this
- * interval instead of ending the loop. Cancellation still propagates.
+ * interval instead of ending the loop. A check past [timeoutMs] is cut off too: a screenshot or gesture
+ * callback the system never fires would otherwise hang the loop silently. Cancellation still propagates.
  */
 internal suspend fun guardedReconnectCheck(
     onError: (Exception) -> Unit,
+    timeoutMs: Long = ReconnectTapConstants.CHECK_TIMEOUT_MS,
+    onTimeout: () -> Unit = {},
     check: suspend () -> Unit,
 ) {
     try {
-        check()
+        withTimeout(timeoutMs) { check() }
+    } catch (e: TimeoutCancellationException) {
+        onTimeout()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
