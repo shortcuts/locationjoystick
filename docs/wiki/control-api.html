@@ -101,6 +101,8 @@
         <div class="param"><dt><code>speedMs</code></dt><dd>Current speed in meters per second.</dd></div>
         <div class="param"><dt><code>odometerM</code></dt><dd>Whole metres walked since spoofing last started. A teleport adds nothing. It returns to <code>0</code> when spoofing stops.</dd></div>
         <div class="param"><dt><code>reconnect</code></dt><dd>The last reconnect accessory check on this phone: <code>{"result","ageMs"}</code>, with the same results as in the follower list. <code>null</code> when the accessory is off or no check ran yet.</dd></div>
+        <div class="param"><dt><code>reconnectCheckedAt</code></dt><dd>Epoch milliseconds of the last reconnect accessory check, or <code>null</code> when none ran.</dd></div>
+        <div class="param"><dt><code>reconnectLoopActive</code></dt><dd><code>true</code> while the reconnect accessory checks run. <code>false</code> when the accessory is gated off or the accessibility service is not running.</dd></div>
         <div class="param"><dt><code>activeRouteId</code></dt><dd>ID of the playing route, or <code>null</code>.</dd></div>
         <div class="param"><dt><code>walk</code></dt><dd><code>{"target":{"lat","lon"} or null,"paused":boolean}</code>.</dd></div>
         <div class="param"><dt><code>roaming</code></dt><dd><code>{"active":boolean,"paused":boolean,"plannedM":number|null,"doneM":number|null,"lastEnd":{"reason":string,"at":number}|null}</code>. <code>plannedM</code> is the route length in whole metres. It is <code>null</code> when no roam runs, while the route is still planned, and for planting. <code>doneM</code> is the whole metres walked since the roam started, or <code>null</code> when no roam runs. <code>lastEnd</code> is the last roam end: <code>reason</code> is <code>COMPLETED</code>, <code>STOPPED</code>, <code>REPLACED</code> (another movement took over) or <code>ERROR</code>, and <code>at</code> is epoch milliseconds. It stays after a new roam starts and resets when the app restarts.</dd></div>
@@ -378,12 +380,13 @@
     <ul class="section-bullets">
       <li><code>com.locationjoystick.app.adb.GROUP_CREATE</code> makes this phone a group leader. Add <code>--ez api true</code> to turn on the Control API and return its key. If the phone already leads a group, nothing new is created.</li>
       <li><code>com.locationjoystick.app.adb.GROUP_LEAVE</code> leaves the group.</li>
-      <li><code>com.locationjoystick.app.adb.STATE</code> reads the role, group, host, port, key, and the Reconnect accessory setting.</li>
+      <li><code>com.locationjoystick.app.adb.STATE</code> reads the role, group, host, port, key, the Reconnect accessory setting, whether its checks run (<code>reconnectLoopActive</code>) and the time of the last check (<code>reconnectCheckedAt</code>).</li>
       <li><code>com.locationjoystick.app.adb.RECONNECT --ez enabled true</code> turns Reconnect accessory on, or off with <code>false</code>. It does not accept the screen capture disclosure or grant the accessibility service.</li>
+      <li><code>com.locationjoystick.app.adb.RECONNECT_RESTART</code> restarts the Reconnect accessory checks. It is refused with <code>service_unbound</code> when the accessibility service is not running.</li>
     </ul>
     <pre><code>Broadcast completed: result=-1, data="{&quot;ok&quot;:true,&quot;role&quot;:&quot;LEADER&quot;,...}"</code></pre>
     <p>
-      <code>result=-1</code> means success. <code>result=0</code> means the command was refused, and the JSON carries an <code>error</code> code such as <code>already_follower</code>, <code>no_permission</code>, <code>no_lan_address</code>, <code>timeout</code>, <code>missing_enabled</code> or <code>unknown_action</code>.
+      <code>result=-1</code> means success. <code>result=0</code> means the command was refused, and the JSON carries an <code>error</code> code such as <code>already_follower</code>, <code>no_permission</code>, <code>no_lan_address</code>, <code>timeout</code>, <code>missing_enabled</code>, <code>service_unbound</code> or <code>unknown_action</code>.
       To create a group on a phone that follows one, leave first.
       The result includes the Control API key, so treat the adb connection like the key itself.
     </p>

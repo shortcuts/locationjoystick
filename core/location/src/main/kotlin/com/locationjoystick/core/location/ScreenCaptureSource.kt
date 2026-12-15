@@ -33,10 +33,27 @@ class ScreenCaptureSource
         fun unbind() {
             service.value = null
             reportReconnect(null)
+            reportReconnectLoop(false)
         }
 
         private val _reconnectStatus = MutableStateFlow<ReconnectStatus?>(null)
         val reconnectStatus: StateFlow<ReconnectStatus?> = _reconnectStatus.asStateFlow()
+
+        private val _reconnectLoopActive = MutableStateFlow(false)
+
+        /** True while the reconnect loop runs checks; false when gated off or the service is gone. */
+        val reconnectLoopActive: StateFlow<Boolean> = _reconnectLoopActive.asStateFlow()
+
+        fun reportReconnectLoop(active: Boolean) {
+            _reconnectLoopActive.value = active
+        }
+
+        /** False when no accessibility service is bound, so there is no loop to restart. */
+        fun restartReconnectLoop(): Boolean {
+            val svc = service.value ?: return false
+            svc.restartReconnectLoop()
+            return true
+        }
 
         /** Null clears the line (loop stopped or service gone). */
         fun reportReconnect(status: ReconnectStatus?) {
@@ -74,4 +91,6 @@ interface ScreenAccessibilityServiceBridge {
     val gameInFront: Boolean
 
     suspend fun captureCrops(): GroundFlowFit.Crops?
+
+    fun restartReconnectLoop()
 }

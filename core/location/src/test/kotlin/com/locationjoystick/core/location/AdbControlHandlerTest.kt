@@ -8,6 +8,8 @@ import com.locationjoystick.core.data.GroupRepository
 import com.locationjoystick.core.data.MockLocationServiceStarter
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.model.GroupState
+import com.locationjoystick.core.model.ReconnectRunResult
+import com.locationjoystick.core.model.ReconnectStatus
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -41,7 +43,8 @@ class AdbControlHandlerTest {
     private val noLan = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val startIntent = mockk<Intent>()
     private val exitIntent = mockk<Intent>()
-    private val handler = AdbControlHandler(context, groups, settings, server, starter)
+    private val capture = mockk<ScreenCaptureSource>()
+    private val handler = AdbControlHandler(context, groups, settings, server, starter, capture)
 
     @Before
     fun setUp() {
@@ -58,6 +61,8 @@ class AdbControlHandlerTest {
         every { groups.noLanAddressEvent } returns noLan
         every { settings.getReconnectTapEnabled() } returns flowOf(false)
         every { settings.getAccessibilityDisclosureAccepted() } returns flowOf(false)
+        every { capture.reconnectStatus } returns MutableStateFlow(ReconnectStatus(ReconnectRunResult.NOT_OFF, 1234L))
+        every { capture.reconnectLoopActive } returns MutableStateFlow(true)
         every { server.state } returns MutableStateFlow(LeaderServerState.Stopped)
     }
 
@@ -82,6 +87,8 @@ class AdbControlHandlerTest {
             assertEquals(true, json.getBoolean("followerMode"))
             assertEquals(false, json.getBoolean("reconnectEnabled"))
             assertEquals(false, json.getBoolean("disclosureAccepted"))
+            assertEquals(true, json.getBoolean("reconnectLoopActive"))
+            assertEquals(1234L, json.getLong("reconnectCheckedAt"))
         }
 
     @Test
@@ -194,6 +201,24 @@ class AdbControlHandlerTest {
             assertFalse(ok)
             assertEquals("missing_enabled", json.getString("error"))
             coVerify(exactly = 0) { settings.setReconnectTapEnabled(any()) }
+        }
+
+    @Test
+    fun `restart reconnect loop restarts the bound service`() =
+        runTest {
+            every { capture.restartReconnectLoop() } returns true
+            val (ok, _) = run(ServiceConstants.ACTION_ADB_RECONNECT_RESTART)
+            assertEquals(true, ok)
+            verify(exactly = 1) { capture.restartReconnectLoop() }
+        }
+
+    @Test
+    fun `restart reconnect loop without a bound service is refused`() =
+        runTest {
+            every { capture.restartReconnectLoop() } returns false
+            val (ok, json) = run(ServiceConstants.ACTION_ADB_RECONNECT_RESTART)
+            assertFalse(ok)
+            assertEquals("service_unbound", json.getString("error"))
         }
 
     @Test

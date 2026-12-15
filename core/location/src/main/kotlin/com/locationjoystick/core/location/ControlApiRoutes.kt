@@ -264,7 +264,9 @@ class ControlApiRoutes
                                 .put("result", it.result.name)
                                 .put("ageMs", maxOf(0L, System.currentTimeMillis() - it.atMillis))
                         } ?: JSONObject.NULL,
-                    ).put("activeRouteId", locationRepository.activeRouteId.value ?: JSONObject.NULL)
+                    ).put("reconnectCheckedAt", screenCaptureSource.reconnectStatus.value?.atMillis ?: JSONObject.NULL)
+                    .put("reconnectLoopActive", screenCaptureSource.reconnectLoopActive.value)
+                    .put("activeRouteId", locationRepository.activeRouteId.value ?: JSONObject.NULL)
                     .put(
                         "walk",
                         JSONObject()

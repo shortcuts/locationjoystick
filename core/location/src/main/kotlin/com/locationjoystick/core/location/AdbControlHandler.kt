@@ -52,6 +52,7 @@ class AdbControlHandler
         private val settingsRepository: SettingsRepository,
         private val leaderSyncServer: LeaderSyncServer,
         private val serviceStarter: MockLocationServiceStarter,
+        private val screenCaptureSource: ScreenCaptureSource,
     ) {
         suspend fun handle(
             action: String?,
@@ -63,6 +64,7 @@ class AdbControlHandler
                     ServiceConstants.ACTION_ADB_GROUP_CREATE -> create(extras.api)
                     ServiceConstants.ACTION_ADB_GROUP_LEAVE -> leave()
                     ServiceConstants.ACTION_ADB_RECONNECT -> reconnect(extras.enabled)
+                    ServiceConstants.ACTION_ADB_RECONNECT_RESTART -> if (screenCaptureSource.restartReconnectLoop()) null else "service_unbound"
                     else -> "unknown_action"
                 }
             if (error != null) Log.w(TAG, "refused: $error")
@@ -150,6 +152,8 @@ class AdbControlHandler
                 }
             }
             json.put("reconnectEnabled", settingsRepository.getReconnectTapEnabled().first())
+            json.put("reconnectCheckedAt", screenCaptureSource.reconnectStatus.value?.atMillis ?: JSONObject.NULL)
+            json.put("reconnectLoopActive", screenCaptureSource.reconnectLoopActive.value)
             json.put("disclosureAccepted", settingsRepository.getAccessibilityDisclosureAccepted().first())
             return json.toString()
         }

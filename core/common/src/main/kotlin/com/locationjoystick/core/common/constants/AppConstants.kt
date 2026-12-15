@@ -332,6 +332,7 @@ object AppConstants {
         const val ACTION_ADB_GROUP_LEAVE = "com.locationjoystick.app.adb.GROUP_LEAVE"
         const val ACTION_ADB_STATE = "com.locationjoystick.app.adb.STATE"
         const val ACTION_ADB_RECONNECT = "com.locationjoystick.app.adb.RECONNECT"
+        const val ACTION_ADB_RECONNECT_RESTART = "com.locationjoystick.app.adb.RECONNECT_RESTART"
         const val EXTRA_ADB_ENABLED = "enabled"
         const val EXTRA_ADB_API = "api"
         const val EXTRA_EXTERNAL_LAT = "lat"

@@ -94,6 +94,7 @@ class ScreenAccessibilityService :
                     .getEffectiveReconnect()
                     .collectLatest { active ->
                         Log.d(TAG, "Reconnect loop ${if (active) "active" else "gated off"}")
+                        screenCaptureSource.reportReconnectLoop(active)
                         if (!active) {
                             screenCaptureSource.reportReconnect(null)
                             notifier.reset()
@@ -107,6 +108,14 @@ class ScreenAccessibilityService :
                         }
                     }
             }
+    }
+
+    override fun restartReconnectLoop() {
+        serviceScope.launch {
+            reconnectLoop?.cancel()
+            reconnectLoop = null
+            startReconnectLoop()
+        }
     }
 
     /** Reads only the detector's search window (~16% of the frame) so the heap stays free for the auto-fit analysis. */

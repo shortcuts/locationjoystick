@@ -14,6 +14,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ScreenCaptureSourceTest {
+    private var restarts = 0
+
     private fun source(
         accepted: Boolean,
         bound: Boolean = true,
@@ -29,10 +31,30 @@ class ScreenCaptureSourceTest {
                         override val gameInFront = gameInFront
 
                         override suspend fun captureCrops() = GroundFlowFit.crops(GrayImage(100, 200, ByteArray(100 * 200)))
+
+                        override fun restartReconnectLoop() {
+                            restarts++
+                        }
                     },
                 )
             }
         }
+    }
+
+    @Test
+    fun `restart reaches the bound service and reports false when unbound`() {
+        assertEquals(true, source(accepted = true).restartReconnectLoop())
+        assertEquals(1, restarts)
+        assertEquals(false, source(accepted = true, bound = false).restartReconnectLoop())
+        assertEquals(1, restarts)
+    }
+
+    @Test
+    fun `unbind clears the loop flag`() {
+        val s = source(accepted = true)
+        s.reportReconnectLoop(true)
+        s.unbind()
+        assertEquals(false, s.reconnectLoopActive.value)
     }
 
     @Test

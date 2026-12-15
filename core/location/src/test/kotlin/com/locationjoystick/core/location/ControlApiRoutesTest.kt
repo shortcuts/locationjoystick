@@ -54,10 +54,12 @@ class ControlApiRoutesTest {
     private val routeRepository: RouteRepository = mockk(relaxed = true)
     private val context: Context = mockk(relaxed = true)
     private val reconnectStatus = MutableStateFlow<ReconnectStatus?>(null)
+    private val reconnectLoopActiveFlow = MutableStateFlow(false)
     private val screenCaptureSource: ScreenCaptureSource =
         mockk {
             every { reconnectStatus } returns
                 this@ControlApiRoutesTest.reconnectStatus
+            every { reconnectLoopActive } returns reconnectLoopActiveFlow
         }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val teleportTime = MutableStateFlow(0L)
@@ -464,6 +466,18 @@ class ControlApiRoutesTest {
         val r = JSONObject(call("state", method = "GET").second).getJSONObject("reconnect")
         assertEquals("NOT_OFF", r.getString("result"))
         assertTrue(r.getLong("ageMs") >= 1000)
+    }
+
+    @Test
+    fun `state reports the loop flag and the time of the last check`() {
+        val idle = JSONObject(call("state", method = "GET").second)
+        assertEquals(false, idle.getBoolean("reconnectLoopActive"))
+        assertTrue(idle.isNull("reconnectCheckedAt"))
+        reconnectLoopActiveFlow.value = true
+        reconnectStatus.value = ReconnectStatus(ReconnectRunResult.NOT_OFF, 1234L)
+        val s = JSONObject(call("state", method = "GET").second)
+        assertEquals(true, s.getBoolean("reconnectLoopActive"))
+        assertEquals(1234L, s.getLong("reconnectCheckedAt"))
     }
 
     @Test

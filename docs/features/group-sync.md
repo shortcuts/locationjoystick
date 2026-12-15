@@ -103,6 +103,7 @@ The Control API exists only once a phone leads a group, so a setup script cannot
 - The receiver has no intent filter, so only an explicit component reaches it. A Privacy Mode clone keeps the class name; only the package in the command changes.
 - Create is idempotent: a leader gets its current state back, so a retried setup does not make a second group. A follower is refused, not silently moved: the caller leaves first.
 - Create waits for the service to publish the leader state, because host and port are written asynchronously. The wait stays inside the `goAsync` limit.
+- Restart reconnect loop cancels and relaunches the loop inside the accessibility service, so a caller can recover a loop that hung without toggling the secure setting. It is refused with `service_unbound` when no service is bound. `/api/v1/state` and the adb state both carry `reconnectCheckedAt` and `reconnectLoopActive`, so a tool reads the app's own view, not logcat.
 - Reconnect sets the stored setting only. The screen capture disclosure is a user act and stays gated. The accessibility service grant stays the caller's.
 - The result carries the Control API key, readable by the shell only. Both flavors ship the receiver, but a Play-installed app cannot hold `DUMP`, so it cannot send it.
 
