@@ -43,11 +43,13 @@ import androidx.compose.ui.window.PopupProperties
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LjSuccess
+import com.locationjoystick.core.designsystem.component.DeleteItemType
 import com.locationjoystick.core.designsystem.component.ListSearchField
 import com.locationjoystick.core.designsystem.component.LjTextButton
 import com.locationjoystick.core.designsystem.component.SavedItemSortMenu
 import com.locationjoystick.core.model.SavedItemSortMode
 import com.locationjoystick.feature.widget.impl.R
+import com.locationjoystick.core.designsystem.R as DesignR
 
 @Composable
 internal fun overlaySheetShape(): CornerBasedShape =
@@ -330,6 +332,35 @@ internal fun WidgetRenameDialog(
                     LjTextButton(onClick = onDismiss) { Text(stringResource(R.string.widget_panel_content_cancel)) }
                     LjTextButton(enabled = text.isNotBlank(), onClick = { onConfirm(text.trim()) }) {
                         Text(stringResource(R.string.widget_panel_content_save))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun WidgetDeleteConfirmDialog(
+    name: String,
+    itemType: DeleteItemType,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Popup(
+        alignment = Alignment.Center,
+        onDismissRequest = onDismiss,
+        properties = PopupProperties(focusable = true),
+    ) {
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.widthIn(min = 280.dp).padding(LjSpacing.lg)) {
+                Text(stringResource(DesignR.string.delete_confirm_dialog_title, name), style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(LjSpacing.md))
+                Text(stringResource(itemType.messageRes))
+                Spacer(Modifier.height(LjSpacing.md))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    LjTextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.delete_confirm_dialog_cancel)) }
+                    LjTextButton(onClick = onConfirm) {
+                        Text(stringResource(DesignR.string.delete_confirm_dialog_delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
