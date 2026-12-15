@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.ColorScheme
@@ -25,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,11 +38,12 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LjSuccess
 import com.locationjoystick.core.designsystem.component.ListSearchField
-import com.locationjoystick.core.designsystem.component.LjAlertDialog
 import com.locationjoystick.core.designsystem.component.LjTextButton
 import com.locationjoystick.core.designsystem.component.SavedItemSortMenu
 import com.locationjoystick.core.model.SavedItemSortMode
@@ -297,6 +300,7 @@ private fun FloatingPickerTitleRow(
     }
 }
 
+// A Dialog needs an activity window token, which this service overlay lacks; a Popup attaches to the overlay window.
 @Composable
 internal fun WidgetRenameDialog(
     title: String,
@@ -305,24 +309,30 @@ internal fun WidgetRenameDialog(
     onConfirm: (trimmedName: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    LjAlertDialog(
+    Popup(
+        alignment = Alignment.Center,
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = onTextChange,
-                label = { Text(stringResource(R.string.widget_panel_content_name)) },
-                singleLine = true,
-            )
-        },
-        confirmButton = {
-            LjTextButton(enabled = text.isNotBlank(), onClick = { onConfirm(text.trim()) }) {
-                Text(stringResource(R.string.widget_panel_content_save))
+        properties = PopupProperties(focusable = true),
+    ) {
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.widthIn(min = 280.dp).padding(LjSpacing.lg)) {
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(LjSpacing.md))
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = onTextChange,
+                    label = { Text(stringResource(R.string.widget_panel_content_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(LjSpacing.md))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    LjTextButton(onClick = onDismiss) { Text(stringResource(R.string.widget_panel_content_cancel)) }
+                    LjTextButton(enabled = text.isNotBlank(), onClick = { onConfirm(text.trim()) }) {
+                        Text(stringResource(R.string.widget_panel_content_save))
+                    }
+                }
             }
-        },
-        dismissButton = {
-            LjTextButton(onClick = onDismiss) { Text(stringResource(R.string.widget_panel_content_cancel)) }
-        },
-    )
+        }
+    }
 }
