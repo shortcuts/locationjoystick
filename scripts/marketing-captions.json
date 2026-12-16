@@ -57,6 +57,30 @@
         "proof": "*Free*\nto use"
       }
     },
+    "es": {
+      "font": [
+        "/System/Library/Fonts/HelveticaNeue.ttc",
+        1
+      ],
+      "feature_headline": "GPS falso con\nun *joystick*",
+      "feature_tagline": "Sin root. Sin anuncios.",
+      "proof_rows": [
+        "Sin root",
+        "Sin anuncios",
+        "Sin cuenta",
+        "Código abierto"
+      ],
+      "captions": {
+        "joystick": "Camina *a donde sea*\ndesde el sofá",
+        "routes": "Guarda y repite tus\n*rutas favoritas*",
+        "widget": "Controla tu ubicación\ndesde *cualquier app*",
+        "roaming": "Vaga *libremente*\nsiguiendo las carreteras",
+        "favorites": "Vuelve a tus\n*lugares guardados*",
+        "route_sources": "Dibuja una *ruta*\nen segundos",
+        "group": "Agrupa dispositivos para\n*automatizar el control*",
+        "proof": "*Gratis*\npara usar"
+      }
+    },
     "ko": {
       "font": [
         "/System/Library/Fonts/AppleSDGothicNeo.ttc",

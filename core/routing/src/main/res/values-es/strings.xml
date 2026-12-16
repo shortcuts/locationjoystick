@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="osrm_failure_timeout">"El servidor de rutas tardó demasiado en responder"</string>
+    <string name="osrm_failure_server_error">"Servidor de rutas no disponible"</string>
+    <string name="osrm_failure_rate_limited">"El servidor de rutas está limitando las solicitudes"</string>
+    <string name="osrm_failure_no_route_found">"No se encontró una ruta por carretera"</string>
+    <string name="osrm_failure_network_unavailable">"Sin conexión de red"</string>
+    <string name="osrm_failure_unknown">"Rutas por carretera no disponibles"</string>
+    <plurals name="routing_road_following_partial_fallback">
+        <item quantity="one">"Seguir las carreteras no está disponible en parte. %1$d de %2$d tramos usó una línea recta."</item>
+        <item quantity="many">"Seguir las carreteras no está disponible en parte. %1$d de %2$d tramos usaron líneas rectas."</item>
+        <item quantity="other">"Seguir las carreteras no está disponible en parte. %1$d de %2$d tramos usaron líneas rectas."</item>
+    </plurals>
+</resources>

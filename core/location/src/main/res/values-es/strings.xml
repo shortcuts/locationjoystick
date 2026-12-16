@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_name_active">"Simulación de ubicación"</string>
+    <string name="notification_channel_desc_active">"Activo mientras la ubicación simulada está en marcha"</string>
+    <string name="notification_channel_name_active_minimized">"Simulación de ubicación (minimizada)"</string>
+    <string name="notification_channel_desc_active_minimized">"Activo mientras la ubicación simulada está en marcha. Oculto en la barra de estado."</string>
+    <string name="notification_channel_name_permission_error">"Errores de permisos"</string>
+    <string name="notification_channel_desc_permission_error">"Se muestra cuando faltan permisos necesarios"</string>
+    <string name="notification_title_permission_error">"Faltan permisos"</string>
+    <string name="notification_text_permission_error">"Abre la app y completa la configuración para iniciar la simulación."</string>
+    <string name="notification_title_active">"Ubicación simulada activa"</string>
+    <string name="notification_text_active">"locationjoystick está simulando tu posición GPS"</string>
+    <string name="notification_action_stop">"Detener"</string>
+    <string name="notification_action_map">"Mapa"</string>
+    <string name="notification_action_favorites">"Favoritos"</string>
+    <string name="notification_action_pause">"Pausar"</string>
+    <string name="notification_action_resume">"Reanudar"</string>
+    <string name="walk_to_start_fallback_message">"%1$s. Se camina en línea recta hasta el inicio de la ruta."</string>
+    <string name="walk_via_roads_fallback_message">"%1$s. Se camina en línea recta."</string>
+    <string name="ephemeral_replay_fallback_message">"%1$s. Se usa una línea recta en parte de la ruta."</string>
+</resources>

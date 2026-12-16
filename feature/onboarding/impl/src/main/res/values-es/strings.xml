@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_set_up_locationjoystick">"Configura locationjoystick"</string>
+    <string name="onboarding_complete_the_steps_below_to_start">"Completa los pasos siguientes para empezar."</string>
+    <string name="onboarding_trouble_setting_up">"¿Problemas con la configuración?"</string>
+    <string name="onboarding_getting_started">"Primeros pasos"</string>
+    <string name="onboarding_separator_dot">"·"</string>
+    <string name="onboarding_troubleshooting">"Solución de problemas"</string>
+    <string name="onboarding_debug_build_permissions_optional">"Versión de depuración: permisos opcionales"</string>
+    <string name="onboarding_skip_this_check">"¿Omitir esta comprobación?"</string>
+    <string name="onboarding_most_devices_need_locationjoystick_set_a">"La mayoría de los dispositivos necesitan que locationjoystick sea la app de ubicación simulada para que la simulación funcione. Omítelo solo si has confirmado que la ubicación simulada funciona de otra forma, como una configuración modificada que Android no detecta."</string>
+    <string name="onboarding_version">"v%1$s"</string>
+    <string name="onboarding_skip_anyway">"Omitir de todos modos"</string>
+    <string name="onboarding_cancel">"Cancelar"</string>
+    <string name="onboarding_step_x_of_4">"Paso %1$d de 4"</string>
+    <string name="onboarding_location_permission">"Permiso de ubicación"</string>
+    <string name="onboarding_location_permission_desc">"Lee tu posición real para el mapa."</string>
+    <string name="onboarding_grant_permission">"Conceder permiso"</string>
+    <string name="onboarding_display_over_other_apps">"Mostrar sobre otras apps"</string>
+    <string name="onboarding_display_over_other_apps_desc">"Muestra el joystick y el widget sobre otras apps."</string>
+    <string name="onboarding_open_settings">"Abrir ajustes"</string>
+    <string name="onboarding_set_as_fake_gps_app">"Establecer como app de GPS falso"</string>
+    <string name="onboarding_set_as_fake_gps_app_desc">"Elígela como app de ubicación simulada."</string>
+    <string name="onboarding_open_developer_options">"Abrir Opciones de desarrollador"</string>
+    <string name="onboarding_skip">"Omitir"</string>
+    <string name="onboarding_start_using_locationjoystick">"Empezar a usar locationjoystick"</string>
+    <string name="onboarding_optional">"Opcional"</string>
+    <string name="onboarding_tap_to_walk_access">"Configuración de Tocar para caminar (opcional)"</string>
+    <string name="onboarding_tap_to_walk_access_desc">"Hace capturas de pantalla solo mientras Pokémon GO está abierto."</string>
+    <string name="onboarding_tap_to_walk_access_review">"Revisar y activar"</string>
+    <string name="onboarding_continue">"Continuar"</string>
+    <string name="onboarding_pick_path_title">"¿Cómo lo vas a usar?"</string>
+    <string name="onboarding_pick_path_subtitle">"Esto solo oculta las funciones que no necesitas. Puedes cambiarlo después en Ajustes."</string>
+    <string name="onboarding_path_default">"Predeterminado"</string>
+    <string name="onboarding_path_default_desc">"Todo está disponible."</string>
+    <string name="onboarding_path_pokemon_go">"Pokémon Go"</string>
+    <string name="onboarding_path_pokemon_go_desc">"Oculta Plantación."</string>
+    <string name="onboarding_path_pikmin_bloom">"Pikmin Bloom"</string>
+    <string name="onboarding_path_pikmin_bloom_desc">"Oculta Tocar para caminar y Reconectar accesorio."</string>
+</resources>
