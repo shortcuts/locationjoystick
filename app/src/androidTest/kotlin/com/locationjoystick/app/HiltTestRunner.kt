@@ -36,6 +36,9 @@ class HiltTestRunner : AndroidJUnitRunner() {
                     "pm grant $pkg ${Manifest.permission.POST_NOTIFICATIONS}",
                 ).close()
         }
+        if (Build.VERSION.SDK_INT >= 37) {
+            uiAutomation.executeShellCommand("pm grant $pkg ${Manifest.permission.ACCESS_LOCAL_NETWORK}").close()
+        }
         super.onStart()
     }
 }

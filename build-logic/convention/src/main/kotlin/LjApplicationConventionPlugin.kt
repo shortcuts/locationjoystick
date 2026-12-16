@@ -47,7 +47,7 @@ class LjApplicationConventionPlugin : Plugin<Project> {
 
                 defaultConfig {
                     minSdk = 28
-                    targetSdk = 36
+                    targetSdk = 37
                     val versionName = "1.5.0" // x-release-please-version
                     val (maj, min, pat) = versionName.substringBefore("-").split(".").map { it.toInt() }
                     this.versionName = versionName

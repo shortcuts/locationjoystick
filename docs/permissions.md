@@ -17,6 +17,7 @@
 | `ACCESS_NETWORK_STATE` | Normal | Declared in the app manifest. No app code calls the network-state API, so it is only needed if a library does | Yes |
 | `ACCESS_WIFI_STATE` | Normal | Group Sync discovery: the Wi-Fi manager that provides its multicast lock. Merged into the app from a dependency | Yes (merged) |
 | `CHANGE_WIFI_MULTICAST_STATE` | Normal | Group Sync discovery: holds a multicast lock while the leader advertises or the follower finds it | Yes |
+| `ACCESS_LOCAL_NETWORK` | Dangerous (API 37+, Nearby devices group) | Group Sync and QR transfer. The app targets API 37, which blocks local network traffic without it. Asked on a fresh launch | Yes |
 | `WAKE_LOCK` | Normal | Partial wake lock while a mock location session runs, so updates continue with the screen off | Yes |
 | `CAMERA` | Dangerous (optional) | QR scanners for Group Sync and QR transfer. The app works without it | Yes (`android:required="false"`) |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Normal | Declared, but no app code requests the battery-optimization exemption. Candidate for removal | Yes |

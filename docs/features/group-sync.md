@@ -92,6 +92,7 @@ Rules:
 - Every request gets a response. The server read timeout is longer than the follower poll timeout, because a phone in Wi-Fi power save can deliver a request late, and a closed socket with no reply left a stop command unrun. A read that still times out answers 408. `POST /spoofing/stop` answers 200 only once the state is idle, so a client can trust the reply.
 - `GET /events` is a long poll, not a stream: the server answers one request with one response, so a held request needs no new transport. The seq never resets, not even when the server stops, so a client that was behind cannot wait on a seq it already passed. `truncated` means the client missed events (buffer overrun or a leader restart), so it re-reads `/state` instead of trusting a gap. Each wait holds one pooled connection thread, so the wait is capped.
 - Transport is plain HTTP on the local network only. There is no TLS and no internet exposure.
+- The app targets API 37, which blocks local network traffic, discovery and the sync server included, until the user allows `ACCESS_LOCAL_NETWORK` (Nearby devices). `MainActivity` asks on a fresh launch. The system NSD picker is not an option because the leader also accepts inbound connections.
 
 Errors use one shape everywhere, so an integrator parses one format.
 
