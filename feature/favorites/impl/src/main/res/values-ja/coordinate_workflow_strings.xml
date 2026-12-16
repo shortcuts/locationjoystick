@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_screen_share_current_location">"現在地を共有"</string>
+    <string name="favorites_screen_paste_coordinates">"座標を貼り付け"</string>
+    <string name="favorites_screen_copy_coordinates">"座標をコピー"</string>
+    <string name="favorites_screen_send_as_message">"メッセージで送る"</string>
+    <string name="favorites_screen_save">"保存"</string>
+    <string name="favorites_screen_name">"名前"</string>
+    <string name="favorites_screen_coordinates">"座標"</string>
+    <string name="favorites_screen_paste_from_clipboard">"クリップボードから貼り付け"</string>
+    <string name="favorites_screen_cancel">"キャンセル"</string>
+    <string name="favorites_no_saved_locations_yet">"保存した場所はまだありません"</string>
+    <string name="favorites_add_a_favorite">"お気に入りを追加"</string>
+    <string name="favorites_no_favorites_match_your_search">"検索に一致するお気に入りはありません"</string>
+    <string name="favorites_decimal_or_degrees_with_n_s_and_e_w">"10進数、または N/S と E/W 付きの度"</string>
+    <string name="favorites_no_coordinates">"有効な座標がありません"</string>
+    <string name="favorites_invalid_latitude">"緯度は -90 から 90 の間で指定してください"</string>
+    <string name="favorites_invalid_longitude">"経度は -180 から 180 の間で指定してください"</string>
+    <string name="favorites_no_position_yet">"位置情報がまだありません。先に開始またはテレポートしてください。"</string>
+</resources>

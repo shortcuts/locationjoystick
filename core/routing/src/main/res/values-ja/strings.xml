@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="osrm_failure_timeout">"ルート検索サーバーがタイムアウトしました"</string>
+    <string name="osrm_failure_server_error">"ルート検索サーバーを利用できません"</string>
+    <string name="osrm_failure_rate_limited">"ルート検索サーバーがリクエストを制限しています"</string>
+    <string name="osrm_failure_no_route_found">"道路ルートが見つかりません"</string>
+    <string name="osrm_failure_network_unavailable">"ネットワークに接続されていません"</string>
+    <string name="osrm_failure_unknown">"道路ルート検索を利用できません"</string>
+    <plurals name="routing_road_following_partial_fallback">
+        <item quantity="other">"道路に沿った移動は一部利用できません。%2$d 区間中 %1$d 区間で直線を使用しました。"</item>
+    </plurals>
+</resources>

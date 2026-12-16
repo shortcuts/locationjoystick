@@ -67,7 +67,7 @@ screenshot:
 	./scripts/screenshot-gallery.sh --auto
 
 screenshot-locales:
-	for loc in ko zh-CN zh-TW fr; do ./scripts/screenshot-gallery.sh --auto --locale $$loc || exit 1; done
+	for loc in ko ja zh-CN zh-TW fr; do ./scripts/screenshot-gallery.sh --auto --locale $$loc || exit 1; done
 	./scripts/screenshot-gallery.sh --marketing-only
 
 preview-video:

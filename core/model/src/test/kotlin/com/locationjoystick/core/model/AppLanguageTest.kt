@@ -30,6 +30,11 @@ class AppLanguageTest {
     }
 
     @Test
+    fun `fromTag ja returns JAPANESE`() {
+        assertEquals(AppLanguage.JAPANESE, AppLanguage.fromTag("ja"))
+    }
+
+    @Test
     fun `fromTag null returns SYSTEM_DEFAULT`() {
         assertEquals(AppLanguage.SYSTEM_DEFAULT, AppLanguage.fromTag(null))
     }

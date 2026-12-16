@@ -81,6 +81,30 @@
         "proof": "*무료*로\n사용하세요"
       }
     },
+    "ja": {
+      "font": [
+        "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc",
+        0
+      ],
+      "feature_headline": "*ジョイスティック*で\n偽装 GPS",
+      "feature_tagline": "root 不要。広告なし。",
+      "proof_rows": [
+        "root 不要",
+        "広告なし",
+        "アカウント不要",
+        "オープンソース"
+      ],
+      "captions": {
+        "joystick": "ソファに座ったまま\n*どこでも*歩ける",
+        "routes": "お気に入りのルートを\n保存して*再生*",
+        "widget": "どのアプリからでも\n*位置を操作*",
+        "roaming": "道路に沿って\n*自由に*歩き回る",
+        "favorites": "保存した場所へ\n*すぐに*移動",
+        "route_sources": "数秒で\n*ルート*を描く",
+        "group": "端末をまとめて\n*自動で*操作",
+        "proof": "*無料*で\n使えます"
+      }
+    },
     "zh-CN": {
       "font": [
         "/System/Library/Fonts/Hiragino Sans GB.ttc",
