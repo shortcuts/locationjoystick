@@ -2,6 +2,7 @@
   "version": "1.6.0",
   "date": "2026-12-14",
   "entries": [
+    { "category": "feat", "scope": "Localization", "summary": "Added Japanese (日本語) as a display language." },
     { "category": "feat", "scope": "Play Store", "summary": "The Play Store version may ask you once to rate the app, after you finish a few routes or roams on more than one day. It never asks during setup or while you are in another app." },
     { "category": "fix", "scope": "Settings", "summary": "With a large system font, the feature descriptions in Settings, Menus no longer cut off. Each row grows to fit its text." },
     { "category": "fix", "scope": "Widget", "summary": "Renaming a favorite or a route from the widget no longer closes the app." }

@@ -54,12 +54,12 @@
 # 30 and 31 feed the Play gallery only: the wiki overlay shots (13, 14) sit over
 # Home on purpose.
 #
-# --locale ko|zh-CN|zh-TW captures the Play gallery sources (06, 07, 08, 15, 17,
+# --locale ko|ja|zh-CN|zh-TW captures the Play gallery sources (06, 07, 08, 15, 17,
 # 30, 31) in that app language into <output>/<locale>/, so each locale's gallery
 # shows translated screens. Onboarding and seeding run in English first; then the
 # per-app language is set and every tapped label is looked up in the app's own
 # translations (scripts/localize_label.py). Switching the language mid-step does
-# not work: it sends the app back to Home. `make screenshot-locales` runs all three.
+# not work: it sends the app back to Home. `make screenshot-locales` runs every locale.
 #
 # 19_onboarding_mock_location ("Set as fake GPS app" onboarding step) is only
 # captured on a genuinely fresh install — it's taken mid-onboarding, before

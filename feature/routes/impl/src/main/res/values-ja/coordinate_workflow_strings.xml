@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paste_coordinates_screen_paste_coordinates">"座標を貼り付け"</string>
+    <string name="paste_coordinates_screen_coordinates">"座標"</string>
+    <string name="paste_coordinates_screen_paste_coordinates_here_one_per_line">"座標を1行に1つずつ貼り付けてください…\n"</string>
+    <string name="paste_coordinates_screen_swap_lat_lon_order">"緯度と経度の順序を入れ替える"</string>
+    <string name="paste_coordinates_screen_use_this_when_the_first_number_is_longitude">"最初の数字が経度のときに使います"</string>
+    <string name="paste_coordinates_screen_paste_from_clipboard">"クリップボードから貼り付け"</string>
+    <string name="paste_coordinates_screen_load_points">"地点を読み込む"</string>
+    <string name="paste_coordinates_screen_point_order">"地点の順序"</string>
+    <string name="paste_coordinates_screen_build_mode">"作成モード"</string>
+    <string name="paste_coordinates_screen_circle_radius_meters">"円の半径 (メートル)"</string>
+    <string name="paste_coordinates_screen_default_35_m_circles_stay_geometric_only_travel_between_them">"円は丸いままです。円と円の間の移動だけが道路に沿えます。"</string>
+    <string name="paste_coordinates_screen_save_route">"ルートを保存"</string>
+    <string name="paste_coordinates_screen_route_name">"ルート名"</string>
+    <string name="paste_coordinates_screen_save">"保存"</string>
+    <string name="paste_coordinates_screen_cancel">"キャンセル"</string>
+    <string name="routes_screen_add_route">"ルートを追加"</string>
+    <string name="routes_screen_search_routes">"ルートを検索"</string>
+    <string name="routes_screen_paste_coordinates">"座標を貼り付け"</string>
+    <string name="routes_screen_share">"共有"</string>
+    <string name="routes_share_title">"%1$s を共有"</string>
+    <string name="routes_screen_copy">"コピー"</string>
+    <string name="routes_screen_send_as_message">"メッセージで送る"</string>
+    <string name="routes_screen_close">"閉じる"</string>
+    <string name="routes_no_routes_yet">"ルートはまだありません"</string>
+    <string name="routes_add_a_route">"ルートを追加"</string>
+    <string name="routes_no_routes_match_your_search">"検索に一致するルートはありません"</string>
+    <string name="routes_copied_coordinates">"座標をコピーしました"</string>
+    <string name="paste_keep_original">"元の順序を維持"</string>
+    <string name="paste_optimize_proximity">"近い順に最適化"</string>
+    <string name="paste_as_is">"そのまま"</string>
+    <string name="paste_walkable_path">"歩ける経路"</string>
+    <string name="paste_planting_toggle">"プランティング"</string>
+    <string name="paste_teleport_mode">"テレポート"</string>
+    <string name="paste_teleport_delay_seconds">"各地点での待ち時間 (秒)"</string>
+    <string name="paste_building">"作成中…"</string>
+    <string name="paste_build_preview">"プレビューを作成"</string>
+    <string name="paste_save_route">"ルートを保存"</string>
+    <string name="paste_empty_clipboard">"クリップボードが空です。"</string>
+    <plurals name="paste_coordinates_screen_points_loaded">
+        <item quantity="other">"%1$d 地点を読み込みました"</item>
+    </plurals>
+    <plurals name="paste_coordinates_screen_waypoints_summary">
+        <item quantity="other">"経由地 %1$d 件 · %2$s"</item>
+    </plurals>
+</resources>
