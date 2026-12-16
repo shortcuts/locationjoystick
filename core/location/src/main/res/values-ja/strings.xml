@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_name_active">"位置情報の偽装"</string>
+    <string name="notification_channel_desc_active">"モック位置情報の実行中に有効です"</string>
+    <string name="notification_channel_name_active_minimized">"位置情報の偽装(最小化)"</string>
+    <string name="notification_channel_desc_active_minimized">"モック位置情報の実行中に有効です。ステータスバーには表示されません。"</string>
+    <string name="notification_channel_name_permission_error">"権限エラー"</string>
+    <string name="notification_channel_desc_permission_error">"必要な権限が不足しているときに表示されます"</string>
+    <string name="notification_title_permission_error">"権限が不足しています"</string>
+    <string name="notification_text_permission_error">"アプリを開いてセットアップを完了すると、偽装を開始できます。"</string>
+    <string name="notification_title_active">"モック位置情報が有効です"</string>
+    <string name="notification_text_active">"locationjoystick が GPS の位置を偽装しています"</string>
+    <string name="notification_action_stop">"停止"</string>
+    <string name="notification_action_map">"マップ"</string>
+    <string name="notification_action_favorites">"お気に入り"</string>
+    <string name="notification_action_pause">"一時停止"</string>
+    <string name="notification_action_resume">"再開"</string>
+    <string name="walk_to_start_fallback_message">"%1$s。ルートの開始地点までは直線で歩きます。"</string>
+    <string name="walk_via_roads_fallback_message">"%1$s。直線で歩きます。"</string>
+    <string name="ephemeral_replay_fallback_message">"%1$s。ルートの一部は直線で移動します。"</string>
+</resources>

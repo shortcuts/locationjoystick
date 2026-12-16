@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">"locationjoystick"</string>
+    <string name="accessibility_service_label">"locationjoystick 画面ヘルパー"</string>
+    <string name="accessibility_service_description">"アプリ内のユーザー補助に関する説明で「同意」をタップした後、任意の2つの機能(タップして移動、アクセサリの再接続)でのみ使用します。タップして移動をオンにしてゲーム内を歩いている間(約3秒ごと)と、アクセサリの接続が切れていないか確認するときに、スクリーンショットを撮ります。Pokémon GO が画面に表示されているときだけ撮影します。アクセサリの再接続をオンにした場合にのみ、アクセサリの接続ボタンをタップします。スクリーンショットはスマートフォン内にのみ保存され、使用後に削除されます。情報の収集や共有は一切行いません。障害のあるユーザー向けのユーザー補助ツールではありません。"</string>
+    <string name="app_couldn_t_open_that_link">"リンクを開けませんでした"</string>
+    <string name="drawer_close_menu_cd">"メニューを閉じる"</string>
+    <string name="drawer_home">"ホーム"</string>
+    <string name="drawer_map">"マップ"</string>
+    <string name="drawer_routes">"ルート"</string>
+    <string name="drawer_favorites">"お気に入り"</string>
+    <string name="drawer_group_sync">"グループ同期"</string>
+    <string name="drawer_settings">"設定"</string>
+    <string name="drawer_website">"ウェブサイト"</string>
+    <string name="drawer_discord">"Discord"</string>
+    <string name="drawer_acknowledgements">"謝辞"</string>
+    <string name="drawer_external_link_hint">"ブラウザで開きます"</string>
+    <string name="idle_map_description">"GPS の位置を偽装し、マップ上で移動を操作します。"</string>
+    <string name="idle_routes_description">"保存したルートを再生します。"</string>
+    <string name="idle_favorites_description">"保存した場所へテレポートまたは歩いて移動します。"</string>
+    <string name="idle_group_sync_description">"同じ Wi-Fi 上の他の端末に、あなたの位置を反映します。"</string>
+    <string name="idle_settings_description">"アプリと位置偽装の設定を変更します。"</string>
+    <string name="whats_new_new_and_improved">"新機能と改善"</string>
+    <string name="whats_new_fixes">"修正"</string>
+    <string name="whats_new_what_s_new">"新機能"</string>
+    <string name="whats_new_what_s_new_in_version">"v%1$s の新機能"</string>
+    <string name="whats_new_dismiss_cd">"閉じる"</string>
+    <string name="whats_new_couldn_t_load_what_s_new">"新機能を読み込めませんでした。接続を確認するか、オンラインで変更履歴の全文をご覧ください。"</string>
+    <string name="whats_new_bullet">"•"</string>
+    <string name="whats_new_got_it">"OK"</string>
+    <string name="whats_new_view_full_changelog">"変更履歴の全文を見る"</string>
+    <string name="drawer_capture">"リンク収集"</string>
+    <string name="idle_capture_description">"マップのリンクを集めて、ルートとして保存します。"</string>
+    <string name="whats_new_popup_cd">"このバージョンの新機能"</string>
+    <string name="update_available_cd">"アップデートがあります: バージョン %1$s"</string>
+    <string name="update_available_label">"v%1$s が利用可能"</string>
+    <string name="update_available_dismiss_cd">"閉じる"</string>
+</resources>

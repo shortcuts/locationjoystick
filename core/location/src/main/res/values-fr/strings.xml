@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_name_active">"Simulation de position"</string>
+    <string name="notification_channel_desc_active">"Actif pendant que la localisation fictive fonctionne"</string>
+    <string name="notification_channel_name_active_minimized">"Simulation de position (réduite)"</string>
+    <string name="notification_channel_desc_active_minimized">"Actif pendant que la localisation fictive fonctionne. Masqué de la barre d\'état."</string>
+    <string name="notification_channel_name_permission_error">"Erreurs d\'autorisation"</string>
+    <string name="notification_channel_desc_permission_error">"Affiché lorsque des autorisations requises manquent"</string>
+    <string name="notification_title_permission_error">"Autorisations manquantes"</string>
+    <string name="notification_text_permission_error">"Ouvrez l\'application et terminez la configuration pour démarrer la simulation."</string>
+    <string name="notification_title_active">"Localisation fictive active"</string>
+    <string name="notification_text_active">"locationjoystick simule votre position GPS"</string>
+    <string name="notification_action_stop">"Arrêter"</string>
+    <string name="notification_action_map">"Carte"</string>
+    <string name="notification_action_favorites">"Favoris"</string>
+    <string name="notification_action_pause">"Pause"</string>
+    <string name="notification_action_resume">"Reprendre"</string>
+    <string name="walk_to_start_fallback_message">"%1$s. Marche en ligne droite vers le départ de l\'itinéraire."</string>
+    <string name="walk_via_roads_fallback_message">"%1$s. Marche en ligne droite."</string>
+    <string name="ephemeral_replay_fallback_message">"%1$s. Ligne droite utilisée pour une partie de l\'itinéraire."</string>
+</resources>

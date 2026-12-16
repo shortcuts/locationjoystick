@@ -64,6 +64,8 @@
     <string name="language_short_traditional_chinese">"TW"</string>
     <string name="language_short_korean">"KR"</string>
     <string name="language_short_spanish">"ES"</string>
+    <string name="language_short_french">"FR"</string>
+    <string name="language_short_japanese">"JP"</string>
     <string name="language_dropdown_cd">"Cambiar idioma"</string>
     <string name="accessibility_disclosure_title">"API de accesibilidad de Android (opcional)"</string>
     <string name="accessibility_disclosure_intro">"locationjoystick usa la API de accesibilidad de Android para dos funciones opcionales: “Tocar para caminar” y “Reconectar accesorio”. Si no las quieres, toca “Rechazar” u “Omitir”. Puedes seguir usando la app."</string>

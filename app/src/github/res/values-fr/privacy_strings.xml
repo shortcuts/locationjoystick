@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_title">Mode confidentiel</string>
+    <string name="privacy_description">Installez une copie de l\'application sous un nom de votre choix</string>
+    <string name="privacy_switch_description">Les autres applications voient alors votre copie, pas locationjoystick</string>
+    <string name="privacy_name_label">Nom du clone</string>
+    <string name="privacy_start">Démarrer</string>
+    <string name="privacy_update">Mettre à jour</string>
+    <string name="privacy_remove">Supprimer</string>
+    <string name="privacy_understand">J\'ai compris</string>
+    <string name="privacy_cancel">Annuler</string>
+    <string name="privacy_open_settings">Autoriser les installations</string>
+    <string name="privacy_needs_permission">Autorisez cette application à installer des applications, puis touchez à nouveau Démarrer.</string>
+    <string name="privacy_building">Création de votre copie. Cela prend un moment.</string>
+    <string name="privacy_installing">Confirmez l\'installation dans l\'écran du système.</string>
+    <string name="privacy_installed">Votre copie est installée. C\'est une application distincte, avec ses propres favoris et itinéraires. Déplacez-les avec Sauvegarde &amp; transfert. Dans les options pour les développeurs, choisissez la copie comme application de localisation fictive. Vous pouvez désinstaller cette application après avoir exporté vos données.</string>
+    <string name="privacy_failed">Impossible d\'installer votre copie : %1$s</string>
+    <string name="privacy_disclosure">Le mode confidentiel masque uniquement le nom de cette application aux autres applications. La copie est une application distincte, avec ses propres données. Vous devez choisir vous-même la copie comme application de localisation fictive dans les options pour les développeurs. Les applications qui lisent le réglage de localisation fictive peuvent toujours le voir.</string>
+    <string name="app_update_title">Mise à jour de l\'application</string>
+    <string name="app_update_description">Installer la dernière version depuis GitHub</string>
+    <string name="app_update_current">Version installée : %1$s</string>
+    <string name="app_update_button">Mettre à jour maintenant</string>
+    <string name="app_update_needs_permission">Autorisez cette application à installer des applications, puis touchez à nouveau Mettre à jour maintenant.</string>
+    <string name="app_update_preparing">Téléchargement de la dernière version. Cela prend un moment.</string>
+    <string name="app_update_up_to_date">Vous avez la dernière version.</string>
+    <string name="app_update_failed">Impossible de mettre à jour : %1$s</string>
+    <string name="app_update_system_installer">Installer avec l\'installateur du système</string>
+</resources>

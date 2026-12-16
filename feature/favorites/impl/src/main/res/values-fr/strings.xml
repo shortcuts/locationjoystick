@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_screen_title">"Favoris"</string>
+    <string name="favorites_screen_set_home">"Définir comme domicile"</string>
+    <string name="favorites_screen_remove_home">"Retirer le domicile"</string>
+    <string name="favorites_screen_history">"Historique"</string>
+    <string name="favorites_screen_history_empty">"Aucune téléportation pour l\'instant"</string>
+    <string name="favorites_screen_clear_history">"Effacer l\'historique"</string>
+    <string name="favorites_screen_clear_history_title">"Effacer l\'historique ?"</string>
+    <string name="favorites_screen_clear_history_message">"Cela retire chaque lieu de la liste. Vous ne pouvez pas annuler."</string>
+    <string name="favorites_screen_save_history_cd">"Enregistrer comme favori"</string>
+    <string name="favorites_screen_last_known_position">"Dernière position connue"</string>
+    <string name="favorites_screen_no_saved_favorites_yet">"Aucun favori enregistré pour l\'instant"</string>
+    <string name="favorites_screen_no_favorites_match_search">"Aucun favori ne correspond à votre recherche"</string>
+    <string name="favorites_screen_from_map">"Depuis la carte"</string>
+    <string name="favorites_screen_from_coordinates">"Depuis des coordonnées"</string>
+    <string name="favorites_screen_use_current_location">"Utiliser la position actuelle"</string>
+    <string name="favorites_screen_sort">"Trier"</string>
+    <string name="favorites_screen_add_favorite_cd">"Ajouter un favori"</string>
+    <string name="favorites_screen_search_favorites">"Rechercher dans les favoris"</string>
+    <string name="favorites_screen_add_a_favorite">"Ajouter un favori"</string>
+    <string name="favorites_screen_add_a_favorite_2">"Ajouter un favori"</string>
+    <string name="favorites_screen_more_options_cd">"Plus d\'options"</string>
+    <string name="favorites_screen_edit">"Modifier"</string>
+    <string name="favorites_screen_share">"Partager"</string>
+    <string name="favorites_screen_delete">"Supprimer"</string>
+    <string name="favorites_screen_add_favorite_location">"Ajouter un lieu favori"</string>
+    <string name="common_name">"Nom"</string>
+    <string name="favorites_screen_latitude">"Latitude"</string>
+    <string name="favorites_screen_longitude">"Longitude"</string>
+    <string name="common_cancel">"Annuler"</string>
+    <string name="common_save">"Enregistrer"</string>
+    <string name="favorites_screen_edit_favorite">"Modifier le favori"</string>
+    <string name="favorites_screen_latitude_2">"Latitude"</string>
+    <string name="favorites_screen_longitude_2">"Longitude"</string>
+    <string name="map_picker_pick_location">"Choisir un lieu"</string>
+    <string name="map_picker_save_location">"Enregistrer le lieu"</string>
+    <string name="map_picker_search_location_cd">"Rechercher un lieu"</string>
+    <string name="favorites_screen_selected_count">"%1$d sélectionné(s)"</string>
+    <string name="favorites_screen_select_cd">"Sélectionner des favoris"</string>
+    <string name="favorites_screen_move_selected_cd">"Déplacer la sélection vers un groupe"</string>
+    <string name="favorites_screen_cancel_select_cd">"Annuler la sélection"</string>
+</resources>
