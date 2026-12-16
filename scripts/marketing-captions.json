@@ -57,6 +57,30 @@
         "proof": "*Free*\nto use"
       }
     },
+    "es": {
+      "font": [
+        "/System/Library/Fonts/HelveticaNeue.ttc",
+        1
+      ],
+      "feature_headline": "GPS falso con\nun *joystick*",
+      "feature_tagline": "Sin root. Sin anuncios.",
+      "proof_rows": [
+        "Sin root",
+        "Sin anuncios",
+        "Sin cuenta",
+        "Código abierto"
+      ],
+      "captions": {
+        "joystick": "Camina *a donde sea*\ndesde el sofá",
+        "routes": "Guarda y repite tus\n*rutas favoritas*",
+        "widget": "Controla tu ubicación\ndesde *cualquier app*",
+        "roaming": "Vaga *libremente*\nsiguiendo las carreteras",
+        "favorites": "Vuelve a tus\n*lugares guardados*",
+        "route_sources": "Dibuja una *ruta*\nen segundos",
+        "group": "Agrupa dispositivos para\n*automatizar el control*",
+        "proof": "*Gratis*\npara usar"
+      }
+    },
     "ko": {
       "font": [
         "/System/Library/Fonts/AppleSDGothicNeo.ttc",
@@ -79,6 +103,30 @@
         "route_sources": "몇 초 만에\n*경로* 그리기",
         "group": "기기를 묶어\n*자동으로* 조작",
         "proof": "*무료*로\n사용하세요"
+      }
+    },
+    "ja": {
+      "font": [
+        "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc",
+        0
+      ],
+      "feature_headline": "*ジョイスティック*で\n偽装 GPS",
+      "feature_tagline": "root 不要。広告なし。",
+      "proof_rows": [
+        "root 不要",
+        "広告なし",
+        "アカウント不要",
+        "オープンソース"
+      ],
+      "captions": {
+        "joystick": "ソファに座ったまま\n*どこでも*歩ける",
+        "routes": "お気に入りのルートを\n保存して*再生*",
+        "widget": "どのアプリからでも\n*位置を操作*",
+        "roaming": "道路に沿って\n*自由に*歩き回る",
+        "favorites": "保存した場所へ\n*すぐに*移動",
+        "route_sources": "数秒で\n*ルート*を描く",
+        "group": "端末をまとめて\n*自動で*操作",
+        "proof": "*無料*で\n使えます"
       }
     },
     "zh-CN": {
@@ -127,6 +175,30 @@
         "route_sources": "幾秒\n*畫*出路線",
         "group": "多台裝置組隊\n*自動*控制",
         "proof": "*免費*\n使用"
+      }
+    },
+    "fr": {
+      "font": [
+        "/System/Library/Fonts/HelveticaNeue.ttc",
+        1
+      ],
+      "feature_headline": "Faux GPS avec\nun *joystick*",
+      "feature_tagline": "Sans root. Sans pub.",
+      "proof_rows": [
+        "Sans root",
+        "Sans pub",
+        "Sans compte",
+        "Open source"
+      ],
+      "captions": {
+        "joystick": "Marchez *partout*\ndepuis votre canapé",
+        "routes": "Enregistrez et rejouez\nvos *itinéraires préférés*",
+        "widget": "Contrôlez votre position\ndans *toute appli*",
+        "roaming": "Baladez-vous *librement*\nen suivant les routes",
+        "favorites": "Retournez aux\n*lieux enregistrés*",
+        "route_sources": "Dessinez un *itinéraire*\nen quelques secondes",
+        "group": "Groupez vos appareils\npour *automatiser*",
+        "proof": "*Gratuit*\nà utiliser"
       }
     }
   }

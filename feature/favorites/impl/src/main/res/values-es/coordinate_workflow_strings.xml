@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_screen_share_current_location">"Compartir ubicación actual"</string>
+    <string name="favorites_screen_paste_coordinates">"Pegar coordenadas"</string>
+    <string name="favorites_screen_copy_coordinates">"Copiar coordenadas"</string>
+    <string name="favorites_screen_send_as_message">"Enviar como mensaje"</string>
+    <string name="favorites_screen_save">"Guardar"</string>
+    <string name="favorites_screen_name">"Nombre"</string>
+    <string name="favorites_screen_coordinates">"Coordenadas"</string>
+    <string name="favorites_screen_paste_from_clipboard">"Pegar del portapapeles"</string>
+    <string name="favorites_screen_cancel">"Cancelar"</string>
+    <string name="favorites_no_saved_locations_yet">"Aún no hay ubicaciones guardadas"</string>
+    <string name="favorites_add_a_favorite">"Añadir un favorito"</string>
+    <string name="favorites_no_favorites_match_your_search">"Ningún favorito coincide con tu búsqueda"</string>
+    <string name="favorites_decimal_or_degrees_with_n_s_and_e_w">"Decimal, o grados con N/S y E/O"</string>
+    <string name="favorites_no_coordinates">"No hay coordenadas válidas"</string>
+    <string name="favorites_invalid_latitude">"La latitud debe estar entre -90 y 90"</string>
+    <string name="favorites_invalid_longitude">"La longitud debe estar entre -180 y 180"</string>
+    <string name="favorites_no_position_yet">"Aún no hay ubicación. Inicia la simulación o teletranspórtate primero."</string>
+</resources>

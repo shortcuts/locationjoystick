@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paste_coordinates_screen_paste_coordinates">"Coller des coordonnées"</string>
+    <string name="paste_coordinates_screen_coordinates">"Coordonnées"</string>
+    <string name="paste_coordinates_screen_paste_coordinates_here_one_per_line">"Collez les coordonnées ici, une par ligne…\n"</string>
+    <string name="paste_coordinates_screen_swap_lat_lon_order">"Inverser l\'ordre lat / lon"</string>
+    <string name="paste_coordinates_screen_use_this_when_the_first_number_is_longitude">"À utiliser quand le premier nombre est la longitude"</string>
+    <string name="paste_coordinates_screen_paste_from_clipboard">"Coller depuis le presse-papiers"</string>
+    <string name="paste_coordinates_screen_load_points">"Charger les points"</string>
+    <string name="paste_coordinates_screen_point_order">"Ordre des points"</string>
+    <string name="paste_coordinates_screen_build_mode">"Mode de création"</string>
+    <string name="paste_coordinates_screen_circle_radius_meters">"Rayon du cercle (mètres)"</string>
+    <string name="paste_coordinates_screen_default_35_m_circles_stay_geometric_only_travel_between_them">"Les cercles restent ronds. Seul le trajet entre eux peut suivre les routes."</string>
+    <string name="paste_coordinates_screen_save_route">"Enregistrer l\'itinéraire"</string>
+    <string name="paste_coordinates_screen_route_name">"Nom de l\'itinéraire"</string>
+    <string name="paste_coordinates_screen_save">"Enregistrer"</string>
+    <string name="paste_coordinates_screen_cancel">"Annuler"</string>
+    <string name="routes_screen_add_route">"Ajouter un itinéraire"</string>
+    <string name="routes_screen_search_routes">"Rechercher des itinéraires"</string>
+    <string name="routes_screen_paste_coordinates">"Coller des coordonnées"</string>
+    <string name="routes_screen_share">"Partager"</string>
+    <string name="routes_share_title">"Partager %1$s"</string>
+    <string name="routes_screen_copy">"Copier"</string>
+    <string name="routes_screen_send_as_message">"Envoyer en message"</string>
+    <string name="routes_screen_close">"Fermer"</string>
+    <string name="routes_no_routes_yet">"Aucun itinéraire pour l\'instant"</string>
+    <string name="routes_add_a_route">"Ajouter un itinéraire"</string>
+    <string name="routes_no_routes_match_your_search">"Aucun itinéraire ne correspond à votre recherche"</string>
+    <string name="routes_copied_coordinates">"Coordonnées copiées"</string>
+    <string name="paste_keep_original">Garder l\'original</string>
+    <string name="paste_optimize_proximity">Optimiser la proximité</string>
+    <string name="paste_as_is">Tel quel</string>
+    <string name="paste_walkable_path">Chemin praticable à pied</string>
+    <string name="paste_planting_toggle">Plantation</string>
+    <string name="paste_teleport_mode">Téléportation</string>
+    <string name="paste_teleport_delay_seconds">Attendre à chaque point (secondes)</string>
+    <string name="paste_building">Création…</string>
+    <string name="paste_build_preview">Créer l\'aperçu</string>
+    <string name="paste_save_route">Enregistrer l\'itinéraire</string>
+    <string name="paste_empty_clipboard">Le presse-papiers est vide.</string>
+    <plurals name="paste_coordinates_screen_points_loaded">
+        <item quantity="one">"%1$d point chargé"</item>
+        <item quantity="other">"%1$d points chargés"</item>
+    </plurals>
+    <plurals name="paste_coordinates_screen_waypoints_summary">
+        <item quantity="one">"%1$d point de passage · %2$s"</item>
+        <item quantity="other">"%1$d points de passage · %2$s"</item>
+    </plurals>
+</resources>

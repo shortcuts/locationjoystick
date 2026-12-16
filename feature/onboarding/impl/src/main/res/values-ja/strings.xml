@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_set_up_locationjoystick">"locationjoystick をセットアップ"</string>
+    <string name="onboarding_complete_the_steps_below_to_start">"以下の手順を完了すると、使い始められます。"</string>
+    <string name="onboarding_trouble_setting_up">"セットアップでお困りですか?"</string>
+    <string name="onboarding_getting_started">"はじめに"</string>
+    <string name="onboarding_separator_dot">"·"</string>
+    <string name="onboarding_troubleshooting">"トラブルシューティング"</string>
+    <string name="onboarding_debug_build_permissions_optional">"デバッグビルド: 権限は任意です"</string>
+    <string name="onboarding_skip_this_check">"この確認をスキップしますか?"</string>
+    <string name="onboarding_most_devices_need_locationjoystick_set_a">"多くの端末では、位置偽装を動作させるために locationjoystick をモック位置情報アプリに設定する必要があります。Android が検出しない改造環境など、別の方法でモック位置情報が動くと確認できている場合のみ、スキップしてください。"</string>
+    <string name="onboarding_version">"v%1$s"</string>
+    <string name="onboarding_skip_anyway">"それでもスキップ"</string>
+    <string name="onboarding_cancel">"キャンセル"</string>
+    <string name="onboarding_step_x_of_4">"ステップ %1$d / 4"</string>
+    <string name="onboarding_location_permission">"位置情報の権限"</string>
+    <string name="onboarding_location_permission_desc">"マップに表示するため、実際の位置を読み取ります。"</string>
+    <string name="onboarding_grant_permission">"権限を許可"</string>
+    <string name="onboarding_display_over_other_apps">"他のアプリの上に重ねて表示"</string>
+    <string name="onboarding_display_over_other_apps_desc">"ジョイスティックとウィジェットを他のアプリの上に表示します。"</string>
+    <string name="onboarding_open_settings">"設定を開く"</string>
+    <string name="onboarding_set_as_fake_gps_app">"偽装 GPS アプリに設定"</string>
+    <string name="onboarding_set_as_fake_gps_app_desc">"モック位置情報アプリとして選択します。"</string>
+    <string name="onboarding_open_developer_options">"開発者向けオプションを開く"</string>
+    <string name="onboarding_skip">"スキップ"</string>
+    <string name="onboarding_start_using_locationjoystick">"locationjoystick を使い始める"</string>
+    <string name="onboarding_optional">"任意"</string>
+    <string name="onboarding_tap_to_walk_access">"タップして移動の設定(任意)"</string>
+    <string name="onboarding_tap_to_walk_access_desc">"Pokémon GO を開いている間だけスクリーンショットを撮ります。"</string>
+    <string name="onboarding_tap_to_walk_access_review">"確認してオンにする"</string>
+    <string name="onboarding_continue">"続ける"</string>
+    <string name="onboarding_pick_path_title">"どのように使いますか?"</string>
+    <string name="onboarding_pick_path_subtitle">"不要な機能を非表示にするだけです。あとから設定で変更できます。"</string>
+    <string name="onboarding_path_default">"デフォルト"</string>
+    <string name="onboarding_path_default_desc">"すべての機能を使えます。"</string>
+    <string name="onboarding_path_pokemon_go">"Pokémon Go"</string>
+    <string name="onboarding_path_pokemon_go_desc">"プランティングを非表示にします。"</string>
+    <string name="onboarding_path_pikmin_bloom">"Pikmin Bloom"</string>
+    <string name="onboarding_path_pikmin_bloom_desc">"タップして移動とアクセサリの再接続を非表示にします。"</string>
+</resources>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_viewmodel_failed_to_save_settings">"Échec de l\'enregistrement des réglages"</string>
+    <string name="settings_viewmodel_all_data_reset">"Toutes les données ont été réinitialisées"</string>
+    <string name="settings_viewmodel_failed_to_reset_data">"Échec de la réinitialisation des données"</string>
+    <string name="settings_viewmodel_export_complete">"Exportation terminée"</string>
+    <string name="settings_viewmodel_failed_to_export">"Échec de l\'exportation"</string>
+    <string name="settings_viewmodel_failed_to_import_empty_file">"Échec de l\'importation : fichier vide"</string>
+    <string name="settings_viewmodel_import_complete">"Importation terminée"</string>
+    <string name="settings_viewmodel_import_complete_reconnect_consent">"Importation terminée. Ouvrez Réglages, Menus, Reconnexion d\'accessoire pour autoriser l\'accès à l\'écran."</string>
+    <string name="settings_viewmodel_failed_to_import">"Échec de l\'importation"</string>
+    <string name="settings_viewmodel_failed_to_prepare_qr_export">"Échec de la préparation de l\'exportation QR. Vérifiez que le Wi-Fi est connecté."</string>
+    <string name="settings_viewmodel_invalid_qr_code">"Code QR invalide. Ce n\'est pas une exportation de Location Joystick."</string>
+    <plurals name="settings_viewmodel_code_must_be_n_characters">
+        <item quantity="one">"Le code doit comporter %1$d caractère"</item>
+        <item quantity="other">"Le code doit comporter %1$d caractères"</item>
+    </plurals>
+    <string name="settings_viewmodel_no_sender_found_for_code">"Aucun expéditeur trouvé pour le code %1$s"</string>
+    <string name="settings_viewmodel_failed_to_fetch_export">"Échec de la récupération de l\'exportation. Vérifiez que les deux appareils sont sur le même Wi-Fi."</string>
+    <string name="settings_viewmodel_failed_to_import_from_gps_joystick">"Échec de l\'importation depuis GPS Joystick"</string>
+    <string name="settings_viewmodel_failed_to_import_from_yamla">"Échec de l\'importation depuis YAMLA"</string>
+    <plurals name="settings_viewmodel_imported_favorites_from_yamla">
+        <item quantity="one">"%1$d favori importé depuis YAMLA"</item>
+        <item quantity="other">"%1$d favoris importés depuis YAMLA"</item>
+    </plurals>
+    <plurals name="settings_viewmodel_imported_favorites_from_yamla_speeds_updated">
+        <item quantity="one">"%1$d favori importé depuis YAMLA, vitesses mises à jour"</item>
+        <item quantity="other">"%1$d favoris importés depuis YAMLA, vitesses mises à jour"</item>
+    </plurals>
+    <plurals name="settings_migration_imported_favorites">
+        <item quantity="one">"%1$d favori importé"</item>
+        <item quantity="other">"%1$d favoris importés"</item>
+    </plurals>
+    <plurals name="settings_migration_imported_routes">
+        <item quantity="one">"%1$d itinéraire"</item>
+        <item quantity="other">"%1$d itinéraires"</item>
+    </plurals>
+    <string name="settings_migration_imported_gps_joystick">"%1$s, %2$s depuis GPS Joystick"</string>
+    <plurals name="settings_migration_skipped_oversized">
+        <item quantity="one">%1$d itinéraire ignoré car trop volumineux pour être importé</item>
+        <item quantity="other">%1$d itinéraires ignorés car trop volumineux pour être importés</item>
+    </plurals>
+    <string name="settings_roaming_sub_screen_walk_around_the_block">"Faire le tour du pâté de maisons"</string>
+    <string name="settings_roaming_sub_screen_picks_random_spots_within_a_radius_and_walks_between_them">"Choisit des endroits aléatoires dans un rayon et marche de l\'un à l\'autre."</string>
+    <string name="settings_roaming_sub_screen_planting">"Plantation"</string>
+    <string name="settings_roaming_sub_screen_starting_radius_m">"Rayon de départ (m)"</string>
+    <string name="settings_roaming_sub_screen_ending_radius_m">"Rayon d\'arrivée (m)"</string>
+    <string name="settings_roaming_sub_screen_ring_spacing_m">"Espacement des anneaux (m)"</string>
+    <string name="settings_roaming_sub_screen_speed_profile">"Vitesse de plantation"</string>
+    <string name="settings_roaming_sub_screen_expand_only">"Élargir seulement"</string>
+    <string name="settings_roaming_sub_screen_expand_only_description">"Parcourt la spirale vers l\'extérieur jusqu\'au rayon final une seule fois, puis s\'arrête. Ignore la boucle infinie et le nombre de boucles."</string>
+    <string name="settings_roaming_sub_screen_infinite_loop">"Boucle infinie"</string>
+    <string name="settings_roaming_sub_screen_keeps_expanding_and_contracting_until_you_stop_roaming">"Continue de s\'élargir et de se resserrer jusqu\'à l\'arrêt de la balade."</string>
+    <string name="settings_roaming_sub_screen_number_of_loops">"Nombre de boucles"</string>
+    <string name="settings_spiral_description">Marche en spirale autour du point actuel, en s\'élargissant jusqu\'au rayon extérieur puis en revenant au rayon intérieur. Une boucle est une expansion et une contraction complètes.</string>
+    <string name="menus_paste_coordinates">"Coller des coordonnées"</string>
+    <string name="menus_paste_latitude_and_longitude_to_teleport_walk_or_save_as_a_f">"Collez une latitude et une longitude pour vous téléporter, marcher ou enregistrer comme favori."</string>
+    <string name="menus_capture_coordinates">"Capture"</string>
+    <string name="menus_collect_map_links_from_other_apps_into_a_list_then_save_them">"Collectez les liens de carte d\'autres applications dans une liste, puis enregistrez-les comme itinéraire."</string>
+</resources>

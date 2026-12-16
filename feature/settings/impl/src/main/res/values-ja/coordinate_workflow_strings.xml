@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_viewmodel_failed_to_save_settings">"設定を保存できませんでした"</string>
+    <string name="settings_viewmodel_all_data_reset">"すべてのデータをリセットしました"</string>
+    <string name="settings_viewmodel_failed_to_reset_data">"データをリセットできませんでした"</string>
+    <string name="settings_viewmodel_export_complete">"エクスポートが完了しました"</string>
+    <string name="settings_viewmodel_failed_to_export">"エクスポートに失敗しました"</string>
+    <string name="settings_viewmodel_failed_to_import_empty_file">"インポートに失敗しました: ファイルが空です"</string>
+    <string name="settings_viewmodel_import_complete">"インポートが完了しました"</string>
+    <string name="settings_viewmodel_import_complete_reconnect_consent">"インポートが完了しました。設定、メニュー、アクセサリの再接続を開いて、画面へのアクセスを許可してください。"</string>
+    <string name="settings_viewmodel_failed_to_import">"インポートに失敗しました"</string>
+    <string name="settings_viewmodel_failed_to_prepare_qr_export">"QR エクスポートを準備できませんでした。Wi-Fi に接続されているか確認してください。"</string>
+    <string name="settings_viewmodel_invalid_qr_code">"無効な QR コードです。Location Joystick のエクスポートではありません。"</string>
+    <plurals name="settings_viewmodel_code_must_be_n_characters">
+        <item quantity="other">"コードは %1$d 文字にしてください"</item>
+    </plurals>
+    <string name="settings_viewmodel_no_sender_found_for_code">"コード %1$s の送信元が見つかりません"</string>
+    <string name="settings_viewmodel_failed_to_fetch_export">"エクスポートを取得できませんでした。両方の端末が同じ Wi-Fi に接続されているか確認してください。"</string>
+    <string name="settings_viewmodel_failed_to_import_from_gps_joystick">"GPS Joystick からのインポートに失敗しました"</string>
+    <string name="settings_viewmodel_failed_to_import_from_yamla">"YAMLA からのインポートに失敗しました"</string>
+    <plurals name="settings_viewmodel_imported_favorites_from_yamla">
+        <item quantity="other">"YAMLA からお気に入り %1$d 件をインポートしました"</item>
+    </plurals>
+    <plurals name="settings_viewmodel_imported_favorites_from_yamla_speeds_updated">
+        <item quantity="other">"YAMLA からお気に入り %1$d 件をインポートし、速度を更新しました"</item>
+    </plurals>
+    <plurals name="settings_migration_imported_favorites">
+        <item quantity="other">"お気に入り %1$d 件をインポートしました"</item>
+    </plurals>
+    <plurals name="settings_migration_imported_routes">
+        <item quantity="other">"ルート %1$d 件"</item>
+    </plurals>
+    <string name="settings_migration_imported_gps_joystick">"GPS Joystick から %1$s、%2$s"</string>
+    <plurals name="settings_migration_skipped_oversized">
+        <item quantity="other">"大きすぎてインポートできないルートを %1$d 件スキップしました"</item>
+    </plurals>
+    <string name="settings_roaming_sub_screen_walk_around_the_block">"街区を一周する"</string>
+    <string name="settings_roaming_sub_screen_picks_random_spots_within_a_radius_and_walks_between_them">"半径内のランダムな地点を選び、その間を歩きます。"</string>
+    <string name="settings_roaming_sub_screen_planting">"プランティング"</string>
+    <string name="settings_roaming_sub_screen_starting_radius_m">"開始半径 (m)"</string>
+    <string name="settings_roaming_sub_screen_ending_radius_m">"終了半径 (m)"</string>
+    <string name="settings_roaming_sub_screen_ring_spacing_m">"リングの間隔 (m)"</string>
+    <string name="settings_roaming_sub_screen_speed_profile">"プランティングの速度"</string>
+    <string name="settings_roaming_sub_screen_expand_only">"広げるだけ"</string>
+    <string name="settings_roaming_sub_screen_expand_only_description">"螺旋を終了半径まで1回だけ歩いて停止します。無限ループとループ回数は無視されます。"</string>
+    <string name="settings_roaming_sub_screen_infinite_loop">"無限ループ"</string>
+    <string name="settings_roaming_sub_screen_keeps_expanding_and_contracting_until_you_stop_roaming">"ローミングを止めるまで、広がったり狭まったりを続けます。"</string>
+    <string name="settings_roaming_sub_screen_number_of_loops">"ループ回数"</string>
+    <string name="settings_spiral_description">"現在地を中心に、外側の半径まで広がり、内側の半径まで戻る螺旋状に歩きます。1ループは、広がって狭まるまでの一往復です。"</string>
+    <string name="menus_paste_coordinates">"座標を貼り付け"</string>
+    <string name="menus_paste_latitude_and_longitude_to_teleport_walk_or_save_as_a_f">"緯度と経度を貼り付けて、テレポート、歩行、お気に入りへの保存ができます。"</string>
+    <string name="menus_capture_coordinates">"リンク収集"</string>
+    <string name="menus_collect_map_links_from_other_apps_into_a_list_then_save_them">"他のアプリのマップリンクをリストに集めて、ルートとして保存します。"</string>
+</resources>

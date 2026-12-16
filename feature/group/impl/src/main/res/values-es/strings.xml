@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_qr_scanner_point_at_the_leader_s_group">"Apunta al código QR del grupo del líder"</string>
+    <string name="group_qr_scanner_camera_permission_required_to_scan_qr">"Se necesita el permiso de cámara para escanear el código QR."</string>
+    <string name="group_qr_scanner_back_cd">"Atrás"</string>
+    <string name="group_sync_group_sync">"Sincronización en grupo"</string>
+    <string name="group_sync_sync_your_fake_location_across_multiple">"Sincroniza tu ubicación falsa en varios dispositivos de la misma red Wi-Fi. No hace falta cuenta."</string>
+    <string name="group_sync_create_group_i_m_the_leader">"Crear grupo: soy el líder"</string>
+    <string name="group_sync_or_join_an_existing_group">"o únete a un grupo existente"</string>
+    <string name="group_sync_scan_qr">"Escanear QR"</string>
+    <string name="group_sync_enter_code">"Introducir código"</string>
+    <string name="group_sync_enter_group_code">"Introduce el código del grupo"</string>
+    <string name="group_sync_ask_the_leader_for_their_6">"Pide al líder su código de grupo de 6 caracteres."</string>
+    <string name="group_sync_code">"Código"</string>
+    <string name="group_sync_join">"Unirse"</string>
+    <string name="group_sync_nearby_groups_header">"Grupos en esta red"</string>
+    <string name="group_sync_nearby_group_row_description">"Unirse al grupo %1$s"</string>
+    <string name="group_sync_cancel">"Cancelar"</string>
+    <string name="group_sync_role_leader">"Rol: líder"</string>
+    <string name="group_sync_group_code">"Código del grupo"</string>
+    <string name="group_sync_followers_can_scan_the_qr_or">"Los seguidores pueden escanear el QR o escribir este código"</string>
+    <string name="group_sync_group_invite_qr_code_cd">"Código QR de invitación al grupo"</string>
+    <string name="group_sync_scan_to_join">"Escanea para unirte"</string>
+    <string name="group_sync_regenerate_qr_cd">"Regenerar el QR"</string>
+    <string name="group_sync_leave_group">"Salir del grupo"</string>
+    <string name="group_sync_role_follower">"Rol: seguidor"</string>
+    <string name="group_sync_follower_mode_resumes_when_you_open">"El modo seguidor se reanuda al abrir la app después de reiniciar."</string>
+    <string name="group_sync_teleport_to_leader_now">"Teletransportarse al líder ahora"</string>
+    <string name="group_sync_leave_group_2">"Salir del grupo"</string>
+    <string name="group_sync_leader_position_not_yet_known">"Aún no se conoce la posición del líder. Inténtalo de nuevo en un momento."</string>
+    <string name="group_sync_no_lan_address">"Conéctate a una red Wi-Fi o a un punto de acceso"</string>
+    <string name="group_sync_disconnected_from_group">"Desconectado del grupo. El líder ya no está accesible."</string>
+    <plurals name="group_sync_code_must_be_characters">
+        <item quantity="one">"El código debe tener %1$d carácter"</item>
+        <item quantity="many">"El código debe tener %1$d caracteres"</item>
+        <item quantity="other">"El código debe tener %1$d caracteres"</item>
+    </plurals>
+    <string name="group_sync_no_group_found_for_code">"No se encontró ningún grupo con el código %1$s"</string>
+    <string name="group_sync_invalid_group_qr_code">"Código QR de grupo no válido"</string>
+    <string name="group_sync_unknown">"Desconocido"</string>
+    <string name="group_sync_sharing">"Compartiendo"</string>
+    <string name="group_sync_sends_your_location_to_followers">"Envía tu ubicación a los seguidores."</string>
+    <string name="group_sync_follow_leader">"Seguir al líder"</string>
+    <string name="group_sync_follow_leader_teleports">"Seguir los teletransportes del líder"</string>
+    <string name="group_sync_follow_leader_teleports_description">"Cuando el líder se teletransporta, tú saltas allí también. Desactivado: caminas hasta allí."</string>
+    <string name="group_sync_walks_toward_the_leaders_location">"Camina hacia la ubicación del líder."</string>
+    <string name="group_sync_connected_to_group">"Conectado al grupo %1$s"</string>
+    <plurals name="group_sync_followers_connected">
+        <item quantity="one">"%1$d seguidor conectado"</item>
+        <item quantity="many">"%1$d seguidores conectados"</item>
+        <item quantity="other">"%1$d seguidores conectados"</item>
+    </plurals>
+    <plurals name="group_sync_followers_in_group">
+        <item quantity="one">"%1$d seguidor en este grupo"</item>
+        <item quantity="many">"%1$d seguidores en este grupo"</item>
+        <item quantity="other">"%1$d seguidores en este grupo"</item>
+    </plurals>
+    <string name="group_sync_control_api">"API de control"</string>
+    <string name="group_sync_control_api_description">"Permite que otras apps de tu red Wi-Fi controlen este dispositivo con una clave."</string>
+    <string name="group_sync_api_host">"Host"</string>
+    <string name="group_sync_api_port">"Puerto"</string>
+    <string name="group_sync_api_key">"Clave de API"</string>
+    <string name="group_sync_api_copy_cd">"Copiar %1$s"</string>
+    <string name="group_sync_api_regenerate_key">"Regenerar clave"</string>
+    <string name="group_sync_api_warning">"Cualquiera en tu red Wi-Fi con esta clave puede controlar tu ubicación. La conexión no está cifrada."</string>
+    <string name="group_sync_leave_confirm_message">"Los seguidores dejan de seguirte y el grupo termina. ¿Salir de todos modos?"</string>
+    <string name="group_sync_api_regenerate_confirm_message">"Las herramientas y scripts que usan la clave anterior dejan de funcionar hasta que les des la nueva clave."</string>
+</resources>

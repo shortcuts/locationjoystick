@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_gpx_open_failed">No se pudo abrir ese archivo GPX</string>
+    <string name="link_interceptor_captured">"Capturado: %1$s"</string>
+    <string name="link_interceptor_jumped_to">"Teletransportado a %1$s"</string>
+    <string name="link_interceptor_captured_and_jumped_to">"Capturado y teletransportado a %1$s"</string>
+</resources>

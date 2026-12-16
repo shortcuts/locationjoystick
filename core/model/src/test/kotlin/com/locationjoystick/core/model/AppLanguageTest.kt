@@ -25,12 +25,27 @@ class AppLanguageTest {
     }
 
     @Test
+    fun `fromTag es returns SPANISH`() {
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromTag("es"))
+    }
+
+    @Test
+    fun `fromTag fr returns FRENCH`() {
+        assertEquals(AppLanguage.FRENCH, AppLanguage.fromTag("fr"))
+    }
+
+    @Test
+    fun `fromTag ja returns JAPANESE`() {
+        assertEquals(AppLanguage.JAPANESE, AppLanguage.fromTag("ja"))
+    }
+
+    @Test
     fun `fromTag null returns SYSTEM_DEFAULT`() {
         assertEquals(AppLanguage.SYSTEM_DEFAULT, AppLanguage.fromTag(null))
     }
 
     @Test
     fun `fromTag unknown tag falls back to SYSTEM_DEFAULT`() {
-        assertEquals(AppLanguage.SYSTEM_DEFAULT, AppLanguage.fromTag("fr"))
+        assertEquals(AppLanguage.SYSTEM_DEFAULT, AppLanguage.fromTag("de"))
     }
 }

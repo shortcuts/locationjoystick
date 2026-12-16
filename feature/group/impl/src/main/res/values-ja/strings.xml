@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_qr_scanner_point_at_the_leader_s_group">"リーダーのグループの QR コードにカメラを向けてください"</string>
+    <string name="group_qr_scanner_camera_permission_required_to_scan_qr">"QR コードをスキャンするには、カメラの権限が必要です。"</string>
+    <string name="group_qr_scanner_back_cd">"戻る"</string>
+    <string name="group_sync_group_sync">"グループ同期"</string>
+    <string name="group_sync_sync_your_fake_location_across_multiple">"同じ Wi-Fi ネットワーク上の複数の端末で、偽装した位置を同期します。アカウントは不要です。"</string>
+    <string name="group_sync_create_group_i_m_the_leader">"グループを作成: 私がリーダー"</string>
+    <string name="group_sync_or_join_an_existing_group">"または既存のグループに参加"</string>
+    <string name="group_sync_scan_qr">"QR をスキャン"</string>
+    <string name="group_sync_enter_code">"コードを入力"</string>
+    <string name="group_sync_enter_group_code">"グループコードを入力"</string>
+    <string name="group_sync_ask_the_leader_for_their_6">"リーダーに6文字のグループコードを聞いてください。"</string>
+    <string name="group_sync_code">"コード"</string>
+    <string name="group_sync_join">"参加"</string>
+    <string name="group_sync_nearby_groups_header">"このネットワーク上のグループ"</string>
+    <string name="group_sync_nearby_group_row_description">"グループ %1$s に参加"</string>
+    <string name="group_sync_cancel">"キャンセル"</string>
+    <string name="group_sync_role_leader">"役割: リーダー"</string>
+    <string name="group_sync_group_code">"グループコード"</string>
+    <string name="group_sync_followers_can_scan_the_qr_or">"フォロワーは QR をスキャンするか、このコードを入力できます"</string>
+    <string name="group_sync_group_invite_qr_code_cd">"グループ招待の QR コード"</string>
+    <string name="group_sync_scan_to_join">"スキャンして参加"</string>
+    <string name="group_sync_regenerate_qr_cd">"QR を再生成"</string>
+    <string name="group_sync_leave_group">"グループを退出"</string>
+    <string name="group_sync_role_follower">"役割: フォロワー"</string>
+    <string name="group_sync_follower_mode_resumes_when_you_open">"再起動後にアプリを開くと、フォロワーモードが再開します。"</string>
+    <string name="group_sync_teleport_to_leader_now">"今すぐリーダーへテレポート"</string>
+    <string name="group_sync_leave_group_2">"グループを退出"</string>
+    <string name="group_sync_leader_position_not_yet_known">"リーダーの位置がまだわかりません。しばらくしてからもう一度お試しください。"</string>
+    <string name="group_sync_no_lan_address">"Wi-Fi またはホットスポットに接続してください"</string>
+    <string name="group_sync_disconnected_from_group">"グループから切断されました。リーダーに接続できません。"</string>
+    <plurals name="group_sync_code_must_be_characters">
+        <item quantity="other">"コードは %1$d 文字にしてください"</item>
+    </plurals>
+    <string name="group_sync_no_group_found_for_code">"コード %1$s のグループが見つかりません"</string>
+    <string name="group_sync_invalid_group_qr_code">"無効なグループ QR コードです"</string>
+    <string name="group_sync_unknown">"不明"</string>
+    <string name="group_sync_sharing">"共有中"</string>
+    <string name="group_sync_sends_your_location_to_followers">"あなたの位置をフォロワーに送信します。"</string>
+    <string name="group_sync_follow_leader">"リーダーに従う"</string>
+    <string name="group_sync_follow_leader_teleports">"リーダーのテレポートに従う"</string>
+    <string name="group_sync_follow_leader_teleports_description">"リーダーがテレポートすると、あなたもそこへジャンプします。オフの場合は歩いて向かいます。"</string>
+    <string name="group_sync_walks_toward_the_leaders_location">"リーダーの位置に向かって歩きます。"</string>
+    <string name="group_sync_connected_to_group">"グループ %1$s に接続中"</string>
+    <plurals name="group_sync_followers_connected">
+        <item quantity="other">"フォロワー %1$d 人が接続中"</item>
+    </plurals>
+    <plurals name="group_sync_followers_in_group">
+        <item quantity="other">"このグループのフォロワー: %1$d 人"</item>
+    </plurals>
+    <string name="group_sync_control_api">"Control API"</string>
+    <string name="group_sync_control_api_description">"同じ Wi-Fi 上の他のアプリが、キーを使ってこの端末を操作できるようにします。"</string>
+    <string name="group_sync_api_host">"ホスト"</string>
+    <string name="group_sync_api_port">"ポート"</string>
+    <string name="group_sync_api_key">"API キー"</string>
+    <string name="group_sync_api_copy_cd">"%1$s をコピー"</string>
+    <string name="group_sync_api_regenerate_key">"キーを再生成"</string>
+    <string name="group_sync_api_warning">"このキーを持つ同じ Wi-Fi 上の誰もが、あなたの位置を操作できます。接続は暗号化されていません。"</string>
+    <string name="group_sync_leave_confirm_message">"フォロワーはあなたに従わなくなり、グループは終了します。それでも退出しますか?"</string>
+    <string name="group_sync_api_regenerate_confirm_message">"古いキーを使うツールやスクリプトは、新しいキーを渡すまで動作しなくなります。"</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_title">"プライバシーモード"</string>
+    <string name="privacy_description">"好きな名前でアプリのコピーをインストールします"</string>
+    <string name="privacy_switch_description">"他のアプリには locationjoystick ではなく、コピーが表示されます"</string>
+    <string name="privacy_name_label">"コピーの名前"</string>
+    <string name="privacy_start">"開始"</string>
+    <string name="privacy_update">"更新"</string>
+    <string name="privacy_remove">"削除"</string>
+    <string name="privacy_understand">"理解しました"</string>
+    <string name="privacy_cancel">"キャンセル"</string>
+    <string name="privacy_open_settings">"インストールを許可"</string>
+    <string name="privacy_needs_permission">"このアプリにアプリのインストールを許可してから、もう一度「開始」をタップしてください。"</string>
+    <string name="privacy_building">"コピーを作成しています。少しお待ちください。"</string>
+    <string name="privacy_installing">"システム画面でインストールを確認してください。"</string>
+    <string name="privacy_installed">"コピーをインストールしました。これは独立したアプリで、お気に入りやルートも別に持ちます。それらは「バックアップと転送」で移せます。開発者向けオプションで、このコピーを位置情報モックアプリに選んでください。データをエクスポートしたら、このアプリはアンインストールできます。"</string>
+    <string name="privacy_failed">"コピーをインストールできませんでした: %1$s"</string>
+    <string name="privacy_disclosure">"プライバシーモードは、このアプリの名前を他のアプリから隠すだけです。コピーは独自のデータを持つ別のアプリです。開発者向けオプションで、コピーを位置情報モックアプリに自分で選ぶ必要があります。モック位置情報の設定を読み取るアプリには、引き続き見える場合があります。"</string>
+    <string name="app_update_title">"アプリのアップデート"</string>
+    <string name="app_update_description">"GitHub から最新バージョンをインストールします"</string>
+    <string name="app_update_current">"インストール済みバージョン: %1$s"</string>
+    <string name="app_update_button">"今すぐ更新"</string>
+    <string name="app_update_needs_permission">"このアプリにアプリのインストールを許可してから、もう一度「今すぐ更新」をタップしてください。"</string>
+    <string name="app_update_preparing">"最新バージョンをダウンロードしています。少しお待ちください。"</string>
+    <string name="app_update_up_to_date">"最新バージョンです。"</string>
+    <string name="app_update_failed">"更新できませんでした: %1$s"</string>
+    <string name="app_update_system_installer">"システムのインストーラーでインストール"</string>
+</resources>
