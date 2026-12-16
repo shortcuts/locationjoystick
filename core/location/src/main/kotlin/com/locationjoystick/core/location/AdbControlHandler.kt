@@ -64,7 +64,8 @@ class AdbControlHandler
                     ServiceConstants.ACTION_ADB_GROUP_CREATE -> create(extras.api)
                     ServiceConstants.ACTION_ADB_GROUP_LEAVE -> leave()
                     ServiceConstants.ACTION_ADB_RECONNECT -> reconnect(extras.enabled)
-                    ServiceConstants.ACTION_ADB_RECONNECT_RESTART -> if (screenCaptureSource.restartReconnectLoop()) null else "service_unbound"
+                    ServiceConstants.ACTION_ADB_RECONNECT_RESTART ->
+                        if (screenCaptureSource.restartReconnectLoop()) null else "service_unbound"
                     else -> "unknown_action"
                 }
             if (error != null) Log.w(TAG, "refused: $error")
