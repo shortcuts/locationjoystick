@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_draw_line_cd">"Tracer une ligne sur la carte"</string>
+    <string name="map_attribution_osm">"© Contributeurs d\'OpenStreetMap"</string>
+    <string name="map_attribution_amap">"© Amap (AutoNavi) · GCJ-02"</string>
+    <string name="map_attribution_satellite">"© EOX · Contient des données Copernicus Sentinel modifiées 2016"</string>
+</resources>

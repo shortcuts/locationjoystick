@@ -128,6 +128,30 @@
         "group": "多台裝置組隊\n*自動*控制",
         "proof": "*免費*\n使用"
       }
+    },
+    "fr": {
+      "font": [
+        "/System/Library/Fonts/HelveticaNeue.ttc",
+        1
+      ],
+      "feature_headline": "Faux GPS avec\nun *joystick*",
+      "feature_tagline": "Sans root. Sans pub.",
+      "proof_rows": [
+        "Sans root",
+        "Sans pub",
+        "Sans compte",
+        "Open source"
+      ],
+      "captions": {
+        "joystick": "Marchez *partout*\ndepuis votre canapé",
+        "routes": "Enregistrez et rejouez\nvos *itinéraires préférés*",
+        "widget": "Contrôlez votre position\ndans *toute appli*",
+        "roaming": "Baladez-vous *librement*\nen suivant les routes",
+        "favorites": "Retournez aux\n*lieux enregistrés*",
+        "route_sources": "Dessinez un *itinéraire*\nen quelques secondes",
+        "group": "Groupez vos appareils\npour *automatiser*",
+        "proof": "*Gratuit*\nà utiliser"
+      }
     }
   }
 }

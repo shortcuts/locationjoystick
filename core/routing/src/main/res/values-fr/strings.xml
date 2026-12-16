@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="osrm_failure_timeout">"Le serveur d\'itinéraires a expiré"</string>
+    <string name="osrm_failure_server_error">"Serveur d\'itinéraires indisponible"</string>
+    <string name="osrm_failure_rate_limited">"Le serveur d\'itinéraires limite les requêtes"</string>
+    <string name="osrm_failure_no_route_found">"Aucun itinéraire routier trouvé"</string>
+    <string name="osrm_failure_network_unavailable">"Aucune connexion réseau"</string>
+    <string name="osrm_failure_unknown">"Itinéraire routier indisponible"</string>
+    <plurals name="routing_road_following_partial_fallback">
+        <item quantity="one">"Suivi des routes partiellement indisponible. %1$d tronçon sur %2$d en ligne droite."</item>
+        <item quantity="other">"Suivi des routes partiellement indisponible. %1$d tronçons sur %2$d en ligne droite."</item>
+    </plurals>
+</resources>
