@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy policy | locationjoystick</title>
   <link rel="icon" href="icon.png" type="image/png">
-  <meta name="description" content="locationjoystick&#x27;s privacy policy: no accounts, no servers, no data collection. Everything stays on your device. See which public services the app contacts.">
+  <meta name="description" content="locationjoystick&#x27;s privacy policy: no accounts, ads or analytics. See what stays on your phone, and which public services receive your location.">
   <link rel="canonical" href="https://locationjoystick.shrtcts.fr/privacy.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="locationjoystick">
   <meta property="og:title" content="Privacy policy | locationjoystick">
-  <meta property="og:description" content="locationjoystick&#x27;s privacy policy: no accounts, no servers, no data collection. Everything stays on your device. See which public services the app contacts.">
+  <meta property="og:description" content="locationjoystick&#x27;s privacy policy: no accounts, ads or analytics. See what stays on your phone, and which public services receive your location.">
   <meta property="og:url" content="https://locationjoystick.shrtcts.fr/privacy.html">
   <meta property="og:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Privacy policy | locationjoystick">
-  <meta name="twitter:description" content="locationjoystick&#x27;s privacy policy: no accounts, no servers, no data collection. Everything stays on your device. See which public services the app contacts.">
+  <meta name="twitter:description" content="locationjoystick&#x27;s privacy policy: no accounts, ads or analytics. See what stays on your phone, and which public services receive your location.">
   <meta name="twitter:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@4">
@@ -25,13 +25,14 @@
 
   <main>
     <h1 id="privacy">Privacy Policy</h1>
-    <p><em>Last updated: 2026-10-20</em></p>
+    <p><em>Last updated: 2026-12-17</em></p>
 
     <h2 id="app-data">App data</h2>
-    <p id="no-cloud">The app keeps all your data on your device: routes, favorites, speeds, and settings. There is no account and no cloud. The app never sends this data to a server. Group Sync and QR transfer send data directly from one device to another over your local network. See <a href="group.html">Group Sync</a>.</p>
+    <p id="no-cloud">The app saves your routes, favorites, speeds, settings, and position history on your phone. There is no account and no cloud copy. The app has no ads and no analytics. The developer receives none of your data.</p>
+    <p>Some features send coordinates to public services. See <a href="#network-requests">Internet use</a>.</p>
 
     <h2 id="network-requests">Internet use</h2>
-    <p>Some features load information from public services:</p>
+    <p>Some features load information from public services that other organizations run:</p>
     <ul>
       <li>Map images.</li>
       <li>Road routes.</li>
@@ -41,18 +42,33 @@
       <li>Shared Google Maps links.</li>
       <li>The hot locations and routes lists.</li>
     </ul>
-    <p>To do this, the app sends these services the coordinates it needs:</p>
+    <p>To do this, the app sends these services what they need to answer:</p>
     <ul>
       <li>The map area you view.</li>
       <li>The points of a route.</li>
-      <li>The place you search for.</li>
-      <li>Your fake position.</li>
+      <li>The text you search for.</li>
+      <li>The shared link you open.</li>
+      <li>The position shown in the app. This can be your real location. See <a href="#location-permission">Your real location</a>.</li>
     </ul>
-    <p>These can be exact coordinates. The app attaches no account, name, or device ID to these requests. The services only use the coordinates to answer the request. The update check and the hot lists send no location. The <a href="settings.html#external-services">full list of services</a> is in Settings.</p>
+    <p>These can be exact coordinates. The app uses them only to make its features work. It attaches no account, name, or device ID. Like any website, each service can see your internet (IP) address. Each service decides how long it keeps requests, under its own privacy policy. The update check and the hot lists send no location. The <a href="settings.html#external-services">full list of services</a> is in Settings.</p>
+    <p>The app connects to the map, route, place, and height services over an encrypted connection (HTTPS).</p>
     <p>The Play Store version may ask you once to rate the app. Google Play shows that request. The app sends it no location and no data.</p>
 
-    <h2 id="location-permission">Location permission</h2>
-    <p>The app uses your real location only to center the map and to record routes. It never uploads your real location on its own. A coordinate is sent to the services in "Internet use" only when a feature you use needs it. Examples are a route, a search, or elevation.</p>
+    <h2 id="location-permission">Your real location</h2>
+    <p>The app reads your real location only if you allow the location permission. It uses it for two things:</p>
+    <ul>
+      <li><strong>To choose where the map starts.</strong> This happens when you have no Home favorite and no saved position.</li>
+      <li><strong>To show your last known position in your favorites.</strong> This stays saved on your phone. You can turn it off in Settings.</li>
+    </ul>
+    <p>When the map starts at your real location, the app sends that location to outside services without asking each time. The map service receives the area around you. The place name service receives your exact coordinates, to show the name of your town. If you start from there, the route and ground height services can receive it too.</p>
+    <p>To avoid this, set a Home favorite before you open the map, or refuse the location permission. The app needs the permission to change your location.</p>
+
+    <h2 id="local-network">Sharing between phones</h2>
+    <p>Group Sync and QR transfer send data directly from one phone to another over your local network. They send it only when you use them. Group Sync shares the position and movement status of the phones in the group. QR transfer sends the data you choose to export.</p>
+    <p>These connections are not encrypted. Someone on the same network could read the data. Use a network you trust. See <a href="group.html">Group Sync</a>.</p>
+
+    <h2 id="delete-data">Delete your data</h2>
+    <p>Uninstall the app, or clear its storage in Android settings. This deletes everything the app saved on your phone. Files you exported stay where you saved them. The developer holds no data to delete. For requests already sent to a public service, contact that service.</p>
 
     <h2 id="update-check">Update check</h2>
     <p>About once a day, when you open the app, it asks GitHub if a newer release exists. It uses the answer for the "update available" badge on the Home screen. The request does not include your routes, favorites, settings, or location. You cannot turn this check off. It does nothing when you are offline.</p>

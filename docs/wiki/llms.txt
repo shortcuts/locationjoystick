@@ -1,6 +1,6 @@
 # locationjoystick
 
-> Free, open-source fake GPS app for Android. Move your location with a floating joystick, saved routes, random roaming or a tap on the map, and share it with other phones on the same Wi-Fi. No account and no root. Your data stays on your phone.
+> Free, open-source fake GPS app for Android. Move your location with a floating joystick, saved routes, random roaming or a tap on the map, and share it with other phones on the same Wi-Fi. No account and no root. Your routes and favorites stay on your phone.
 
 ## Start
 
@@ -46,5 +46,5 @@
 
 - [Compare apps](https://locationjoystick.shrtcts.fr/compare.html): How locationjoystick compares with other fake GPS apps for Android on price, root, joystick, routes, automation, GPS realism and privacy, with sources.
 - [Changelog](https://locationjoystick.shrtcts.fr/changelog.html): See what is new in each locationjoystick release: new features, improvements and fixes, newest first. Download the latest APK from GitHub Releases.
-- [Privacy Policy](https://locationjoystick.shrtcts.fr/privacy.html): locationjoystick's privacy policy: no accounts, no servers, no data collection. Everything stays on your device. See which public services the app contacts.
+- [Privacy Policy](https://locationjoystick.shrtcts.fr/privacy.html): locationjoystick's privacy policy: no accounts, ads or analytics. See what stays on your phone, and which public services receive your location.
 - [Acknowledgements](https://locationjoystick.shrtcts.fr/acknowledgements.html): The open-source libraries, map data and tools locationjoystick is built on, grouped by what they do in the app, with the license of each one.
