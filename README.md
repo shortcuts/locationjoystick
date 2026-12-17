@@ -89,6 +89,10 @@ Join the [Discord server](https://discord.gg/r9DRnkwbMf) for help, feature reque
 
 To build the app or open a pull request, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Disclaimer
+
+locationjoystick is an independent app. It is not affiliated with, endorsed by, or associated with Pokémon GO, Pikmin Bloom, Scopely, Scopely Explore, Niantic, The Pokémon Company, or Nintendo. All names and trademarks belong to their owners.
+
 ## License
 
 MIT. The full text is in [LICENSE](LICENSE).
