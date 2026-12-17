@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.6.0](https://github.com/shortcuts/locationjoystick/compare/v1.5.0...v1.6.0) (2026-12-17)
+
+
+### Features
+
+* **app:** target API 37 and request local network permission ([ae339eb](https://github.com/shortcuts/locationjoystick/commit/ae339eb0100ad18a79bfae8e71c345a79a0f672c))
+* **i18n:** add French app locale ([9592478](https://github.com/shortcuts/locationjoystick/commit/95924782218e5a982215e333b947e6a6342ede6c))
+* **i18n:** add Spanish locale ([9894898](https://github.com/shortcuts/locationjoystick/commit/9894898722f96ce4f7c372a1dcff60ba8237d6e2))
+* **localization:** add Japanese app locale ([6d079af](https://github.com/shortcuts/locationjoystick/commit/6d079af051046642ab4d47f38afa7e0337ad6375))
+* **play:** ask for a Play review after repeated successful sessions ([dc8c2ea](https://github.com/shortcuts/locationjoystick/commit/dc8c2eac4782b671eb5c46aed25ae6f976c4a708))
+* **reconnect:** expose loop state and restart over Control API and adb ([0ec464d](https://github.com/shortcuts/locationjoystick/commit/0ec464d03fa8d584c750c967bdae7f9b539cdfca))
+
+
+### Bug Fixes
+
+* **location:** wrap the restart branch under the line limit ([6c52a93](https://github.com/shortcuts/locationjoystick/commit/6c52a93088a325a82447013f3bd01dfb032f0504))
+* Makefile ([8c7dbc7](https://github.com/shortcuts/locationjoystick/commit/8c7dbc7777ca848acc5698aa2b30eb322e30d8cd))
+* **map:** stop writing static final userAgentString by reflection ([b1da357](https://github.com/shortcuts/locationjoystick/commit/b1da357c91ea615277a3d1375a5b97997b0021ee))
+* **reconnect:** time out a hung check and log loop gating ([929205f](https://github.com/shortcuts/locationjoystick/commit/929205fe15ee080e9dfa971a7e6fd7bbb2961c77))
+* **settings:** stop clipping text at large font scales ([2a3bddc](https://github.com/shortcuts/locationjoystick/commit/2a3bddcc419ecc139535b2333ccef8f82d54024f))
+* **widget:** confirm delete in a Popup, not a Dialog ([159f1ce](https://github.com/shortcuts/locationjoystick/commit/159f1cecdf23530f28d49ccbf633269b51b978c2))
+* **widget:** rename favorite and route in a Popup, not a Dialog ([7ce5132](https://github.com/shortcuts/locationjoystick/commit/7ce5132e1a1a5eb93927ad783f755475e21e8bfd))
+
 ## [1.5.0](https://github.com/shortcuts/locationjoystick/compare/v1.4.1...v1.5.0) (2026-12-11)
 
 
