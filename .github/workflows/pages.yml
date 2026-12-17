@@ -18,16 +18,34 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/configure-pages@v5
 
+      # Artifact names are unique per attempt: a re-run keeps the old artifact, and
+      # deploy-pages fails when two share a name.
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: docs/wiki
 
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      # GitHub sometimes does not list an artifact right after its upload.
+      - name: Wait before the retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - name: Retry the deploy
+        id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
