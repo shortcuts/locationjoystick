@@ -35,7 +35,7 @@
 #   --steps 01,03,05     (run steps 1, 3, 5)
 # Seeding (routes, favorites) always runs before the first selected step.
 #
-# Output files (31 canonical PNGs). Each file's number prefix is its step
+# Output files (32 canonical PNGs). Each file's number prefix is its step
 # number, so --steps N writes N_*.png (step 19 runs out of order, see below):
 #   01_idle, 02_map, 03_routes, 04_favorites (with a "Local spots" group), 05_settings,
 #   06_map_routes_sheet, 07_map_favorites_sheet, 08_map_roaming_sheet,
@@ -49,7 +49,7 @@
 #   22_capture_coordinates, 23_map_paste_coordinates, 24_roaming_planting,
 #   25_accessibility_disclosure, 27_favorites_history,
 #   28_screen_helpers, 29_randomness_realism,
-#   30_joystick_on_map, 31_widget_on_map
+#   30_joystick_on_map, 31_widget_on_map, 32_draw_line
 #
 # 30 and 31 feed the Play gallery only: the wiki overlay shots (13, 14) sit over
 # Home on purpose.
@@ -124,7 +124,7 @@ if [[ -n "$STEPS_FILTER" ]]; then
 else
   # No filter: enable all steps (a locale pass: only the Play gallery sources)
   [[ -n "$LOCALE" ]] && ENABLED_STEPS=" 06 07 08 15 17 30 31 "
-  [[ -z "$LOCALE" ]] && for i in $(seq 1 31); do ENABLED_STEPS="${ENABLED_STEPS}$(printf '%02d' "$i") "; done
+  [[ -z "$LOCALE" ]] && for i in $(seq 1 32); do ENABLED_STEPS="${ENABLED_STEPS}$(printf '%02d' "$i") "; done
 fi
 
 # Helper to check if a step should run (e.g. should_run_step "16")
@@ -1442,6 +1442,35 @@ if should_run_step "31"; then
   expand_widget_panel
   screenshot "31_widget_on_map"
   collapse_widget_panel
+fi
+
+# ── 32. Draw line: a drawn line and its action sheet ─────────────────────────
+
+if should_run_step "32"; then
+  log "=== 32 DRAW LINE ==="
+  # The Draw line button ships off, so it is not on the map until it is turned on here.
+  set_app_feature "Draw line on map" true
+  go_idle
+  tap_text_below "Map" "$CARD_Y_MIN"
+  wait_s 3 "Map loading"
+  tap_text "Draw a line on the map"
+  wait_s 1 "Draw mode arming"
+  # The preview line exists only while the finger is down, so hold the touch,
+  # capture, then lift. A bent path of held MOVE events shows a real stroke.
+  pts=(18,52 28,44 40,40 52,44 62,52 72,56 82,50 88,42)
+  first=1
+  for pt in "${pts[@]}"; do
+    px=$(( SCREEN_W * ${pt%,*} / 100 )); py=$(( SCREEN_H * ${pt#*,} / 100 ))
+    if (( first )); then $ADB shell input motionevent DOWN "$px" "$py"; first=0
+    else $ADB shell input motionevent MOVE "$px" "$py"; fi
+    sleep 0.15
+  done
+  screenshot "32_draw_line"
+  $ADB shell input motionevent UP "$px" "$py"
+  wait_s 2 "Draw sheet opening"
+  back
+  wait_s 1 "Dismissing sheet"
+  set_app_feature "Draw line on map" false
 fi
 
 # ── Done ─────────────────────────────────────────────
