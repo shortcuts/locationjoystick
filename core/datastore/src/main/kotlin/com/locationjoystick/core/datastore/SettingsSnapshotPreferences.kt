@@ -116,6 +116,7 @@ internal class SettingsSnapshotStore(
             prefs[Keys.REALISM_WARMUP_ENABLED] = settings.warmupEnabled
             prefs[Keys.REALISM_SATELLITE_EXTRAS_ENABLED] = settings.satelliteExtrasEnabled
             prefs[Keys.REALISM_SUSPENDED_MOCKING_ENABLED] = settings.suspendedMockingEnabled
+            prefs[Keys.FUSED_MOCK_ENABLED] = settings.fusedMockEnabled
             prefs[Keys.HIDE_TELEPORT_FEATURES] = settings.hideTeleportFeatures
             prefs[Keys.HIDE_COOLDOWN_HINTS] = settings.hideCooldownHints
             prefs[Keys.HIDE_WIDGET_OVERLAY] = settings.hideWidgetOverlay
@@ -171,6 +172,7 @@ private fun Preferences.toSettingsSnapshot(): SettingsSnapshot {
                 warmupEnabled = prefs[Keys.REALISM_WARMUP_ENABLED] ?: false,
                 satelliteExtrasEnabled = prefs[Keys.REALISM_SATELLITE_EXTRAS_ENABLED] ?: true,
                 suspendedMockingEnabled = prefs[Keys.REALISM_SUSPENDED_MOCKING_ENABLED] ?: false,
+                fusedMockEnabled = prefs[Keys.FUSED_MOCK_ENABLED] ?: AppConstants.RealismConstants.FUSED_MOCK_ENABLED_DEFAULT,
                 hideTeleportFeatures = prefs[Keys.HIDE_TELEPORT_FEATURES] ?: false,
                 hideCooldownHints = prefs[Keys.HIDE_COOLDOWN_HINTS] ?: false,
                 hideWidgetOverlay = prefs[Keys.HIDE_WIDGET_OVERLAY] ?: false,

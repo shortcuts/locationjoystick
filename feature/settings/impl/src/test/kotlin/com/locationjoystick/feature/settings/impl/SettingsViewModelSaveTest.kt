@@ -894,6 +894,10 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setRealismSuspendedMockingEnabled(enabled: Boolean) = editSettings { copy(suspendedMockingEnabled = enabled) }
 
+    override fun getFusedMockEnabled(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun setFusedMockEnabled(enabled: Boolean) = editSettings { copy(fusedMockEnabled = enabled) }
+
     override fun getRecentSearches(): Flow<List<RecentSearch>> = flowOf(emptyList())
 
     override suspend fun addRecentSearch(

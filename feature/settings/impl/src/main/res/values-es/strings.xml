@@ -81,6 +81,8 @@
     <string name="settings_gps_section_simulate_signal_dropouts_desc">"Congela la señal de ubicación falsa un instante cada 10 segundos más o menos, como un GPS real que pierde la señal. Desactivado de forma predeterminada porque la mayoría de las apps muestran el congelamiento. No actúa durante la reproducción de rutas."</string>
     <string name="settings_gps_section_reset_agps_data">"Restablecer los datos A-GPS al iniciar"</string>
     <string name="settings_gps_section_reset_agps_data_desc">"Borra los datos de asistencia de satélites guardados en el teléfono cada vez que empieza la simulación. Así las apps tienen menos datos antiguos de la ubicación real a los que recurrir. Algunos teléfonos lo ignoran."</string>
+    <string name="settings_gps_section_google_fused_mock">"Evitar que la ubicación de Google vuelva atrás"</string>
+    <string name="settings_gps_section_google_fused_mock_desc">"Envía también tu posición simulada al servicio de ubicación de Google, para que deje de mezclar tu posición real obtenida de redes Wi-Fi cercanas. Pruébalo si tu ubicación vuelve atrás con la Precisión de la ubicación de Google activada. Desactívalo si un juego muestra un error de ubicación."</string>
     <string name="settings_gps_location_memory">"Memoria de ubicación"</string>
     <string name="settings_gps_controls_whether_the_app_remembers_where">"Controla si la app recuerda dónde te quedaste al volver a abrirla."</string>
     <string name="settings_gps_speed_profiles">"Perfiles de velocidad"</string>

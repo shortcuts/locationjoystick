@@ -309,7 +309,13 @@ class MockLocationService : Service() {
                 },
                 plantingRadiusMeters = { realism.plantingRadiusMeters },
             )
-        testProvider = TestProviderController(locationManager, onError = ::reportError)
+        testProvider =
+            TestProviderController(
+                locationManager,
+                onError = ::reportError,
+                fusedMock = PlayServicesFusedMock(this),
+                fusedMockWanted = { realism.fusedMockEnabled },
+            )
         errorHandler =
             SpoofingErrorHandler(
                 send = locationRepository::sendSpoofingEvent,

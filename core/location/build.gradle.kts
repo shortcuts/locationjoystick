@@ -26,6 +26,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.okhttp)
+    implementation(libs.play.services.location)
     implementation(libs.bundles.lifecycle)
     implementation(libs.hilt.navigation.compose)
 

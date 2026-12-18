@@ -180,7 +180,7 @@ Any UI or UX change must respect docs/design-system.md. Run /maintain-design to 
 | `GroupModeController` | `:core:location` | Class (not service) | Owns leader advertising and the follower restoration and rediscovery jobs. Reports back through lambdas. |
 | `FollowerUpdateHandler` | `:core:location` | Class (not service) | Applies each polled leader position on a follower: target, bootstrap, pause or snap. Reads live service state through lambdas. |
 | `ServiceCommand` | `:core:location` | Sealed interface | One handled `MockLocationService` intent action with its extras read. `Intent?.toServiceCommand` returns null for an unknown action or a missing extra. |
-| `TestProviderController` | `:core:location` | Class (not service) | Owns the GPS test provider registration. Reports a refused provider or revoked mock app through `onError`. |
+| `TestProviderController` | `:core:location` | Class (not service) | Owns the GPS test provider registration and the optional Play services fused mock mode. Reports a refused provider or revoked mock app through `onError`. |
 | `SpoofingErrorHandler` | `:core:location` | Class (not service) | Moves the service to ERROR, releases the wake lock and stops walk, replay and roaming. |
 | `SpoofingStateMachine` | `:core:data` | Class (not service) | Owns the spoofing-state flow and the legal transitions. `LocationRepository` exposes it; collaborators send events, never states. |
 | `ReplayStartLifecycle` | `:core:location` | Class (not service) | Owns route-start sessions and the lifecycle lock, so pause, resume and abort live in one place. |

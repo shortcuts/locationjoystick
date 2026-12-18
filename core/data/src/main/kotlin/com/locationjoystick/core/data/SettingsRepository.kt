@@ -301,6 +301,10 @@ class SettingsRepository
 
         fun getRealismSuspendedMockingEnabled(): Flow<Boolean> = dataSource.getRealismSuspendedMockingEnabled()
 
+        fun getFusedMockEnabled(): Flow<Boolean> = dataSource.getFusedMockEnabled()
+
+        suspend fun setFusedMockEnabled(enabled: Boolean) = dataSource.setFusedMockEnabled(enabled)
+
         suspend fun setRealismBearingHoldIdle(enabled: Boolean) = dataSource.setRealismBearingHoldIdle(enabled)
 
         suspend fun setRealismAltitudeEnabled(enabled: Boolean) = dataSource.setRealismAltitudeEnabled(enabled)

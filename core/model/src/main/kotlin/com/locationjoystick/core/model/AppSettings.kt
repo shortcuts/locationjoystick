@@ -19,6 +19,7 @@ data class AppSettings(
     val warmupEnabled: Boolean = false,
     val satelliteExtrasEnabled: Boolean = true,
     val suspendedMockingEnabled: Boolean = false,
+    val fusedMockEnabled: Boolean = false,
     val hideTeleportFeatures: Boolean = false,
     val hideCooldownHints: Boolean = false,
     val hideWidgetOverlay: Boolean = false,

@@ -98,6 +98,7 @@ internal object SettingsExportCodec {
         settingsObj.put("showRouteJumpButtons", data.settings.showRouteJumpButtons)
         settingsObj.put("lastKnownPositionEnabled", data.settings.lastKnownPositionEnabled)
         settingsObj.put("agpsResetOnStartEnabled", data.settings.agpsResetOnStartEnabled)
+        settingsObj.put("fusedMockEnabled", data.settings.fusedMockEnabled)
         settingsObj.put("bypassMockLocationCheck", data.settings.bypassMockLocationCheck)
         settingsObj.put("realElevationEnabled", data.settings.realElevationEnabled)
         settingsObj.put("altitudeJitterRadiusMeters", data.settings.altitudeJitterRadiusMeters)
@@ -302,6 +303,8 @@ internal object SettingsExportCodec {
                 "agpsResetOnStartEnabled",
                 AppConstants.ProfileConstants.AGPS_RESET_ON_START_ENABLED_DEFAULT,
             )
+        val fusedMockEnabled =
+            settingsObj.optBoolean("fusedMockEnabled", AppConstants.RealismConstants.FUSED_MOCK_ENABLED_DEFAULT)
         val bypassMockLocationCheck = settingsObj.optBoolean("bypassMockLocationCheck", false)
         val realElevationEnabled =
             settingsObj.optBoolean("realElevationEnabled", AppConstants.RealismConstants.REAL_ELEVATION_ENABLED_DEFAULT)
@@ -392,6 +395,7 @@ internal object SettingsExportCodec {
                 showRouteJumpButtons = showRouteJumpButtons,
                 lastKnownPositionEnabled = lastKnownPositionEnabled,
                 agpsResetOnStartEnabled = agpsResetOnStartEnabled,
+                fusedMockEnabled = fusedMockEnabled,
                 bypassMockLocationCheck = bypassMockLocationCheck,
                 roamingDefaults = roamingDefaults,
                 realElevationEnabled = realElevationEnabled,

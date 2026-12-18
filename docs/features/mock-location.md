@@ -18,6 +18,16 @@ The control reads the spoofing state from one controller method. Feature view mo
 - A teleport pushes one fix at once, so the map and other apps do not wait up to a second for the new position. Walking and joystick ticks stay on the one-second loop.
 - Apps read the network and fused providers directly, so a GPS-only mock leaks the real position around it. The service registers test providers for all three and feeds each the same fix. Network and fused are best-effort: Android may refuse them, and that must not stop spoofing. Fused needs API 31.
 - With Google Location Accuracy on, Play services' fused provider still mixes in its own Wi-Fi position and reports it unmarked, so apps that read it jump back to the real place. Our test providers cannot reach that path. With Location Accuracy off, Play services uses only GPS and sensors, and the fused output stays on the mock. `scripts/flp-leak-probe.sh` checks this on a device.
+
+## Play services fused mock mode
+
+An off-by-default switch also feeds each fix to Play services' fused provider in mock mode. Mock mode makes that provider report only our fixes, which closes the Wi-Fi leak above.
+
+- **Off by default.** Hide-mock setups were not tested with it, and a game that reacts badly must be one switch away from the old behaviour.
+- **Device-wide.** Mock mode affects every Play services client, so leaving a session must leave mock mode. A refused call turns the feature off until the next session instead of retrying each tick.
+- **Outlives the process.** A force-stop leaves Play services in mock mode, frozen on the fake position. Every spoofing start with the switch off therefore clears it; Play services ignores the call when it is not in mock mode. A crash followed by no new start stays stuck until a start or a reboot.
+- **No new flag.** Play services already marks its fused output as mock while our gps test provider feeds it, so the switch adds no mock-flagged fixes, only removes the unflagged real ones.
+- **Optional dependency at runtime.** Without Play services the calls fail and spoofing goes on through the test providers alone.
 - On stop, every test provider the service registered must be removed. Leaving it behind is a ghost provider that breaks real GPS until the next reboot.
 - Another app may hold the mock slot. The start must catch that and show a clear error rather than crash. The same failure mid-session (the user changes the mock app) must also surface as the error state and stop the loop, because swallowing it leaks the real GPS to other apps.
 - The elapsed-time stamp must increase on every fix. A fixed value makes apps discard the fixes.

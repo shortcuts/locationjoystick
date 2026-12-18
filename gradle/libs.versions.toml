@@ -45,6 +45,8 @@ reorderable = "3.1.0"
 # Networking (for routing)
 # MapLibre 13.7.1 is built against okhttp 4.12.0; okhttp 5 is unverified with the tile client on a device.
 okhttp = "4.12.0"
+# Fused mock mode only (MockLocationService): our test providers cannot reach the Play services FLP.
+play-services-location = "21.4.0"
 
 # QR Code & Camera
 zxing = "3.5.4"
@@ -123,6 +125,7 @@ maplibre-android-sdk = { group = "org.maplibre.gl", name = "android-sdk-opengl",
 
 # Networking
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "play-services-location" }
 okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
 
 # QR Code & Camera

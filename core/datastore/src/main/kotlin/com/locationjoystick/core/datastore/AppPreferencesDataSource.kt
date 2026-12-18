@@ -225,6 +225,9 @@ interface PreferencesDataSource :
 
     fun getRealismSuspendedMockingEnabled(): Flow<Boolean>
 
+    /** Gets whether fixes also go to Google Play services' fused provider in mock mode. */
+    fun getFusedMockEnabled(): Flow<Boolean>
+
     suspend fun setRealismBearingHoldIdle(enabled: Boolean)
 
     suspend fun setRealismAltitudeEnabled(enabled: Boolean)
@@ -234,6 +237,8 @@ interface PreferencesDataSource :
     suspend fun setRealismSatelliteExtrasEnabled(enabled: Boolean)
 
     suspend fun setRealismSuspendedMockingEnabled(enabled: Boolean)
+
+    suspend fun setFusedMockEnabled(enabled: Boolean)
 
     /** Gets whether every teleport entry point in the app is hidden. */
     fun getHideTeleportFeatures(): Flow<Boolean>
@@ -734,6 +739,11 @@ class AppPreferencesDataSource
         override suspend fun setRealismSatelliteExtrasEnabled(enabled: Boolean) = setPref(Keys.REALISM_SATELLITE_EXTRAS_ENABLED, enabled)
 
         override suspend fun setRealismSuspendedMockingEnabled(enabled: Boolean) = setPref(Keys.REALISM_SUSPENDED_MOCKING_ENABLED, enabled)
+
+        override fun getFusedMockEnabled(): Flow<Boolean> =
+            pref(Keys.FUSED_MOCK_ENABLED, AppConstants.RealismConstants.FUSED_MOCK_ENABLED_DEFAULT)
+
+        override suspend fun setFusedMockEnabled(enabled: Boolean) = setPref(Keys.FUSED_MOCK_ENABLED, enabled)
 
         override fun getHideTeleportFeatures(): Flow<Boolean> = pref(Keys.HIDE_TELEPORT_FEATURES, false)
 

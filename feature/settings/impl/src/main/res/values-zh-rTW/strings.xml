@@ -81,6 +81,8 @@
     <string name="settings_gps_section_simulate_signal_dropouts_desc">"每隔約 10 秒短暫中斷一次模擬位置訊號，類似真實 GPS 偶爾遺失訊號。預設關閉 — 中斷會導致大多數應用程式出現明顯延遲。路線重播期間會自動略過。"</string>
     <string name="settings_gps_section_reset_agps_data">"啟動時重設 A-GPS 資料"</string>
     <string name="settings_gps_section_reset_agps_data_desc">"每次開始模擬定位時，清除手機快取的衛星輔助資料。這樣應用程式可用來回退的舊真實位置資料會更少。部分手機會忽略此操作。"</string>
+    <string name="settings_gps_section_google_fused_mock">"防止 Google 定位跳回"</string>
+    <string name="settings_gps_section_google_fused_mock_desc">"同時把模擬位置傳送給 Google 定位服務，使其不再混入來自附近 Wi-Fi 的真實位置。如果開啟 Google 定位精確度後位置會跳回，請嘗試開啟此項。如果遊戲顯示定位錯誤，請關閉此項。"</string>
     <string name="settings_gps_location_memory">"位置記憶"</string>
     <string name="settings_gps_controls_whether_the_app_remembers_where">"控制應用程式重新開啟時是否記住上次使用的位置。"</string>
     <string name="settings_gps_speed_profiles">"速度預設"</string>

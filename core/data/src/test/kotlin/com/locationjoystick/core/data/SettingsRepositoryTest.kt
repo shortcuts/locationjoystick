@@ -1771,6 +1771,14 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
         realismSuspendedMockingEnabledFlow.value = enabled
     }
 
+    private val fusedMockEnabledFlow = MutableStateFlow(AppConstants.RealismConstants.FUSED_MOCK_ENABLED_DEFAULT)
+
+    override fun getFusedMockEnabled(): Flow<Boolean> = fusedMockEnabledFlow
+
+    override suspend fun setFusedMockEnabled(enabled: Boolean) {
+        fusedMockEnabledFlow.value = enabled
+    }
+
     private val routesSortNewestFirstFlow = MutableStateFlow(true)
     private val favoritesSortNewestFirstFlow = MutableStateFlow(true)
     private val routesManualOrderFlow = MutableStateFlow<List<String>>(emptyList())

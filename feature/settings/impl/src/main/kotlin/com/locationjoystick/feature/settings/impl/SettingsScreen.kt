@@ -371,6 +371,10 @@ fun SettingsRoute(
                     viewModel.setAgpsResetOnStartEnabled(action.enabled)
                 }
 
+                is SettingsAction.SetFusedMockEnabled -> {
+                    viewModel.setFusedMockEnabled(action.enabled)
+                }
+
                 is SettingsAction.SetRealismRealElevationEnabled -> {
                     viewModel.setRealismRealElevationEnabled(action.enabled)
                 }

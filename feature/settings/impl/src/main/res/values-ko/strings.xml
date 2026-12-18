@@ -81,6 +81,8 @@
     <string name="settings_gps_section_simulate_signal_dropouts_desc">"실제 GPS 신호가 끊기는 것처럼 약 10초마다 가상 위치 신호를 잠시 멈춥니다. 대부분의 앱에서 멈춤이 눈에 띄므로 기본으로 꺼져 있습니다. 경로 재생 중에는 작동하지 않습니다."</string>
     <string name="settings_gps_section_reset_agps_data">"시작할 때 A-GPS 데이터 초기화"</string>
     <string name="settings_gps_section_reset_agps_data_desc">"위치 변경을 시작할 때마다 휴대폰에 저장된 위성 보조 데이터를 지웁니다. 다른 앱이 참고할 수 있는 이전 실제 위치 데이터가 줄어듭니다. 일부 휴대폰에서는 적용되지 않습니다."</string>
+    <string name="settings_gps_section_google_fused_mock">"Google 위치가 되돌아가는 현상 방지"</string>
+    <string name="settings_gps_section_google_fused_mock_desc">"변경한 위치를 Google 위치 서비스에도 보내 주변 Wi-Fi에서 얻은 실제 위치가 섞이지 않게 합니다. Google 위치 정확도가 켜져 있을 때 위치가 되돌아가면 사용해 보세요. 게임에서 위치 오류가 표시되면 끄세요."</string>
     <string name="settings_gps_location_memory">"위치 기억"</string>
     <string name="settings_gps_controls_whether_the_app_remembers_where">"앱을 다시 열 때 마지막 위치를 기억할지 정합니다."</string>
     <string name="settings_gps_speed_profiles">"속도 조절"</string>

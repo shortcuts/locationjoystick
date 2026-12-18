@@ -81,6 +81,8 @@
     <string name="settings_gps_section_simulate_signal_dropouts_desc">"本物の GPS が信号を失うように、約10秒ごとに偽装位置の信号を一瞬止めます。多くのアプリで停止が目に見えるため、初期設定ではオフです。ルート再生中は動作しません。"</string>
     <string name="settings_gps_section_reset_agps_data">"開始時に A-GPS データをリセット"</string>
     <string name="settings_gps_section_reset_agps_data_desc">"偽装を始めるたびに、スマートフォンに保存された衛星アシストデータを消去します。アプリが参照できる古い実際の位置データが減ります。一部のスマートフォンでは無視されます。"</string>
+    <string name="settings_gps_section_google_fused_mock">"Google の位置が戻るのを防ぐ"</string>
+    <string name="settings_gps_section_google_fused_mock_desc">"偽装した位置を Google の位置情報サービスにも送り、近くの Wi-Fi から得た実際の位置が混ざらないようにします。Google 位置情報の精度がオンのときに位置が戻る場合に試してください。ゲームで位置エラーが出る場合はオフにしてください。"</string>
     <string name="settings_gps_location_memory">"位置の記憶"</string>
     <string name="settings_gps_controls_whether_the_app_remembers_where">"アプリを開き直したとき、前回の位置を覚えておくかを設定します。"</string>
     <string name="settings_gps_speed_profiles">"速度プロファイル"</string>

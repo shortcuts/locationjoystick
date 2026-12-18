@@ -271,4 +271,11 @@ internal fun GpsRealismSection(
         title = stringResource(R.string.settings_gps_section_reset_agps_data),
         description = stringResource(R.string.settings_gps_section_reset_agps_data_desc),
     )
+    LjSelectionRow(
+        mode = LjSelectionMode.Multi,
+        checked = uiState.settings.fusedMockEnabled,
+        onCheckedChange = { onAction(SettingsAction.SetFusedMockEnabled(it)) },
+        title = stringResource(R.string.settings_gps_section_google_fused_mock),
+        description = stringResource(R.string.settings_gps_section_google_fused_mock_desc),
+    )
 }

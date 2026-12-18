@@ -59,6 +59,7 @@ internal object Keys {
     val REALISM_WARMUP_ENABLED = booleanPreferencesKey("realism_warmup_enabled")
     val REALISM_SATELLITE_EXTRAS_ENABLED = booleanPreferencesKey("realism_satellite_extras_enabled")
     val REALISM_SUSPENDED_MOCKING_ENABLED = booleanPreferencesKey("realism_suspended_mocking_enabled")
+    val FUSED_MOCK_ENABLED = booleanPreferencesKey("fused_mock_enabled")
     val HIDE_TELEPORT_FEATURES = booleanPreferencesKey("hide_teleport_features")
     val HIDE_COOLDOWN_HINTS = booleanPreferencesKey("hide_cooldown_hints")
     val HIDE_WIDGET_OVERLAY = booleanPreferencesKey("hide_widget_overlay")

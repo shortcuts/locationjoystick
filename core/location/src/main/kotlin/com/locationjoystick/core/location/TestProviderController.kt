@@ -9,6 +9,9 @@ import android.util.Log
 
 private const val TAG = "MockLocationService"
 
+// LocationManager.FUSED_PROVIDER exists only from API 31; Play services takes the name on any API.
+private const val FUSED_PROVIDER_NAME = "fused"
+
 private class ProviderSpec(
     val name: String,
     val powerUsage: Int,
@@ -24,6 +27,8 @@ internal class TestProviderController(
     private val locationManager: LocationManager,
     private val onError: () -> Unit,
     sdkInt: Int = Build.VERSION.SDK_INT,
+    private val fusedMock: FusedMockSink? = null,
+    private val fusedMockWanted: () -> Boolean = { false },
 ) {
     @Volatile var isAdded = false
         private set
@@ -36,6 +41,12 @@ internal class TestProviderController(
             if (sdkInt >= Build.VERSION_CODES.S) add(ProviderSpec(LocationManager.FUSED_PROVIDER, ProviderProperties.POWER_USAGE_LOW))
         }
     private val sdkAtLeastS = sdkInt >= Build.VERSION_CODES.S
+
+    private enum class FusedMockState { OFF, ON, FAILED }
+
+    // Written from Play services' failure callbacks as well as the tick loop.
+    @Volatile private var fusedState = FusedMockState.OFF
+    private val fusedSpec = ProviderSpec(FUSED_PROVIDER_NAME, ProviderProperties.POWER_USAGE_LOW)
 
     // Specs actually registered; extras that Android refuses stay out so they never receive fixes.
     // Copy-on-write: the update loop iterates while the service may remove from another thread.
@@ -85,6 +96,9 @@ internal class TestProviderController(
         }
         isAdded = true
         Log.i(TAG, "Test provider registered")
+        // Mock mode outlives our process: a crash with the switch on leaves every Play services client
+        // frozen on the fake position. Play services ignores this call when it is not in mock mode.
+        if (!fusedMockWanted()) fusedMock?.setMockMode(false) { Log.d(TAG, "No stale fused mock mode to clear", it) }
     }
 
     // Lint cannot see the API 31 guard: sdkAtLeastS comes from the injected sdkInt.
@@ -140,7 +154,44 @@ internal class TestProviderController(
             }
         }
         active.clear()
+        leaveFusedMockMode()
+        fusedState = FusedMockState.OFF
         isAdded = false
+    }
+
+    private fun leaveFusedMockMode() {
+        if (fusedState != FusedMockState.ON) return
+        // Mock mode is device-wide: left on, every Play services client keeps the fake position.
+        fusedMock?.setMockMode(false) { Log.w(TAG, "Play services refused to leave fused mock mode", it) }
+        fusedState = FusedMockState.OFF
+    }
+
+    private fun onFusedFailure(e: Exception) {
+        // A phone without Play services, or one that refuses, keeps plain test-provider spoofing.
+        Log.w(TAG, "Play services fused mock failed, off until the next session", e)
+        fusedState = FusedMockState.FAILED
+    }
+
+    private fun feedFusedMock(
+        fix: LocationFix,
+        nowNanos: Long,
+    ) {
+        val sink = fusedMock ?: return
+        val wanted = fusedMockWanted()
+        when (fusedState) {
+            FusedMockState.FAILED -> return
+
+            FusedMockState.OFF -> {
+                if (!wanted) return
+                fusedState = FusedMockState.ON
+                sink.setMockMode(true, ::onFusedFailure)
+            }
+
+            FusedMockState.ON -> {
+                if (!wanted) return leaveFusedMockMode()
+            }
+        }
+        if (fusedState == FusedMockState.ON) sink.push(buildLocation(fusedSpec, fix, nowNanos), ::onFusedFailure)
     }
 
     fun applyFix(
@@ -166,6 +217,7 @@ internal class TestProviderController(
         nowNanos: Long,
     ) {
         for (spec in active) locationManager.setTestProviderLocation(spec.name, buildLocation(spec, fix, nowNanos))
+        feedFusedMock(fix, nowNanos)
     }
 
     private fun buildLocation(

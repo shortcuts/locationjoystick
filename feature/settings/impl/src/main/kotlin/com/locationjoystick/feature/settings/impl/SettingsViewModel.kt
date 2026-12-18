@@ -541,6 +541,10 @@ class SettingsViewModel
             save { settingsRepository.setAgpsResetOnStartEnabled(enabled) }
         }
 
+        fun setFusedMockEnabled(enabled: Boolean) {
+            save { settingsRepository.setFusedMockEnabled(enabled) }
+        }
+
         fun setRealismRealElevationEnabled(enabled: Boolean) {
             save { settingsRepository.setRealismRealElevationEnabled(enabled) }
         }

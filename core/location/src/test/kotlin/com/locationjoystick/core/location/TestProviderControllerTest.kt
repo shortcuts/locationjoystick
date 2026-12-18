@@ -29,6 +29,95 @@ class TestProviderControllerTest {
 
     private fun controller(sdkInt: Int) = TestProviderController(locationManager, { errors++ }, sdkInt)
 
+    private class FakeFusedMock : FusedMockSink {
+        val calls = mutableListOf<String>()
+        var failNext: Exception? = null
+
+        override fun setMockMode(
+            enabled: Boolean,
+            onFailure: (Exception) -> Unit,
+        ) {
+            calls += "mode=$enabled"
+            failNext?.let { onFailure(it) }
+        }
+
+        override fun push(
+            location: android.location.Location,
+            onFailure: (Exception) -> Unit,
+        ) {
+            calls += "push"
+        }
+    }
+
+    private var fusedWanted = false
+    private val fused = FakeFusedMock()
+
+    private fun fusedController() =
+        TestProviderController(locationManager, { errors++ }, 34, fusedMock = fused, fusedMockWanted = { fusedWanted })
+
+    @Test
+    fun `switch off clears a mock mode a crash left on, then feeds nothing`() {
+        val provider = fusedController()
+
+        provider.setup()
+        provider.applyFix(fix, 1L)
+        provider.remove()
+
+        assertEquals(listOf("mode=false"), fused.calls)
+    }
+
+    @Test
+    fun `switch on enters mock mode once then pushes every fix`() {
+        fusedWanted = true
+        val provider = fusedController()
+
+        provider.setup()
+        provider.applyFix(fix, 1L)
+        provider.applyFix(fix, 2L)
+
+        assertEquals(listOf("mode=true", "push", "push"), fused.calls)
+    }
+
+    @Test
+    fun `switch turned off mid-session leaves mock mode`() {
+        fusedWanted = true
+        val provider = fusedController()
+        provider.setup()
+        provider.applyFix(fix, 1L)
+
+        fusedWanted = false
+        provider.applyFix(fix, 2L)
+
+        assertEquals(listOf("mode=true", "push", "mode=false"), fused.calls)
+    }
+
+    @Test
+    fun `remove leaves mock mode`() {
+        fusedWanted = true
+        val provider = fusedController()
+        provider.setup()
+        provider.applyFix(fix, 1L)
+
+        provider.remove()
+
+        assertEquals(listOf("mode=true", "push", "mode=false"), fused.calls)
+    }
+
+    @Test
+    fun `refused mock mode stops fused calls until the next session`() {
+        fusedWanted = true
+        fused.failNext = SecurityException()
+        val provider = fusedController()
+        provider.setup()
+
+        provider.applyFix(fix, 1L)
+        provider.applyFix(fix, 2L)
+        provider.remove()
+
+        assertEquals(listOf("mode=true"), fused.calls)
+        assertEquals(0, errors)
+    }
+
     @Test
     fun `api 34 registers enables and feeds gps network and fused`() {
         val provider = controller(34)
