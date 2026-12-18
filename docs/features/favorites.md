@@ -91,6 +91,10 @@ Settings has a toggle to show a curated list of popular places. When on, the lis
 
 The list is the wiki's `hot/locations.json`. It is fetched and cached like the hot routes list ([routes.md](routes.md)). It is refreshed once a day when the app opens, and a failed check keeps the last good copy. A body is rejected whole if its schema version is wrong or any entry is malformed. A new incompatible format must get a new schema number, so old apps keep their last good copy instead of breaking.
 
+`scripts/refresh_hot.py` adds entries to both lists from public sites, on a daily workflow. An entry within a short distance of an existing one, or with the same name nearby, is not added (`duplicate` in the script). LeekDuck gives no coordinates for stamp rallies, so the script looks each stop up by name and skips a stop whose result does not carry that name. It only adds, with one exception: an event entry carries `until` and leaves the list after that date. `group` replaces the country as the list and picker group, so a user can check or uncheck one event. The app finds a hot entry's city from its id (`hotIdMatches`), so search needs no new column. A removal or rename drops the user's selection, and a broken source must not do that. To remove a bad entry, delete it and add it to `IGNORE` in the script, or the next run restores it.
+
+The workflow opens a pull request from the fixed branch `hot-refresh`, and each run force-pushes that branch from fresh `main`, so one PR stays open and current. A person reviews and merges it. The built-in token starts no CI on the PR, so the required `build` check never reports and an admin merges with bypass. A direct push would need a personal token, because `main` requires review.
+
 New entries from a refresh are not switched on. The user chooses them in settings.
 
 ## Control API

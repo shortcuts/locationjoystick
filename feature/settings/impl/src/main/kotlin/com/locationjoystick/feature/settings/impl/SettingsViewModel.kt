@@ -458,7 +458,7 @@ class SettingsViewModel
                     HotItemTree(
                         allIds = locations.map { FavoriteRepository.idForLocation(it.name, it.city) }.toSet(),
                         byCountry =
-                            locations.groupBy { it.country }.mapValues { (_, locs) ->
+                            locations.groupBy { it.group ?: it.country }.mapValues { (_, locs) ->
                                 locs.groupBy { it.city }.mapValues { (_, items) ->
                                     items.map { HotItemEntry(FavoriteRepository.idForLocation(it.name, it.city), it.name) }
                                 }
@@ -671,7 +671,7 @@ class SettingsViewModel
                     HotItemTree(
                         allIds = routes.map { RouteRepository.idForRoute(it.name, it.city) }.toSet(),
                         byCountry =
-                            routes.groupBy { it.country }.mapValues { (_, rs) ->
+                            routes.groupBy { it.group ?: it.country }.mapValues { (_, rs) ->
                                 rs.groupBy { it.city }.mapValues { (_, items) ->
                                     items.map { HotItemEntry(RouteRepository.idForRoute(it.name, it.city), it.name) }
                                 }

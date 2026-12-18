@@ -221,6 +221,18 @@ class FavoriteRepositoryTest {
         }
 
     @Test
+    fun `an event group replaces the country as the category`() =
+        runTest {
+            val event = HotLocation("Store", 1.0, 2.0, "Japan", "Tokyo", group = "Event")
+            repository.upsertHotLocations(listOf(event), setOf(FavoriteRepository.idForLocation("Store", "Tokyo")))
+
+            repository.getFavorites().test {
+                assertEquals("Event", awaitItem().single().category)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `upsertHotLocations inserts all listed hot locations`() =
         runTest {
             repository.upsertHotLocations(hot, hotIds)

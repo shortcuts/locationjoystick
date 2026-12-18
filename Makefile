@@ -56,6 +56,7 @@ test:
 	python3 scripts/test_check_play_strip.py
 	python3 scripts/test_release_smoke.py
 	python3 scripts/test_check_changelog.py
+	python3 scripts/test_refresh_hot.py
 
 coverage:
 	./gradlew koverHtmlReport koverXmlReport

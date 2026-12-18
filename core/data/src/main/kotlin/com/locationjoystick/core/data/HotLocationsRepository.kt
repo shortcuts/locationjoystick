@@ -21,6 +21,8 @@ data class HotLocation(
     val lon: Double,
     val country: String,
     val city: String,
+    /** Event name. It replaces [country] as the list group. */
+    val group: String? = null,
 )
 
 /**
@@ -76,6 +78,13 @@ internal fun parseHotLocations(body: String): List<HotLocation>? =
         val items = root.getJSONArray("locations")
         List(items.length()) { i ->
             val o = items.getJSONObject(i)
-            HotLocation(o.getString("name"), o.getDouble("lat"), o.getDouble("lon"), o.getString("country"), o.getString("city"))
+            HotLocation(
+                name = o.getString("name"),
+                lat = o.getDouble("lat"),
+                lon = o.getDouble("lon"),
+                country = o.getString("country"),
+                city = o.getString("city"),
+                group = o.optString("group").ifEmpty { null },
+            )
         }.takeIf { it.isNotEmpty() }
     }.getOrNull()

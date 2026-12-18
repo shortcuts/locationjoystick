@@ -1,0 +1,7 @@
+{
+  "version": "1.7.0",
+  "date": "2026-12-17",
+  "entries": [
+    { "category": "feat", "scope": "Favorites", "summary": "The hot locations and hot routes lists are now much longer and update daily. New entries stay off until you turn them on in Settings. Event places are grouped by event and leave the list when the event ends, and you can search hot locations and routes by city. The acknowledgements page lists the sources." }
+  ]
+}

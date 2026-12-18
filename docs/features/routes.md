@@ -24,7 +24,7 @@ Why a pending GPX file waits in a buffer until the paste sheet consumes it: the 
 
 ## Groups
 
-Routes use the same grouping as favorites ([favorites.md](favorites.md)). Hot routes cannot be moved and always show as ungrouped. Updating a route over the Control API keeps its group.
+Routes use the same grouping as favorites ([favorites.md](favorites.md)). Hot routes cannot be moved. They show as ungrouped unless the list gives an event `group`. Updating a route over the Control API keeps its group.
 
 ## Search and sort
 
@@ -134,7 +134,7 @@ Route detail opens the route creator on the saved route. Saving overwrites the s
 
 - Only the legs next to a changed stop are rebuilt. A guided route asks the routing service for at most two legs per edit, so one move does not re-route the whole route.
 - A guided route stores dense road points, not the stops the user tapped. The editor loads each stored point as a stop and joins them with straight lines, so saving without a change keeps the route as it was. New legs are road-routed. Dense routes are tedious to edit by hand; this was accepted over storing the original stops.
-- Hot routes cannot be edited, like they cannot be moved between groups.
+- Hot routes cannot be edited, like they cannot be moved between groups. An event route shows under its event name.
 - Tapping near an existing stop is an edit action only in edit mode. In the creator for a new route a tap always adds a stop, so nobody loses a point placed close to another.
 
 ## Teleport routes
@@ -160,7 +160,7 @@ Settings has a toggle to show curated hot routes. When on, the app inserts the l
 - Upsert also deletes hot routes that were removed upstream, so the list can change without an app update.
 - Export and import carry the toggle and the selection. Importing a backup with the toggle on re-applies the upsert.
 
-The list is the wiki's `hot/routes.json`, fetched and cached the same way as hot locations ([favorites.md](favorites.md)). A body is rejected whole if its schema version is wrong or any entry is malformed. Waypoints are plain coordinate pairs in the file.
+The list is the wiki's `hot/routes.json`, fetched and cached the same way as hot locations ([favorites.md](favorites.md)). A body is rejected whole if its schema version is wrong or any entry is malformed. Waypoints are plain coordinate pairs in the file. The daily refresh that adds routes is in [favorites.md](favorites.md).
 
 ## Edge cases
 

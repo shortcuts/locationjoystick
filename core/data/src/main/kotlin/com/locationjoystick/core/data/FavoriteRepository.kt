@@ -136,7 +136,7 @@ class FavoriteRepository
                                     existing.copy(
                                         latitude = location.lat,
                                         longitude = location.lon,
-                                        category = location.country,
+                                        category = location.group ?: location.country,
                                     ),
                                 )
                             } else {
@@ -147,7 +147,7 @@ class FavoriteRepository
                                         latitude = location.lat,
                                         longitude = location.lon,
                                         createdAt = System.currentTimeMillis(),
-                                        category = location.country,
+                                        category = location.group ?: location.country,
                                     ),
                                 )
                             }

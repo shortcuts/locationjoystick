@@ -18,6 +18,8 @@ data class HotRoute(
     val city: String,
     val routeType: RouteType,
     val waypoints: List<LatLng>,
+    /** Event name, used as the list group. */
+    val group: String? = null,
 )
 
 /**
@@ -78,6 +80,7 @@ internal fun parseHotRoutes(body: String): List<HotRoute>? =
                         require(p.length() == 2)
                         LatLng(p.getDouble(0), p.getDouble(1))
                     },
+                group = o.optString("group").ifEmpty { null },
             )
         }.takeIf { it.isNotEmpty() }
     }.getOrNull()

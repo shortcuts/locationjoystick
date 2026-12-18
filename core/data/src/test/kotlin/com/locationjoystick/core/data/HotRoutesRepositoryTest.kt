@@ -94,19 +94,19 @@ class HotRoutesRepositoryTest {
     }
 
     @Test
-    fun `bundled seed has the five original routes with stable ids`() {
+    fun `bundled seed keeps the five original route ids`() {
         val seed = File("../../docs/wiki/hot/routes.json").readText()
         val routes = parseHotRoutes(seed)
         assertNotNull(routes)
-        assertEquals(
+        val ids = routes!!.map { RouteRepository.idForRoute(it.name, it.city) }
+        val original =
             listOf(
                 "hot_route_faelledparken_copenhagen",
                 "hot_route_faelledparken__via_roads__copenhagen",
                 "hot_route_go_stamp_rally__minato_tokyo",
                 "hot_route_go_stamp_rally__koto_tokyo",
                 "hot_route_go_stamp_rally__shinagawa_tokyo",
-            ),
-            routes!!.map { RouteRepository.idForRoute(it.name, it.city) },
-        )
+            )
+        assertEquals(emptyList<String>(), original - ids.toSet())
     }
 }

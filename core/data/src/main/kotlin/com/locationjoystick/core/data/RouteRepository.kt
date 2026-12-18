@@ -329,6 +329,7 @@ class RouteRepository
                                     routeType = hotRoute.routeType.name,
                                     createdAt = existing?.createdAt ?: now,
                                     updatedAt = now,
+                                    category = hotRoute.group,
                                 )
                             if (existing != null) {
                                 toUpdate.add(entity to waypoints)

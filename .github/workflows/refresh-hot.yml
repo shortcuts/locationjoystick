@@ -1,0 +1,44 @@
+name: Refresh hot lists
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-hot
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Add new entries
+        run: python3 scripts/refresh_hot.py
+
+      # One fixed branch: a force push updates the open PR, so no PR piles up.
+      # The built-in token starts no CI on the PR, so an admin merges it with bypass.
+      # A dead source fails the run above, but the other sources' entries still ship.
+      - name: Open or update the PR
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- docs/wiki/hot && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c hot-refresh
+          git commit -m "chore(hot): refresh lists" -- docs/wiki/hot
+          git push --force origin hot-refresh
+          if [ -z "$(gh pr list --head hot-refresh --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head hot-refresh --base main \
+              --title "chore(hot): refresh lists" \
+              --body "Daily refresh from scripts/refresh_hot.py. Review the diff, then merge."
+          fi

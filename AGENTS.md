@@ -69,7 +69,7 @@ This repo is public and open source. It is not tied to any game, device or debug
 - Names of people or roles, such as "the lead" or "the owner", and "decided with" lines.
 - Investigation or debug logs. Do not commit one. Keep raw data in the git-ignored `scripts/registration-bench/` or in the scratchpad.
 
-A game name is allowed only where the product itself names it: the game setup options, their strings and tests, and the guided-path docs. Everywhere else write "the game". `docs/wiki/CONTRIBUTING.md` holds the wiki rule.
+A game name is allowed only where the product itself names it: the game setup options, their strings and tests, and the guided-path docs. The source URLs of `scripts/refresh_hot.py` also carry it. Everywhere else write "the game". `docs/wiki/CONTRIBUTING.md` holds the wiki rule.
 
 ---
 
