@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/shortcuts/locationjoystick/compare/v1.6.0...v1.7.0) (2026-12-18)
+
+
+### Features
+
+* add daily workflow to refresh hot locations and routes ([e55dc88](https://github.com/shortcuts/locationjoystick/commit/e55dc88910e6dbb865712f7308211d6cb3b9af6b))
+
 ## [1.6.0](https://github.com/shortcuts/locationjoystick/compare/v1.5.0...v1.6.0) (2026-12-17)
 
 
