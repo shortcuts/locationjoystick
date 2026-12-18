@@ -1,6 +1,7 @@
 package com.locationjoystick.core.location
 
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -33,6 +34,7 @@ class BuildLocationTest {
         baseAltitudeMeters: Double = AppConstants.RealismConstants.DEFAULT_ALTITUDE_METERS,
         altitudeJitterRadiusMeters: Double = AppConstants.RealismConstants.ALTITUDE_SIGMA_METERS,
         jitterRadiusMeters: Double = 0.0,
+        heldPosition: LatLng? = null,
     ) = LocationSnapshot(
         latitude = 48.8566,
         longitude = 2.3522,
@@ -59,22 +61,24 @@ class BuildLocationTest {
         baseAltitudeMeters = baseAltitudeMeters,
         altitudeJitterRadiusMeters = altitudeJitterRadiusMeters,
         jitterRadiusMeters = jitterRadiusMeters,
+        heldPosition = heldPosition,
     )
 
     @Test
-    fun `suspended phase reports zero speed and skips jitter`() {
+    fun `suspended phase holds the last pushed position at zero speed`() {
         val snapshot =
             baseSnapshot(
                 isSuspendedPhase = true,
                 speedMs = 3.0f,
-                mode = MockMode.TELEPORT,
+                mode = MockMode.JOYSTICK,
                 jitterOffsetNorthM = 5.0,
                 jitterOffsetEastM = 5.0,
+                heldPosition = LatLng(48.8570, 2.3530),
             )
         val fix = buildLocation(snapshot, 1000L, Random(42))
         assertEquals(0f, fix.speedMs)
-        assertEquals(48.8566, fix.latitude, 0.0)
-        assertEquals(2.3522, fix.longitude, 0.0)
+        assertEquals(48.8570, fix.latitude, 0.0)
+        assertEquals(2.3530, fix.longitude, 0.0)
     }
 
     @Test

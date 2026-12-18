@@ -2,6 +2,7 @@
   "version": "1.7.1",
   "date": "2026-12-18",
   "entries": [
-    { "category": "fix", "scope": "Settings", "summary": "New hot locations and hot routes now turn on by themselves when the list updates, so you no longer open the list to tick them. Turn off Add new hot entries automatically in Settings to pick them yourself. The favorites help page now says where the lists come from and how often they update." }
+    { "category": "fix", "scope": "Settings", "summary": "New hot locations and hot routes now turn on by themselves when the list updates, so you no longer open the list to tick them. Turn off Add new hot entries automatically in Settings to pick them yourself. The favorites help page now says where the lists come from and how often they update." },
+    { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "With Suspended mocking on, your position no longer jumps a few metres each time the fix pauses and resumes. During the pause it now stays exactly where it last was." }
   ]
 }

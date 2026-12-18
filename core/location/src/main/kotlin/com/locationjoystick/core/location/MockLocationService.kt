@@ -202,6 +202,9 @@ class MockLocationService : Service() {
 
     private val positionRef = AtomicReference(LatLng(0.0, 0.0))
 
+    // The position a suspended pause repeats: the last pushed fix, or a teleport target.
+    @Volatile private var heldPosition: LatLng? = null
+
     internal val followerCatchUp = FollowerCatchUpCoordinator()
 
     private val positionJitter = PositionJitterCoordinator()
@@ -827,6 +830,7 @@ class MockLocationService : Service() {
         if (locationRepository.currentMode.value == MockMode.FOLLOWER) return
         if (isTeleport) teleportSeq.incrementAndGet()
         writeCurrentPosition(lat, lon, syncRepository = true)
+        heldPosition = LatLng(lat, lon)
         // Teleport (the only caller — see comment below): jump the altitude anchor to the new
         // position's real elevation immediately instead of leaving it to drift from wherever the
         // old position's anchor sat (issue #51).
@@ -1175,6 +1179,7 @@ class MockLocationService : Service() {
             baseAltitudeMeters = newBaseAltitudeMeters,
             altitudeJitterRadiusMeters = realism.altitudeJitterRadiusMeters,
             jitterRadiusMeters = jitterReq.radiusMeters,
+            heldPosition = heldPosition,
         )
     }
 
@@ -1229,6 +1234,7 @@ class MockLocationService : Service() {
                 hasEverMoved = true
             }
             testProvider.applyFix(fix, nowNanos)
+            heldPosition = LatLng(fix.latitude, fix.longitude)
             if (shouldPersistLastLocation(lastPersistedLocationMs, nowMs)) {
                 lastPersistedLocationMs = nowMs
                 persistLastPosition(positionRef.get())

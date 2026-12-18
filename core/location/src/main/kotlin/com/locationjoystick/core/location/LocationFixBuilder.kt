@@ -1,6 +1,7 @@
 package com.locationjoystick.core.location
 
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockMode
 import kotlin.random.Random
 
@@ -38,8 +39,8 @@ import kotlin.random.Random
  * @property speedMovingVariationPct Percentage of current speed to use as symmetric noise for moving speed variation (0 = off).
  * @property suspendedPhaseStartMs Timestamp of the last phase transition in the push/pause cycle.
  * @property isSuspendedPhase True when currently in the pause window of the push/pause cycle;
- *   [buildLocation] reports a stationary fix (speed `0`, no jitter) for the entire duration of
- *   this phase instead of skipping the push — see docs/features/mock-location.md.
+ *   [buildLocation] reports a stationary fix (speed `0`, at [heldPosition]) for the entire duration
+ *   of this phase instead of skipping the push — see docs/features/mock-location.md.
  * @property cachedSatelliteCount Slow-churn total satellite count, refreshed every
  *   [AppConstants.RealismConstants.SATELLITE_UPDATE_INTERVAL_MS] ms by captureSnapshot.
  * @property cachedUsedInFixCount Slow-churn in-fix satellite count, updated alongside
@@ -51,6 +52,8 @@ import kotlin.random.Random
  *   `resolveJitterStepRequest`) — carried through only for `DebugStats` publishing; `buildLocation`
  *   does not read it directly (it reads the already-applied `jitterOffsetNorthM`/`jitterOffsetEastM`
  *   instead).
+ * @property heldPosition The last pushed fix position, or the latest teleport target. A suspended
+ *   pause repeats it, null before the first push.
  */
 internal data class LocationSnapshot(
     val latitude: Double,
@@ -78,6 +81,7 @@ internal data class LocationSnapshot(
     val baseAltitudeMeters: Double,
     val altitudeJitterRadiusMeters: Double,
     val jitterRadiusMeters: Double,
+    val heldPosition: LatLng? = null,
 )
 
 /**
@@ -319,9 +323,12 @@ internal fun buildLocation(
 
     // Jitter (position): the persistent offset is already resolved per-tick by
     // PositionJitterCoordinator.step() in captureSnapshot (issue #60) — buildLocation just adds it.
+    // A suspended pause repeats the held position: dropping the jitter offset jumped the fix by up
+    // to the jitter radius at each phase change, and the live position kept moving under it.
+    val held = state.heldPosition
     val (outLat, outLon) =
-        if (state.isSuspendedPhase) {
-            Pair(state.latitude, state.longitude)
+        if (state.isSuspendedPhase && held != null) {
+            Pair(held.latitude, held.longitude)
         } else {
             offsetLatLon(state.latitude, state.longitude, state.jitterOffsetNorthM, state.jitterOffsetEastM)
         }
