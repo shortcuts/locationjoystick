@@ -69,6 +69,11 @@ class LjApplication : Application() {
         }
         applicationScope.launch {
             if (hotLocationsRepository.refreshIfStale()) {
+                settingsRepository.adoptNewHotLocations(
+                    hotLocationsRepository.locations.value
+                        .map { FavoriteRepository.idForLocation(it.name, it.city) }
+                        .toSet(),
+                )
                 val s = settingsRepository.getSettingsSnapshot().first()
                 if (s.hotLocationsEnabled) {
                     favoriteRepository.upsertHotLocations(hotLocationsRepository.locations.value, s.selectedHotLocationIds)
@@ -77,6 +82,11 @@ class LjApplication : Application() {
         }
         applicationScope.launch {
             if (hotRoutesRepository.refreshIfStale()) {
+                settingsRepository.adoptNewHotRoutes(
+                    hotRoutesRepository.routes.value
+                        .map { RouteRepository.idForRoute(it.name, it.city) }
+                        .toSet(),
+                )
                 val s = settingsRepository.getSettingsSnapshot().first()
                 if (s.hotRoutesEnabled) {
                     routeRepository.upsertHotRoutes(hotRoutesRepository.routes.value, s.selectedHotRouteIds)

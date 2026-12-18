@@ -1028,6 +1028,18 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setHotRoutesEnabled(enabled: Boolean) = edit { copy(hotRoutesEnabled = enabled) }
 
+    override fun getAutoAddHotEntries(): Flow<Boolean> = flowOf(true)
+
+    override suspend fun setAutoAddHotEntries(enabled: Boolean) = Unit
+
+    override fun getKnownHotLocationIds(): Flow<Set<String>> = flowOf(emptySet())
+
+    override suspend fun setKnownHotLocationIds(ids: Set<String>) = Unit
+
+    override fun getKnownHotRouteIds(): Flow<Set<String>> = flowOf(emptySet())
+
+    override suspend fun setKnownHotRouteIds(ids: Set<String>) = Unit
+
     override fun getSelectedHotRouteIds(): Flow<Set<String>> = flowOf(emptySet())
 
     override suspend fun setSelectedHotRouteIds(ids: Set<String>) = edit { copy(selectedHotRouteIds = ids) }

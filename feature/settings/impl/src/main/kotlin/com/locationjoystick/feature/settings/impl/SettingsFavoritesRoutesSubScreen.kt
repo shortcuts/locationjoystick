@@ -67,6 +67,16 @@ internal fun SettingsFavoritesRoutesSubScreen(
                         SettingsSectionDivider()
                         RoutesSection(uiState, hotRouteTree, onAction)
                         SettingsSectionDivider()
+                        if (uiState.hotLocationsEnabled || uiState.hotRoutesEnabled) {
+                            LjSelectionRow(
+                                mode = LjSelectionMode.Multi,
+                                checked = uiState.autoAddHotEntries,
+                                onCheckedChange = { onAction(SettingsAction.SetAutoAddHotEntries(it)) },
+                                title = stringResource(R.string.settings_favorites_routes_auto_add_hot),
+                                description = stringResource(R.string.settings_favorites_routes_auto_add_hot_desc),
+                            )
+                            SettingsSectionDivider()
+                        }
                     }
                 }
             }

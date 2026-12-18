@@ -276,6 +276,7 @@ class SettingsViewModel
                         selectedHotLocationIds = snapshot.selectedHotLocationIds,
                         hotRoutesEnabled = snapshot.hotRoutesEnabled,
                         selectedHotRouteIds = snapshot.selectedHotRouteIds,
+                        autoAddHotEntries = snapshot.autoAddHotEntries,
                         hasAltitudeOverride = baseAltitudeOverride != null,
                         captureModeEnabled = capture.modeEnabled,
                         captureEnabled = capture.captureEnabled,
@@ -429,6 +430,7 @@ class SettingsViewModel
                         .isEmpty()
                 ) {
                     settingsRepository.setSelectedHotLocationIds(allIds)
+                    settingsRepository.setKnownHotLocationIds(allIds)
                 }
                 settingsRepository.setHotLocationsEnabled(enabled)
                 syncHotLocations()
@@ -466,6 +468,10 @@ class SettingsViewModel
                     )
                 }.stateIn(viewModelScope, SharingStarted.Eagerly, HotItemTree.Empty)
 
+        fun setAutoAddHotEntries(enabled: Boolean) {
+            save { settingsRepository.setAutoAddHotEntries(enabled) }
+        }
+
         fun setHotRoutesEnabled(enabled: Boolean) {
             val allIds =
                 hotRoutesRepository.routes.value
@@ -480,6 +486,7 @@ class SettingsViewModel
                         .isEmpty()
                 ) {
                     settingsRepository.setSelectedHotRouteIds(allIds)
+                    settingsRepository.setKnownHotRouteIds(allIds)
                 }
                 settingsRepository.setHotRoutesEnabled(enabled)
                 syncHotRoutes()

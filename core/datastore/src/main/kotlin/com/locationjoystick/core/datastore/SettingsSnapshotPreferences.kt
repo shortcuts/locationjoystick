@@ -78,6 +78,7 @@ data class SettingsSnapshot(
     val selectedHotLocationIds: Set<String>,
     val hotRoutesEnabled: Boolean,
     val selectedHotRouteIds: Set<String>,
+    val autoAddHotEntries: Boolean = true,
 )
 
 internal class SettingsSnapshotStore(
@@ -140,6 +141,7 @@ internal class SettingsSnapshotStore(
             prefs[Keys.HOT_LOCATION_SELECTED_IDS] = snapshot.selectedHotLocationIds
             prefs[Keys.HOT_ROUTES_ENABLED] = snapshot.hotRoutesEnabled
             prefs[Keys.HOT_ROUTE_SELECTED_IDS] = snapshot.selectedHotRouteIds
+            prefs[Keys.HOT_AUTO_ADD_NEW] = snapshot.autoAddHotEntries
             prefs[Keys.FLOATING_MAP_QUICK_WALK] = settings.floatingMapQuickWalk
             prefs.writeRoamingDefaults(settings.roamingDefaults)
         }
@@ -217,6 +219,7 @@ private fun Preferences.toSettingsSnapshot(): SettingsSnapshot {
         selectedHotLocationIds = prefs[Keys.HOT_LOCATION_SELECTED_IDS] ?: emptySet(),
         hotRoutesEnabled = prefs[Keys.HOT_ROUTES_ENABLED] ?: false,
         selectedHotRouteIds = prefs[Keys.HOT_ROUTE_SELECTED_IDS] ?: emptySet(),
+        autoAddHotEntries = prefs[Keys.HOT_AUTO_ADD_NEW] ?: true,
     )
 }
 

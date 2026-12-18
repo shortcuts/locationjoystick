@@ -48,6 +48,44 @@ class SettingsRepositoryTest {
         repository = SettingsRepository(fakeDataSource)
     }
 
+    // adoptNewHotLocations
+
+    @Test
+    fun `adoptNewHotLocations selects new ids and keeps an unchecked id unchecked`() =
+        runTest {
+            fakeDataSource.knownHotLocationIds.value = setOf("a", "b")
+            fakeDataSource.selectedHotLocationIds.value = setOf("a")
+
+            repository.adoptNewHotLocations(setOf("a", "b", "c"))
+
+            assertEquals(setOf("a", "c"), fakeDataSource.selectedHotLocationIds.value)
+            assertEquals(setOf("a", "b", "c"), fakeDataSource.knownHotLocationIds.value)
+        }
+
+    @Test
+    fun `adoptNewHotLocations leaves the selection alone when auto-add is off`() =
+        runTest {
+            fakeDataSource.autoAddHotEntries.value = false
+            fakeDataSource.knownHotLocationIds.value = setOf("a")
+            fakeDataSource.selectedHotLocationIds.value = setOf("a")
+
+            repository.adoptNewHotLocations(setOf("a", "c"))
+
+            assertEquals(setOf("a"), fakeDataSource.selectedHotLocationIds.value)
+            assertEquals(setOf("a", "c"), fakeDataSource.knownHotLocationIds.value)
+        }
+
+    @Test
+    fun `adoptNewHotLocations only records a baseline when none exists`() =
+        runTest {
+            fakeDataSource.selectedHotLocationIds.value = setOf("a")
+
+            repository.adoptNewHotLocations(setOf("a", "b"))
+
+            assertEquals(setOf("a"), fakeDataSource.selectedHotLocationIds.value)
+            assertEquals(setOf("a", "b"), fakeDataSource.knownHotLocationIds.value)
+        }
+
     // getSpeedProfiles
 
     @Test
@@ -1991,13 +2029,35 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
         plantingRadiusFlow.value = meters
     }
 
-    override fun getSelectedHotLocationIds(): Flow<Set<String>> = flowOf(emptySet())
+    override fun getSelectedHotLocationIds(): Flow<Set<String>> = selectedHotLocationIds
 
-    override suspend fun setSelectedHotLocationIds(ids: Set<String>) = Unit
+    override suspend fun setSelectedHotLocationIds(ids: Set<String>) {
+        selectedHotLocationIds.value = ids
+    }
 
     override fun getHotRoutesEnabled(): Flow<Boolean> = flowOf(false)
 
     override suspend fun setHotRoutesEnabled(enabled: Boolean) = Unit
+
+    val autoAddHotEntries = MutableStateFlow(true)
+    val knownHotLocationIds = MutableStateFlow<Set<String>>(emptySet())
+    val selectedHotLocationIds = MutableStateFlow<Set<String>>(emptySet())
+
+    override fun getAutoAddHotEntries(): Flow<Boolean> = autoAddHotEntries
+
+    override suspend fun setAutoAddHotEntries(enabled: Boolean) {
+        autoAddHotEntries.value = enabled
+    }
+
+    override fun getKnownHotLocationIds(): Flow<Set<String>> = knownHotLocationIds
+
+    override suspend fun setKnownHotLocationIds(ids: Set<String>) {
+        knownHotLocationIds.value = ids
+    }
+
+    override fun getKnownHotRouteIds(): Flow<Set<String>> = flowOf(emptySet())
+
+    override suspend fun setKnownHotRouteIds(ids: Set<String>) = Unit
 
     override fun getSelectedHotRouteIds(): Flow<Set<String>> = flowOf(emptySet())
 

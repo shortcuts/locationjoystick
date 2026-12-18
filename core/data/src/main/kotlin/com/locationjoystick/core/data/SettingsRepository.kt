@@ -374,6 +374,47 @@ class SettingsRepository
 
         suspend fun setSelectedHotRouteIds(ids: Set<String>) = dataSource.setSelectedHotRouteIds(ids)
 
+        suspend fun setAutoAddHotEntries(enabled: Boolean) = dataSource.setAutoAddHotEntries(enabled)
+
+        /** Records the ids as seen and, with auto-add on, selects the ones that are new since the last refresh. */
+        suspend fun adoptNewHotLocations(currentIds: Set<String>) =
+            adoptNewHot(
+                currentIds,
+                dataSource.getKnownHotLocationIds().first(),
+                dataSource.getSelectedHotLocationIds().first(),
+                dataSource::setKnownHotLocationIds,
+                dataSource::setSelectedHotLocationIds,
+            )
+
+        suspend fun adoptNewHotRoutes(currentIds: Set<String>) =
+            adoptNewHot(
+                currentIds,
+                dataSource.getKnownHotRouteIds().first(),
+                dataSource.getSelectedHotRouteIds().first(),
+                dataSource::setKnownHotRouteIds,
+                dataSource::setSelectedHotRouteIds,
+            )
+
+        // An empty known set is no baseline yet. Selecting then would re-check what the user unchecked.
+        private suspend fun adoptNewHot(
+            current: Set<String>,
+            known: Set<String>,
+            selected: Set<String>,
+            setKnown: suspend (Set<String>) -> Unit,
+            setSelected: suspend (Set<String>) -> Unit,
+        ) {
+            if (known.isNotEmpty() && dataSource.getAutoAddHotEntries().first()) {
+                val added = current - known
+                if (added.isNotEmpty()) setSelected(selected + added)
+            }
+            if (current != known) setKnown(current)
+        }
+
+        /** Sets the baseline when the user checks every entry, so the next refresh sees only later entries as new. */
+        suspend fun setKnownHotLocationIds(ids: Set<String>) = dataSource.setKnownHotLocationIds(ids)
+
+        suspend fun setKnownHotRouteIds(ids: Set<String>) = dataSource.setKnownHotRouteIds(ids)
+
         fun getHideTeleportFeatures(): Flow<Boolean> = dataSource.getHideTeleportFeatures()
 
         suspend fun setHideTeleportFeatures(enabled: Boolean) = dataSource.setHideTeleportFeatures(enabled)

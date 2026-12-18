@@ -46,6 +46,8 @@
     <string name="settings_favorites_routes_options_for_the_routes_list">"ルートリストのオプションです。"</string>
     <string name="settings_favorites_routes_show_hot_routes">"人気のルートを表示"</string>
     <string name="settings_favorites_routes_show_hot_routes_desc">"既成のルートをルートリストに追加します。含めるものは下で選択してください。"</string>
+    <string name="settings_favorites_routes_auto_add_hot">"新しい人気エントリを自動で追加"</string>
+    <string name="settings_favorites_routes_auto_add_hot_desc">"リスト更新時に、新しい人気の場所とルートを自動で選択します。自分で選ぶ場合はオフにします。"</string>
     <string name="settings_favorites_routes_planting_radius_m">"プランティングの円の半径 (m)"</string>
     <string name="settings_gps_section_location_randomness">"位置のランダム性"</string>
     <string name="settings_gps_section_adds_small_random_shifts_to_your">"本物の GPS のずれのように、偽装した位置に小さなランダムなずれを加えます。0 にするとオフになります。"</string>

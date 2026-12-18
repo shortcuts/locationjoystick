@@ -380,6 +380,24 @@ interface PreferencesDataSource :
     /** Sets whether hot routes are enabled. */
     suspend fun setHotRoutesEnabled(enabled: Boolean)
 
+    /** Gets whether a hot entry that is new upstream is selected without a visit to the picker. */
+    fun getAutoAddHotEntries(): Flow<Boolean>
+
+    /** Sets whether a hot entry that is new upstream is selected without a visit to the picker. */
+    suspend fun setAutoAddHotEntries(enabled: Boolean)
+
+    /** Gets the hot location IDs seen at the last refresh. Entries outside it are new. */
+    fun getKnownHotLocationIds(): Flow<Set<String>>
+
+    /** Sets the hot location IDs seen at the last refresh. */
+    suspend fun setKnownHotLocationIds(ids: Set<String>)
+
+    /** Gets the hot route IDs seen at the last refresh. Entries outside it are new. */
+    fun getKnownHotRouteIds(): Flow<Set<String>>
+
+    /** Sets the hot route IDs seen at the last refresh. */
+    suspend fun setKnownHotRouteIds(ids: Set<String>)
+
     /** Gets the set of selected hot route IDs. */
     fun getSelectedHotRouteIds(): Flow<Set<String>>
 
@@ -866,6 +884,18 @@ class AppPreferencesDataSource
         override fun getHotRoutesEnabled(): Flow<Boolean> = pref(Keys.HOT_ROUTES_ENABLED, false)
 
         override suspend fun setHotRoutesEnabled(enabled: Boolean) = setPref(Keys.HOT_ROUTES_ENABLED, enabled)
+
+        override fun getAutoAddHotEntries(): Flow<Boolean> = pref(Keys.HOT_AUTO_ADD_NEW, true)
+
+        override suspend fun setAutoAddHotEntries(enabled: Boolean) = setPref(Keys.HOT_AUTO_ADD_NEW, enabled)
+
+        override fun getKnownHotLocationIds(): Flow<Set<String>> = pref(Keys.HOT_LOCATION_KNOWN_IDS, emptySet())
+
+        override suspend fun setKnownHotLocationIds(ids: Set<String>) = setPref(Keys.HOT_LOCATION_KNOWN_IDS, ids)
+
+        override fun getKnownHotRouteIds(): Flow<Set<String>> = pref(Keys.HOT_ROUTE_KNOWN_IDS, emptySet())
+
+        override suspend fun setKnownHotRouteIds(ids: Set<String>) = setPref(Keys.HOT_ROUTE_KNOWN_IDS, ids)
 
         override fun getSelectedHotRouteIds(): Flow<Set<String>> = pref(Keys.HOT_ROUTE_SELECTED_IDS, emptySet())
 

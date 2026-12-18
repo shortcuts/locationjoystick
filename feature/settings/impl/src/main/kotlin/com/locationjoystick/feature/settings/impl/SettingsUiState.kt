@@ -26,6 +26,7 @@ data class SettingsUiState(
     val selectedHotLocationIds: Set<String> = emptySet(),
     val hotRoutesEnabled: Boolean = false,
     val selectedHotRouteIds: Set<String> = emptySet(),
+    val autoAddHotEntries: Boolean = true,
     val isScreenServiceGranted: Boolean = false,
     val accessibilityDisclosureAccepted: Boolean = false,
     val externalTeleportEnabled: Boolean = false,

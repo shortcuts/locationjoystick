@@ -327,6 +327,10 @@ fun SettingsRoute(
                     viewModel.setHotRoutesEnabled(action.enabled)
                 }
 
+                is SettingsAction.SetAutoAddHotEntries -> {
+                    viewModel.setAutoAddHotEntries(action.enabled)
+                }
+
                 is SettingsAction.SetSelectedHotRouteIds -> {
                     viewModel.setSelectedHotRouteIds(action.ids)
                 }

@@ -103,6 +103,10 @@ internal sealed class SettingsAction {
         val enabled: Boolean,
     ) : SettingsAction()
 
+    data class SetAutoAddHotEntries(
+        val enabled: Boolean,
+    ) : SettingsAction()
+
     data class SetSelectedHotRouteIds(
         val ids: Set<String>,
     ) : SettingsAction()

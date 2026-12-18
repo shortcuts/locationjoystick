@@ -160,7 +160,7 @@ Settings has a toggle to show curated hot routes. When on, the app inserts the l
 - Upsert also deletes hot routes that were removed upstream, so the list can change without an app update.
 - Export and import carry the toggle and the selection. Importing a backup with the toggle on re-applies the upsert.
 
-The list is the wiki's `hot/routes.json`, fetched and cached the same way as hot locations ([favorites.md](favorites.md)). A body is rejected whole if its schema version is wrong or any entry is malformed. Waypoints are plain coordinate pairs in the file. The daily refresh that adds routes is in [favorites.md](favorites.md).
+The list is the wiki's `hot/routes.json`, fetched and cached the same way as hot locations ([favorites.md](favorites.md)). A body is rejected whole if its schema version is wrong or any entry is malformed. Waypoints are plain coordinate pairs in the file. The daily refresh that adds routes, and the auto-add setting that selects new routes, are in [favorites.md](favorites.md).
 
 ## Edge cases
 

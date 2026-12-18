@@ -46,6 +46,8 @@
     <string name="settings_favorites_routes_options_for_the_routes_list">"Options for the routes list."</string>
     <string name="settings_favorites_routes_show_hot_routes">"Show hot routes"</string>
     <string name="settings_favorites_routes_show_hot_routes_desc">"Adds ready-made routes to your routes list. Select which ones to include below."</string>
+    <string name="settings_favorites_routes_auto_add_hot">"Add new hot entries automatically"</string>
+    <string name="settings_favorites_routes_auto_add_hot_desc">"Selects each new hot location and hot route when the list updates. Turn off to pick new ones yourself."</string>
     <string name="settings_favorites_routes_planting_radius_m">"Planting circle radius (m)"</string>
     <string name="settings_gps_section_location_randomness">"Location randomness"</string>
     <string name="settings_gps_section_adds_small_random_shifts_to_your">"Adds small random shifts to your fake location, like real GPS drift. Set 0 to turn it off."</string>
