@@ -101,7 +101,7 @@
     +     'Star'
     +     '<span class="gh-star-sep"></span>'
     +     '<span class="gh-star-count">—</span>'
-    +   '</a><span class="sidebar-foot-lic">· MIT License</span>'
+    +   '</a><span class="sidebar-foot-lic">· GPLv3 License</span>'
     + '</div>'
     + '</aside>';
 

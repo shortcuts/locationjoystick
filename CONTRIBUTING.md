@@ -40,6 +40,12 @@ make test
 
 Fix every lint error before you finish. Warnings are acceptable. Do not suppress `Errors` rules, and do not use `@file:Suppress`.
 
+## License
+
+The project uses `GPL-3.0-only`, with the additional permission in [NOTICE.md](NOTICE.md). When you open a PR, you agree to license your contribution under the same terms.
+
+A new dependency needs a license compatible with GPLv3, because the APK combines it with GPL code. The exception in NOTICE.md covers only Google Play libraries.
+
 ## Reference docs
 
 | Topic | File |

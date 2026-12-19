@@ -17,7 +17,7 @@ Android-only mock GPS app. Background operation, minimal battery.
 | Distribution | GitHub Releases APK (`github` flavor) + Play Store (AAB, `play` flavor, live: https://play.google.com/store/apps/details?id=com.locationjoystick.app) |
 | Storage | Room + DataStore |
 | Backend | None |
-| Open source | Yes |
+| Open source | Yes, `GPL-3.0-only` with a linking exception for Google Play libraries ([NOTICE.md](NOTICE.md)) |
 
 Constraints:
 

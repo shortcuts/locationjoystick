@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/shortcuts/locationjoystick/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/shortcuts/locationjoystick/main.yml?label=Build&style=flat-square" alt="Build"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue?style=flat-square" alt="License"></a>
   <img src="https://img.shields.io/badge/minSdk-28%20(Android%209)-green?style=flat-square" alt="Android 9 or later">
   <a href="https://discord.gg/r9DRnkwbMf"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
@@ -95,4 +95,4 @@ locationjoystick is an independent app. It is not affiliated with, endorsed by, 
 
 ## License
 
-MIT. The full text is in [LICENSE](LICENSE).
+GNU General Public License, version 3. You can use, change and share the app. If you share a changed version, you must share its source code under the same license. The full text is in [LICENSE](LICENSE). Extra terms and notices are in [NOTICE.md](NOTICE.md).
