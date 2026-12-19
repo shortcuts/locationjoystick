@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.8.0](https://github.com/shortcuts/locationjoystick/compare/v1.7.0...v1.8.0) (2026-12-19)
+
+
+### Features
+
+* **location:** optional Play services fused mock mode ([d98e0eb](https://github.com/shortcuts/locationjoystick/commit/d98e0ebc39d8aa2f7447ff841a73158d7228d5d9))
+
+
+### Bug Fixes
+
+* **location-links:** open named places and show search results in the app language ([b94196c](https://github.com/shortcuts/locationjoystick/commit/b94196c52adc6affcdea90c8c728302760eb095f)), closes [#136](https://github.com/shortcuts/locationjoystick/issues/136)
+* **location:** hold the last fix during a suspended pause ([22bc433](https://github.com/shortcuts/locationjoystick/commit/22bc433fc502d7634eab234204b9dd64e20b5aec))
+* **location:** keep a Pokémod teleport while the widget is paused ([1386cb0](https://github.com/shortcuts/locationjoystick/commit/1386cb065c3c807ff7de28c0e3bfeb2483711092))
+* **settings:** select new hot entries automatically ([8b73eb3](https://github.com/shortcuts/locationjoystick/commit/8b73eb3fc79b03b78f60e801677c032c4e372518))
+
 ## [1.7.0](https://github.com/shortcuts/locationjoystick/compare/v1.6.0...v1.7.0) (2026-12-18)
 
 
