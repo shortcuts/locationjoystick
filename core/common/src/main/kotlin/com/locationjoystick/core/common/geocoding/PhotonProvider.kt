@@ -11,16 +11,19 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 
 private const val TAG = "PhotonProvider"
 private const val SEARCH_LIMIT = 5
 
 /**
  * Keyless OSM geocoder (photon.komoot.io), reachable where Nominatim is not. Reuses the search
- * cache and >=1.1 s request spacing. Never sends `lang`: only default/de/en/fr are accepted.
+ * cache and >=1.1 s request spacing. Sends `lang` only for de/en/fr: Photon rejects any other value.
  */
-class PhotonProvider : GeocodingProvider {
-    private val searchClient = NominatimSearchClient(::fetchSearch)
+class PhotonProvider(
+    private val language: () -> String = { Locale.getDefault().toLanguageTag() },
+) : GeocodingProvider {
+    private val searchClient = NominatimSearchClient(::fetchSearch, language = language)
 
     override suspend fun search(query: String): List<GeocodeResult> =
         searchClient.search(query) ?: throw IOException("Photon search failed")
@@ -28,12 +31,17 @@ class PhotonProvider : GeocodingProvider {
     override suspend fun reverse(
         lat: Double,
         lon: Double,
-    ): ReverseGeocodeResult? = parsePhotonReverseResponse(get("${AppConstants.PhotonConstants.BASE_URL}/reverse?lat=$lat&lon=$lon&limit=1"))
+    ): ReverseGeocodeResult? =
+        parsePhotonReverseResponse(
+            get("${AppConstants.PhotonConstants.BASE_URL}/reverse?lat=$lat&lon=$lon&limit=1${photonLangParam(language())}"),
+        )
 
     private suspend fun fetchSearch(query: String): List<GeocodeResult> =
         try {
             val encoded = URLEncoder.encode(query, "UTF-8")
-            parsePhotonSearchResponse(get("${AppConstants.PhotonConstants.BASE_URL}/api?q=$encoded&limit=$SEARCH_LIMIT"))
+            parsePhotonSearchResponse(
+                get("${AppConstants.PhotonConstants.BASE_URL}/api?q=$encoded&limit=$SEARCH_LIMIT${photonLangParam(language())}"),
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -53,6 +61,11 @@ class PhotonProvider : GeocodingProvider {
                 conn.disconnect()
             }
         }
+}
+
+internal fun photonLangParam(tag: String): String {
+    val language = tag.substringBefore('-')
+    return if (language in setOf("de", "en", "fr")) "&lang=$language" else ""
 }
 
 private fun JSONObject.field(name: String) = optString(name).takeIf { it.isNotBlank() }

@@ -2,6 +2,9 @@ package com.locationjoystick.core.data
 
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
@@ -11,6 +14,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+
+private const val NAMED_PLACE = "https://www.google.com/maps/place/AMB/data=!4m2!3m1!1s0x3bcb938d99f563cd:0x1d711d3f9ea94260"
 
 class GoogleMapsShortLinkResolverTest {
     private lateinit var server: MockWebServer
@@ -102,6 +107,43 @@ class GoogleMapsShortLinkResolverTest {
 
             assertEquals(url, result)
         }
+
+    @Test
+    fun `resolve looks up coordinates for a named place link`() =
+        runTest {
+            resolver.client =
+                fakeGoogle(
+                    """[["0x3bcb938d99f563cd:0x1d711d3f9ea94260","AMB, \"Mall\"",[17.4577538,78.36325359999999],"2121509058550252128"]""",
+                )
+
+            val result = resolver.resolve(NAMED_PLACE)
+
+            assertEquals("https://www.google.com/maps/search/?api=1&query=17.4577538,78.36325359999999", result)
+        }
+
+    @Test
+    fun `resolve keeps a named place link when the lookup has no coordinates`() =
+        runTest {
+            resolver.client = fakeGoogle("<html></html>")
+
+            assertEquals(NAMED_PLACE, resolver.resolve(NAMED_PLACE))
+        }
+
+    /** Answers the cid lookup with [embedBody] and every other request with an empty page. */
+    private fun fakeGoogle(embedBody: String) =
+        OkHttpClient
+            .Builder()
+            .addInterceptor { chain ->
+                val body = if (chain.request().url.queryParameter("cid") == "2121509058550252128") embedBody else ""
+                Response
+                    .Builder()
+                    .request(chain.request())
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("OK")
+                    .body(body.toResponseBody())
+                    .build()
+            }.build()
 
     @Test
     fun `resolve returns null when request fails`() =

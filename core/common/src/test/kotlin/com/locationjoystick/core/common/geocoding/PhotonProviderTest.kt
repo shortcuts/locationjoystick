@@ -56,4 +56,10 @@ class PhotonProviderTest {
     fun `reverse with no features is null`() {
         assertNull(parsePhotonReverseResponse(collection()))
     }
+
+    @Test
+    fun `lang is sent only for a language Photon accepts`() {
+        assertEquals("&lang=en", photonLangParam("en-IN"))
+        assertEquals("", photonLangParam("es"))
+    }
 }

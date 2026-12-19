@@ -73,4 +73,22 @@ class NominatimSearchClientTest {
             kotlinx.coroutines.delay(AppConstants.NominatimConstants.CACHE_TTL_MS + 1)
             assertEquals(hit, client.search("paris"))
         }
+
+    @Test
+    fun `a language change fetches the same query again`() =
+        runTest {
+            var language = "fa"
+            var fetches = 0
+            val client =
+                NominatimSearchClient({
+                    fetches++
+                    emptyList()
+                }, language = { language })
+
+            client.search("Tehran")
+            language = "en"
+            client.search("Tehran")
+
+            assertEquals(2, fetches)
+        }
 }

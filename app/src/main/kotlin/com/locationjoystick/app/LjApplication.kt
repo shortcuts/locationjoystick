@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
 import com.locationjoystick.core.common.geocoding.Geocoding
+import com.locationjoystick.core.common.util.LocaleContextWrapper
 import com.locationjoystick.core.data.FavoriteRepository
 import com.locationjoystick.core.data.GroupRepository
 import com.locationjoystick.core.data.HotLocationsRepository
@@ -26,6 +27,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -54,6 +56,7 @@ class LjApplication : Application() {
         super.onCreate()
         MapTileHttp.install(this)
         Geocoding.installOfflineCities { assets.open("geonames/cities5000.tsv") }
+        Geocoding.installLanguage { LocaleContextWrapper.getLanguage(this) ?: Locale.getDefault().toLanguageTag() }
         resumeActiveGroupRole()
         applicationScope.launch {
             settingsRepository.getDisabledGeocodingProviders().collect { Geocoding.disabled = it }

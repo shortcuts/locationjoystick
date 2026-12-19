@@ -17,6 +17,8 @@ import kotlinx.coroutines.sync.withLock
 class NominatimSearchClient(
     private val fetch: suspend (String) -> List<GeocodeResult>,
     private val nowMs: () -> Long = System::currentTimeMillis,
+    // Part of the cache key: results are in the language of the request.
+    private val language: () -> String = { "" },
 ) {
     private val cache =
         TtlLruCache<String, List<GeocodeResult>>(
@@ -29,7 +31,7 @@ class NominatimSearchClient(
 
     /** Returns results, or null if the request failed and nothing is cached. */
     suspend fun search(query: String): List<GeocodeResult>? {
-        val key = query.trim().lowercase()
+        val key = "${language()}|${query.trim().lowercase()}"
         cache.getFresh(key)?.let { return it }
         return mutex.withLock {
             cache.getFresh(key)?.let { return@withLock it }

@@ -12,12 +12,15 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 
 private const val TAG = "NominatimProvider"
 private const val SEARCH_LIMIT = 5
 
-class NominatimProvider : GeocodingProvider {
-    private val searchClient = NominatimSearchClient(::fetchSearch)
+class NominatimProvider(
+    private val language: () -> String = { Locale.getDefault().toLanguageTag() },
+) : GeocodingProvider {
+    private val searchClient = NominatimSearchClient(::fetchSearch, language = language)
 
     override suspend fun search(query: String): List<GeocodeResult> =
         searchClient.search(query) ?: throw IOException("Nominatim search failed")
@@ -42,6 +45,8 @@ class NominatimProvider : GeocodingProvider {
         withContext(Dispatchers.IO) {
             val conn = URL(url).openConnection() as HttpURLConnection
             conn.setRequestProperty("User-Agent", "locationjoystick/1.0")
+            // Without it, names come back in the local script of the place.
+            conn.setRequestProperty("Accept-Language", "${language()},en;q=0.5")
             conn.connectTimeout = AppConstants.NominatimConstants.CONNECT_TIMEOUT_MS
             conn.readTimeout = AppConstants.NominatimConstants.READ_TIMEOUT_MS
             try {

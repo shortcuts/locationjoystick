@@ -2,6 +2,7 @@ package com.locationjoystick.core.common.geocoding
 
 import com.locationjoystick.core.model.GeocodingProviderId
 import java.io.InputStream
+import java.util.Locale
 
 /** One forward-geocoding hit in the app's own shape, independent of the provider that returned it. */
 data class GeocodeResult(
@@ -34,8 +35,11 @@ interface GeocodingProvider {
 
 /** Process-wide entry so every caller shares one provider chain (cache, request spacing, cooldown). */
 object Geocoding {
-    private val nominatim = NominatimProvider()
-    private val photon = PhotonProvider()
+    @Volatile
+    private var language: () -> String = { Locale.getDefault().toLanguageTag() }
+
+    private val nominatim = NominatimProvider { language() }
+    private val photon = PhotonProvider { language() }
 
     @Volatile
     private var offlineCities: () -> InputStream? = { null }
@@ -55,6 +59,11 @@ object Geocoding {
     /** Supplies the bundled city list stream; `LjApplication` calls this because the object has no Context. */
     fun installOfflineCities(open: () -> InputStream?) {
         offlineCities = open
+    }
+
+    /** Supplies the app language tag; the per-app language needs a Context. */
+    fun installLanguage(tag: () -> String) {
+        language = tag
     }
 
     val provider: GeocodingProvider =

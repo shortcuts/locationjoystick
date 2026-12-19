@@ -40,6 +40,8 @@ The app accepts the common location formats from map apps: geo URIs (including t
 
 Maps' Share button sends a shortened link with no coordinates in it. The app follows the redirect chain to the full link before reading coordinates. This needs network access; offline, a shortened link cannot be read.
 
+A dropped pin redirects to a link with coordinates. A named place redirects to a link with a place ID only. The app then asks Google for the pin of that ID, through the unofficial embed page. Google can change that page at any time, and the app then reports that it cannot open the link. The normal place page is not an option: it centres the camera on the caller's IP address.
+
 ### Domain verification
 
 Opening the app's own HTTPS links directly, with no chooser, requires the domain to publish the app's signing fingerprint. Without it, links still work, but Android asks which app to use.
