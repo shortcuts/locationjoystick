@@ -26,7 +26,7 @@ The literal `theappninjas.gpsjoystick.TELEPORT` works with the sender today. The
 
 ## Command rules
 
-- Idle: start spoofing at the point. Exception: a parked widget with "Resume spoofing on teleport" off ignores the command, so the setting governs every teleport source alike.
+- Idle: start spoofing at the point. Exception: a parked widget with "Resume spoofing on teleport" off hands the point to `TeleportUseCase`, which only stores it, so Start resumes there. Map and Control API teleports already behave this way; one rule for every source keeps the setting meaning one thing.
 - Running: teleport. Follower mode is not special-cased, same as any map teleport.
 - Paused and error: ignore and log. A pause is deliberate, and an error must clear first.
 - Hide teleport on: ignore in every state. The idle-start exception in [hide-teleport.md](hide-teleport.md) covers user taps, not outside commands.

@@ -76,12 +76,13 @@ class ExternalTeleportHandlerTest {
         }
 
     @Test
-    fun `parked with resume off does not start the service`() =
+    fun `parked with resume off saves the point through the teleport use case`() =
         runTest {
             state.value = MockLocationState.IDLE
             every { settings.getKeepWidgetOnIdle() } returns flowOf(true)
             every { settings.getResumeSpoofingOnTeleport() } returns flowOf(false)
             handler.handle(point.latitude, point.longitude)
+            coVerify { teleport.execute(point) }
             verify(exactly = 0) { starter.start(any()) }
         }
 

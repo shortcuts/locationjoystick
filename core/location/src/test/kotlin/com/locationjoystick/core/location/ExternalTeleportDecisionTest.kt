@@ -21,7 +21,8 @@ class ExternalTeleportDecisionTest {
 
     @Test fun `idle starts at the point`() = assertEquals(ExternalTeleportDecision.StartAt(point), decide(MockLocationState.IDLE))
 
-    @Test fun `idle parked without resume is ignored`() = assertIgnored(decide(MockLocationState.IDLE, parkedNoResume = true))
+    @Test fun `idle parked without resume saves the point for Start`() =
+        assertEquals(ExternalTeleportDecision.Teleport(point), decide(MockLocationState.IDLE, parkedNoResume = true))
 
     @Test fun `running teleports`() = assertEquals(ExternalTeleportDecision.Teleport(point), decide(MockLocationState.RUNNING))
 

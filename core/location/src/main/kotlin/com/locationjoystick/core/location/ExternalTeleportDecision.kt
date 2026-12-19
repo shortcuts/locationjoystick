@@ -33,7 +33,8 @@ internal fun externalTeleportDecision(
     return when (state) {
         MockLocationState.IDLE ->
             if (parkedNoResume) {
-                ExternalTeleportDecision.Ignore("widget is paused")
+                // While idle the use case only stores the point, so Start resumes there, as for a map teleport.
+                ExternalTeleportDecision.Teleport(point)
             } else {
                 ExternalTeleportDecision.StartAt(point)
             }
