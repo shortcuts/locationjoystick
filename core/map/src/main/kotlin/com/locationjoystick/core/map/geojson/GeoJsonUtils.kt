@@ -3,7 +3,9 @@ package com.locationjoystick.core.map.geojson
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.advancePosition
 import com.locationjoystick.core.common.util.haversineDistance
+import com.locationjoystick.core.map.projection.MapProjection
 import com.locationjoystick.core.model.LatLng
+import com.locationjoystick.core.model.RoamArea
 
 fun emptyGeoJson(): String = """{"type":"FeatureCollection","features":[]}"""
 
@@ -56,6 +58,16 @@ fun buildLineGeoJson(points: List<LatLng>): String {
     val coords = points.joinToString(",") { "[${it.longitude},${it.latitude}]" }
     val feature = """{"type":"Feature","geometry":{"type":"LineString","coordinates":[$coords]},"properties":{}}"""
     return """{"type":"FeatureCollection","features":[$feature]}"""
+}
+
+/** The outline of [area] as one closed line, in the map's own coordinates. */
+fun buildRoamAreaGeoJson(
+    area: RoamArea?,
+    projection: MapProjection,
+): String {
+    if (area == null) return emptyGeoJson()
+    val corners = projection.toMap(area.corners())
+    return buildLineGeoJson(corners + corners.first())
 }
 
 fun buildPointsGeoJson(points: List<LatLng>): String {

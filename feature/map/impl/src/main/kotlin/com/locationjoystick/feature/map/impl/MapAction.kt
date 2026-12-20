@@ -2,6 +2,7 @@ package com.locationjoystick.feature.map.impl
 
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
+import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamingKind
 import com.locationjoystick.core.model.RouteStartConfig
 
@@ -189,6 +190,24 @@ sealed interface MapAction {
     data class DrawLineFinished(
         val points: List<LatLng>,
     ) : MapAction
+
+    data object EditRoamArea : MapAction
+
+    data class RoamAreaDrawn(
+        val area: RoamArea,
+    ) : MapAction
+
+    data class RoamAreaChanged(
+        val area: RoamArea,
+    ) : MapAction
+
+    data object RedrawRoamArea : MapAction
+
+    data object FinishRoamArea : MapAction
+
+    data object CancelRoamArea : MapAction
+
+    data object ClearRoamArea : MapAction
 
     data object OpenCaptureCoordinates : MapAction
 

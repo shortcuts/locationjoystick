@@ -103,4 +103,8 @@
     <string name="route_meta_line">"%1$s · %2$s"</string>
     <string name="stop_confirm_again_cd">"Toca de nuevo para detener"</string>
     <string name="eta_badge_content_description">"Tiempo restante estimado: %1$s"</string>
+    <string name="roaming_sheet_area_set">"Definir área en el mapa"</string>
+    <string name="roaming_sheet_area_edit">"Editar área"</string>
+    <string name="roaming_sheet_area_clear">"Borrar"</string>
+    <string name="roaming_sheet_area_replaces_radius">"El área sustituye al radio."</string>
 </resources>

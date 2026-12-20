@@ -16,6 +16,7 @@ import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.ReconnectRunResult
 import com.locationjoystick.core.model.ReconnectStatus
+import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.Route
@@ -289,6 +290,43 @@ class ControlApiRoutesTest {
         verify(exactly = 0) { mapController.startRoaming(any(), any(), any()) }
         assertEquals(200, call("roam/start", body = """{"distanceMeters":1e12,"radiusMeters":-5}""").first)
         verify { mapController.startRoaming(RoamingDefaults(radiusMeters = 1.0, distanceMeters = 50_000.0), LatLng(5.0, 6.0), any()) }
+    }
+
+    @Test
+    fun `roam start takes a rotated area, and a request without one ignores the saved area`() {
+        locationRepository.setPositionInternal(LatLng(5.0, 6.0))
+        val body = """{"roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.01,"lon":6.02},"angleDeg":45}}"""
+        assertEquals(200, call("roam/start", body = body).first)
+        val area = RoamArea(LatLng(5.0, 6.0), LatLng(5.01, 6.02), 45.0)
+        verify { mapController.startRoaming(RoamingDefaults(area = area), LatLng(5.0, 6.0), any()) }
+
+        every { settingsRepository.getRoamingDefaults() } returns flowOf(RoamingDefaults(area = area))
+        assertEquals(200, call("roam/start", body = """{"radiusMeters":250}""").first)
+        verify { mapController.startRoaming(RoamingDefaults(radiusMeters = 250.0, area = null), LatLng(5.0, 6.0), any()) }
+    }
+
+    @Test
+    fun `roam start with an invalid area is 400 and never starts roaming`() {
+        locationRepository.setPositionInternal(LatLng(5.0, 6.0))
+        listOf(
+            """{"roamArea":{"sw":{"lat":5.01,"lon":6.0},"ne":{"lat":5.0,"lon":6.02}}}""",
+            """{"roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.0001,"lon":6.0001}}}""",
+            """{"roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.01,"lon":6.02},"angleDeg":360}}""",
+            """{"roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.01,"lon":6.02},"angleDeg":-1}}""",
+            """{"roamArea":{"sw":{"lat":5.0,"lon":6.0}}}""",
+            """{"kind":"PLANTING","roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.01,"lon":6.02}}}""",
+        ).forEach { assertEquals(it, 400, call("roam/start", body = it).first) }
+        verify(exactly = 0) { mapController.startRoaming(any(), any(), any()) }
+    }
+
+    @Test
+    fun `state roaming reports the area of a running roam`() {
+        val area = RoamArea(LatLng(5.0, 6.0), LatLng(5.01, 6.02), 90.0)
+        locationRepository.beginRoam(0.0, area)
+        val reported = JSONObject(call("state", method = "GET").second).getJSONObject("roaming").getJSONObject("area")
+        assertEquals(90.0, reported.getDouble("angleDeg"), 0.0)
+        assertEquals(5.01, reported.getJSONObject("ne").getDouble("lat"), 0.0)
+        assertEquals(6.0, reported.getJSONObject("sw").getDouble("lon"), 0.0)
     }
 
     @Test

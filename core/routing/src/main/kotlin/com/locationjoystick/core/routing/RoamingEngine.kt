@@ -5,6 +5,7 @@ import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.buildPlantingSpiralLoop
 import com.locationjoystick.core.common.util.haversineDistance
 import com.locationjoystick.core.model.LatLng
+import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamingConfig
 import com.locationjoystick.core.model.RoamingKind
 import kotlinx.coroutines.CoroutineScope
@@ -109,56 +110,70 @@ class RoamingEngine
             if (config.distanceMeters <= 0.0) return listOf(config.centerPosition)
             val numPoints = max(2, (config.distanceMeters * AppConstants.RoamingConstants.WAYPOINTS_PER_1000M / 1000.0).roundToInt())
             val center = config.centerPosition
+            val area = config.area
             val radius = config.radiusMeters
+            val randomTarget = { area?.randomPointInside() ?: randomPointInRadius(center, radius) }
             val points = mutableListOf(center)
+            if (area != null && !area.contains(center)) points.add(area.nearestInside(center))
             if (config.returnToInitialLocation) {
-                val half = numPoints / 2
-                repeat(half) { points.add(randomPointInRadius(center, radius)) }
-                repeat(numPoints - half - 1) { points.add(randomPointInRadius(center, radius)) }
-                points.add(center)
+                repeat(numPoints - 1) { points.add(randomTarget()) }
+                points.add(returnPoint(center, area))
             } else {
-                repeat(numPoints) { points.add(randomPointInRadius(center, radius)) }
+                repeat(numPoints) { points.add(randomTarget()) }
             }
             return points
         }
 
+        /** The start when it is inside [area] (or there is none); else the nearest point inside, so a return never leaves the area. */
+        private fun returnPoint(
+            start: LatLng,
+            area: RoamArea?,
+        ): LatLng = if (area == null || area.contains(start)) start else area.nearestInside(start)
+
         private suspend fun planRoadFollowingRoute(config: RoamingConfig): List<LatLng> {
             val profile = AppConstants.RoamingConstants.OSRM_PROFILE_FOOT
             val center = config.centerPosition
+            val area = config.area
             val radius = config.radiusMeters
             val target = if (config.returnToInitialLocation) config.distanceMeters / 2.0 else config.distanceMeters
             val allWaypoints = mutableListOf(center)
-            var coveredDistance = 0.0
+            // A straight walk-in: from an outside start every road leg would fail the excursion check and burn calls.
+            if (area != null && !area.contains(center)) allWaypoints.add(area.nearestInside(center))
             var callCount = 0
             var totalSegments = 0
             var fallbackCount = 0
 
-            while (coveredDistance < target && callCount < AppConstants.RoamingConstants.MAX_OSRM_PLANNING_CALLS) {
-                val dest = randomPointInRadius(center, radius)
+            /** Adds one road leg to [dest] and returns its length, or null when the leg strays too far outside the area. */
+            suspend fun addLeg(dest: LatLng): Double? {
                 val (result, fellBack) = fetchSegmentOrFallback(profile, allWaypoints.last(), dest)
-                allWaypoints.addAll(result.waypoints.drop(1))
-                coveredDistance += result.distanceMeters
                 callCount++
+                if (area != null && result.waypoints.any { area.distanceOutsideMeters(it) > RoamArea.MAX_EXCURSION_METERS }) return null
+                allWaypoints.addAll(result.waypoints.drop(1))
                 totalSegments++
                 if (fellBack) fallbackCount++
+                return result.distanceMeters
             }
 
-            if (config.returnToInitialLocation) {
-                var returnDistance = 0.0
-                while (returnDistance < target && callCount < AppConstants.RoamingConstants.MAX_OSRM_PLANNING_CALLS) {
-                    val dest = randomPointInRadius(center, radius)
-                    val (result, fellBack) = fetchSegmentOrFallback(profile, allWaypoints.last(), dest)
-                    allWaypoints.addAll(result.waypoints.drop(1))
-                    returnDistance += result.distanceMeters
-                    callCount++
-                    totalSegments++
-                    if (fellBack) fallbackCount++
+            fun randomTarget() = area?.randomPointInside() ?: randomPointInRadius(center, radius)
+
+            suspend fun cover(distance: Double) {
+                var covered = 0.0
+                while (covered < distance && callCount < AppConstants.RoamingConstants.MAX_OSRM_PLANNING_CALLS) {
+                    covered += addLeg(randomTarget()) ?: 0.0
                 }
-                // Final leg: follow roads back to center
-                val (result, fellBack) = fetchSegmentOrFallback(profile, allWaypoints.last(), center)
-                allWaypoints.addAll(result.waypoints.drop(1))
-                totalSegments++
-                if (fellBack) fallbackCount++
+            }
+
+            cover(target)
+
+            if (config.returnToInitialLocation) {
+                cover(target)
+                // Final leg: follow roads back to the start. It always lands, so an excursion falls back to a straight leg.
+                val home = returnPoint(center, area)
+                if (addLeg(home) == null) {
+                    allWaypoints.add(home)
+                    totalSegments++
+                    fallbackCount++
+                }
             }
 
             routingErrorReporter.reportRoadFollowingFallbacks(fallbackCount, totalSegments)

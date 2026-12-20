@@ -14,6 +14,8 @@ import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LoopMode
 import com.locationjoystick.core.model.RealPositionSnapshot
+import com.locationjoystick.core.model.RoamArea
+import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.SavedItemSortMode
 import com.locationjoystick.core.model.SpoofHistoryEntry
@@ -46,6 +48,16 @@ class AppPreferencesDataSourceTest {
             assertFalse(dataSource.getHideCooldownHints().first())
             dataSource.setHideCooldownHints(true)
             assertTrue(dataSource.getHideCooldownHints().first())
+        }
+
+    @Test
+    fun `roam area round-trips with its angle and clears when set to null`() =
+        runTest {
+            val area = RoamArea(LatLng(48.85, 2.35), LatLng(48.86, 2.37), 45.0)
+            dataSource.updateRoamingDefaults(RoamingDefaults(area = area))
+            assertEquals(area, dataSource.getRoamingDefaults().first().area)
+            dataSource.updateRoamingDefaults(RoamingDefaults(area = null))
+            assertNull(dataSource.getRoamingDefaults().first().area)
         }
 
     @Test

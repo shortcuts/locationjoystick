@@ -13,6 +13,7 @@ import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.map.geojson.buildLineGeoJson
 import com.locationjoystick.core.map.geojson.buildPointsGeoJson
 import com.locationjoystick.core.map.geojson.buildPositionGeoJson
+import com.locationjoystick.core.map.geojson.buildRoamAreaGeoJson
 import com.locationjoystick.core.map.maplibre.MapLibreLayerIds
 import com.locationjoystick.core.map.maplibre.MapLibreSourceIds
 import com.locationjoystick.core.map.maplibre.addEphemeralRouteLayers
@@ -22,6 +23,7 @@ import com.locationjoystick.core.map.maplibre.rememberMapView
 import com.locationjoystick.core.map.projection.projection
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
+import com.locationjoystick.core.model.RoamArea
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
@@ -63,6 +65,7 @@ internal fun RoamingPreviewMap(
     points: List<LatLng>,
     currentPosition: LatLng?,
     tileSource: MapTileSource,
+    area: RoamArea? = null,
     modifier: Modifier = Modifier,
 ) {
     val proj = tileSource.projection
@@ -72,6 +75,7 @@ internal fun RoamingPreviewMap(
     val positionSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val routeSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val endpointsSource = remember { mutableStateOf<GeoJsonSource?>(null) }
+    val areaSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val fittedPoints = remember { mutableStateOf<List<LatLng>?>(null) }
 
     AndroidView(
@@ -98,6 +102,7 @@ internal fun RoamingPreviewMap(
                         positionSource.value = layers.positionSource
                         routeSource.value = ephemeral.routeSource
                         endpointsSource.value = ephemeral.endpointsSource
+                        areaSource.value = ephemeral.areaSource
                     }
                 }
             }
@@ -109,6 +114,7 @@ internal fun RoamingPreviewMap(
             val mapPoints = proj.toMap(points)
             route.setGeoJson(buildLineGeoJson(mapPoints))
             endpoints.setGeoJson(buildPointsGeoJson(mapPoints))
+            areaSource.value?.setGeoJson(buildRoamAreaGeoJson(area, proj))
             val mapPosition = currentPosition?.let(proj::toMap)
             positionSource.value?.setGeoJson(buildPositionGeoJson(mapPosition))
             if (fittedPoints.value != points) {

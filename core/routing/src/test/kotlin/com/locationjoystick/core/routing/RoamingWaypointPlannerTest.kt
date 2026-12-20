@@ -1,6 +1,7 @@
 package com.locationjoystick.core.routing
 
 import com.locationjoystick.core.model.LatLng
+import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamingConfig
 import com.locationjoystick.core.model.distanceTo
 import io.mockk.coEvery
@@ -18,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.math.cos
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -241,5 +243,120 @@ class RoamingWaypointPlannerTest {
             assertTrue(route.first().distanceTo(route.last()) < 1.0)
             val peak = route.maxOf { center.distanceTo(it) }
             assertTrue("peak $peak should near 39m", peak in 35.0..42.0)
+        }
+
+    private fun at(
+        eastM: Double,
+        northM: Double,
+    ) = LatLng(
+        center.latitude + northM / 111_194.9266,
+        center.longitude + eastM / (111_194.9266 * cos(Math.toRadians(center.latitude))),
+    )
+
+    private val box = RoamArea.fromCenter(center, 400.0, 400.0)
+
+    @Test
+    fun `planRoute straight-line with area keeps every waypoint inside at any angle and returns to start`() =
+        runBlocking {
+            listOf(0.0, 45.0, 90.0).forEach { angle ->
+                val area = box.copy(angleDeg = angle)
+                val config =
+                    RoamingConfig(
+                        centerPosition = center,
+                        radiusMeters = 5.0,
+                        distanceMeters = 1000.0,
+                        returnToInitialLocation = true,
+                        area = area,
+                    )
+                val route = engine.planRoute(config)
+                route.forEach { assertTrue("angle $angle outside", area.contains(it)) }
+                assertEquals(center, route.last())
+            }
+        }
+
+    @Test
+    fun `planRoute straight-line from outside the area walks in first and returns inside`() =
+        runBlocking {
+            val area = RoamArea.fromCenter(at(500.0, 0.0), 400.0, 400.0)
+            val config =
+                RoamingConfig(
+                    centerPosition = center,
+                    radiusMeters = 5.0,
+                    distanceMeters = 1000.0,
+                    returnToInitialLocation = true,
+                    area = area,
+                )
+            val route = engine.planRoute(config)
+            assertEquals(center, route[0])
+            assertEquals(300.0, center.distanceTo(route[1]), 5.0)
+            route.drop(1).forEach { assertTrue(area.contains(it)) }
+        }
+
+    @Test
+    fun `planRoute road-following drops a leg that strays 150 m outside the area`() =
+        runBlocking {
+            var calls = 0
+            coEvery { mockOsrmClient.getRouteWithDistance(any(), any()) } answers {
+                @Suppress("UNCHECKED_CAST")
+                val ends = it.invocation.args[1] as List<LatLng>
+                val detour = if (calls++ == 0) listOf(ends[0], at(0.0, 350.0), ends[1]) else ends
+                Result.success(OsrmRouteResult(waypoints = detour, distanceMeters = 600.0))
+            }
+            val config =
+                RoamingConfig(
+                    centerPosition = center,
+                    radiusMeters = 5.0,
+                    distanceMeters = 1000.0,
+                    useRoadSnapping = true,
+                    returnToInitialLocation = false,
+                    area = box,
+                )
+            val route = engine.planRoute(config)
+            route.forEach { assertTrue("kept a leg ${box.distanceOutsideMeters(it)} m outside", box.distanceOutsideMeters(it) <= 100.0) }
+            // 600 m per leg, target 1000 m: two kept legs plus the dropped one.
+            coVerify(exactly = 3) { mockOsrmClient.getRouteWithDistance(any(), any()) }
+        }
+
+    @Test
+    fun `planRoute road-following keeps a leg that steps 50 m outside the area`() =
+        runBlocking {
+            coEvery { mockOsrmClient.getRouteWithDistance(any(), any()) } answers {
+                @Suppress("UNCHECKED_CAST")
+                val ends = it.invocation.args[1] as List<LatLng>
+                Result.success(OsrmRouteResult(waypoints = listOf(ends[0], at(0.0, 250.0), ends[1]), distanceMeters = 600.0))
+            }
+            val config =
+                RoamingConfig(
+                    centerPosition = center,
+                    radiusMeters = 5.0,
+                    distanceMeters = 1000.0,
+                    useRoadSnapping = true,
+                    returnToInitialLocation = false,
+                    area = box,
+                )
+            val route = engine.planRoute(config)
+            assertTrue(route.any { box.distanceOutsideMeters(it) in 45.0..55.0 })
+        }
+
+    @Test
+    fun `planRoute road-following from outside the area starts with a straight walk-in`() =
+        runBlocking {
+            coEvery { mockOsrmClient.getRouteWithDistance(any(), any()) } answers {
+                Result.success(OsrmRouteResult(waypoints = it.invocation.args[1] as List<LatLng>, distanceMeters = 600.0))
+            }
+            val area = RoamArea.fromCenter(at(500.0, 0.0), 400.0, 400.0)
+            val config =
+                RoamingConfig(
+                    centerPosition = center,
+                    radiusMeters = 5.0,
+                    distanceMeters = 1000.0,
+                    useRoadSnapping = true,
+                    returnToInitialLocation = false,
+                    area = area,
+                )
+            val route = engine.planRoute(config)
+            assertEquals(300.0, center.distanceTo(route[1]), 5.0)
+            assertTrue(area.contains(route[1]))
+            coVerify(exactly = 2) { mockOsrmClient.getRouteWithDistance(any(), any()) }
         }
 }

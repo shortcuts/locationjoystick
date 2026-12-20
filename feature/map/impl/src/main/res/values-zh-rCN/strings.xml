@@ -54,4 +54,8 @@
     <string name="map_route_complete">"路线完成"</string>
     <string name="map_roaming_complete">"漫游完成"</string>
     <string name="map_speed_strip_with_eta">"%1$s · ~%2$s"</string>
+    <string name="map_roam_area_hint_draw">"在地图上拖动以绘制区域"</string>
+    <string name="map_roam_area_hint_edit">"拖动角可调整大小，拖动中间可移动，拖动顶部手柄可旋转"</string>
+    <string name="map_roam_area_done">"完成"</string>
+    <string name="map_roam_area_redraw">"重新绘制"</string>
 </resources>

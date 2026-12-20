@@ -102,4 +102,8 @@
     <string name="route_meta_line">"%1$s · %2$s"</string>
     <string name="stop_confirm_again_cd">"Tap again to stop"</string>
     <string name="eta_badge_content_description">"Estimated time remaining %1$s"</string>
+    <string name="roaming_sheet_area_set">"Set area on map"</string>
+    <string name="roaming_sheet_area_edit">"Edit area"</string>
+    <string name="roaming_sheet_area_clear">"Clear"</string>
+    <string name="roaming_sheet_area_replaces_radius">"The area replaces the radius."</string>
 </resources>

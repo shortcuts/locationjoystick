@@ -50,6 +50,7 @@ import com.locationjoystick.core.map.geojson.buildLineGeoJson
 import com.locationjoystick.core.map.geojson.buildMarkerGeoJson
 import com.locationjoystick.core.map.geojson.buildPointsGeoJson
 import com.locationjoystick.core.map.geojson.buildPositionGeoJson
+import com.locationjoystick.core.map.geojson.buildRoamAreaGeoJson
 import com.locationjoystick.core.map.geojson.buildRouteTraceGeoJson
 import com.locationjoystick.core.map.geojson.emptyGeoJson
 import com.locationjoystick.core.map.maplibre.addEphemeralRouteLayers
@@ -60,12 +61,15 @@ import com.locationjoystick.core.map.maplibre.rememberMapView
 import com.locationjoystick.core.map.projection.projection
 import com.locationjoystick.core.map.ui.DrawLineLayer
 import com.locationjoystick.core.map.ui.MapAttribution
+import com.locationjoystick.core.map.ui.RoamAreaLayer
 import com.locationjoystick.core.model.CompletionKind
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.RecentSearch
 import com.locationjoystick.core.model.RouteStartConfig
+import com.locationjoystick.core.model.editingArea
+import com.locationjoystick.core.model.isActive
 import com.locationjoystick.feature.map.api.MAP_ROUTE
 import com.locationjoystick.feature.map.impl.R
 import kotlinx.coroutines.flow.Flow
@@ -207,6 +211,7 @@ internal fun MapScreen(
     val endpointsSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val ephemeralRouteSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val ephemeralEndpointsSource = remember { mutableStateOf<GeoJsonSource?>(null) }
+    val roamAreaSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val searchMarkerSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val pendingTapMarkerSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val jitterRadiusSource = remember { mutableStateOf<GeoJsonSource?>(null) }
@@ -241,6 +246,7 @@ internal fun MapScreen(
             val ephemeralSrcs = style.addEphemeralRouteLayers()
             ephemeralRouteSource.value = ephemeralSrcs.routeSource
             ephemeralEndpointsSource.value = ephemeralSrcs.endpointsSource
+            roamAreaSource.value = ephemeralSrcs.areaSource
         }
     }
 
@@ -405,6 +411,11 @@ internal fun MapScreen(
                         },
                     )
 
+                    // The editor layer draws the box itself while editing, so the map outline would double it.
+                    roamAreaSource.value?.setGeoJson(
+                        buildRoamAreaGeoJson(uiState.roamAreaOnMap.takeIf { !uiState.roamAreaEdit.isActive }, proj),
+                    )
+
                     pendingTapMarkerSource.value?.setGeoJson(buildPositionGeoJson(uiState.pendingTapPosition?.let(proj::toMap)))
 
                     val traceWaypoints =
@@ -458,6 +469,21 @@ internal fun MapScreen(
                     map = mapRef.value,
                     projection = proj,
                     onLine = { onAction(MapAction.DrawLineFinished(it)) },
+                )
+            }
+
+            if (uiState.roamAreaEdit.isActive) {
+                RoamAreaLayer(
+                    map = mapRef.value,
+                    projection = proj,
+                    area = uiState.roamAreaEdit.editingArea,
+                    onDrawn = { onAction(MapAction.RoamAreaDrawn(it)) },
+                    onChange = { onAction(MapAction.RoamAreaChanged(it)) },
+                )
+                RoamAreaEditBar(
+                    isDrawing = uiState.roamAreaEdit.editingArea == null,
+                    onAction = onAction,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = paddingValues.calculateTopPadding() + LjSpacing.sm),
                 )
             }
 

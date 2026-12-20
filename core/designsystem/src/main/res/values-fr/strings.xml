@@ -102,4 +102,8 @@
     <string name="route_meta_line">"%1$s · %2$s"</string>
     <string name="stop_confirm_again_cd">"Touchez à nouveau pour arrêter"</string>
     <string name="eta_badge_content_description">"Temps restant estimé : %1$s"</string>
+    <string name="roaming_sheet_area_set">"Définir la zone sur la carte"</string>
+    <string name="roaming_sheet_area_edit">"Modifier la zone"</string>
+    <string name="roaming_sheet_area_clear">"Effacer"</string>
+    <string name="roaming_sheet_area_replaces_radius">"La zone remplace le rayon."</string>
 </resources>

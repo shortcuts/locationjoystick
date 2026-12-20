@@ -80,7 +80,13 @@ class RoamingRepository
             locationRepository.setMockMode(MockMode.ROAMING)
             locationRepository.setSpeedInternal(speedMs.toFloat())
             endSession(RoamEndReason.REPLACED)
-            locationRepository.beginRoam(locationRepository.odometerMeters.value)
+            locationRepository.beginRoam(
+                locationRepository.odometerMeters.value,
+                config.area.takeIf {
+                    config.kind ==
+                        RoamingKind.WALK_AROUND
+                },
+            )
             roamingEngine.startRoaming(
                 config = config,
                 speedMs = speedMs,

@@ -34,6 +34,23 @@ Road-following planning picks random points one at a time, asks the routing serv
 
 The routing requests always use the foot profile, never the speed profile's transport mode. A walking route is the only one that matches a walking-speed move. The speed profile sets the speed only.
 
+## Roam area
+
+A walk-around roam can be confined to one rectangle, drawn on the main map. It replaces the radius. Planting ignores it, and the Control API refuses an area on a planting start.
+
+- **Shape:** two corners (south-west and north-east) and one optional angle. The box is turned clockwise from north about its centre. The corners alone describe an axis-aligned box, so every client without an angle keeps working.
+- **Why not a bounding box:** a thin box turned 45 degrees is mostly empty inside its bounding box. A bounding-box test would accept points the rectangle excludes. All geometry lives in one place (`RoamArea` in `:core:model`), in a local east and north metre frame about the centre. The editor, the planner and the API validation use the same functions.
+- **Minimum side:** 20 m. That fits one roam target plus the excursion limit. The maximum side is twice the radius maximum.
+- **Targets:** every roam target is strictly inside, pulled in by a small margin from the edge. Clamping a random point to the box would pile targets on the edges, so the planner draws inside the box instead.
+- **Straight-line plans:** a chord between two inside points stays inside, because a rectangle is convex. No excursion check is needed.
+- **Road-following plans:** a road leg may step at most 100 m outside the box. A leg that goes further is dropped, its routing call still counts against the call budget, and another target is drawn. Roads that cross the edge are common near a park or a block, so a hard ban would often find no leg at all.
+- **Start outside the box:** the roam walks in a straight line to the nearest inside point and never teleports. A teleport counts against the cooldown. A road leg for the walk-in would add a call and a failure mode for no gain.
+- **Return to start:** the final leg goes to the start when it is inside. Otherwise it goes to the nearest inside point, because returning to an outside start would leave the box.
+- **Editing pivot:** the box centre. The stored angle is defined about the centre, so no other pivot needs a translation step. Resizing a corner pins the opposite corner in the world, so the centre moves with it.
+- **Editor:** a layer above the map takes the touches, like draw line ([draw-line.md](draw-line.md)). The roaming sheet minimizes while the editor is open. Done saves the area as the roaming default and Cancel keeps the old one. The layer blocks map pan and zoom, so frame the map first. The widget shows the saved area read-only and can clear it. It has no editor.
+- **Persistence:** the area is part of the roaming defaults and of the settings export. A missing, partial or invalid stored area reads as no area.
+- **Control API:** a start request takes the area and a request without it never uses the saved one. The state reports the area of a running roam. See [group-sync.md](group-sync.md) and the Control API page.
+
 ## Routing reliability
 
 Public routing servers have no service promise. They throttle, fail and time out, often in busy areas. The routing client is built to degrade rather than fail:

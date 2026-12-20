@@ -61,6 +61,8 @@ fun RoamingSheetContent(
     onGenerate: (RoamingKind) -> Unit,
     onStart: (RoamingKind) -> Unit,
     onViewOnMap: () -> Unit,
+    /** Opens the area editor. Null on a screen without one: the saved area still shows and can be cleared. */
+    onEditArea: (() -> Unit)? = null,
 ) {
     val isMph = speedUnit == SpeedUnit.MPH
     // Hidden planting must not strand a stored PLANTING draft: coerce to the only visible mode.
@@ -186,6 +188,7 @@ fun RoamingSheetContent(
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
+                    enabled = draft.area == null,
                     modifier = Modifier.weight(1f).padding(end = LjSpacing.xs),
                 )
                 OutlinedTextField(
@@ -214,6 +217,37 @@ fun RoamingSheetContent(
                     singleLine = true,
                     modifier = Modifier.weight(1f).padding(start = LjSpacing.xs),
                 )
+            }
+
+            if (onEditArea != null || draft.area != null) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(LjSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (onEditArea != null) {
+                        LjOutlinedButton(onClick = onEditArea) {
+                            Text(
+                                stringResource(
+                                    if (draft.area == null) R.string.roaming_sheet_area_set else R.string.roaming_sheet_area_edit,
+                                ),
+                            )
+                        }
+                    }
+                    if (draft.area != null) {
+                        LjTextButton(onClick = { onDraftChange(draft.copy(area = null)) }) {
+                            Text(stringResource(R.string.roaming_sheet_area_clear))
+                        }
+                    }
+                }
+                if (draft.area != null) {
+                    Text(
+                        stringResource(R.string.roaming_sheet_area_replaces_radius),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             Spacer(Modifier.height(12.dp))

@@ -54,4 +54,8 @@
     <string name="map_route_complete">"ルートが完了しました"</string>
     <string name="map_roaming_complete">"ローミングが完了しました"</string>
     <string name="map_speed_strip_with_eta">"%1$s · 約 %2$s"</string>
+    <string name="map_roam_area_hint_draw">"地図をドラッグしてエリアを描きます"</string>
+    <string name="map_roam_area_hint_edit">"角をドラッグでサイズ変更、中央で移動、上のハンドルで回転します"</string>
+    <string name="map_roam_area_done">"完了"</string>
+    <string name="map_roam_area_redraw">"描き直す"</string>
 </resources>

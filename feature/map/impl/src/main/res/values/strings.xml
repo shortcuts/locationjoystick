@@ -54,4 +54,8 @@
     <string name="map_route_complete">"Route complete"</string>
     <string name="map_roaming_complete">"Roaming complete"</string>
     <string name="map_speed_strip_with_eta">"%1$s · ~%2$s"</string>
+    <string name="map_roam_area_hint_draw">"Drag on the map to draw the area"</string>
+    <string name="map_roam_area_hint_edit">"Drag a corner to resize, the middle to move, the top handle to rotate"</string>
+    <string name="map_roam_area_done">"Done"</string>
+    <string name="map_roam_area_redraw">"Redraw"</string>
 </resources>

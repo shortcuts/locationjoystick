@@ -54,4 +54,8 @@
     <string name="map_route_complete">"Itinéraire terminé"</string>
     <string name="map_roaming_complete">"Balade terminée"</string>
     <string name="map_speed_strip_with_eta">"%1$s · ~%2$s"</string>
+    <string name="map_roam_area_hint_draw">"Faites glisser sur la carte pour dessiner la zone"</string>
+    <string name="map_roam_area_hint_edit">"Glissez un coin pour redimensionner, le centre pour déplacer, la poignée du haut pour pivoter"</string>
+    <string name="map_roam_area_done">"Terminé"</string>
+    <string name="map_roam_area_redraw">"Redessiner"</string>
 </resources>

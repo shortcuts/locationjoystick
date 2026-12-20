@@ -16,4 +16,6 @@ data class RoamingConfig(
     val plantingLoopCount: Int = 1,
     val plantingSpacingMeters: Int = 5,
     val plantingExpandOnly: Boolean = false,
+    /** Walk-around only. When non-null it replaces [radiusMeters]. */
+    val area: RoamArea? = null,
 )

@@ -74,6 +74,9 @@ fun RoamingSheet(
                 if (updated.plantingLoopCount != draft.plantingLoopCount) {
                     onAction(MapAction.UpdatePlantingLoopCount(updated.plantingLoopCount))
                 }
+                if (updated.area == null && draft.area != null) {
+                    onAction(MapAction.ClearRoamArea)
+                }
                 if (updated.plantingSpacingMeters != draft.plantingSpacingMeters) {
                     onAction(MapAction.UpdatePlantingSpacing(updated.plantingSpacingMeters))
                 }
@@ -87,6 +90,7 @@ fun RoamingSheet(
                 onAction(MapAction.StartRoaming)
             },
             onViewOnMap = onMinimize,
+            onEditArea = { onAction(MapAction.EditRoamArea) },
         )
     }
 }

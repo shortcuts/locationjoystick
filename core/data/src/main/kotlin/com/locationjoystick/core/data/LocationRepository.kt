@@ -8,6 +8,7 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
+import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamEnd
 import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamProgress
@@ -126,8 +127,11 @@ class LocationRepository
         /** Roam session progress and the last end reason. Written only by `RoamingRepository`. */
         val roamStatus: StateFlow<RoamStatus> = _roamStatus.asStateFlow()
 
-        fun beginRoam(startOdometerM: Double) {
-            _roamStatus.update { it.copy(progress = RoamProgress(null, startOdometerM)) }
+        fun beginRoam(
+            startOdometerM: Double,
+            area: RoamArea? = null,
+        ) {
+            _roamStatus.update { it.copy(progress = RoamProgress(null, startOdometerM, area)) }
         }
 
         fun setRoamPlannedMeters(meters: Double) {

@@ -10,6 +10,8 @@ import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
+import com.locationjoystick.core.model.RoamArea
+import com.locationjoystick.core.model.RoamAreaEditState
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteProgress
@@ -34,6 +36,7 @@ data class MapUiState(
     val isRouteReplay: Boolean = false,
     val isRouteControlsExpanded: Boolean = false,
     val isDrawLineActive: Boolean = false,
+    val roamAreaEdit: RoamAreaEditState = RoamAreaEditState.Off,
     val pasteFormNonce: Int = 0,
     val showCaptureCoordinatesSheet: Boolean = false,
     val isRoamingControlsExpanded: Boolean = false,
@@ -94,6 +97,9 @@ val MapUiState.pasteInitialRouteName: String get() = (activeSheet as? ActiveShee
 val MapUiState.isPendingTapSheetOpen: Boolean get() = activeSheet is ActiveSheet.PendingTap
 val MapUiState.showRoamingSheet: Boolean get() = activeSheet is ActiveSheet.Roaming
 val MapUiState.roamingDraft: RoamingDefaults? get() = (activeSheet as? ActiveSheet.Roaming)?.draft
+
+/** The area outlined on the map: the draft's, while the roaming sheet is open or minimized. */
+val MapUiState.roamAreaOnMap: RoamArea? get() = roamingDraft?.area
 val MapUiState.isRoamingSheetMinimized: Boolean get() = (activeSheet as? ActiveSheet.Roaming)?.minimized == true
 
 // Mirrors the modal sheets rendered in MapScreen; a minimized roaming sheet is not modal.

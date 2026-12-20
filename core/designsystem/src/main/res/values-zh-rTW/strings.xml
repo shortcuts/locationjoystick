@@ -101,4 +101,8 @@
     <string name="route_meta_line">"%1$s · %2$s"</string>
     <string name="stop_confirm_again_cd">"再點一次以停止"</string>
     <string name="eta_badge_content_description">"預計剩餘時間 %1$s"</string>
+    <string name="roaming_sheet_area_set">"在地圖上設定區域"</string>
+    <string name="roaming_sheet_area_edit">"編輯區域"</string>
+    <string name="roaming_sheet_area_clear">"清除"</string>
+    <string name="roaming_sheet_area_replaces_radius">"區域將取代半徑。"</string>
 </resources>

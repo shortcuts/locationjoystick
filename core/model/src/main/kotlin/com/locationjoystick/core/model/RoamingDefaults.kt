@@ -15,6 +15,8 @@ data class RoamingDefaults(
     val plantingExpandOnly: Boolean = false,
     /** Planting's own start speed. Independent of walk-around [speedProfileId]. Default Bike. */
     val plantingSpeedProfileId: String = "bike",
+    /** Walk-around confinement. Null roams within [radiusMeters]. */
+    val area: RoamArea? = null,
 )
 
 /** Speed that should start a session of [kind]. Live widget/app changes override after start. */
@@ -40,4 +42,5 @@ fun RoamingDefaults.toConfig(centerPosition: LatLng): RoamingConfig =
         plantingLoopCount = plantingLoopCount,
         plantingSpacingMeters = plantingSpacingMeters,
         plantingExpandOnly = plantingExpandOnly,
+        area = area,
     )

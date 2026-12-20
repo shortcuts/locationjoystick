@@ -358,6 +358,8 @@ fun Style.addCreatorLayers(
 data class EphemeralRouteLayerSources(
     val routeSource: GeoJsonSource,
     val endpointsSource: GeoJsonSource,
+    /** Outline of the roam area; closed ring in map coordinates. */
+    val areaSource: GeoJsonSource,
 )
 
 /**
@@ -390,5 +392,16 @@ fun Style.addEphemeralRouteLayers(): EphemeralRouteLayerSources {
             ),
     )
 
-    return EphemeralRouteLayerSources(routeSource = routeSrc, endpointsSource = endpointsSrc)
+    val areaSrc = GeoJsonSource(MapLibreSourceIds.ROAM_AREA, emptyGeoJson())
+    addSource(areaSrc)
+    addLayerBelow(
+        LineLayer(MapLibreLayerIds.ROAM_AREA, MapLibreSourceIds.ROAM_AREA)
+            .withProperties(
+                PropertyFactory.lineColor(LjMapColors.RouteOrange.toArgb()),
+                PropertyFactory.lineWidth(2f),
+            ),
+        MapLibreLayerIds.EPHEMERAL_ROUTE,
+    )
+
+    return EphemeralRouteLayerSources(routeSource = routeSrc, endpointsSource = endpointsSrc, areaSource = areaSrc)
 }

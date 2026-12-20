@@ -22,8 +22,12 @@ import com.locationjoystick.core.model.CompletionKind
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.RecentSearch
+import com.locationjoystick.core.model.RoamArea
+import com.locationjoystick.core.model.RoamAreaEditEvent
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.RouteStartConfig
+import com.locationjoystick.core.model.editingArea
+import com.locationjoystick.core.model.next
 import com.locationjoystick.core.model.toConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -81,6 +85,26 @@ class MapViewModel
             _uiState.update { s ->
                 s.activeSheet.next(event)?.let { s.copy(activeSheet = it) }
                     ?: s.also { Log.w(TAG, "ignored sheet event $event from ${s.activeSheet}") }
+            }
+        }
+
+        private fun areaEdit(event: RoamAreaEditEvent) {
+            _uiState.update { s ->
+                s.roamAreaEdit.next(event)?.let { s.copy(roamAreaEdit = it) }
+                    ?: s.also { Log.w(TAG, "ignored area event $event from ${s.roamAreaEdit}") }
+            }
+        }
+
+        /** Sets the sheet draft's area, saves it as the roaming default and drops a preview planned for the old one. */
+        private fun applyRoamArea(area: RoamArea?) {
+            sheet(SheetEvent.UpdateRoamingDraft { it.copy(area = area) })
+            if (_uiState.value.isRoamingSheetMinimized) sheet(SheetEvent.ExpandRoaming)
+            _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+            viewModelScope.launch {
+                settingsRepository.updateRoamingDefaults(
+                    mapController.sharedState.value.roamingDefaults
+                        .copy(area = area),
+                )
             }
         }
 
@@ -573,6 +597,31 @@ class MapViewModel
                     _uiState.update { it.copy(isDrawLineActive = false) }
                     showPasteSheetWith(PasteSheetTitle.DEFAULT, action.points, "")
                 }
+
+                MapAction.EditRoamArea -> {
+                    val draft = _uiState.value.roamingDraft ?: return
+                    areaEdit(RoamAreaEditEvent.Begin(draft.area))
+                    if (!_uiState.value.isRoamingSheetMinimized) sheet(SheetEvent.MinimizeRoaming)
+                }
+
+                is MapAction.RoamAreaDrawn -> areaEdit(RoamAreaEditEvent.Drawn(action.area))
+
+                is MapAction.RoamAreaChanged -> areaEdit(RoamAreaEditEvent.Changed(action.area))
+
+                MapAction.RedrawRoamArea -> areaEdit(RoamAreaEditEvent.Redraw)
+
+                MapAction.FinishRoamArea -> {
+                    val area = _uiState.value.roamAreaEdit.editingArea ?: return
+                    areaEdit(RoamAreaEditEvent.Finish)
+                    applyRoamArea(area)
+                }
+
+                MapAction.CancelRoamArea -> {
+                    areaEdit(RoamAreaEditEvent.Cancel)
+                    if (_uiState.value.isRoamingSheetMinimized) sheet(SheetEvent.ExpandRoaming)
+                }
+
+                MapAction.ClearRoamArea -> applyRoamArea(null)
 
                 MapAction.ClosePasteCoordinates -> {
                     hidePasteCoordinatesSheet()

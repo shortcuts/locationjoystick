@@ -11,6 +11,7 @@ data class RoamEnd(
 data class RoamProgress(
     val plannedMeters: Double?,
     val startOdometerM: Double,
+    val area: RoamArea? = null,
 )
 
 /** [progress] is non-null while a roam session runs; [lastEnd] survives until the next end. */

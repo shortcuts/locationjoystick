@@ -38,7 +38,9 @@ import com.locationjoystick.core.datastore.AppPreferencesDataSource.Companion.DE
 import com.locationjoystick.core.model.AppSettings
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
+import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.RoamingKind
 import com.locationjoystick.core.model.SpeedUnit
@@ -257,7 +259,17 @@ internal fun Preferences.toRoamingDefaults(): RoamingDefaults =
             this[Keys.ROAMING_PLANTING_EXPAND_ONLY] ?: DEFAULT_ROAMING_PLANTING_EXPAND_ONLY,
         plantingSpeedProfileId =
             this[Keys.ROAMING_PLANTING_SPEED_PROFILE_ID] ?: DEFAULT_ROAMING_PLANTING_SPEED_PROFILE_ID,
+        area = toRoamArea(),
     )
+
+/** A partial or invalid stored area reads as no area, so a half-written set of keys never confines a roam. */
+private fun Preferences.toRoamArea(): RoamArea? {
+    val swLat = this[Keys.ROAMING_AREA_SW_LAT] ?: return null
+    val swLng = this[Keys.ROAMING_AREA_SW_LNG] ?: return null
+    val neLat = this[Keys.ROAMING_AREA_NE_LAT] ?: return null
+    val neLng = this[Keys.ROAMING_AREA_NE_LNG] ?: return null
+    return RoamArea(LatLng(swLat, swLng), LatLng(neLat, neLng), this[Keys.ROAMING_AREA_ANGLE_DEG] ?: 0.0).takeIf { it.isValid() }
+}
 
 internal fun MutablePreferences.writeRoamingDefaults(defaults: RoamingDefaults) {
     this[Keys.ROAMING_RADIUS_METERS] = defaults.radiusMeters
@@ -273,4 +285,18 @@ internal fun MutablePreferences.writeRoamingDefaults(defaults: RoamingDefaults) 
     this[Keys.ROAMING_PLANTING_SPACING_METERS] = defaults.plantingSpacingMeters
     this[Keys.ROAMING_PLANTING_EXPAND_ONLY] = defaults.plantingExpandOnly
     this[Keys.ROAMING_PLANTING_SPEED_PROFILE_ID] = defaults.plantingSpeedProfileId
+    val area = defaults.area
+    if (area == null) {
+        remove(Keys.ROAMING_AREA_SW_LAT)
+        remove(Keys.ROAMING_AREA_SW_LNG)
+        remove(Keys.ROAMING_AREA_NE_LAT)
+        remove(Keys.ROAMING_AREA_NE_LNG)
+        remove(Keys.ROAMING_AREA_ANGLE_DEG)
+    } else {
+        this[Keys.ROAMING_AREA_SW_LAT] = area.sw.latitude
+        this[Keys.ROAMING_AREA_SW_LNG] = area.sw.longitude
+        this[Keys.ROAMING_AREA_NE_LAT] = area.ne.latitude
+        this[Keys.ROAMING_AREA_NE_LNG] = area.ne.longitude
+        this[Keys.ROAMING_AREA_ANGLE_DEG] = area.angleDeg
+    }
 }

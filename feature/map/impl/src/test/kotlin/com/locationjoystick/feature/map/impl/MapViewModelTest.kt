@@ -25,6 +25,9 @@ import com.locationjoystick.core.model.LoopMode
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
+import com.locationjoystick.core.model.RoamArea
+import com.locationjoystick.core.model.RoamAreaEditState
+import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.RouteStartConfig
@@ -1079,6 +1082,47 @@ class MapViewModelTest {
                 viewModel.uiState.value.roamingDraft
                     ?.plantingSpeedProfileId,
             )
+        }
+
+    @Test
+    fun `drawing and finishing a roam area saves it and brings the sheet back, clearing saves null`() =
+        runTest {
+            val area = RoamArea.fromCenter(LatLng(48.85, 2.35), 300.0, 200.0, 30.0)
+            viewModel.onAction(MapAction.OpenRoamingSheet)
+            viewModel.onAction(MapAction.EditRoamArea)
+            assertTrue(viewModel.uiState.value.isRoamingSheetMinimized)
+            assertEquals(RoamAreaEditState.Drawing, viewModel.uiState.value.roamAreaEdit)
+
+            viewModel.onAction(MapAction.RoamAreaDrawn(area))
+            viewModel.onAction(MapAction.FinishRoamArea)
+            advanceUntilIdle()
+            assertEquals(RoamAreaEditState.Off, viewModel.uiState.value.roamAreaEdit)
+            assertFalse(viewModel.uiState.value.isRoamingSheetMinimized)
+            assertEquals(
+                area,
+                viewModel.uiState.value.roamingDraft
+                    ?.area,
+            )
+            coVerify { settingsRepository.updateRoamingDefaults(RoamingDefaults(area = area)) }
+
+            viewModel.onAction(MapAction.ClearRoamArea)
+            advanceUntilIdle()
+            assertNull(
+                viewModel.uiState.value.roamingDraft
+                    ?.area,
+            )
+            coVerify { settingsRepository.updateRoamingDefaults(RoamingDefaults(area = null)) }
+        }
+
+    @Test
+    fun `cancelling the roam area editor keeps the saved area and brings the sheet back`() =
+        runTest {
+            viewModel.onAction(MapAction.OpenRoamingSheet)
+            viewModel.onAction(MapAction.EditRoamArea)
+            viewModel.onAction(MapAction.CancelRoamArea)
+            assertEquals(RoamAreaEditState.Off, viewModel.uiState.value.roamAreaEdit)
+            assertFalse(viewModel.uiState.value.isRoamingSheetMinimized)
+            coVerify(exactly = 0) { settingsRepository.updateRoamingDefaults(any()) }
         }
 
     @Test

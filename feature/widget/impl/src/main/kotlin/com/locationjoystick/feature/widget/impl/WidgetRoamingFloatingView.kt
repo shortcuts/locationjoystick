@@ -42,6 +42,7 @@ internal fun RoamingFloatingView(
             points = points,
             currentPosition = currentPosition,
             tileSource = tileSource,
+            area = draft.area,
             modifier = Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.medium),
         )
     },
@@ -67,7 +68,7 @@ internal fun RoamingFloatingView(
                 showViewOnMap = false,
                 routePlaying = routePlaying,
                 onDraftChange = {
-                    if (it.kind != draft.kind) preview = null
+                    if (it.kind != draft.kind || it.area != draft.area) preview = null
                     onDraftChange(it)
                 },
                 onGenerate = { kind ->

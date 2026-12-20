@@ -54,4 +54,8 @@
     <string name="map_route_complete">"경로 완료"</string>
     <string name="map_roaming_complete">"랜덤 이동 완료"</string>
     <string name="map_speed_strip_with_eta">"%1$s · ~%2$s"</string>
+    <string name="map_roam_area_hint_draw">"지도를 드래그하여 영역을 그립니다"</string>
+    <string name="map_roam_area_hint_edit">"모서리를 드래그하면 크기, 가운데는 이동, 위쪽 핸들은 회전합니다"</string>
+    <string name="map_roam_area_done">"완료"</string>
+    <string name="map_roam_area_redraw">"다시 그리기"</string>
 </resources>

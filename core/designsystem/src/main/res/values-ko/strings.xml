@@ -101,4 +101,8 @@
     <string name="route_meta_line">"%1$s · %2$s"</string>
     <string name="stop_confirm_again_cd">"한 번 더 눌러 중지"</string>
     <string name="eta_badge_content_description">"남은 예상 시간 %1$s"</string>
+    <string name="roaming_sheet_area_set">"지도에서 영역 설정"</string>
+    <string name="roaming_sheet_area_edit">"영역 편집"</string>
+    <string name="roaming_sheet_area_clear">"지우기"</string>
+    <string name="roaming_sheet_area_replaces_radius">"영역이 반경을 대체합니다."</string>
 </resources>

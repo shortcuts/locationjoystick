@@ -10,6 +10,7 @@ import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
+import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.RoamingKind
 import com.locationjoystick.core.model.Route
@@ -132,6 +133,17 @@ internal object SettingsExportCodec {
         roamingObj.put("plantingSpacingMeters", data.settings.roamingDefaults.plantingSpacingMeters)
         roamingObj.put("plantingExpandOnly", data.settings.roamingDefaults.plantingExpandOnly)
         roamingObj.put("plantingSpeedProfileId", data.settings.roamingDefaults.plantingSpeedProfileId)
+        data.settings.roamingDefaults.area?.let { area ->
+            roamingObj.put(
+                "area",
+                JSONObject()
+                    .put("swLat", area.sw.latitude)
+                    .put("swLng", area.sw.longitude)
+                    .put("neLat", area.ne.latitude)
+                    .put("neLng", area.ne.longitude)
+                    .put("angleDeg", area.angleDeg),
+            )
+        }
         settingsObj.put("roamingDefaults", roamingObj)
         root.put("settings", settingsObj)
 
@@ -369,6 +381,7 @@ internal object SettingsExportCodec {
                             "plantingSpeedProfileId",
                             RoamingDefaults().plantingSpeedProfileId,
                         ),
+                    area = roamingDefaultsObj.optJSONObject("area")?.toRoamArea(),
                 )
             } else {
                 RoamingDefaults()
@@ -572,3 +585,13 @@ private fun parseSavedItemSortMode(
             com.locationjoystick.core.model.SavedItemSortMode.OLDEST_FIRST
         },
     )
+
+/** An area with a missing key or an invalid shape reads as no area, so an old or hand-edited export still imports. */
+private fun JSONObject.toRoamArea(): RoamArea? {
+    if (!has("swLat") || !has("swLng") || !has("neLat") || !has("neLng")) return null
+    return RoamArea(
+        sw = LatLng(optDouble("swLat"), optDouble("swLng")),
+        ne = LatLng(optDouble("neLat"), optDouble("neLng")),
+        angleDeg = optDouble("angleDeg", 0.0),
+    ).takeIf { it.isValid() }
+}

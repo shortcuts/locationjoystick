@@ -16,6 +16,7 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LoopMode
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
+import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamingKind
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.canStartRoaming
@@ -285,6 +286,7 @@ class ControlApiRoutes
                 .put("active", locationRepository.currentMovement().isActive(MockMode.ROAMING))
                 .put("paused", locationRepository.currentMovement().isPaused(MockMode.ROAMING))
                 .put("plannedM", progress?.plannedMeters?.let(Math::round) ?: JSONObject.NULL)
+                .put("area", progress?.area?.let(::roamAreaJson) ?: JSONObject.NULL)
                 .put(
                     "doneM",
                     progress?.let { Math.round(maxOf(0.0, locationRepository.odometerMeters.value - it.startOdometerM)) }
@@ -349,7 +351,16 @@ class ControlApiRoutes
             if (ROAM_NUMBER_KEYS.any { json.has(it) && !json.optDouble(it, Double.NaN).isFinite() }) {
                 return apiError(400, "bad_request", "Numeric fields must be finite numbers")
             }
+            val area =
+                when (val parsed = parseRoamArea(json)) {
+                    is ParsedRoamArea.Invalid -> return apiError(400, "bad_request", parsed.reason)
+                    is ParsedRoamArea.Area -> parsed.area
+                    ParsedRoamArea.Absent -> null
+                }
             val base = runBlocking { settingsRepository.getRoamingDefaults().first() }
+            if (area != null && (kind ?: base.kind) == RoamingKind.PLANTING) {
+                return apiError(400, "bad_request", "roamArea does not apply to planting")
+            }
             val roaming = AppConstants.RoamingConstants
             val (plantingStart, plantingEnd) =
                 normalizePlantingRadii(
@@ -380,6 +391,8 @@ class ControlApiRoutes
                             .coerceAtLeast(AppConstants.RoamingConstants.PLANTING_SPACING_MIN_METERS),
                     plantingExpandOnly = json.optBoolean("plantingExpandOnly", base.plantingExpandOnly),
                     plantingSpeedProfileId = json.optString("plantingSpeedProfileId", base.plantingSpeedProfileId),
+                    // Absent roamArea means no area, never the saved one: a request without it behaves as before.
+                    area = area,
                 )
             val knownProfiles = runBlocking { settingsRepository.getSpeedProfiles().first() }.map { it.id }
             if (draft.speedProfileId !in knownProfiles || draft.plantingSpeedProfileId !in knownProfiles) {
@@ -459,6 +472,9 @@ class ControlApiRoutes
 
         private fun latLngJson(p: LatLng) = JSONObject().put("lat", p.latitude).put("lon", p.longitude)
 
+        private fun roamAreaJson(a: RoamArea) =
+            JSONObject().put("sw", latLngJson(a.sw)).put("ne", latLngJson(a.ne)).put("angleDeg", a.angleDeg)
+
         private fun Float.finiteOrNull(): Double? = if (isFinite()) toDouble() else null
 
         private companion object {
@@ -473,4 +489,32 @@ internal fun parseLatLng(json: JSONObject): LatLng? {
     val lat = json.optDouble("lat", Double.NaN)
     val lon = json.optDouble("lon", Double.NaN)
     return if (lat in -90.0..90.0 && lon in -180.0..180.0) LatLng(lat, lon) else null
+}
+
+private sealed interface ParsedRoamArea {
+    data object Absent : ParsedRoamArea
+
+    data class Area(
+        val area: RoamArea,
+    ) : ParsedRoamArea
+
+    data class Invalid(
+        val reason: String,
+    ) : ParsedRoamArea
+}
+
+private fun parseRoamArea(json: JSONObject): ParsedRoamArea {
+    if (!json.has("roamArea") || json.isNull("roamArea")) return ParsedRoamArea.Absent
+    val obj = json.optJSONObject("roamArea") ?: return ParsedRoamArea.Invalid("roamArea must be an object")
+    val sw = obj.optJSONObject("sw")?.let(::parseLatLng)
+    val ne = obj.optJSONObject("ne")?.let(::parseLatLng)
+    if (sw == null || ne == null) return ParsedRoamArea.Invalid("roamArea needs sw and ne with lat and lon")
+    val area = RoamArea(sw, ne, if (obj.has("angleDeg")) obj.optDouble("angleDeg", Double.NaN) else 0.0)
+    if (!area.isValid()) {
+        return ParsedRoamArea.Invalid(
+            "roamArea needs sw south and west of ne, sides from ${RoamArea.SIDE_MIN_METERS.toInt()} m to " +
+                "${RoamArea.SIDE_MAX_METERS.toInt()} m, and angleDeg in [0, 360)",
+        )
+    }
+    return ParsedRoamArea.Area(area)
 }

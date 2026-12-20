@@ -101,4 +101,8 @@
     <string name="route_meta_line">"%1$s · %2$s"</string>
     <string name="stop_confirm_again_cd">"もう一度タップして停止"</string>
     <string name="eta_badge_content_description">"残り時間の目安 %1$s"</string>
+    <string name="roaming_sheet_area_set">"地図でエリアを設定"</string>
+    <string name="roaming_sheet_area_edit">"エリアを編集"</string>
+    <string name="roaming_sheet_area_clear">"クリア"</string>
+    <string name="roaming_sheet_area_replaces_radius">"エリアを設定すると半径は使われません。"</string>
 </resources>

@@ -31,6 +31,7 @@ Specific rules that have bitten us:
 - A file that lists the feature set without the newer buttons keeps that set. The import marks them as seen, so the upgrade merge does not add them back.
 - An install that never imported such a file still gains new default-on buttons through the upgrade merge.
 - The planting defaults for roaming apply to files that lack them.
+- The roam area is optional. A file without it, or with an invalid one, imports as no area.
 - Old sort choices (two booleans) migrate to the matching new sort mode. The booleans remain in new exports for older builds.
 - A Home favorite id is written only when set. Import with replace resets Home to the file's value. Import with merge only sets it when the file has one. A Home id whose favorite is missing is cleared.
 - Route waypoint wait times default to zero when absent.
