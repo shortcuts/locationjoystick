@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -17,6 +19,17 @@ class ScreenshotReaderTest {
             every { screenshot.copy(any(), any()) } returns null
 
             assertNull(readSoftwareCopy(screenshot) { it.width })
+
+            verify(exactly = 1) { screenshot.recycle() }
+        }
+
+    @Test
+    fun `a read cancelled before the copy still recycles the screenshot`() =
+        runTest {
+            launch {
+                cancel()
+                readSoftwareCopy(screenshot) { it.width }
+            }.join()
 
             verify(exactly = 1) { screenshot.recycle() }
         }

@@ -51,16 +51,20 @@ internal suspend fun <T> readSoftwareCopy(
     bitmap: Bitmap,
     block: (Bitmap) -> T,
 ): T? =
-    withContext(Dispatchers.Default) {
-        var soft: Bitmap? = null
-        try {
-            // A hardware bitmap has no pixel access, so one software copy stays. The copy is null when memory runs out.
-            soft = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
-            soft?.let(block)
-        } finally {
-            if (soft != null && soft !== bitmap) soft.recycle()
-            bitmap.recycle()
+    try {
+        withContext(Dispatchers.Default) {
+            var soft: Bitmap? = null
+            try {
+                // A hardware bitmap has no pixel access, so one software copy stays. The copy is null when memory runs out.
+                soft = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
+                soft?.let(block)
+            } finally {
+                if (soft != null && soft !== bitmap) soft.recycle()
+            }
         }
+    } finally {
+        // Outside withContext: a read cancelled before the copy never enters it, and the screen buffer must still go.
+        bitmap.recycle()
     }
 
 /** Owns the paced screenshot, its software copy and the recycling, so callers never hold a bitmap. */
