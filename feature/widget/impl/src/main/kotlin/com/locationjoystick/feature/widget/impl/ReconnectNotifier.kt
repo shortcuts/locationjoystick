@@ -36,7 +36,7 @@ internal class ReconnectNotifier(
     fun onResult(
         result: ReconnectRunResult,
         screenInteractive: Boolean,
-        foregroundKnown: Boolean,
+        gameInFront: Boolean,
     ) {
         // A notice is stale once the accessory is back (ON read) or the control is seen again.
         val accessoryBack = result == ReconnectRunResult.RECONNECTED || result == ReconnectRunResult.NOT_OFF
@@ -49,7 +49,7 @@ internal class ReconnectNotifier(
         if (notFoundStreak.record(result)) {
             post(R.string.reconnect_not_found_title, R.string.reconnect_not_found_text, ID_NOT_FOUND)
         }
-        if (gateClosedStreak.record(result, screenInteractive, foregroundKnown)) {
+        if (gateClosedStreak.record(result, screenInteractive, gameInFront)) {
             post(
                 R.string.reconnect_gate_closed_title,
                 R.string.reconnect_gate_closed_text,

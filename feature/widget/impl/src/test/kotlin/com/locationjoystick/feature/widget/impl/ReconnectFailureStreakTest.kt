@@ -113,25 +113,25 @@ class ReconnectFailureStreakTest {
     }
 
     @Test
-    fun `gate closed in another app stays quiet unless the game was in front before it`() {
+    fun `gate closed notifies only while the game is in front`() {
         val threshold = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        // First result: none, a closed gate with the screen off, or a run that passed the gate (the game was in front).
-        for ((before, want) in listOf(null to false, GATE_CLOSED to false, NOT_OFF to true)) {
+        // Whether the game is the foreground package; false is another app or none known yet. A run that passed the
+        // gate comes first, so leaving the game right after play is one of the quiet rows.
+        for (gameInFront in listOf(true, false)) {
             var clock = 0L
             val streak = ReconnectGateClosedStreak { clock }
-            before?.let { streak.record(it, false, true) }
-            streak.record(GATE_CLOSED, true, true)
-            clock = threshold
-            assertEquals("$before", want, streak.record(GATE_CLOSED, true, true))
+            streak.record(NOT_OFF, true, true)
+            streak.record(GATE_CLOSED, true, gameInFront)
+            clock = threshold * 4
+            assertEquals("$gameInFront", gameInFront, streak.record(GATE_CLOSED, true, gameInFront))
         }
     }
 
     @Test
-    fun `gate closed notifies once after the threshold with the screen on`() {
+    fun `gate closed notifies once after the threshold`() {
         var clock = 0L
         val streak = ReconnectGateClosedStreak { clock }
         val threshold = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        streak.record(NOT_OFF, true, true)
         assertEquals(false, streak.record(GATE_CLOSED, true, true))
         clock = threshold - 1
         assertEquals(false, streak.record(GATE_CLOSED, true, true))
@@ -146,7 +146,6 @@ class ReconnectFailureStreakTest {
         var clock = 0L
         val streak = ReconnectGateClosedStreak { clock }
         val threshold = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        streak.record(NOT_OFF, true, true)
         streak.record(GATE_CLOSED, true, true)
         clock = threshold
         assertEquals(true, streak.record(GATE_CLOSED, true, true))
@@ -158,19 +157,19 @@ class ReconnectFailureStreakTest {
     }
 
     @Test
-    fun `screen off gate closed resets the gate closed streak`() {
-        var clock = 0L
-        val streak = ReconnectGateClosedStreak { clock }
+    fun `screen off or leaving the game restarts the gate closed streak`() {
         val threshold = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        streak.record(NOT_OFF, true, true)
-        streak.record(GATE_CLOSED, true, true)
-        clock = threshold - 1
-        assertEquals(false, streak.record(GATE_CLOSED, false, true))
-        streak.record(NOT_OFF, true, true)
-        clock = threshold
-        assertEquals(false, streak.record(GATE_CLOSED, true, true))
-        clock = threshold * 2
-        assertEquals(true, streak.record(GATE_CLOSED, true, true))
+        for ((screenOn, gameInFront) in listOf(false to true, true to false)) {
+            var clock = 0L
+            val streak = ReconnectGateClosedStreak { clock }
+            streak.record(GATE_CLOSED, true, true)
+            clock = threshold - 1
+            assertEquals(false, streak.record(GATE_CLOSED, screenOn, gameInFront))
+            clock = threshold
+            assertEquals(false, streak.record(GATE_CLOSED, true, true))
+            clock = threshold * 2
+            assertEquals(true, streak.record(GATE_CLOSED, true, true))
+        }
     }
 
     @Test
@@ -178,35 +177,12 @@ class ReconnectFailureStreakTest {
         var clock = 0L
         val streak = ReconnectGateClosedStreak { clock }
         val threshold = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        streak.record(NOT_OFF, true, true)
         streak.record(GATE_CLOSED, true, true)
         clock = threshold
         assertEquals(true, streak.record(GATE_CLOSED, true, true))
         streak.reset()
-        streak.record(NOT_OFF, true, true)
         assertEquals(false, streak.record(GATE_CLOSED, true, true))
         clock = threshold * 2
         assertEquals(true, streak.record(GATE_CLOSED, true, true))
-    }
-
-    @Test
-    fun `unknown foreground notifies after the short wait, known other app keeps the long wait`() {
-        val short = AppConstants.ReconnectTapConstants.GATE_UNKNOWN_NOTIFY_MS
-        val long = AppConstants.ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS
-        var clock = 0L
-        val unknown = ReconnectGateClosedStreak { clock }
-        unknown.record(GATE_CLOSED, true, false)
-        clock = short - 1
-        assertEquals(false, unknown.record(GATE_CLOSED, true, false))
-        clock = short
-        assertEquals(true, unknown.record(GATE_CLOSED, true, false))
-        clock = 0L
-        val known = ReconnectGateClosedStreak { clock }
-        known.record(NOT_OFF, true, true)
-        known.record(GATE_CLOSED, true, true)
-        clock = short
-        assertEquals(false, known.record(GATE_CLOSED, true, true))
-        clock = long
-        assertEquals(true, known.record(GATE_CLOSED, true, true))
     }
 }

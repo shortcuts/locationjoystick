@@ -137,7 +137,11 @@ class ScreenAccessibilityService :
         fun report(result: ReconnectRunResult) {
             Log.d(TAG, "Reconnect check: $result")
             screenCaptureSource.reportReconnect(ReconnectStatus(result, System.currentTimeMillis()))
-            notifier.onResult(result, getSystemService(PowerManager::class.java).isInteractive, foregroundPackage != null)
+            notifier.onResult(
+                result,
+                getSystemService(PowerManager::class.java).isInteractive,
+                foregroundPackage == AppConstants.GameConstants.PACKAGE,
+            )
         }
         val result =
             runReconnectTap(

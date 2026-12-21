@@ -706,9 +706,6 @@ object AppConstants {
         // A closed gate lasts until the game relaunches, so the user hears about it after this long.
         const val GATE_CLOSED_NOTIFY_MS = 15 * 60_000L
 
-        // An empty foreground package means no window event since the service started, so the game may already be in front.
-        const val GATE_UNKNOWN_NOTIFY_MS = 60_000L
-
         // Gesture stroke length and tap offset spread, as fractions of the short screen side (the
         // ball is ~7.2% of it, so sigma 1.1% / clamp 2.5% keeps the tap inside it).
         const val GESTURE_MIN_MS = 45L
