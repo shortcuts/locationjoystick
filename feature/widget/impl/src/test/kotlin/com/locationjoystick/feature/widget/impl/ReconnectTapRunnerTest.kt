@@ -430,6 +430,21 @@ class ReconnectTapRunnerTest {
         }
 
     @Test
+    fun `gate closing after a delivered tap fails so the tap counts against the budget`() =
+        runTest {
+            var taps = 0
+            var gateCalls = 0
+            // Two confirm reads, the pre-tap read and the tap pass; the first post-tap read finds the gate closed.
+            val result =
+                runReconnectTap(1080, 2400, reads(off), { _, _, _ ->
+                    taps++
+                    true
+                }, gate = { ++gateCalls < 5 })
+            assertEquals(ReconnectRunResult.FAILED, result)
+            assertEquals(1, taps)
+        }
+
+    @Test
     fun `our own overlay windows do not take the game off the foreground`() {
         val own = "com.locationjoystick.app"
         val game = "com.nianticlabs.pokemongo"

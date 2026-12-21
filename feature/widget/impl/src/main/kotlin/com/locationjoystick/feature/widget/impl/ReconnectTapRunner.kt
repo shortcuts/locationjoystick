@@ -167,7 +167,8 @@ private class GateClosed : RuntimeException()
  * null never taps) and followed by POST_TAP_WAIT_MS and POST_TAP_READS reads; no ON read is FAILED. With
  * [allowTap] false an OFF control returns PAUSED instead of tapping. A null read before a delivered tap is
  * NOT_FOUND, so NOT_OFF always means the control read ON. A SEARCHING read is polled until it settles; past
- * SEARCH_MAX_WAIT_MS it counts as null. An undelivered tap is GATE_CLOSED.
+ * SEARCH_MAX_WAIT_MS it counts as null. An undelivered tap is GATE_CLOSED. A gate that closes after a
+ * delivered tap is FAILED: the tap was a connect attempt, so it spends the budget.
  */
 internal suspend fun runReconnectTap(
     screenWidth: Int,
@@ -177,20 +178,22 @@ internal suspend fun runReconnectTap(
     random: Random = Random.Default,
     gate: () -> Boolean = { true },
     allowTap: Boolean = true,
-): ReconnectRunResult =
-    try {
+): ReconnectRunResult {
+    var tapped = false
+    return try {
         runGated(
             screenWidth,
             screenHeight,
             readSettled { if (!gate()) throw GateClosed() else capture() },
-            { x, y, d -> if (!gate()) throw GateClosed() else tap(x, y, d) },
+            { x, y, d -> if (!gate()) throw GateClosed() else tap(x, y, d).also { tapped = tapped || it } },
             random,
             allowTap,
         )
     } catch (_: GateClosed) {
-        // Left the game or screen off mid-run: neutral, so it never counts toward the failure streak.
-        ReconnectRunResult.GATE_CLOSED
+        // Left the game or screen off mid-run: neutral before a tap. After one, the game counts the attempt, so the budget must too.
+        if (tapped) ReconnectRunResult.FAILED else ReconnectRunResult.GATE_CLOSED
     }
+}
 
 /** Waits out the game's search ring: a read that stays SEARCHING past the cap is null, which never taps. */
 private fun readSettled(capture: suspend () -> ReconnectControl?): suspend () -> ReconnectControl? =
