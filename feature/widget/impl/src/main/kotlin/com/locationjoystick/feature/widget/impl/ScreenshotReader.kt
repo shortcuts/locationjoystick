@@ -46,6 +46,23 @@ internal class BitmapGrayFrame(
     }
 }
 
+/** Runs [block] on a software copy of [bitmap] off the main thread, then recycles both. Null when the copy fails. */
+internal suspend fun <T> readSoftwareCopy(
+    bitmap: Bitmap,
+    block: (Bitmap) -> T,
+): T? =
+    withContext(Dispatchers.Default) {
+        var soft: Bitmap? = null
+        try {
+            // A hardware bitmap has no pixel access, so one software copy stays. The copy is null when memory runs out.
+            soft = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
+            soft?.let(block)
+        } finally {
+            if (soft != null && soft !== bitmap) soft.recycle()
+            bitmap.recycle()
+        }
+    }
+
 /** Owns the paced screenshot, its software copy and the recycling, so callers never hold a bitmap. */
 internal class ScreenshotReader(
     private val service: AccessibilityService,
@@ -53,20 +70,7 @@ internal class ScreenshotReader(
     private val pacer = ScreenshotPacer(AppConstants.ScreenshotConstants.MIN_GAP_MS, SystemClock::elapsedRealtime)
 
     /** Runs [block] on a software copy off the main thread, which draws the overlays. Null when no screenshot arrives. */
-    suspend fun <T> read(block: (Bitmap) -> T): T? {
-        val bitmap = capture() ?: return null
-        return withContext(Dispatchers.Default) {
-            var soft: Bitmap? = null
-            try {
-                // A hardware bitmap has no pixel access, so one software copy stays.
-                soft = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
-                block(soft)
-            } finally {
-                if (soft != null && soft !== bitmap) soft.recycle()
-                bitmap.recycle()
-            }
-        }
-    }
+    suspend fun <T> read(block: (Bitmap) -> T): T? = capture()?.let { readSoftwareCopy(it, block) }
 
     private suspend fun capture(): Bitmap? {
         // Unreachable in practice — onServiceConnected() never binds below API 30 — but
