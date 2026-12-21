@@ -5,6 +5,7 @@ import com.locationjoystick.core.model.ReconnectRunResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -442,6 +443,21 @@ class ReconnectTapRunnerTest {
                 }, gate = { ++gateCalls < 5 })
             assertEquals(ReconnectRunResult.FAILED, result)
             assertEquals(1, taps)
+        }
+
+    @Test
+    fun `a run cut off after a delivered tap reports the tap and one cut off before reports nothing`() =
+        runTest {
+            // A search ring that never ends keeps the run going past the cut-off, after the tap or before it.
+            for ((script, wantCuts) in listOf(listOf(off, off, off, search) to 1, listOf(search) to 0)) {
+                var cuts = 0
+                val result =
+                    withTimeoutOrNull(25_000) {
+                        runReconnectTap(1080, 2400, reads(*script.toTypedArray()), { _, _, _ -> true }, onCutAfterTap = { cuts++ })
+                    }
+                assertEquals("$script", null, result)
+                assertEquals("$script", wantCuts, cuts)
+            }
         }
 
     @Test

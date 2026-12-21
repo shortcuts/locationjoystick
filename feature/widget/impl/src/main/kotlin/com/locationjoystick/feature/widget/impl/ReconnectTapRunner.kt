@@ -168,7 +168,8 @@ private class GateClosed : RuntimeException()
  * [allowTap] false an OFF control returns PAUSED instead of tapping. A null read before a delivered tap is
  * NOT_FOUND, so NOT_OFF always means the control read ON. A SEARCHING read is polled until it settles; past
  * SEARCH_MAX_WAIT_MS it counts as null. An undelivered tap is GATE_CLOSED. A gate that closes after a
- * delivered tap is FAILED: the tap was a connect attempt, so it spends the budget.
+ * delivered tap is FAILED: the tap was a connect attempt, so it spends the budget. A run cancelled after a delivered
+ * tap (the check timeout) returns nothing, so it calls [onCutAfterTap] to let the caller count the tap.
  */
 internal suspend fun runReconnectTap(
     screenWidth: Int,
@@ -178,6 +179,7 @@ internal suspend fun runReconnectTap(
     random: Random = Random.Default,
     gate: () -> Boolean = { true },
     allowTap: Boolean = true,
+    onCutAfterTap: () -> Unit = {},
 ): ReconnectRunResult {
     var tapped = false
     return try {
@@ -192,6 +194,9 @@ internal suspend fun runReconnectTap(
     } catch (_: GateClosed) {
         // Left the game or screen off mid-run: neutral before a tap. After one, the game counts the attempt, so the budget must too.
         if (tapped) ReconnectRunResult.FAILED else ReconnectRunResult.GATE_CLOSED
+    } catch (e: CancellationException) {
+        if (tapped) onCutAfterTap()
+        throw e
     }
 }
 

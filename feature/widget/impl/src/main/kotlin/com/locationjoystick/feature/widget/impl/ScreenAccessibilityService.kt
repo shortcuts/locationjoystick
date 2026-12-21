@@ -13,6 +13,7 @@ import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.location.ScreenAccessibilityServiceBridge
 import com.locationjoystick.core.location.ScreenCaptureSource
 import com.locationjoystick.core.model.GroundFlowFit
+import com.locationjoystick.core.model.ReconnectRunResult
 import com.locationjoystick.core.model.ReconnectStatus
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
@@ -132,6 +134,11 @@ class ScreenAccessibilityService :
     }
 
     private suspend fun runReconnectCheck() {
+        fun report(result: ReconnectRunResult) {
+            Log.d(TAG, "Reconnect check: $result")
+            screenCaptureSource.reportReconnect(ReconnectStatus(result, System.currentTimeMillis()))
+            notifier.onResult(result, getSystemService(PowerManager::class.java).isInteractive, foregroundPackage != null)
+        }
         val result =
             runReconnectTap(
                 // Debug builds ignore the budget: the reliability matrix needs hundreds of unattended cycles.
@@ -154,10 +161,10 @@ class ScreenAccessibilityService :
                     Log.d(TAG, "Reconnect tap: $x,$y,$durationMs")
                     dispatchTap(x, y, durationMs).also { Log.d(TAG, "Reconnect tap result: $it") }
                 },
+                // A timed-out check still spent a connect attempt. After unbind nothing may post a notice.
+                onCutAfterTap = { if (serviceScope.isActive) report(ReconnectRunResult.FAILED) },
             )
-        Log.d(TAG, "Reconnect check: $result")
-        screenCaptureSource.reportReconnect(ReconnectStatus(result, System.currentTimeMillis()))
-        notifier.onResult(result, getSystemService(PowerManager::class.java).isInteractive, foregroundPackage != null)
+        report(result)
     }
 
     private suspend fun dispatchTap(
