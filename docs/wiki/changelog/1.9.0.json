@@ -8,6 +8,7 @@
     { "category": "fix", "scope": "Reconnect accessory", "summary": "A reconnect tap now always counts toward the limit of tries, even when you leave the game, the screen turns off or the check stalls right after it. Before, those taps went uncounted, so the game could show its too-many-tries message." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "The Reconnect is paused notification now only appears after you leave the game. Using other apps when you have not just played no longer brings it up." },
     { "category": "fix", "scope": "Tap to Walk", "summary": "A tap made while standing still no longer loses its direction check after the first second, so a walk that set off the wrong way is turned around sooner." },
-    { "category": "fix", "scope": "Tap to Walk", "summary": "A tap that walks via roads can now still be turned around when the app learns the right direction, even if finding the road route took a while." }
+    { "category": "fix", "scope": "Tap to Walk", "summary": "A tap that walks via roads can now still be turned around when the app learns the right direction, even if finding the road route took a while." },
+    { "category": "fix", "scope": "Tap to Walk", "summary": "A Tap to Walk walk you paused, with the joystick or the pause button, now stays paused when the app corrects its direction. The correction applies when you resume." }
   ]
 }

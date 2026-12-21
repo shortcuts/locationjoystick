@@ -16,10 +16,12 @@ import com.locationjoystick.core.location.walkTarget
 import com.locationjoystick.core.model.GroundCalibration
 import com.locationjoystick.core.model.GroundMap
 import com.locationjoystick.core.model.LatLng
+import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.ScreenFeatureGates
 import com.locationjoystick.core.model.StoredGroundCalibration
 import com.locationjoystick.core.model.TapToWalkMove
 import com.locationjoystick.core.model.effectiveTapToWalkMoves
+import com.locationjoystick.core.model.isPaused
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -83,6 +85,8 @@ internal class TapToWalkController(
         // A cleared walk fit means the stored map just replaced it; that store re-aims on its own.
         scope.launch { walkFit.collect { if (it != null) reaimOnNewMap() } }
         scope.launch { visible.collect { if (!it) dismiss() } }
+        // A map that came while the walk was paused is applied once it resumes.
+        scope.launch { locationRepository.movement.collect { if (!it.isPaused(MockMode.WALK_TO)) reaimOnNewMap() } }
     }
 
     fun onClicked() {
@@ -205,6 +209,8 @@ internal class TapToWalkController(
             transition(TapToWalkEvent.WalkEnded)
             return
         }
+        // A new walk resets the pause, so a re-aim would undo the user's stop (the joystick or the pause button).
+        if (locationRepository.currentMovement().isPaused(MockMode.WALK_TO)) return
         val next = TapToWalkOverlay.reaimedTarget(tap, target, walkTarget, groundMapNow()) ?: return
         Log.d(TAG, "tap re-aimed under the new map")
         transition(TapToWalkEvent.Aimed(tap, next, walking.move))

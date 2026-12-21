@@ -14,11 +14,14 @@ import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.location.MapController
 import com.locationjoystick.core.location.MapSharedState
 import com.locationjoystick.core.location.WalkMode
+import com.locationjoystick.core.model.ActiveMode
 import com.locationjoystick.core.model.GroundCalibration
 import com.locationjoystick.core.model.GroundFlowFit
 import com.locationjoystick.core.model.GroundMap
 import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.LatLng
+import com.locationjoystick.core.model.MockMode
+import com.locationjoystick.core.model.MovementState
 import com.locationjoystick.core.model.StoredGroundCalibration
 import com.locationjoystick.core.model.TapToWalkMove
 import io.mockk.every
@@ -50,6 +53,7 @@ class TapToWalkControllerTest {
 
     private val walkTargetFlow = MutableStateFlow<LatLng?>(null)
     private val roadRouteFetchFlow = MutableStateFlow<RoadRouteFetch>(RoadRouteFetch.Idle)
+    private val movementFlow = MutableStateFlow<MovementState>(MovementState.Manual(MockMode.TELEPORT))
     private val groundCalibrationFlow = MutableStateFlow<StoredGroundCalibration?>(null)
     private val walkFitFlow = MutableStateFlow<GroundCalibration?>(null)
     private val movesFlow = MutableStateFlow(TapToWalkMove.DEFAULT)
@@ -81,6 +85,8 @@ class TapToWalkControllerTest {
             mockk<LocationRepository> {
                 every { walkTarget } returns walkTargetFlow
                 every { roadRouteFetch } returns roadRouteFetchFlow
+                every { movement } returns movementFlow
+                every { currentMovement() } answers { movementFlow.value }
             }
         controller =
             TapToWalkController(
@@ -131,6 +137,21 @@ class TapToWalkControllerTest {
 
         walkFitFlow.value = storedCalibration
 
+        val reaimed = TapToWalkOverlay.computeGroundWalkTarget(feet, GroundMap(storedCalibration, 1080.0, 2400.0), tap.x, tap.y)!!
+        verify(exactly = 1) { mapController.walkTo(reaimed) }
+    }
+
+    @Test
+    fun walkFit_whileTheWalkIsPaused_reaimsOnlyOnResume() {
+        val tap = tapAbove(300.0)
+        controller.moveTo(tap, TapToWalkMove.WALK)
+        walkTargetFlow.value = TapToWalkOverlay.computeGroundWalkTarget(feet, provisional, tap.x, tap.y)!!
+        movementFlow.value = MovementState.Paused(ActiveMode.WALK_TO)
+
+        walkFitFlow.value = storedCalibration
+
+        verify(exactly = 1) { mapController.walkTo(any()) }
+        movementFlow.value = MovementState.Running(ActiveMode.WALK_TO)
         val reaimed = TapToWalkOverlay.computeGroundWalkTarget(feet, GroundMap(storedCalibration, 1080.0, 2400.0), tap.x, tap.y)!!
         verify(exactly = 1) { mapController.walkTo(reaimed) }
     }
