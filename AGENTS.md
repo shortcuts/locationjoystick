@@ -302,6 +302,8 @@ Agents that need a device (smoke tests, screenshots, live checks) follow "Drivin
 
 ### Verification without the user (backlog tasks)
 
+Before you commit, run the checks in the `verify` skill (`.claude/skills/verify/SKILL.md`).
+
 A backlog task (radin) never ends `blocked`, `inconclusive` or "needs a live check from the user". The agent verifies the task itself:
 
 1. Run `adb devices`. Any attached device or emulator qualifies.
