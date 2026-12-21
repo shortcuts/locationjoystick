@@ -75,17 +75,32 @@ internal class ReconnectNotFoundStreak(
 
 /**
  * Times GATE_CLOSED with the screen on; [record] returns true once when the wait reaches the threshold.
- * An unknown foreground package waits the shorter [ReconnectTapConstants.GATE_UNKNOWN_NOTIFY_MS].
+ * A known foreground app only counts when the run before the closed stretch passed the gate, so the game was in front
+ * and the gate may be stuck. Other app use stays quiet. An unknown foreground package (no window event since the
+ * service started, the game may be in front) always counts and waits the shorter [ReconnectTapConstants.GATE_UNKNOWN_NOTIFY_MS].
  */
 internal class ReconnectGateClosedStreak(
     private val now: () -> Long = System::currentTimeMillis,
 ) {
-    private var startedAt: Long? = null
-    private var notified = false
+    private sealed interface State {
+        /** The game was not seen in front since the last reset or screen-off. */
+        data object Quiet : State
+
+        /** The last run passed the gate. */
+        data object GameSeen : State
+
+        data class Closed(
+            val since: Long,
+            val gameSeen: Boolean,
+        ) : State
+
+        data object Notified : State
+    }
+
+    private var state: State = State.Quiet
 
     fun reset() {
-        startedAt = null
-        notified = false
+        state = State.Quiet
     }
 
     fun record(
@@ -94,15 +109,23 @@ internal class ReconnectGateClosedStreak(
         foregroundKnown: Boolean,
     ): Boolean {
         if (result != ReconnectRunResult.GATE_CLOSED || !screenInteractive) {
-            reset()
+            state = if (result == ReconnectRunResult.GATE_CLOSED) State.Quiet else State.GameSeen
             return false
         }
         val current = now()
-        val start = startedAt ?: current.also { startedAt = it }
+        val closed =
+            when (val s = state) {
+                State.Quiet -> State.Closed(current, gameSeen = false)
+                State.GameSeen -> State.Closed(current, gameSeen = true)
+                is State.Closed -> s
+                State.Notified -> return false
+            }
+        state = closed
+        if (foregroundKnown && !closed.gameSeen) return false
         val threshold =
             if (foregroundKnown) ReconnectTapConstants.GATE_CLOSED_NOTIFY_MS else ReconnectTapConstants.GATE_UNKNOWN_NOTIFY_MS
-        if (notified || current - start < threshold) return false
-        notified = true
+        if (current - closed.since < threshold) return false
+        state = State.Notified
         return true
     }
 }
