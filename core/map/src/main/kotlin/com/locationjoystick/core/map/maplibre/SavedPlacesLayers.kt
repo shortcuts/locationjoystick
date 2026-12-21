@@ -14,6 +14,7 @@ import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.Route
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
@@ -67,12 +68,16 @@ fun Style.addSavedPlacesLayers(): SavedPlacesLayerSources {
         below,
     )
     addLayerBelow(
-        CircleLayer(MapLibreLayerIds.SAVED_ROUTES_START, MapLibreSourceIds.SAVED_ROUTES).withProperties(
-            PropertyFactory.circleRadius(AppConstants.MapConstants.SAVED_ROUTE_START_RADIUS),
-            PropertyFactory.circleColor(LjMapColors.SavedRoute.toArgb()),
-            PropertyFactory.circleStrokeColor(LjMapColors.PointStroke.toArgb()),
-            PropertyFactory.circleStrokeWidth(AppConstants.MapConstants.POINT_STROKE_WIDTH),
-        ),
+        // A circle layer also draws every vertex of a line, so only the start points pass.
+        CircleLayer(MapLibreLayerIds.SAVED_ROUTES_START, MapLibreSourceIds.SAVED_ROUTES)
+            .withFilter(
+                Expression.eq(Expression.geometryType(), Expression.literal("Point")),
+            ).withProperties(
+                PropertyFactory.circleRadius(AppConstants.MapConstants.SAVED_ROUTE_START_RADIUS),
+                PropertyFactory.circleColor(LjMapColors.SavedRoute.toArgb()),
+                PropertyFactory.circleStrokeColor(LjMapColors.PointStroke.toArgb()),
+                PropertyFactory.circleStrokeWidth(AppConstants.MapConstants.POINT_STROKE_WIDTH),
+            ),
         below,
     )
     addLayerBelow(

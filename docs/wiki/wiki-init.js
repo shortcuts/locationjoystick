@@ -21,6 +21,7 @@
       { href: 'privacy-mode.html', label: 'Privacy Mode' },
       { href: 'routes.html', label: 'Routes' },
       { href: 'favorites.html', label: 'Favorites' },
+      { href: 'saved-places.html', label: 'Saved places on the map' },
       { href: 'location-links.html', label: 'Location Links' },
       { href: 'capture.html', label: 'Capture' },
       { href: 'draw-line.html', label: 'Draw a line' },

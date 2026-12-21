@@ -29,6 +29,7 @@
 - [Location links](https://locationjoystick.shrtcts.fr/location-links.html): Share your fake position or any point as a link or coordinates. Open a map link from another app or person, see the spot, and choose how to move there.
 - [Capture](https://locationjoystick.shrtcts.fr/capture.html): Capture collects map links you tap in other apps into a list on your device. Save the list as a route, or jump to each link as it arrives.
 - [Draw a line](https://locationjoystick.shrtcts.fr/draw-line.html): Draw a line on the map with your finger, then walk along it or save it as a route. The line is followed exactly as you draw it and does not snap to roads.
+- [Favorites and routes on the map](https://locationjoystick.shrtcts.fr/saved-places.html): See your saved favorites and routes on the map and the floating map. Tap one on the map to teleport, walk there or start the route.
 - [Group Sync](https://locationjoystick.shrtcts.fr/group.html): Share one fake GPS location across several phones on the same Wi-Fi network. One phone leads and the others follow. No account or internet connection is needed.
 
 ## Configure

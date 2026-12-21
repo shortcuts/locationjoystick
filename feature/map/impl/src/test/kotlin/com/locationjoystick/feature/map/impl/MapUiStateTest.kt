@@ -1,8 +1,11 @@
 package com.locationjoystick.feature.map.impl
 
+import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.RoamingDefaults
+import com.locationjoystick.core.model.Route
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -77,5 +80,17 @@ class MapUiStateTest {
         val state = MapUiState(mockLocationState = MockLocationState.IDLE, hideTeleportFeatures = true)
 
         assertTrue(state.showMapHint)
+    }
+
+    @Test
+    fun `saved places reach the map only while the setting is on`() {
+        val favorite = FavoriteLocation(id = "f", name = "f", position = LatLng(1.0, 2.0))
+        val route = Route(id = "r", name = "r")
+        val on = MapUiState(favorites = listOf(favorite), routes = listOf(route), showSavedOnMap = true)
+        assertEquals(listOf(favorite), on.favoritesOnMap)
+        assertEquals(listOf(route), on.routesOnMap)
+        val off = on.copy(showSavedOnMap = false)
+        assertEquals(emptyList<FavoriteLocation>(), off.favoritesOnMap)
+        assertEquals(emptyList<Route>(), off.routesOnMap)
     }
 }

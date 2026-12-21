@@ -256,13 +256,8 @@ internal fun MapScreen(
     }
 
     // Keyed on the data, not the position, so the saved layer is not rebuilt on every location tick.
-    LaunchedEffect(savedPlacesSources.value, uiState.showSavedOnMap, uiState.favorites, uiState.routes, proj) {
-        val sources = savedPlacesSources.value ?: return@LaunchedEffect
-        if (uiState.showSavedOnMap) {
-            sources.show(uiState.favorites, uiState.routes, proj)
-        } else {
-            sources.show(emptyList(), emptyList(), proj)
-        }
+    LaunchedEffect(savedPlacesSources.value, uiState.favoritesOnMap, uiState.routesOnMap, proj) {
+        savedPlacesSources.value?.show(uiState.favoritesOnMap, uiState.routesOnMap, proj)
     }
 
     LaunchedEffect(uiState.isUserPanning) {

@@ -87,6 +87,10 @@ val MapUiState.isRoutePaused: Boolean
 val MapUiState.showJitterRadiusOverlay: Boolean
     get() = debugStatsEnabled && currentPosition != null && jitterRadiusMeters > 0.0
 
+/** Saved places drawn on the map: none while the user has turned the layer off. */
+val MapUiState.favoritesOnMap: List<FavoriteLocation> get() = if (showSavedOnMap) favorites else emptyList()
+val MapUiState.routesOnMap: List<Route> get() = if (showSavedOnMap) routes else emptyList()
+
 val MapUiState.showFavoritesSheet: Boolean get() = activeSheet is ActiveSheet.Favorites
 val MapUiState.favoriteTarget: FavoriteLocation? get() = (activeSheet as? ActiveSheet.Favorites)?.target
 val MapUiState.showRoutesSheet: Boolean get() = activeSheet is ActiveSheet.Routes

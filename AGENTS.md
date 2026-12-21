@@ -329,6 +329,7 @@ make wiki-serve   # http://localhost:8080
 | `docs/wiki/map.html` | Map screen + bottom sheets |
 | `docs/wiki/routes.html` | Routes (lists, creator, detail, replay options, import) |
 | `docs/wiki/favorites.html` | Favorites (lists, add methods, map picker, hot locations) |
+| `docs/wiki/saved-places.html` | Saved favorites and routes drawn on the map, tap to open, and the switch |
 | `docs/wiki/location-links.html` | Location links: sharing, opening, building a link by hand |
 | `docs/wiki/capture.html` | Capture mode: setup, collecting links, saving a route |
 | `docs/wiki/draw-line.html` | Draw a line on the map, then walk it or save it as a route |
