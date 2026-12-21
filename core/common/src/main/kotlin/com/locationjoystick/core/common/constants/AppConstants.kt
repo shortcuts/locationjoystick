@@ -255,6 +255,9 @@ object AppConstants {
         const val READ_TIMEOUT_MS = 5000
         const val RECENT_SEARCHES_MAX_COUNT = 5
 
+        /** Half side of the soft search box around the map center: ranks local places first without hiding far ones. */
+        const val VIEWBOX_HALF_SPAN_DEG = 0.5
+
         /** Minimum gap between search request starts (Nominatim usage policy: 1 request/second). */
         const val MIN_REQUEST_INTERVAL_MS = 1_100L
 

@@ -1,6 +1,7 @@
 package com.locationjoystick.core.common.geocoding
 
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.model.LatLng
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -16,7 +17,10 @@ class FallbackGeocodingProviderTest {
     ) : GeocodingProvider {
         var calls = 0
 
-        override suspend fun search(query: String): List<GeocodeResult> {
+        override suspend fun search(
+            query: String,
+            near: LatLng?,
+        ): List<GeocodeResult> {
             calls++
             failure?.let { throw it }
             return listOfNotNull(hit)
@@ -68,13 +72,15 @@ class FallbackGeocodingProviderTest {
         }
 
     @Test
-    fun `empty result is not a failure`() =
+    fun `empty search falls through without cooldown and empty reverse stays final`() =
         runTest {
             val empty = Fake(null)
             val s = FallbackGeocodingProvider(listOf(empty, b)) { now }
-            assertEquals(emptyList<GeocodeResult>(), s.search("x"))
+            assertEquals("B", s.search("x").single().displayName)
             assertNull(s.reverse(0.0, 0.0))
-            assertEquals(0, b.calls)
+            assertEquals(1, b.calls)
+            assertEquals("B", s.search("x").single().displayName)
+            assertEquals(3, empty.calls)
         }
 
     @Test

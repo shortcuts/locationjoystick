@@ -86,6 +86,8 @@ Place search goes through a process-wide geocoder that tries providers in order,
 
 The chain ends with an offline provider that searches a bundled GeoNames list of towns with 5,000+ people (CC BY 4.0), so search still answers with no network. It has no toggle: it sends nothing, so there is no privacy or timeout reason to switch it off. It matches the start of Latin-script names only, and has no reverse lookup. `scripts/build-city-index.sh` rebuilds the asset. The 5,000 threshold costs about 1.2 MB of APK; 15,000 would halve that but miss towns players use.
 
+An empty search answer falls through to the next provider, because Nominatim matches near-exact names and Photon matches fuzzily. A provider that answers empty gets no cooldown. Each search bar sends its map's center in WGS-84 as a soft hint: Nominatim gets a viewbox that ranks nearby places first without hiding far ones, and Photon gets its default bias, because a strong bias turns well-known names into local street names. The point is rounded to a coarse cell so a small pan reuses the cache. The Control API search sends no hint. Autocomplete stays out while the public providers limit the request rate.
+
 Results are cached briefly. Requests are spaced to respect the public geocoder's usage limit, because a burst gets the app blocked. The reverse lookup for place names uses the same chain. Online providers receive the app language, or they return names in the local script of the place. The bundled city list is not translated.
 
 ## Jitter radius overlay

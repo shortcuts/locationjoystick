@@ -1,5 +1,6 @@
 package com.locationjoystick.core.common.geocoding
 
+import com.locationjoystick.core.model.LatLng
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -41,5 +42,12 @@ class NominatimProviderTest {
     @Test
     fun `reverse without address is null`() {
         assertNull(parseReverseResponse("""{"error":"Unable to geocode"}"""))
+    }
+
+    @Test
+    fun `viewbox is soft and clamped, absent without a point`() {
+        assertEquals("", nominatimViewboxParam(null))
+        assertEquals("&viewbox=78.0,17.9,79.0,16.9&bounded=0", nominatimViewboxParam(LatLng(17.4, 78.5)))
+        assertEquals("&viewbox=179.3,90.0,180.0,89.3&bounded=0", nominatimViewboxParam(LatLng(89.8, 179.8)))
     }
 }

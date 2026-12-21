@@ -53,7 +53,7 @@
     <p>OpenStreetMap, Amap (高德) or Satellite (Sentinel-2). Amap is faster in mainland China. The app corrects its coordinate shift automatically. Satellite shows aerial photos. They look blurry when you zoom in close.</p>
 
     <h3 id="place-search">Place search</h3>
-    <p>At least one service must stay on. If one cannot be reached, the app tries the next one that is on.</p>
+    <p>At least one service must stay on. If one cannot be reached, the app tries the next one that is on. It does the same when a service finds nothing.</p>
 
     <h4 class="item" id="place-search-nominatim-openstreetmap">Nominatim (OpenStreetMap)</h4>
     <p><strong>Default:</strong> On</p>
@@ -362,11 +362,11 @@
     <h3 class="item" id="search-privacy">Place search (Nominatim)</h3>
     <p><a href="https://nominatim.openstreetmap.org" target="_blank" rel="noopener">nominatim.openstreetmap.org</a></p>
     <p><strong>When used:</strong> Place search in the route creator and favorites map picker. This happens when you type a search and the setting is on. Also when the app names the place at its current position or at a spot you pick on the map. That position can be your real location, see <a href="privacy.html#location-permission">Privacy policy</a>.</p>
-    <p><strong>What is sent:</strong> The text you type when you search. For a place name, the coordinates of the spot. Nothing that identifies you.</p>
+    <p><strong>What is sent:</strong> The text you type when you search, and the rough middle of the map you search from. For a place name, the coordinates of the spot. Nothing that identifies you.</p>
     <h3 class="item" id="external-services-place-search-backup-photon">Place search backup (Photon)</h3>
     <p><a href="https://photon.komoot.io" target="_blank" rel="noopener">photon.komoot.io</a></p>
-    <p><strong>When used:</strong> Place search and place-name lookup when the main search cannot be reached or is off.</p>
-    <p><strong>What is sent:</strong> The text you type, or the coordinates of the spot you look up. Nothing that identifies you.</p>
+    <p><strong>When used:</strong> Place search and place-name lookup when the main search cannot be reached, is off or finds nothing.</p>
+    <p><strong>What is sent:</strong> The text you type and the rough middle of the map you search from, or the coordinates of the spot you look up. Nothing that identifies you.</p>
     <p>Offline place search uses a list stored in the app. It sends nothing.</p>
     <h3 class="item" id="external-services-map-images-openstreetmap">Map images (OpenStreetMap)</h3>
     <p><a href="https://tile.openstreetmap.org" target="_blank" rel="noopener">tile.openstreetmap.org</a></p>

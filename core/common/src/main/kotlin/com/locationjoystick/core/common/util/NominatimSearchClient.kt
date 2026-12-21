@@ -2,6 +2,7 @@ package com.locationjoystick.core.common.util
 
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.geocoding.GeocodeResult
+import com.locationjoystick.core.model.LatLng
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -15,7 +16,7 @@ import kotlinx.coroutines.sync.withLock
  * @param fetch performs the request; must throw on any failure.
  */
 class NominatimSearchClient(
-    private val fetch: suspend (String) -> List<GeocodeResult>,
+    private val fetch: suspend (String, LatLng?) -> List<GeocodeResult>,
     private val nowMs: () -> Long = System::currentTimeMillis,
     // Part of the cache key: results are in the language of the request.
     private val language: () -> String = { "" },
@@ -30,8 +31,13 @@ class NominatimSearchClient(
     private var lastStartMs = Long.MIN_VALUE / 2
 
     /** Returns results, or null if the request failed and nothing is cached. */
-    suspend fun search(query: String): List<GeocodeResult>? {
-        val key = "${language()}|${query.trim().lowercase()}"
+    suspend fun search(
+        query: String,
+        near: LatLng? = null,
+    ): List<GeocodeResult>? {
+        // A coarse cell keeps a small map pan from missing the cache and costing a rate-limited request.
+        val cell = near?.let { LatLng(roundTenth(it.latitude), roundTenth(it.longitude)) }
+        val key = "${language()}|${query.trim().lowercase()}|${cell?.let { "${it.latitude},${it.longitude}" }.orEmpty()}"
         cache.getFresh(key)?.let { return it }
         return mutex.withLock {
             cache.getFresh(key)?.let { return@withLock it }
@@ -39,7 +45,7 @@ class NominatimSearchClient(
             if (wait > 0) delay(wait)
             lastStartMs = nowMs()
             try {
-                fetch(query).also { cache.put(key, it) }
+                fetch(query, cell).also { cache.put(key, it) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -48,3 +54,5 @@ class NominatimSearchClient(
         }
     }
 }
+
+internal fun roundTenth(v: Double): Double = Math.round(v * 10) / 10.0

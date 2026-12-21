@@ -1,6 +1,7 @@
 package com.locationjoystick.core.common.geocoding
 
 import com.locationjoystick.core.model.GeocodingProviderId
+import com.locationjoystick.core.model.LatLng
 import java.io.InputStream
 import java.util.Locale
 
@@ -23,8 +24,11 @@ data class ReverseGeocodeResult(
  * JSON, and maps the response to the unified types above.
  */
 interface GeocodingProvider {
-    /** Throws on failure; an empty list means nothing found. */
-    suspend fun search(query: String): List<GeocodeResult>
+    /** Throws on failure; an empty list means nothing found. [near] is a soft ranking hint in WGS-84, never a filter. */
+    suspend fun search(
+        query: String,
+        near: LatLng? = null,
+    ): List<GeocodeResult>
 
     /** Throws on failure; null means nothing found. */
     suspend fun reverse(

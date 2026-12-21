@@ -2,6 +2,7 @@ package com.locationjoystick.core.common.util
 
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.geocoding.GeocodeResult
+import com.locationjoystick.core.model.LatLng
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
@@ -19,7 +20,7 @@ class NominatimSearchClientTest {
         runTest {
             var calls = 0
             val client =
-                NominatimSearchClient({
+                NominatimSearchClient({ _, _ ->
                     calls++
                     hit
                 }, { currentTime })
@@ -33,7 +34,7 @@ class NominatimSearchClientTest {
         runTest {
             val starts = mutableListOf<Long>()
             val client =
-                NominatimSearchClient({
+                NominatimSearchClient({ _, _ ->
                     starts += currentTime
                     hit
                 }, { currentTime })
@@ -49,7 +50,7 @@ class NominatimSearchClientTest {
             var fail = false
             var calls = 0
             val client =
-                NominatimSearchClient({
+                NominatimSearchClient({ _, _ ->
                     calls++
                     if (fail) throw IOException("down")
                     hit
@@ -80,7 +81,7 @@ class NominatimSearchClientTest {
             var language = "fa"
             var fetches = 0
             val client =
-                NominatimSearchClient({
+                NominatimSearchClient({ _, _ ->
                     fetches++
                     emptyList()
                 }, language = { language })
@@ -90,5 +91,23 @@ class NominatimSearchClientTest {
             client.search("Tehran")
 
             assertEquals(2, fetches)
+        }
+
+    @Test
+    fun `bias is rounded into the cache key and the request`() =
+        runTest {
+            val sent = mutableListOf<LatLng?>()
+            val client =
+                NominatimSearchClient({ _, near ->
+                    sent += near
+                    hit
+                }, { currentTime })
+
+            client.search("mall", LatLng(17.41, 78.49))
+            client.search("mall", LatLng(17.44, 78.46))
+            assertEquals(listOf<LatLng?>(LatLng(17.4, 78.5)), sent)
+
+            client.search("mall", LatLng(18.0, 78.5))
+            assertEquals(2, sent.size)
         }
 }

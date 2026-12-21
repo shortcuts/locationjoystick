@@ -535,6 +535,12 @@ internal fun MapScreen(
 
             if (showSearch.value) {
                 NominatimSearchBar(
+                    near = {
+                        mapRef.value
+                            ?.cameraPosition
+                            ?.target
+                            ?.let { proj.fromMap(LatLng(it.latitude, it.longitude)) }
+                    },
                     onLocationSelected = { lat, lon, _ ->
                         val position = LatLng(latitude = lat, longitude = lon)
                         val mapPos = proj.toMap(position)

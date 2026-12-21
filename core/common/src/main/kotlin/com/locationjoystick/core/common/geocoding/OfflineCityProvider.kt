@@ -1,6 +1,7 @@
 package com.locationjoystick.core.common.geocoding
 
 import android.util.Log
+import com.locationjoystick.core.model.LatLng
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -36,7 +37,10 @@ class OfflineCityProvider(
     private val loadLock = Mutex()
     private var cities: List<City>? = null
 
-    override suspend fun search(query: String): List<GeocodeResult> {
+    override suspend fun search(
+        query: String,
+        near: LatLng?,
+    ): List<GeocodeResult> {
         val q = normalize(query)
         if (q.length < MIN_QUERY_LENGTH) return emptyList()
         val all = load() ?: return emptyList()

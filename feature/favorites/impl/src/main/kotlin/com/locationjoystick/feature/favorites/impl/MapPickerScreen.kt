@@ -278,6 +278,12 @@ internal fun MapPickerScreen(
             // Search bar — top overlay, shown when toggled
             if (showSearchBar) {
                 NominatimSearchBar(
+                    near = {
+                        mapRef.value
+                            ?.cameraPosition
+                            ?.target
+                            ?.let { proj.fromMap(LatLng(it.latitude, it.longitude)) }
+                    },
                     onLocationSelected = { lat, lon, _ ->
                         selectedPosition.value = lat to lon
                         showSearchBar = false

@@ -3,6 +3,8 @@ package com.locationjoystick.core.common.geocoding
 import android.util.Log
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.NominatimSearchClient
+import com.locationjoystick.core.common.util.roundTenth
+import com.locationjoystick.core.model.LatLng
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,18 +24,29 @@ class NominatimProvider(
 ) : GeocodingProvider {
     private val searchClient = NominatimSearchClient(::fetchSearch, language = language)
 
-    override suspend fun search(query: String): List<GeocodeResult> =
-        searchClient.search(query) ?: throw IOException("Nominatim search failed")
+    override suspend fun search(
+        query: String,
+        near: LatLng?,
+    ): List<GeocodeResult> = searchClient.search(query, near) ?: throw IOException("Nominatim search failed")
 
     override suspend fun reverse(
         lat: Double,
         lon: Double,
     ): ReverseGeocodeResult? = parseReverseResponse(get("${AppConstants.NominatimConstants.REVERSE_URL}?lat=$lat&lon=$lon&format=json"))
 
-    private suspend fun fetchSearch(query: String): List<GeocodeResult> =
+    private suspend fun fetchSearch(
+        query: String,
+        near: LatLng?,
+    ): List<GeocodeResult> =
         try {
             val encoded = URLEncoder.encode(query, "UTF-8")
-            parseSearchResponse(get("${AppConstants.NominatimConstants.SEARCH_URL}?q=$encoded&format=json&limit=$SEARCH_LIMIT"))
+            parseSearchResponse(
+                get(
+                    "${AppConstants.NominatimConstants.SEARCH_URL}?q=$encoded&format=json&limit=$SEARCH_LIMIT${nominatimViewboxParam(
+                        near,
+                    )}",
+                ),
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -55,6 +68,17 @@ class NominatimProvider(
                 conn.disconnect()
             }
         }
+}
+
+/** Soft box (`bounded=0`): ranks nearby places first without hiding far ones. Plain templates, never a locale-aware format. */
+internal fun nominatimViewboxParam(near: LatLng?): String {
+    if (near == null) return ""
+    val half = AppConstants.NominatimConstants.VIEWBOX_HALF_SPAN_DEG
+    val west = roundTenth((near.longitude - half).coerceIn(-180.0, 180.0))
+    val east = roundTenth((near.longitude + half).coerceIn(-180.0, 180.0))
+    val north = roundTenth((near.latitude + half).coerceIn(-90.0, 90.0))
+    val south = roundTenth((near.latitude - half).coerceIn(-90.0, 90.0))
+    return "&viewbox=$west,$north,$east,$south&bounded=0"
 }
 
 internal fun parseSearchResponse(body: String): List<GeocodeResult> {

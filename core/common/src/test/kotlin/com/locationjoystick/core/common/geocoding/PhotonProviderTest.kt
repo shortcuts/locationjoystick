@@ -1,5 +1,6 @@
 package com.locationjoystick.core.common.geocoding
 
+import com.locationjoystick.core.model.LatLng
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -61,5 +62,11 @@ class PhotonProviderTest {
     fun `lang is sent only for a language Photon accepts`() {
         assertEquals("&lang=en", photonLangParam("en-IN"))
         assertEquals("", photonLangParam("es"))
+    }
+
+    @Test
+    fun `bias is sent as lat and lon, absent without a point`() {
+        assertEquals("", photonBiasParam(null))
+        assertEquals("&lat=17.4&lon=78.5", photonBiasParam(LatLng(17.4, 78.5)))
     }
 }

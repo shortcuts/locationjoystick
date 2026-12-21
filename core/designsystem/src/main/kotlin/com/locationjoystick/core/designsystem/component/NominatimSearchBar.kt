@@ -38,6 +38,7 @@ import com.locationjoystick.core.common.util.parseRawLatLng
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.R
+import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.RecentSearch
 import kotlinx.coroutines.delay
 
@@ -45,6 +46,7 @@ import kotlinx.coroutines.delay
 fun NominatimSearchBar(
     onLocationSelected: (lat: Double, lon: Double, displayName: String) -> Unit,
     modifier: Modifier = Modifier,
+    near: () -> LatLng? = { null },
     recentSearches: List<RecentSearch> = emptyList(),
     onSearchCommitted: ((displayName: String, lat: Double, lon: Double) -> Unit)? = null,
 ) {
@@ -72,7 +74,7 @@ fun NominatimSearchBar(
         }
         delay(AppConstants.NominatimConstants.SEARCH_DEBOUNCE_MS)
         isLoading = true
-        results = Geocoding.provider.search(query)
+        results = Geocoding.provider.search(query, near())
         isLoading = false
     }
 

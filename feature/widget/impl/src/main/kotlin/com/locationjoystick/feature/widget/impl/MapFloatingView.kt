@@ -404,6 +404,12 @@ internal fun MapFloatingView(
 
         if (showSearch) {
             NominatimSearchBar(
+                near = {
+                    mapRef.value
+                        ?.cameraPosition
+                        ?.target
+                        ?.let { proj.fromMap(LatLng(it.latitude, it.longitude)) }
+                },
                 onLocationSelected = { lat, lon, _ ->
                     val position = LatLng(latitude = lat, longitude = lon)
                     isFollowingCamera.value = false

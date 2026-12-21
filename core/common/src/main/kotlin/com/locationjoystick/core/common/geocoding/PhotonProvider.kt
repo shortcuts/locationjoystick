@@ -3,6 +3,7 @@ package com.locationjoystick.core.common.geocoding
 import android.util.Log
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.NominatimSearchClient
+import com.locationjoystick.core.model.LatLng
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -25,8 +26,10 @@ class PhotonProvider(
 ) : GeocodingProvider {
     private val searchClient = NominatimSearchClient(::fetchSearch, language = language)
 
-    override suspend fun search(query: String): List<GeocodeResult> =
-        searchClient.search(query) ?: throw IOException("Photon search failed")
+    override suspend fun search(
+        query: String,
+        near: LatLng?,
+    ): List<GeocodeResult> = searchClient.search(query, near) ?: throw IOException("Photon search failed")
 
     override suspend fun reverse(
         lat: Double,
@@ -36,11 +39,18 @@ class PhotonProvider(
             get("${AppConstants.PhotonConstants.BASE_URL}/reverse?lat=$lat&lon=$lon&limit=1${photonLangParam(language())}"),
         )
 
-    private suspend fun fetchSearch(query: String): List<GeocodeResult> =
+    private suspend fun fetchSearch(
+        query: String,
+        near: LatLng?,
+    ): List<GeocodeResult> =
         try {
             val encoded = URLEncoder.encode(query, "UTF-8")
             parsePhotonSearchResponse(
-                get("${AppConstants.PhotonConstants.BASE_URL}/api?q=$encoded&limit=$SEARCH_LIMIT${photonLangParam(language())}"),
+                get(
+                    "${AppConstants.PhotonConstants.BASE_URL}/api?q=$encoded&limit=$SEARCH_LIMIT${photonLangParam(
+                        language(),
+                    )}${photonBiasParam(near)}",
+                ),
             )
         } catch (e: CancellationException) {
             throw e
@@ -67,6 +77,9 @@ internal fun photonLangParam(tag: String): String {
     val language = tag.substringBefore('-')
     return if (language in setOf("de", "en", "fr")) "&lang=$language" else ""
 }
+
+/** Default bias only: a strong `location_bias_scale` turns well-known names into local street names. */
+internal fun photonBiasParam(near: LatLng?): String = near?.let { "&lat=${it.latitude}&lon=${it.longitude}" }.orEmpty()
 
 private fun JSONObject.field(name: String) = optString(name).takeIf { it.isNotBlank() }
 

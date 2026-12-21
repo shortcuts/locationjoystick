@@ -394,6 +394,12 @@ internal fun RouteCreatorScreen(
             // Search bar — top overlay, shown when toggled
             if (showSearch) {
                 NominatimSearchBar(
+                    near = {
+                        mapRef.value
+                            ?.cameraPosition
+                            ?.target
+                            ?.let { proj.fromMap(LatLng(it.latitude, it.longitude)) }
+                    },
                     onLocationSelected = { lat, lon, _ ->
                         // Search only recenters the map — the user places waypoints themselves via map tap,
                         // matching the long-press/tap-to-add flow (issue: auto-added a waypoint on search).
