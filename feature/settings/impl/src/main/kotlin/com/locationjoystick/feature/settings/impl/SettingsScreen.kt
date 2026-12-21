@@ -363,6 +363,10 @@ fun SettingsRoute(
                     viewModel.setShowRouteJumpButtons(action.enabled)
                 }
 
+                is SettingsAction.SetShowSavedOnMap -> {
+                    viewModel.setShowSavedOnMap(action.enabled)
+                }
+
                 is SettingsAction.SetLastKnownPositionEnabled -> {
                     viewModel.setLastKnownPositionEnabled(action.enabled)
                 }

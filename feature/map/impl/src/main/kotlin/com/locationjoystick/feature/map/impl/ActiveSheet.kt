@@ -10,7 +10,9 @@ sealed interface ActiveSheet {
         val target: FavoriteLocation? = null,
     ) : ActiveSheet
 
-    data object Routes : ActiveSheet
+    data class Routes(
+        val selectedRouteId: String? = null,
+    ) : ActiveSheet
 
     data class Paste(
         val title: PasteSheetTitle,
@@ -63,6 +65,22 @@ sealed interface SheetEvent {
 
     data object DeselectFavorite : SheetEvent
 
+    /** A tap on a saved favorite drawn on the map: its detail, over whatever sheet is open. */
+    data class ShowFavorite(
+        val favorite: FavoriteLocation,
+    ) : SheetEvent
+
+    /** A tap on a saved route drawn on the map: its start options, over whatever sheet is open. */
+    data class ShowRoute(
+        val routeId: String,
+    ) : SheetEvent
+
+    data class SelectRoute(
+        val routeId: String,
+    ) : SheetEvent
+
+    data object DeselectRoute : SheetEvent
+
     data class UpdateRoamingDraft(
         val transform: (RoamingDefaults) -> RoamingDefaults,
     ) : SheetEvent
@@ -72,7 +90,7 @@ sealed interface SheetEvent {
 fun ActiveSheet.next(event: SheetEvent): ActiveSheet? =
     when (event) {
         SheetEvent.OpenFavorites -> if (this is ActiveSheet.Favorites) null else ActiveSheet.Favorites()
-        SheetEvent.OpenRoutes -> if (this is ActiveSheet.Routes) null else ActiveSheet.Routes
+        SheetEvent.OpenRoutes -> if (this is ActiveSheet.Routes) null else ActiveSheet.Routes()
         is SheetEvent.OpenPaste -> ActiveSheet.Paste(event.title, event.text, event.routeName)
         SheetEvent.OpenPendingTap -> if (this is ActiveSheet.PendingTap) null else ActiveSheet.PendingTap
         is SheetEvent.OpenRoaming -> if (this is ActiveSheet.Roaming) null else ActiveSheet.Roaming(event.draft)
@@ -86,6 +104,10 @@ fun ActiveSheet.next(event: SheetEvent): ActiveSheet? =
         SheetEvent.ExpandRoaming -> if (this is ActiveSheet.Roaming && minimized) copy(minimized = false) else null
         is SheetEvent.SelectFavorite -> if (this is ActiveSheet.Favorites) copy(target = event.favorite) else null
         SheetEvent.DeselectFavorite -> if (this is ActiveSheet.Favorites) copy(target = null) else null
+        is SheetEvent.ShowFavorite -> ActiveSheet.Favorites(event.favorite)
+        is SheetEvent.ShowRoute -> ActiveSheet.Routes(event.routeId)
+        is SheetEvent.SelectRoute -> if (this is ActiveSheet.Routes) copy(selectedRouteId = event.routeId) else null
+        SheetEvent.DeselectRoute -> if (this is ActiveSheet.Routes) copy(selectedRouteId = null) else null
         is SheetEvent.UpdateRoamingDraft -> if (this is ActiveSheet.Roaming) copy(draft = event.transform(draft)) else null
     }
 

@@ -443,6 +443,10 @@ class SettingsRepository
 
         suspend fun setShowRouteJumpButtons(enabled: Boolean) = dataSource.setShowRouteJumpButtons(enabled)
 
+        fun getShowSavedOnMap(): Flow<Boolean> = dataSource.getShowSavedOnMap()
+
+        suspend fun setShowSavedOnMap(enabled: Boolean) = dataSource.setShowSavedOnMap(enabled)
+
         fun getLastKnownPositionEnabled(): Flow<Boolean> = dataSource.getLastKnownPositionEnabled()
 
         suspend fun setLastKnownPositionEnabled(enabled: Boolean) = dataSource.setLastKnownPositionEnabled(enabled)

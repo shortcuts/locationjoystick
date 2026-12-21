@@ -56,8 +56,10 @@ import com.locationjoystick.core.map.geojson.buildRouteTraceGeoJson
 import com.locationjoystick.core.map.geojson.emptyGeoJson
 import com.locationjoystick.core.map.maplibre.MapLibreLayerIds
 import com.locationjoystick.core.map.maplibre.MapLibreSourceIds
+import com.locationjoystick.core.map.maplibre.SavedPlacesLayerSources
 import com.locationjoystick.core.map.maplibre.addEphemeralRouteLayers
 import com.locationjoystick.core.map.maplibre.addLocationLayers
+import com.locationjoystick.core.map.maplibre.addSavedPlacesLayers
 import com.locationjoystick.core.map.maplibre.applyZoomBounds
 import com.locationjoystick.core.map.maplibre.followOrSnapTo
 import com.locationjoystick.core.map.maplibre.rememberMapView
@@ -74,6 +76,7 @@ import com.locationjoystick.core.model.MovementState
 import com.locationjoystick.core.model.RecentSearch
 import com.locationjoystick.core.model.RoamingConfig
 import com.locationjoystick.core.model.RoamingDefaults
+import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.SavedItemSortMode
@@ -151,6 +154,8 @@ internal fun MapFloatingView(
     walkAiming: Boolean = false,
     showRouteJumpButtons: Boolean = AppConstants.ProfileConstants.SHOW_ROUTE_JUMP_BUTTONS_DEFAULT,
     tileSource: MapTileSource = MapTileSource.DEFAULT,
+    savedRoutes: List<Route> = emptyList(),
+    showSavedOnMap: Boolean = false,
     routeProgress: RouteProgress? = null,
     captureEnabled: Boolean = false,
     capturedPoints: List<LatLng> = emptyList(),
@@ -211,6 +216,7 @@ internal fun MapFloatingView(
     val ephemeralRouteSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val ephemeralEndpointsSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val pendingTapSource = remember { mutableStateOf<GeoJsonSource?>(null) }
+    val savedPlacesSources = remember { mutableStateOf<SavedPlacesLayerSources?>(null) }
 
     val applyStyle: (MapLibreMap) -> Unit = { map ->
         val source = currentTileSource
@@ -234,7 +240,14 @@ internal fun MapFloatingView(
             val ephemeralSrcs = style.addEphemeralRouteLayers()
             ephemeralRouteSource.value = ephemeralSrcs.routeSource
             ephemeralEndpointsSource.value = ephemeralSrcs.endpointsSource
+            savedPlacesSources.value = style.addSavedPlacesLayers()
         }
+    }
+
+    // Display only: the widget keeps its own tap handling, so saved places take no taps here.
+    LaunchedEffect(savedPlacesSources.value, showSavedOnMap, favorites, savedRoutes, proj) {
+        val sources = savedPlacesSources.value ?: return@LaunchedEffect
+        if (showSavedOnMap) sources.show(favorites, savedRoutes, proj) else sources.show(emptyList(), emptyList(), proj)
     }
 
     LaunchedEffect(tileSource) {

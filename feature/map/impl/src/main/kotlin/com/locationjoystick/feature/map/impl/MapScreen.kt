@@ -53,11 +53,14 @@ import com.locationjoystick.core.map.geojson.buildPositionGeoJson
 import com.locationjoystick.core.map.geojson.buildRoamAreaGeoJson
 import com.locationjoystick.core.map.geojson.buildRouteTraceGeoJson
 import com.locationjoystick.core.map.geojson.emptyGeoJson
+import com.locationjoystick.core.map.maplibre.SavedPlacesLayerSources
 import com.locationjoystick.core.map.maplibre.addEphemeralRouteLayers
 import com.locationjoystick.core.map.maplibre.addLocationLayers
+import com.locationjoystick.core.map.maplibre.addSavedPlacesLayers
 import com.locationjoystick.core.map.maplibre.applyZoomBounds
 import com.locationjoystick.core.map.maplibre.followOrSnapTo
 import com.locationjoystick.core.map.maplibre.rememberMapView
+import com.locationjoystick.core.map.maplibre.savedPlaceAt
 import com.locationjoystick.core.map.projection.projection
 import com.locationjoystick.core.map.ui.DrawLineLayer
 import com.locationjoystick.core.map.ui.MapAttribution
@@ -212,6 +215,7 @@ internal fun MapScreen(
     val ephemeralRouteSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val ephemeralEndpointsSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val roamAreaSource = remember { mutableStateOf<GeoJsonSource?>(null) }
+    val savedPlacesSources = remember { mutableStateOf<SavedPlacesLayerSources?>(null) }
     val searchMarkerSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val pendingTapMarkerSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val jitterRadiusSource = remember { mutableStateOf<GeoJsonSource?>(null) }
@@ -247,6 +251,17 @@ internal fun MapScreen(
             ephemeralRouteSource.value = ephemeralSrcs.routeSource
             ephemeralEndpointsSource.value = ephemeralSrcs.endpointsSource
             roamAreaSource.value = ephemeralSrcs.areaSource
+            savedPlacesSources.value = style.addSavedPlacesLayers()
+        }
+    }
+
+    // Keyed on the data, not the position, so the saved layer is not rebuilt on every location tick.
+    LaunchedEffect(savedPlacesSources.value, uiState.showSavedOnMap, uiState.favorites, uiState.routes, proj) {
+        val sources = savedPlacesSources.value ?: return@LaunchedEffect
+        if (uiState.showSavedOnMap) {
+            sources.show(uiState.favorites, uiState.routes, proj)
+        } else {
+            sources.show(emptyList(), emptyList(), proj)
         }
     }
 
@@ -364,6 +379,15 @@ internal fun MapScreen(
                             applyStyle(map)
 
                             map.addOnMapClickListener { latLng ->
+                                val slopPx =
+                                    with(density) {
+                                        AppConstants.MapConstants.SAVED_PLACE_TAP_SLOP_DP.dp
+                                            .toPx()
+                                    }
+                                map.savedPlaceAt(map.projection.toScreenLocation(latLng), slopPx)?.let {
+                                    onAction(MapAction.SavedPlaceTapped(it))
+                                    return@addOnMapClickListener true
+                                }
                                 onAction(
                                     MapAction.TapToTeleport(
                                         currentTileSource.projection.fromMap(LatLng(latLng.latitude, latLng.longitude)),

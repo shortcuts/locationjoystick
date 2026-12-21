@@ -1,7 +1,11 @@
 package com.locationjoystick.core.map.geojson
 
 import com.locationjoystick.core.common.util.haversineDistance
+import com.locationjoystick.core.map.projection.MapProjection
+import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
+import com.locationjoystick.core.model.Route
+import com.locationjoystick.core.model.Waypoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -266,6 +270,46 @@ class GeoJsonUtilsTest {
                 abs(distance - radiusMeters) < 0.5,
             )
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Saved places
+    // -------------------------------------------------------------------------
+
+    private fun route(
+        id: String,
+        vararg points: LatLng,
+    ) = Route(id = id, name = id, waypoints = points.mapIndexed { i, p -> Waypoint(id = "$id$i", position = p, orderIndex = i) })
+
+    @Test
+    fun `saved favorites emit one point per favorite tagged with its id`() {
+        val result =
+            buildSavedFavoritesGeoJson(
+                listOf(FavoriteLocation("a", "A", LatLng(1.0, 2.0)), FavoriteLocation("b", "B", LatLng(3.0, 4.0))),
+                MapProjection.Identity,
+            )
+        assertEquals(2, countFeatures(result))
+        assertTrue(result.contains("""{"type":"Point","coordinates":[2.0,1.0]},"properties":{"id":"a"}"""))
+        assertTrue(result.contains(""""properties":{"id":"b"}"""))
+    }
+
+    @Test
+    fun `saved routes emit a line and a start point, and a one-point route only the point`() {
+        val result =
+            buildSavedRoutesGeoJson(
+                listOf(route("long", LatLng(1.0, 2.0), LatLng(3.0, 4.0)), route("one", LatLng(5.0, 6.0)), route("none")),
+                MapProjection.Identity,
+            )
+        assertEquals(3, countFeatures(result))
+        assertTrue(result.contains("""{"type":"LineString","coordinates":[[2.0,1.0],[4.0,3.0]]},"properties":{"id":"long"}"""))
+        assertTrue(result.contains("""{"type":"Point","coordinates":[2.0,1.0]},"properties":{"id":"long"}"""))
+        assertTrue(result.contains("""{"type":"Point","coordinates":[6.0,5.0]},"properties":{"id":"one"}"""))
+    }
+
+    @Test
+    fun `saved place ids are escaped so an imported id cannot break the GeoJSON`() {
+        val result = buildSavedFavoritesGeoJson(listOf(FavoriteLocation("""a"b\c""", "A", LatLng(1.0, 2.0))), MapProjection.Identity)
+        assertTrue(result.contains(""""properties":{"id":"a\"b\\c"}"""))
     }
 
     private fun extractCoordinatePairs(geoJson: String): List<Pair<Double, Double>> =

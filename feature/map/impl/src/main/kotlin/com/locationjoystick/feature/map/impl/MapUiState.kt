@@ -59,6 +59,7 @@ data class MapUiState(
     val routeProgress: RouteProgress? = null,
     val currentSpeedMps: Float? = null,
     val etaSeconds: Long? = null,
+    val showSavedOnMap: Boolean = AppConstants.MapConstants.SHOW_SAVED_ON_MAP_DEFAULT,
 )
 
 enum class PasteSheetTitle { DEFAULT, GPX }
@@ -89,6 +90,7 @@ val MapUiState.showJitterRadiusOverlay: Boolean
 val MapUiState.showFavoritesSheet: Boolean get() = activeSheet is ActiveSheet.Favorites
 val MapUiState.favoriteTarget: FavoriteLocation? get() = (activeSheet as? ActiveSheet.Favorites)?.target
 val MapUiState.showRoutesSheet: Boolean get() = activeSheet is ActiveSheet.Routes
+val MapUiState.selectedRouteId: String? get() = (activeSheet as? ActiveSheet.Routes)?.selectedRouteId
 val MapUiState.showPasteCoordinatesSheet: Boolean get() = activeSheet is ActiveSheet.Paste
 val MapUiState.pasteSheetTitle: PasteSheetTitle
     get() = (activeSheet as? ActiveSheet.Paste)?.title ?: PasteSheetTitle.DEFAULT

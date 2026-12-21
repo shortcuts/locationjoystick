@@ -478,6 +478,14 @@ class SettingsExportCodecTest {
     }
 
     @Test
+    fun `parse keeps saved places on the map when an older backup lacks the key`() {
+        @Suppress("ktlint:standard:max-line-length") // JSON string literal cannot be split without changing its value
+        val json = """{"schemaVersion":1,"exportedAt":0,"settings":{"speedUnit":"KMH","enabledWidgetFeatures":[]},"speedProfiles":[],"routes":[],"favoriteLocations":[],"jitterIdleRadius":0.0,"jitterMovingRadius":1.0,"jitterIntervalSeconds":3}"""
+
+        assertEquals(true, SettingsExportCodec.parseExportData(json).settings.showSavedOnMap)
+    }
+
+    @Test
     fun `round-trip preserves hideForegroundNotification`() {
         val data =
             minimalExportData().copy(

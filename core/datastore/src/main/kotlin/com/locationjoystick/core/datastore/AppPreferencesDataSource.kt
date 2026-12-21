@@ -270,6 +270,12 @@ interface PreferencesDataSource :
     /** Sets whether the route-replay jump-to-waypoint buttons are shown. */
     suspend fun setShowRouteJumpButtons(enabled: Boolean)
 
+    /** Gets whether saved favorites and routes are drawn on the main and widget maps. */
+    fun getShowSavedOnMap(): Flow<Boolean>
+
+    /** Sets whether saved favorites and routes are drawn on the main and widget maps. */
+    suspend fun setShowSavedOnMap(enabled: Boolean)
+
     /** Gets whether the AppOpsManager mock-location check is bypassed. */
     fun getBypassMockLocationCheck(): Flow<Boolean>
 
@@ -765,6 +771,10 @@ class AppPreferencesDataSource
             pref(Keys.SHOW_ROUTE_JUMP_BUTTONS, AppConstants.ProfileConstants.SHOW_ROUTE_JUMP_BUTTONS_DEFAULT)
 
         override suspend fun setShowRouteJumpButtons(enabled: Boolean) = setPref(Keys.SHOW_ROUTE_JUMP_BUTTONS, enabled)
+
+        override fun getShowSavedOnMap(): Flow<Boolean> = pref(Keys.SHOW_SAVED_ON_MAP, AppConstants.MapConstants.SHOW_SAVED_ON_MAP_DEFAULT)
+
+        override suspend fun setShowSavedOnMap(enabled: Boolean) = setPref(Keys.SHOW_SAVED_ON_MAP, enabled)
 
         override fun getBypassMockLocationCheck(): Flow<Boolean> = pref(Keys.BYPASS_MOCK_LOCATION_CHECK, false)
 

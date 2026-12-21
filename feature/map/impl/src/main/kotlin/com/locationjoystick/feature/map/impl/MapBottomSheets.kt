@@ -67,20 +67,15 @@ internal fun RoutesPickerSheet(
     onAction: (MapAction) -> Unit,
     cooldownFor: ((LatLng) -> Flow<Pair<Long, Double>?>)? = null,
 ) {
-    var selectedRouteId by remember { mutableStateOf<String?>(null) }
-
     LjModalBottomSheet(
-        onDismissRequest = {
-            selectedRouteId = null
-            onAction(MapAction.CloseRoutesSheet)
-        },
+        onDismissRequest = { onAction(MapAction.CloseRoutesSheet) },
     ) {
-        val routeId = selectedRouteId
+        val routeId = uiState.selectedRouteId
         if (routeId != null) {
             val route = uiState.routes.find { it.id == routeId }
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = LjSpacing.md, vertical = LjSpacing.sm)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { selectedRouteId = null }) {
+                    IconButton(onClick = { onAction(MapAction.DeselectRoute) }) {
                         Icon(LjIcons.ArrowBack, contentDescription = stringResource(R.string.map_sheet_back_cd))
                     }
                     Text(
@@ -96,12 +91,9 @@ internal fun RoutesPickerSheet(
                     },
                     onStart = { config ->
                         onAction(MapAction.StartRouteReplay(routeId, config))
-                        if (!config.followRoadsToStart) selectedRouteId = null
+                        if (!config.followRoadsToStart) onAction(MapAction.DeselectRoute)
                     },
-                    onCancel = {
-                        selectedRouteId = null
-                        onAction(MapAction.CloseRoutesSheet)
-                    },
+                    onCancel = { onAction(MapAction.CloseRoutesSheet) },
                     hideTeleport = uiState.hideTeleportFeatures,
                     isTeleportRoute = route?.routeType == RouteType.TELEPORT,
                     isPlantedRoute = route?.plantingRadiusMeters != null,
@@ -115,7 +107,7 @@ internal fun RoutesPickerSheet(
         } else {
             RoutesPickerList(
                 routes = uiState.routes,
-                onSelect = { selectedRouteId = it.id },
+                onSelect = { onAction(MapAction.SelectRoute(it.id)) },
                 title = stringResource(R.string.map_bottom_sheets_routes),
             )
         }

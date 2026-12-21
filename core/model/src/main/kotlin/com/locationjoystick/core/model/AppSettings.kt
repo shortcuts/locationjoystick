@@ -25,6 +25,7 @@ data class AppSettings(
     val hideWidgetOverlay: Boolean = false,
     val hideForegroundNotification: Boolean = false,
     val showRouteJumpButtons: Boolean = false,
+    val showSavedOnMap: Boolean = true,
     val lastKnownPositionEnabled: Boolean = false,
     val agpsResetOnStartEnabled: Boolean = false,
     val bypassMockLocationCheck: Boolean = false,

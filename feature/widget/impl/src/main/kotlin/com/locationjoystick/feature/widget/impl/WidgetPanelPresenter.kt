@@ -500,6 +500,9 @@ internal class WidgetPanelPresenter(
                 initialValue = AppConstants.ProfileConstants.SHOW_ROUTE_JUMP_BUTTONS_DEFAULT,
             )
             val mapTileSource by settingsRepository.getMapTileSource().collectAsStateWithLifecycle(initialValue = MapTileSource.DEFAULT)
+            val showSavedOnMap by settingsRepository.getShowSavedOnMap().collectAsStateWithLifecycle(
+                initialValue = AppConstants.MapConstants.SHOW_SAVED_ON_MAP_DEFAULT,
+            )
             val routeControlsExpanded by mapRouteControlsExpanded.collectAsStateWithLifecycle()
             val aiming by walkAiming.collectAsStateWithLifecycle()
             val captureEnabled by captureRepository.captureEnabled.collectAsStateWithLifecycle(initialValue = false)
@@ -587,6 +590,8 @@ internal class WidgetPanelPresenter(
                 walkAiming = aiming,
                 showRouteJumpButtons = showRouteJumpButtons,
                 tileSource = mapTileSource,
+                savedRoutes = shared.routes,
+                showSavedOnMap = showSavedOnMap,
                 routeProgress = shared.routeProgress,
                 captureEnabled = captureEnabled,
                 capturedPoints = capturedPoints,

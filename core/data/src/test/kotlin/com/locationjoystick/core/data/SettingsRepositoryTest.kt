@@ -1903,6 +1903,10 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
         showRouteJumpButtonsFlow.value = enabled
     }
 
+    override fun getShowSavedOnMap(): Flow<Boolean> = flowOf(true)
+
+    override suspend fun setShowSavedOnMap(enabled: Boolean) = Unit
+
     private val lastKnownPositionEnabledFlow =
         MutableStateFlow(AppConstants.ProfileConstants.LAST_KNOWN_POSITION_ENABLED_DEFAULT)
 

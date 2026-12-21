@@ -18,6 +18,7 @@ import com.locationjoystick.core.data.advisoryPair
 import com.locationjoystick.core.location.MapController
 import com.locationjoystick.core.location.isRouteReplay
 import com.locationjoystick.core.location.nonPositionKey
+import com.locationjoystick.core.map.maplibre.SavedPlaceHit
 import com.locationjoystick.core.model.CompletionKind
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
@@ -174,6 +175,11 @@ class MapViewModel
                             it.copy(hideTeleportFeatures = hideTeleport, showRouteJumpButtons = showJumpButtons)
                         }
                     }
+            }
+            viewModelScope.launch {
+                settingsRepository.getShowSavedOnMap().distinctUntilChanged().collect { show ->
+                    _uiState.update { it.copy(showSavedOnMap = show) }
+                }
             }
             viewModelScope.launch {
                 settingsRepository
@@ -443,6 +449,18 @@ class MapViewModel
 
                 MapAction.CloseRoutesSheet -> {
                     sheet(SheetEvent.CloseRoutes)
+                }
+
+                is MapAction.SelectRoute -> {
+                    sheet(SheetEvent.SelectRoute(action.routeId))
+                }
+
+                MapAction.DeselectRoute -> {
+                    sheet(SheetEvent.DeselectRoute)
+                }
+
+                is MapAction.SavedPlaceTapped -> {
+                    handleSavedPlaceTapped(action.hit)
                 }
 
                 is MapAction.StartRouteReplay -> {
@@ -737,6 +755,17 @@ class MapViewModel
                 sheet(SheetEvent.OpenPendingTap)
             } else {
                 mapController.teleportTo(position)
+            }
+        }
+
+        // The layer can lag a delete by one frame, so an id no longer in state is ignored.
+        private fun handleSavedPlaceTapped(hit: SavedPlaceHit) {
+            val state = _uiState.value
+            when (hit) {
+                is SavedPlaceHit.Favorite ->
+                    state.favorites.find { it.id == hit.id }?.let { sheet(SheetEvent.ShowFavorite(it)) }
+                is SavedPlaceHit.Route ->
+                    state.routes.find { it.id == hit.id }?.let { sheet(SheetEvent.ShowRoute(it.id)) }
             }
         }
 

@@ -37,6 +37,8 @@
     <string name="settings_favorites_routes_title">"Favoris &amp; itinéraires"</string>
     <string name="settings_favorites_routes_favorites">"Favoris"</string>
     <string name="settings_favorites_routes_options_for_the_favorites_list">"Options de la liste des favoris."</string>
+    <string name="settings_favorites_routes_show_on_map">"Afficher les favoris et les itinéraires sur la carte"</string>
+    <string name="settings_favorites_routes_show_on_map_desc">"Affiche vos favoris et itinéraires enregistrés sur l\'écran de la carte et sur la carte flottante. Touchez-en un sur l\'écran de la carte pour voir son nom et ses actions. Activé par défaut."</string>
     <string name="settings_favorites_routes_show_last_known_position">"Afficher la dernière position connue"</string>
     <string name="settings_favorites_routes_show_last_known_position_desc">"Épingle en haut de vos favoris la position qu\'avait le téléphone avant le début de la simulation. C\'est la dernière position réelle connue du téléphone. Si vous avez bougé depuis, elle est périmée."</string>
     <string name="settings_favorites_routes_show_hot_locations">"Afficher les lieux populaires"</string>

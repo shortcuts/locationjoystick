@@ -157,6 +157,10 @@ internal sealed class SettingsAction {
         val enabled: Boolean,
     ) : SettingsAction()
 
+    data class SetShowSavedOnMap(
+        val enabled: Boolean,
+    ) : SettingsAction()
+
     data class SetLastKnownPositionEnabled(
         val enabled: Boolean,
     ) : SettingsAction()

@@ -17,7 +17,7 @@ class MapUiStateTest {
 
     @Test
     fun `hasModalSheetOpen is true while the routes sheet is open`() {
-        assertTrue(MapUiState(activeSheet = ActiveSheet.Routes).hasModalSheetOpen)
+        assertTrue(MapUiState(activeSheet = ActiveSheet.Routes()).hasModalSheetOpen)
     }
 
     @Test

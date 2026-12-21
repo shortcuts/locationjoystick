@@ -533,6 +533,10 @@ class SettingsViewModel
             save { settingsRepository.setShowRouteJumpButtons(enabled) }
         }
 
+        fun setShowSavedOnMap(enabled: Boolean) {
+            save { settingsRepository.setShowSavedOnMap(enabled) }
+        }
+
         fun setLastKnownPositionEnabled(enabled: Boolean) {
             save { settingsRepository.setLastKnownPositionEnabled(enabled) }
         }

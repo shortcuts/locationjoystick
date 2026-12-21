@@ -97,6 +97,7 @@ internal object SettingsExportCodec {
         settingsObj.put("hideWidgetOverlay", data.settings.hideWidgetOverlay)
         settingsObj.put("hideForegroundNotification", data.settings.hideForegroundNotification)
         settingsObj.put("showRouteJumpButtons", data.settings.showRouteJumpButtons)
+        settingsObj.put("showSavedOnMap", data.settings.showSavedOnMap)
         settingsObj.put("lastKnownPositionEnabled", data.settings.lastKnownPositionEnabled)
         settingsObj.put("agpsResetOnStartEnabled", data.settings.agpsResetOnStartEnabled)
         settingsObj.put("fusedMockEnabled", data.settings.fusedMockEnabled)
@@ -305,6 +306,7 @@ internal object SettingsExportCodec {
                 "showRouteJumpButtons",
                 AppConstants.ProfileConstants.SHOW_ROUTE_JUMP_BUTTONS_DEFAULT,
             )
+        val showSavedOnMap = settingsObj.optBoolean("showSavedOnMap", AppConstants.MapConstants.SHOW_SAVED_ON_MAP_DEFAULT)
         val lastKnownPositionEnabled =
             settingsObj.optBoolean(
                 "lastKnownPositionEnabled",
@@ -406,6 +408,7 @@ internal object SettingsExportCodec {
                 hideWidgetOverlay = hideWidgetOverlay,
                 hideForegroundNotification = hideForegroundNotification,
                 showRouteJumpButtons = showRouteJumpButtons,
+                showSavedOnMap = showSavedOnMap,
                 lastKnownPositionEnabled = lastKnownPositionEnabled,
                 agpsResetOnStartEnabled = agpsResetOnStartEnabled,
                 fusedMockEnabled = fusedMockEnabled,

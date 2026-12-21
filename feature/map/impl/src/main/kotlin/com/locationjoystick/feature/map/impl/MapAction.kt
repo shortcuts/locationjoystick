@@ -1,5 +1,6 @@
 package com.locationjoystick.feature.map.impl
 
+import com.locationjoystick.core.map.maplibre.SavedPlaceHit
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.RoamArea
@@ -157,6 +158,16 @@ sealed interface MapAction {
     data object OpenRoutesSheet : MapAction
 
     data object CloseRoutesSheet : MapAction
+
+    data class SelectRoute(
+        val routeId: String,
+    ) : MapAction
+
+    data object DeselectRoute : MapAction
+
+    data class SavedPlaceTapped(
+        val hit: SavedPlaceHit,
+    ) : MapAction
 
     data class StartRouteReplay(
         val routeId: String,

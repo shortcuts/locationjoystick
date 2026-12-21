@@ -51,6 +51,7 @@ Move a floating joystick, long-press the map to walk somewhere, replay a saved r
 - Long-press the [map](https://locationjoystick.shrtcts.fr/map.html) to teleport or walk to a spot.
 - Save and replay your favorite [routes](https://locationjoystick.shrtcts.fr/routes.html). Draw a route in seconds, import a GPX file or paste coordinates.
 - Jump back to saved places with [favorites](https://locationjoystick.shrtcts.fr/favorites.html), and search and sort them.
+- See your favorites and routes on the [map](https://locationjoystick.shrtcts.fr/map.html#saved-on-map). Tap one to go there or start it.
 - [Draw a line](https://locationjoystick.shrtcts.fr/draw-line.html) on the map with your finger, then walk it or save it as a route.
 - Roam freely at random, following roads if you like, or preview planting circles and spiral roaming.
 - [Capture](https://locationjoystick.shrtcts.fr/capture.html) locations from shared map links, then save them as a route.

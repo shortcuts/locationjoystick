@@ -17,6 +17,7 @@ import com.locationjoystick.core.data.WalkCoordinator
 import com.locationjoystick.core.location.EphemeralReplayController
 import com.locationjoystick.core.location.MapController
 import com.locationjoystick.core.location.StartRouteReplayUseCase
+import com.locationjoystick.core.map.maplibre.SavedPlaceHit
 import com.locationjoystick.core.model.ActiveMode
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
@@ -31,6 +32,7 @@ import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.RouteStartConfig
+import com.locationjoystick.core.model.SavedItemSortMode
 import com.locationjoystick.core.model.SpeedProfile
 import com.locationjoystick.core.routing.OsrmClient
 import com.locationjoystick.core.routing.RoutingErrorReporter
@@ -136,6 +138,7 @@ class MapViewModelTest {
         every { settingsRepository.getLastCooldownEndTime() } returns flowOf(0L)
         every { settingsRepository.getHideTeleportFeatures() } returns flowOf(false)
         every { settingsRepository.getShowRouteJumpButtons() } returns flowOf(false)
+        every { settingsRepository.getShowSavedOnMap() } returns flowOf(true)
 
         viewModel = createViewModel()
     }
@@ -1641,6 +1644,30 @@ class MapViewModelTest {
 
             viewModel.onAction(MapAction.ClearMap)
 
-            assertEquals(ActiveSheet.Routes, viewModel.uiState.value.activeSheet)
+            assertEquals(ActiveSheet.Routes(), viewModel.uiState.value.activeSheet)
+        }
+
+    @Test
+    fun `SavedPlaceTapped opens the tapped favorite or route and ignores an id no longer saved`() =
+        runTest {
+            val favorite = FavoriteLocation(id = "f", name = "Home", position = LatLng(1.0, 2.0))
+            every { favoriteRepository.getFavorites() } returns flowOf(listOf(favorite))
+            every { routeRepository.getRoutes() } returns flowOf(listOf(Route(id = "r", name = "Loop")))
+            every { settingsRepository.getFavoritesSortMode() } returns flowOf(SavedItemSortMode.NEWEST_FIRST)
+            every { settingsRepository.getRoutesSortMode() } returns flowOf(SavedItemSortMode.NEWEST_FIRST)
+            every { settingsRepository.getFavoritesManualOrder() } returns flowOf(emptyList())
+            every { settingsRepository.getRoutesManualOrder() } returns flowOf(emptyList())
+            viewModel = createViewModel()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            viewModel.onAction(MapAction.SavedPlaceTapped(SavedPlaceHit.Favorite("f")))
+            assertEquals(ActiveSheet.Favorites(favorite), viewModel.uiState.value.activeSheet)
+
+            viewModel.onAction(MapAction.SavedPlaceTapped(SavedPlaceHit.Route("r")))
+            assertEquals(ActiveSheet.Routes("r"), viewModel.uiState.value.activeSheet)
+
+            viewModel.onAction(MapAction.CloseRoutesSheet)
+            viewModel.onAction(MapAction.SavedPlaceTapped(SavedPlaceHit.Favorite("gone")))
+            assertEquals(ActiveSheet.None, viewModel.uiState.value.activeSheet)
         }
 }

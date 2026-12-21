@@ -241,6 +241,13 @@ object AppConstants {
         const val POSITION_DOT_RADIUS = 12f
         const val ROUTE_POINT_RADIUS = 8f
         const val POINT_STROKE_WIDTH = 2f
+        const val SHOW_SAVED_ON_MAP_DEFAULT = true
+        const val SAVED_FAVORITE_RADIUS = 6f
+        const val SAVED_ROUTE_WIDTH = 3f
+        const val SAVED_ROUTE_CASING_WIDTH = 5f
+        const val SAVED_ROUTE_CASING_OPACITY = 0.7f
+        const val SAVED_ROUTE_START_RADIUS = 4f
+        const val SAVED_PLACE_TAP_SLOP_DP = 16f
         const val JITTER_RADIUS_CIRCLE_SEGMENTS = 32
         const val JITTER_RADIUS_FILL_OPACITY = 0.15f
         const val JITTER_RADIUS_OUTLINE_OPACITY = 0.6f

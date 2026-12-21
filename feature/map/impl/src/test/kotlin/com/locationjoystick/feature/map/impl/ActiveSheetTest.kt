@@ -18,7 +18,7 @@ class ActiveSheetTest {
         listOf(
             ActiveSheet.None,
             ActiveSheet.Favorites(),
-            ActiveSheet.Routes,
+            ActiveSheet.Routes(),
             paste,
             ActiveSheet.PendingTap,
             ActiveSheet.Roaming(draft),
@@ -27,7 +27,7 @@ class ActiveSheetTest {
     @Test
     fun `each open event from None opens its sheet`() {
         assertEquals(ActiveSheet.Favorites(), ActiveSheet.None.next(SheetEvent.OpenFavorites))
-        assertEquals(ActiveSheet.Routes, ActiveSheet.None.next(SheetEvent.OpenRoutes))
+        assertEquals(ActiveSheet.Routes(), ActiveSheet.None.next(SheetEvent.OpenRoutes))
         assertEquals(paste, ActiveSheet.None.next(openPaste))
         assertEquals(ActiveSheet.PendingTap, ActiveSheet.None.next(SheetEvent.OpenPendingTap))
         assertEquals(ActiveSheet.Roaming(draft), ActiveSheet.None.next(SheetEvent.OpenRoaming(draft)))
@@ -39,7 +39,7 @@ class ActiveSheetTest {
             assertEquals(ActiveSheet.Favorites(), it.next(SheetEvent.OpenFavorites))
         }
         others.filterNot { it is ActiveSheet.Routes }.forEach {
-            assertEquals(ActiveSheet.Routes, it.next(SheetEvent.OpenRoutes))
+            assertEquals(ActiveSheet.Routes(), it.next(SheetEvent.OpenRoutes))
         }
         others.filterNot { it is ActiveSheet.PendingTap }.forEach {
             assertEquals(ActiveSheet.PendingTap, it.next(SheetEvent.OpenPendingTap))
@@ -57,7 +57,7 @@ class ActiveSheetTest {
     @Test
     fun `reopening the same sheet type is rejected`() {
         assertNull(ActiveSheet.Favorites(favorite).next(SheetEvent.OpenFavorites))
-        assertNull(ActiveSheet.Routes.next(SheetEvent.OpenRoutes))
+        assertNull(ActiveSheet.Routes().next(SheetEvent.OpenRoutes))
         assertNull(ActiveSheet.PendingTap.next(SheetEvent.OpenPendingTap))
         assertNull(ActiveSheet.Roaming(draft).next(SheetEvent.OpenRoaming(draft)))
     }
@@ -65,7 +65,7 @@ class ActiveSheetTest {
     @Test
     fun `each close event closes its own sheet`() {
         assertEquals(ActiveSheet.None, ActiveSheet.Favorites(favorite).next(SheetEvent.CloseFavorites))
-        assertEquals(ActiveSheet.None, ActiveSheet.Routes.next(SheetEvent.CloseRoutes))
+        assertEquals(ActiveSheet.None, ActiveSheet.Routes().next(SheetEvent.CloseRoutes))
         assertEquals(ActiveSheet.None, paste.next(SheetEvent.ClosePaste))
         assertEquals(ActiveSheet.None, ActiveSheet.PendingTap.next(SheetEvent.ClosePendingTap))
         assertEquals(ActiveSheet.None, ActiveSheet.Roaming(draft, minimized = true).next(SheetEvent.CloseRoaming))
@@ -74,7 +74,7 @@ class ActiveSheetTest {
     @Test
     fun `a close event for another sheet leaves the state unchanged`() {
         assertEquals(ActiveSheet.PendingTap, ActiveSheet.PendingTap.next(SheetEvent.ClosePaste))
-        assertEquals(ActiveSheet.Routes, ActiveSheet.Routes.next(SheetEvent.CloseFavorites))
+        assertEquals(ActiveSheet.Routes(), ActiveSheet.Routes().next(SheetEvent.CloseFavorites))
         assertEquals(paste, paste.next(SheetEvent.CloseRoutes))
         assertEquals(ActiveSheet.None, ActiveSheet.None.next(SheetEvent.CloseRoaming))
         assertEquals(ActiveSheet.Roaming(draft), ActiveSheet.Roaming(draft).next(SheetEvent.ClosePendingTap))
@@ -90,7 +90,7 @@ class ActiveSheetTest {
     @Test
     fun `minimize and expand are rejected in the wrong state`() {
         assertNull(ActiveSheet.Roaming(draft, minimized = true).next(SheetEvent.MinimizeRoaming))
-        assertNull(ActiveSheet.Routes.next(SheetEvent.MinimizeRoaming))
+        assertNull(ActiveSheet.Routes().next(SheetEvent.MinimizeRoaming))
         assertNull(ActiveSheet.Roaming(draft).next(SheetEvent.ExpandRoaming))
         assertNull(ActiveSheet.None.next(SheetEvent.ExpandRoaming))
     }
@@ -105,7 +105,28 @@ class ActiveSheetTest {
     @Test
     fun `select and deselect favorite are rejected outside favorites`() {
         assertNull(ActiveSheet.None.next(SheetEvent.SelectFavorite(favorite)))
-        assertNull(ActiveSheet.Routes.next(SheetEvent.DeselectFavorite))
+        assertNull(ActiveSheet.Routes().next(SheetEvent.DeselectFavorite))
+    }
+
+    @Test
+    fun `a map tap on a saved place opens its detail over any sheet`() {
+        others.forEach {
+            assertEquals(ActiveSheet.Favorites(favorite), it.next(SheetEvent.ShowFavorite(favorite)))
+            assertEquals(ActiveSheet.Routes("r"), it.next(SheetEvent.ShowRoute("r")))
+        }
+    }
+
+    @Test
+    fun `select then deselect route`() {
+        val selected = ActiveSheet.Routes().next(SheetEvent.SelectRoute("r"))
+        assertEquals(ActiveSheet.Routes("r"), selected)
+        assertEquals(ActiveSheet.Routes(), selected?.next(SheetEvent.DeselectRoute))
+    }
+
+    @Test
+    fun `select and deselect route are rejected outside routes`() {
+        assertNull(ActiveSheet.None.next(SheetEvent.SelectRoute("r")))
+        assertNull(ActiveSheet.Favorites().next(SheetEvent.DeselectRoute))
     }
 
     @Test

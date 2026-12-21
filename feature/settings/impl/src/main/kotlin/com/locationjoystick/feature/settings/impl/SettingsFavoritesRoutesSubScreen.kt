@@ -63,6 +63,14 @@ internal fun SettingsFavoritesRoutesSubScreen(
                                 .verticalScroll(rememberScrollState())
                                 .padding(settingsScrollPadding()),
                     ) {
+                        LjSelectionRow(
+                            mode = LjSelectionMode.Multi,
+                            checked = uiState.settings.showSavedOnMap,
+                            onCheckedChange = { onAction(SettingsAction.SetShowSavedOnMap(it)) },
+                            title = stringResource(R.string.settings_favorites_routes_show_on_map),
+                            description = stringResource(R.string.settings_favorites_routes_show_on_map_desc),
+                        )
+                        SettingsSectionDivider()
                         FavoritesSection(uiState, hotLocationTree, onAction)
                         SettingsSectionDivider()
                         RoutesSection(uiState, hotRouteTree, onAction)

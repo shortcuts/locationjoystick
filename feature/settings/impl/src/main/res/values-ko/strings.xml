@@ -37,6 +37,8 @@
     <string name="settings_favorites_routes_title">"즐겨찾기 및 경로"</string>
     <string name="settings_favorites_routes_favorites">"즐겨찾기"</string>
     <string name="settings_favorites_routes_options_for_the_favorites_list">"즐겨찾기 목록 옵션입니다."</string>
+    <string name="settings_favorites_routes_show_on_map">"즐겨찾기와 경로를 지도에 표시"</string>
+    <string name="settings_favorites_routes_show_on_map_desc">"저장한 즐겨찾기와 경로를 지도 화면과 팝업 지도에 표시합니다. 지도 화면에서 하나를 탭하면 이름과 동작이 표시됩니다. 기본적으로 켜져 있습니다."</string>
     <string name="settings_favorites_routes_show_last_known_position">"마지막 실제 위치 표시"</string>
     <string name="settings_favorites_routes_show_last_known_position_desc">"위치 변경을 시작하기 전의 휴대폰 위치를 즐겨찾기 맨 위에 고정합니다. 그 뒤에 이동했다면 지금 있는 곳과 다를 수 있습니다."</string>
     <string name="settings_favorites_routes_show_hot_locations">"인기 장소 표시"</string>

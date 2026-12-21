@@ -49,6 +49,10 @@ object LjMapColors {
     val RouteOrange = Color(0xFFFF9800)
     val PointStroke = Color(0xFFFFFFFF)
     val PendingTapGreen = Color(0xFF4CAF50)
+
+    // Saved favorites and routes sit under live movement, so they never reuse RouteOrange.
+    val SavedFavorite = Color(0xFF984313)
+    val SavedRoute = Color(0xFF5C5259)
 }
 
 val LjDarkColorScheme =

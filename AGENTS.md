@@ -126,6 +126,7 @@ Working memory for long-running features: a feature doc with a "Status" line (no
 | Map tiles (OSM HTTP) | docs/features/map-tiles.md |
 | Route System | docs/features/routes.md |
 | Favorite Locations | docs/features/favorites.md |
+| Saved Places on the Map | docs/features/saved-places-on-map.md |
 | Speed Profiles | docs/features/speed-profiles.md |
 | Floating Widget | docs/features/widget.md |
 | Click-to-Move / Teleport | docs/features/click-to-move.md |

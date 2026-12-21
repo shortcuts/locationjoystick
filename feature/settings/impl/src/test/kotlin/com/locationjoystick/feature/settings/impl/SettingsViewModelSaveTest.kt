@@ -967,6 +967,10 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setShowRouteJumpButtons(enabled: Boolean) = editSettings { copy(showRouteJumpButtons = enabled) }
 
+    override fun getShowSavedOnMap(): Flow<Boolean> = flowOf(true)
+
+    override suspend fun setShowSavedOnMap(enabled: Boolean) = editSettings { copy(showSavedOnMap = enabled) }
+
     override fun getBypassMockLocationCheck(): Flow<Boolean> = bypassMockLocationCheckFlow
 
     override suspend fun setBypassMockLocationCheck(enabled: Boolean) {

@@ -124,6 +124,7 @@ internal class SettingsSnapshotStore(
             prefs[Keys.HIDE_WIDGET_OVERLAY] = settings.hideWidgetOverlay
             prefs[Keys.HIDE_FOREGROUND_NOTIFICATION] = settings.hideForegroundNotification
             prefs[Keys.SHOW_ROUTE_JUMP_BUTTONS] = settings.showRouteJumpButtons
+            prefs[Keys.SHOW_SAVED_ON_MAP] = settings.showSavedOnMap
             prefs[Keys.LAST_KNOWN_POSITION_ENABLED] = settings.lastKnownPositionEnabled
             prefs[Keys.AGPS_RESET_ON_START_ENABLED] = settings.agpsResetOnStartEnabled
             prefs[Keys.BYPASS_MOCK_LOCATION_CHECK] = settings.bypassMockLocationCheck
@@ -181,6 +182,7 @@ private fun Preferences.toSettingsSnapshot(): SettingsSnapshot {
                 hideForegroundNotification = prefs[Keys.HIDE_FOREGROUND_NOTIFICATION] ?: false,
                 showRouteJumpButtons =
                     prefs[Keys.SHOW_ROUTE_JUMP_BUTTONS] ?: AppConstants.ProfileConstants.SHOW_ROUTE_JUMP_BUTTONS_DEFAULT,
+                showSavedOnMap = prefs[Keys.SHOW_SAVED_ON_MAP] ?: AppConstants.MapConstants.SHOW_SAVED_ON_MAP_DEFAULT,
                 lastKnownPositionEnabled =
                     prefs[Keys.LAST_KNOWN_POSITION_ENABLED] ?: AppConstants.ProfileConstants.LAST_KNOWN_POSITION_ENABLED_DEFAULT,
                 agpsResetOnStartEnabled =

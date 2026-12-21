@@ -37,6 +37,8 @@
     <string name="settings_favorites_routes_title">"お気に入りとルート"</string>
     <string name="settings_favorites_routes_favorites">"お気に入り"</string>
     <string name="settings_favorites_routes_options_for_the_favorites_list">"お気に入りリストのオプションです。"</string>
+    <string name="settings_favorites_routes_show_on_map">"お気に入りとルートを地図に表示"</string>
+    <string name="settings_favorites_routes_show_on_map_desc">"保存したお気に入りとルートを地図画面とフローティングマップに表示します。地図画面でタップすると名前と操作が表示されます。既定でオンです。"</string>
     <string name="settings_favorites_routes_show_last_known_position">"最後に確認した位置を表示"</string>
     <string name="settings_favorites_routes_show_last_known_position_desc">"偽装を始める前にスマートフォンが持っていた位置を、お気に入りの先頭に固定します。これはスマートフォンが最後に把握していた実際の位置です。その後に移動していると、古い情報になります。"</string>
     <string name="settings_favorites_routes_show_hot_locations">"人気の場所を表示"</string>

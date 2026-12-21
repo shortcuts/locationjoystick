@@ -70,6 +70,7 @@ internal object Keys {
     val HIDE_WIDGET_OVERLAY = booleanPreferencesKey("hide_widget_overlay")
     val HIDE_FOREGROUND_NOTIFICATION = booleanPreferencesKey("hide_foreground_notification")
     val SHOW_ROUTE_JUMP_BUTTONS = booleanPreferencesKey("show_route_jump_buttons")
+    val SHOW_SAVED_ON_MAP = booleanPreferencesKey("show_saved_on_map")
     val LAST_KNOWN_POSITION_ENABLED = booleanPreferencesKey("last_known_position_enabled")
     val AGPS_RESET_ON_START_ENABLED = booleanPreferencesKey("agps_reset_on_start_enabled")
     val REAL_SNAPSHOT_LATITUDE = doublePreferencesKey("real_snapshot_latitude")

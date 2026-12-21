@@ -4,8 +4,10 @@ import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.advancePosition
 import com.locationjoystick.core.common.util.haversineDistance
 import com.locationjoystick.core.map.projection.MapProjection
+import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.RoamArea
+import com.locationjoystick.core.model.Route
 
 fun emptyGeoJson(): String = """{"type":"FeatureCollection","features":[]}"""
 
@@ -125,3 +127,43 @@ fun buildWaypointsGeoJson(waypoints: List<LatLng>): String {
         }
     return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
 }
+
+/** Property that carries a saved favorite's or route's id, read back by a map tap. */
+const val SAVED_PLACE_ID_PROPERTY = "id"
+
+// Ids can come from an imported file, so they are escaped rather than trusted.
+private fun jsonString(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+private fun savedFeature(
+    geometry: String,
+    id: String,
+): String = """{"type":"Feature","geometry":$geometry,"properties":{"$SAVED_PLACE_ID_PROPERTY":${jsonString(id)}}}"""
+
+private fun pointGeometry(p: LatLng) = """{"type":"Point","coordinates":[${p.longitude},${p.latitude}]}"""
+
+private fun featureCollection(features: List<String>): String =
+    if (features.isEmpty()) emptyGeoJson() else """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
+
+/** One point per saved favorite, in the map's own coordinates. */
+fun buildSavedFavoritesGeoJson(
+    favorites: List<FavoriteLocation>,
+    projection: MapProjection,
+): String = featureCollection(favorites.map { savedFeature(pointGeometry(projection.toMap(it.position)), it.id) })
+
+/** For each saved route, its line (two or more waypoints) and its start point, in the map's own coordinates. */
+fun buildSavedRoutesGeoJson(
+    routes: List<Route>,
+    projection: MapProjection,
+): String =
+    featureCollection(
+        routes.flatMap { route ->
+            val points = projection.toMap(route.waypoints.map { it.position })
+            buildList {
+                if (points.size >= 2) {
+                    val coords = points.joinToString(",") { "[${it.longitude},${it.latitude}]" }
+                    add(savedFeature("""{"type":"LineString","coordinates":[$coords]}""", route.id))
+                }
+                points.firstOrNull()?.let { add(savedFeature(pointGeometry(it), route.id)) }
+            }
+        },
+    )
