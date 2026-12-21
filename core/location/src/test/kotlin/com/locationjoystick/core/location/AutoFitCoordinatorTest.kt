@@ -164,6 +164,23 @@ class AutoFitCoordinatorTest {
         }
 
     @Test
+    fun `a tap from standstill keeps aiming through a tick that lands just before the first step`() =
+        runTest {
+            storedCamera()
+            scene = GroundFlowFit.calibration(150.0, 7.0)
+            val c = coordinator()
+            c.tick()
+            c.startWalk()
+            c.tick()
+            clockMs += 1000
+            c.tick()
+            assertEquals(true, c.aiming.value)
+            repeat(3) { step(c, 70.0, 0.6, seconds = 1.0) }
+            assertEquals(false, c.aiming.value)
+            assertEquals(0.0, angleGap(150.0, c.walkFit.value!!.headingDeg), 10.0)
+        }
+
+    @Test
     fun `a tap made mid-walk takes its reference frame one tick later`() =
         runTest {
             val c = coordinator()
@@ -205,8 +222,10 @@ class AutoFitCoordinatorTest {
             c.startWalk()
             c.tick()
             assertEquals(true, c.aiming.value)
-            clockMs += 1000
-            c.tick()
+            repeat(2) {
+                clockMs += 1000
+                c.tick()
+            }
             assertEquals(false, c.aiming.value)
         }
 

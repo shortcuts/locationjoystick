@@ -168,6 +168,9 @@ class AutoFitCoordinator
         internal suspend fun tick() {
             val pos = locationRepository.currentPosition.value
             val from = shouldSample(pos)
+            // The walk steps once per UPDATE_INTERVAL_MS, the fast tick's own period, so a tick can land just before its
+            // step. One still tick is not a stop: the next one measures over both steps.
+            if (from == null && aim != Aim.Due && missedOneStep(pos)) return
             lastTick = pos?.let { it to nowMs() }
             when (val a = aim) {
                 Aim.Due -> return startAim(a, pos, moving = from != null)
@@ -332,13 +335,18 @@ class AutoFitCoordinator
             return min(d, 360.0 - d)
         }
 
+        private fun gateOpen(): Boolean =
+            active.value &&
+                locationRepository.mockLocationState.value == MockLocationState.RUNNING &&
+                locationRepository.currentMode.value in CAPTURE_MODES
+
+        // A closed gate is never a missed step: crops must not outlive it.
+        private fun missedOneStep(pos: LatLng?): Boolean =
+            pos != null && gateOpen() && lastTick?.let { (_, ms) -> nowMs() - ms < STILL_AFTER_MS } == true
+
         private fun shouldSample(pos: LatLng?): LatLng? {
-            val gate =
-                active.value &&
-                    locationRepository.mockLocationState.value == MockLocationState.RUNNING &&
-                    locationRepository.currentMode.value in CAPTURE_MODES
             val moved =
-                gate &&
+                gateOpen() &&
                     pos != null &&
                     lastTick?.let { (at, ms) -> at.distanceTo(pos) >= MIN_SPEED_MPS * maxOf(nowMs() - ms, MIN_TICK_MS) / 1000.0 } == true
             return pos.takeIf { moved }
@@ -402,6 +410,7 @@ class AutoFitCoordinator
             const val SETTLE_MS = 1000L // the game's camera caught up with a new direction within a second on most real taps
             const val REANCHOR_M = 2.5
             const val TURN_MAX_DEG = 30.0 // a straight or gently curving walk turns less between two samples
+            const val STILL_AFTER_MS = AppConstants.LocationConstants.UPDATE_INTERVAL_MS * 3 / 2 // more than one step interval with no move
             const val FAST_MOVES = 3 // moves sampled at the fast cadence before the walk's heading is settled
             val CAPTURE_MODES = setOf(MockMode.JOYSTICK, MockMode.TELEPORT, MockMode.WALK_TO) // replay and roaming are not measured
         }

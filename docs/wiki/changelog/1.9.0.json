@@ -6,6 +6,7 @@
     { "category": "feat", "scope": "Map (MapLibre)", "summary": "Place search finds more malls, restaurants and villages, even with a slightly wrong spelling, and lists places near the middle of the map first." },
     { "category": "feat", "scope": "Map (MapLibre)", "summary": "Your saved favorites and routes now show on the map and the floating map. Tap a favorite on the map to teleport or walk there, or tap a route to start it with the usual options. Turn it off in Settings, Favorites & routes." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "A reconnect tap now always counts toward the limit of tries, even when you leave the game, the screen turns off or the check stalls right after it. Before, those taps went uncounted, so the game could show its too-many-tries message." },
-    { "category": "fix", "scope": "Reconnect accessory", "summary": "The Reconnect is paused notification now only appears after you leave the game. Using other apps when you have not just played no longer brings it up." }
+    { "category": "fix", "scope": "Reconnect accessory", "summary": "The Reconnect is paused notification now only appears after you leave the game. Using other apps when you have not just played no longer brings it up." },
+    { "category": "fix", "scope": "Tap to Walk", "summary": "A tap made while standing still no longer loses its direction check after the first second, so a walk that set off the wrong way is turned around sooner." }
   ]
 }
