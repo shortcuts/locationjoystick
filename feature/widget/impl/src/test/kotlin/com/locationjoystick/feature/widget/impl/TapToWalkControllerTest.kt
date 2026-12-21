@@ -9,6 +9,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.test.core.app.ApplicationProvider
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.data.LocationRepository
+import com.locationjoystick.core.data.RoadRouteFetch
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.location.MapController
 import com.locationjoystick.core.location.MapSharedState
@@ -25,6 +26,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -47,6 +49,7 @@ class TapToWalkControllerTest {
     private val storedScreen = StoredGroundCalibration(storedCalibration, 1080, 2400, 0L, 0, 0.0)
 
     private val walkTargetFlow = MutableStateFlow<LatLng?>(null)
+    private val roadRouteFetchFlow = MutableStateFlow<RoadRouteFetch>(RoadRouteFetch.Idle)
     private val groundCalibrationFlow = MutableStateFlow<StoredGroundCalibration?>(null)
     private val walkFitFlow = MutableStateFlow<GroundCalibration?>(null)
     private val movesFlow = MutableStateFlow(TapToWalkMove.DEFAULT)
@@ -74,7 +77,11 @@ class TapToWalkControllerTest {
                 every { getAccessibilityDisclosureChoice() } returns
                     flowOf(AppConstants.AccessibilityConstants.DISCLOSURE_UNANSWERED)
             }
-        val locationRepository = mockk<LocationRepository> { every { walkTarget } returns walkTargetFlow }
+        val locationRepository =
+            mockk<LocationRepository> {
+                every { walkTarget } returns walkTargetFlow
+                every { roadRouteFetch } returns roadRouteFetchFlow
+            }
         controller =
             TapToWalkController(
                 context = ApplicationProvider.getApplicationContext<Context>(),
@@ -245,6 +252,22 @@ class TapToWalkControllerTest {
         val reaimed = TapToWalkOverlay.computeGroundWalkTarget(feet, GroundMap(storedCalibration, 1080.0, 2400.0), tap.x, tap.y)!!
         verify(exactly = 1) { mapController.walkViaRoads(reaimed) }
         verify(exactly = 0) { mapController.walkTo(any()) }
+    }
+
+    @Test
+    fun newCalibration_whileTheRouterAnswers_keepsTheRoadWalkForALaterMap() {
+        val tap = tapAbove(300.0)
+        val first = TapToWalkOverlay.computeGroundWalkTarget(feet, provisional, tap.x, tap.y)!!
+        controller.moveTo(tap, TapToWalkMove.VIA_ROADS)
+        roadRouteFetchFlow.value = RoadRouteFetch.WalkFetch(Job())
+        groundCalibrationFlow.value = storedScreen.copy(calibration = GroundFlowFit.provisional())
+        roadRouteFetchFlow.value = RoadRouteFetch.Idle
+        sharedStateFlow.value = MapSharedState(walkMode = WalkMode.Walking(target = first, start = feet, isViaRoads = true))
+
+        walkFitFlow.value = storedCalibration
+
+        val reaimed = TapToWalkOverlay.computeGroundWalkTarget(feet, GroundMap(storedCalibration, 1080.0, 2400.0), tap.x, tap.y)!!
+        verify(exactly = 1) { mapController.walkViaRoads(reaimed) }
     }
 
     @Test

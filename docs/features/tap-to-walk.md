@@ -31,7 +31,7 @@ A tap does not always walk. Settings holds a set of allowed moves: walk, walk vi
 - Teleport goes through `TeleportUseCase` via the map controller, so it keeps persistence and the cooldown.
 - A newer ground map re-aims a walk and re-routes a road walk. A teleport never re-aims: it is instant.
 
-Known limit: a road walk gets its target only after the router answers. A map that arrives before the answer does not re-aim it.
+Known limit: a road walk gets its target only after the router answers. A map that arrives before the answer does not re-aim it, but the tap stays walked, so the next map does.
 
 ### Pixel to GPS
 

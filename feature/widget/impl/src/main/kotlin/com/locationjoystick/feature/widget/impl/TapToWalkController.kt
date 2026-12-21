@@ -9,6 +9,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.data.LocationRepository
+import com.locationjoystick.core.data.RoadRouteFetch
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.location.MapController
 import com.locationjoystick.core.location.walkTarget
@@ -193,6 +194,13 @@ internal class TapToWalkController(
         val walking = state.value as? TapToWalkState.Walking ?: return
         val (tap, target) = walking.tap to walking.target
         val walkTarget = liveWalkTarget(walking.move)
+        // A road walk has no target until the router answers; the walk is not over, so a later map may still re-aim it.
+        if (walking.move == TapToWalkMove.VIA_ROADS &&
+            walkTarget == null &&
+            locationRepository.roadRouteFetch.value is RoadRouteFetch.WalkFetch
+        ) {
+            return
+        }
         if (walkTarget != target) {
             transition(TapToWalkEvent.WalkEnded)
             return
