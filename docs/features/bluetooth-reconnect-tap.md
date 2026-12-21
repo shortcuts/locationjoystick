@@ -83,6 +83,14 @@ The earlier failures were a timing fault, not a detection fault. The first tap r
 
 The reconnect matrix script in `scripts/` runs the proof. Its raw rows are not committed. Each row stores the tap-to-link and tap-to-services seconds, read from the phone's Bluetooth history, because the per-cycle `logcat -c` erases the log.
 
+## Benchmark
+
+`make reconnect-bench` measures the detector's failure rate on a labelled frame corpus. A frame fails when the read could cost the user: an OFF frame that does not read OFF (no reconnect tap), or an ON or no-control frame that reads OFF (a tap that is not a reconnect). A search-ring frame never fails, and an ON frame read as no control is neutral. Every frame also runs on other screen sizes, scaled by the short side as the game scales its HUD. Whole cycles or short burst chunks go to one side of a fixed held-out split, so tuning never sees a near copy of a held-out frame.
+
+The frames stay in the gitignored `scripts/reconnect-matrix/`, so the bench is not part of `make test`. `scripts/reconnect_bench.py capture` adds a burst from a phone with the game in front, keeping only the search window. The file name carries the companion link state, which lags the screen, so every captured frame needs a human read: `sheet` draws the frames and `overrides.csv` holds the corrected truth.
+
+Conclusion so far: the detector has no failing frame on the corpus, which spans two screen sizes, day and night maps, the search ring, popups, map objects over the ball and game menus. A tenfold gain cannot be shown on it. The corpus covers one game location and one accessory, so a new failure mode needs new frames before a detector change can be judged.
+
 ## Tap budget
 
 The game opens a prompt after too many consecutive failed connects, and the user must not see it. Each tap is a connect attempt, so the app spends at most `MAX_FAILED_TAPS_PER_OUTAGE` failed taps per outage, then stops tapping.

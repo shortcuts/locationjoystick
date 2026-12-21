@@ -37,3 +37,10 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.compose.ui.test.manifest)
 }
+
+// ReconnectDetectorBench reads the gitignored corpus, so it runs only through `make reconnect-bench`.
+tasks.withType<Test>().configureEach {
+    val benchRoot = providers.gradleProperty("reconnectBench").orNull
+    if (benchRoot == null) exclude("**/ReconnectDetectorBench*") else systemProperty("reconnectBench", benchRoot)
+    outputs.upToDateWhen { benchRoot == null }
+}

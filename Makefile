@@ -1,4 +1,4 @@
-.PHONY: stop clean build bundle format lint install-on-phone reinstall-on-phone start-on-phone tail-log-on-phone \
+.PHONY: reconnect-bench stop clean build bundle format lint install-on-phone reinstall-on-phone start-on-phone tail-log-on-phone \
 	test coverage coverage-open screenshot screenshot-locales preview-video screenshot-playstore accessibility-video wiki-changelog wiki-serve \
 	smoke-test smoke-test-one release-smoke reconnect-matrix reconnect-auto reconnect-already-on reconnect-summary reconnect-selfcheck tap-smoke tap-smoke-selfcheck
 
@@ -142,6 +142,12 @@ reconnect-matrix:
 
 reconnect-summary:
 	$(RECONNECT) summary
+
+# Detector failure rate over the labelled corpus in scripts/reconnect-matrix/bench/ (scripts/reconnect_bench.py builds it).
+reconnect-bench:
+	uv run -q --with pillow python -I scripts/reconnect_bench.py label
+	./gradlew -q :feature:widget:impl:testDebugUnitTest --tests '*ReconnectDetectorBench' -PreconnectBench=$(CURDIR)/scripts/reconnect-matrix
+	@cat scripts/reconnect-matrix/bench/report.txt
 
 reconnect-selfcheck:
 	uv run --with numpy --with pillow python -I scripts/test_reconnect_matrix.py
