@@ -101,12 +101,18 @@ Errors use one shape everywhere, so an integrator parses one format.
 
 ### Local control over adb
 
-The Control API exists only once a phone leads a group, so a setup script cannot create the group through it. `AdbControlReceiver` takes `am broadcast` commands instead (group create and leave, role read, Reconnect accessory on or off) and answers with the state as broadcast result data.
+The Control API exists only once a phone leads a group, so a setup script cannot create the group through it. `AdbControlReceiver` takes `am broadcast` commands instead (group create, join and leave, role read, onboarding finish, Reconnect accessory on or off) and answers with the state as broadcast result data.
 
 - The sender guard is the manifest permission `DUMP`. The shell holds it and no ordinary app can be granted it. A service cannot do this: `start-foreground-service` carries no permission check, and a service cannot return a result.
 - The receiver has no intent filter, so only an explicit component reaches it. A Privacy Mode clone keeps the class name; only the package in the command changes.
 - Create is idempotent: a leader gets its current state back, so a retried setup does not make a second group. A follower is refused, not silently moved: the caller leaves first.
 - Create waits for the service to publish the leader state, because host and port are written asynchronously. The wait stays inside the `goAsync` limit.
+- The leader role is stored and the server is not, so after a process kill a phone can be a leader with no server. Create then starts the server again with the saved code, so followers keep their group. It waits for the port of the running server, because the saved port belongs to the dead one. It never answers `ok` for an API it could not turn on.
+- Join takes the address from the caller and uses no discovery, so it works on networks that drop multicast. It accepts only a private or link-local IPv4 literal, so a script cannot point a phone at an internet host.
+- Join asks the leader first. A router that isolates its clients then gives `leader_unreachable`, not a follower that never syncs. The new group is stored only once the service polls the new leader, so a failed join keeps the group the phone had.
+- A leader that joins sends no separate exit. An idle leader's exit stops the service, and that would kill the follow that comes right after it. Entering follower mode stops the leader server itself.
+- Join starts no spoofing. The leader's first position does, as for every join.
+- Onboarding finish checks the same grants as the onboarding screen and stores the same flag. It never records the accessibility disclosure. With no path it keeps the stored one, so a repeat does not undo the user's choice.
 - Restart reconnect loop cancels and relaunches the loop inside the accessibility service, so a caller can recover a loop that hung without toggling the secure setting. It is refused with `service_unbound` when no service is bound. `/api/v1/state` and the adb state both carry `reconnectCheckedAt` and `reconnectLoopActive`, so a tool reads the app's own view, not logcat.
 - Reconnect sets the stored setting only. The screen capture disclosure is a user act and stays gated. The accessibility service grant stays the caller's.
 - The result carries the Control API key, readable by the shell only. Both flavors ship the receiver, but a Play-installed app cannot hold `DUMP`, so it cannot send it.

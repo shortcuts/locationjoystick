@@ -49,6 +49,8 @@ The gate is one pure function: the app is reachable only when core permissions a
 
 A cold start with everything already granted still shows onboarding until the picker is finished. Installs that already finished it go straight to the main screen.
 
+An adb command can also finish onboarding (see "Local control over adb" in [group-sync.md](group-sync.md)). The gate therefore watches the shown screen, not the start screen: an open onboarding screen closes when the flag is set from outside.
+
 ## Edge cases
 
 - Only the mock location step can be skipped. Location and overlay must be granted. After a permanent location denial, Grant opens the app settings page, because Android no longer shows the dialog. A banner shows when a required permission is still missing.

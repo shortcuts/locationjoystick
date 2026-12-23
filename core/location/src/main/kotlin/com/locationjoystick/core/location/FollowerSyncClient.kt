@@ -2,6 +2,7 @@ package com.locationjoystick.core.location
 
 import android.util.Log
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.model.GroupInvite
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LeaderActivity
 import com.locationjoystick.core.model.ReconnectStatus
@@ -47,6 +48,8 @@ data class FollowerSelfState(
     val reconnect: ReconnectStatus? = null,
 )
 
+enum class GroupProbe { FOUND, REJECTED, UNREACHABLE }
+
 @Singleton
 class FollowerSyncClient
     @Inject
@@ -60,11 +63,15 @@ class FollowerSyncClient
                 .readTimeout(AppConstants.SyncConstants.POLL_TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 .build()
 
-        private var pollJob: Job? = null
+        @Volatile private var pollJob: Job? = null
+
+        @Volatile private var polledLeader: GroupInvite? = null
         private var lastSeq: Long = -1L
         private var consecutiveFailures = 0
 
         val isPolling: Boolean get() = pollJob?.isActive == true
+
+        fun isPollingLeader(leader: GroupInvite): Boolean = isPolling && polledLeader == leader
 
         private val _followerCount = MutableStateFlow(0)
         val followerCount: StateFlow<Int> = _followerCount.asStateFlow()
@@ -81,6 +88,7 @@ class FollowerSyncClient
             stopPolling()
             lastSeq = -1L
             consecutiveFailures = 0
+            polledLeader = GroupInvite(host, port, groupId)
             pollJob =
                 scope.launch {
                     while (isActive) {
@@ -146,17 +154,24 @@ class FollowerSyncClient
             Log.i(TAG, "Polling started: $host:$port")
         }
 
+        /** Only a leader's refusal counts as gone: one failed request must not end a group. */
         suspend fun checkGroupExists(
             host: String,
             port: Int,
             groupId: String,
-        ): Boolean =
+        ): Boolean = probeGroup(GroupInvite(host, port, groupId)) != GroupProbe.REJECTED
+
+        suspend fun probeGroup(leader: GroupInvite): GroupProbe =
             withContext(Dispatchers.IO) {
                 try {
-                    fetchPosition(host, port, groupId) != FetchResult.GroupGone
+                    when (fetchPosition(leader.host, leader.port, leader.groupId)) {
+                        FetchResult.GroupGone -> GroupProbe.REJECTED
+                        is FetchResult.Failed -> GroupProbe.UNREACHABLE
+                        is FetchResult.Success, FetchResult.Empty -> GroupProbe.FOUND
+                    }
                 } catch (e: Exception) {
                     Log.w(TAG, "Group existence check failed", e)
-                    true
+                    GroupProbe.UNREACHABLE
                 }
             }
 

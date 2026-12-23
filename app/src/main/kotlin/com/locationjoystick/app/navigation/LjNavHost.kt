@@ -24,6 +24,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import com.locationjoystick.app.IDLE_ROUTE
@@ -98,6 +99,13 @@ internal fun isNavGateReachable(
     coreGranted: Boolean,
 ): Boolean = coreGranted && onboardingComplete
 
+/** Keyed on the shown route: onboarding also shows after a start on Home, and adb can complete it meanwhile. */
+internal fun shouldLeaveOnboarding(
+    currentRoute: String?,
+    onboardingComplete: Boolean,
+    coreGranted: Boolean,
+): Boolean = currentRoute == ONBOARDING_ROUTE && isNavGateReachable(onboardingComplete, coreGranted)
+
 internal fun shouldReturnToOnboarding(
     startDestination: String,
     onboardingComplete: Boolean,
@@ -132,19 +140,25 @@ fun LjNavHost(
             }
         }
 
-    if (startDestination == ONBOARDING_ROUTE) {
-        val bypassMockLocationCheck by navGateViewModel.bypassMockLocationCheck.collectAsStateWithLifecycle()
-        val onboardingComplete by navGateViewModel.onboardingComplete.collectAsStateWithLifecycle()
-        LaunchedEffect(bypassMockLocationCheck, onboardingComplete) {
-            val reachable =
-                isNavGateReachable(
-                    onboardingComplete = onboardingComplete,
-                    coreGranted = corePermissionsGranted(context, bypassMockLocationCheck),
-                )
-            if (reachable) {
-                navController.navigate(IDLE_ROUTE) {
-                    popUpTo(ONBOARDING_ROUTE) { inclusive = true }
-                }
+    val bypassMockLocationCheck by navGateViewModel.bypassMockLocationCheck.collectAsStateWithLifecycle()
+    val onboardingComplete by navGateViewModel.onboardingComplete.collectAsStateWithLifecycle()
+    val currentRoute =
+        navController
+            .currentBackStackEntryAsState()
+            .value
+            ?.destination
+            ?.route
+    LaunchedEffect(bypassMockLocationCheck, onboardingComplete, currentRoute) {
+        // Read live, not from the key: the screen's own finish may have navigated already.
+        val leave =
+            shouldLeaveOnboarding(
+                currentRoute = navController.currentDestination?.route,
+                onboardingComplete = onboardingComplete,
+                coreGranted = corePermissionsGranted(context, bypassMockLocationCheck),
+            )
+        if (leave) {
+            navController.navigate(IDLE_ROUTE) {
+                popUpTo(ONBOARDING_ROUTE) { inclusive = true }
             }
         }
     }
@@ -170,8 +184,10 @@ fun LjNavHost(
         ) {
             OnboardingRoute(
                 onSetupComplete = {
-                    navController.navigate(IDLE_ROUTE) {
-                        popUpTo(ONBOARDING_ROUTE) { inclusive = true }
+                    if (navController.currentDestination?.route == ONBOARDING_ROUTE) {
+                        navController.navigate(IDLE_ROUTE) {
+                            popUpTo(ONBOARDING_ROUTE) { inclusive = true }
+                        }
                     }
                 },
             )

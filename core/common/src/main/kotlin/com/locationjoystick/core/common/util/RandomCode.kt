@@ -8,4 +8,6 @@ private val CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 object RandomCode {
     fun generate(length: Int = AppConstants.SyncConstants.GROUP_CODE_LENGTH): String =
         (1..length).map { CODE_CHARS.random() }.joinToString("")
+
+    fun isGroupCode(code: String): Boolean = code.length == AppConstants.SyncConstants.GROUP_CODE_LENGTH && code.all { it in CODE_CHARS }
 }

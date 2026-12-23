@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import com.locationjoystick.core.common.constants.AppConstants.ServiceConstants
 import com.locationjoystick.core.common.util.clampTeleportBetweenDelaySeconds
+import com.locationjoystick.core.model.GroupInvite
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LoopMode
 import com.locationjoystick.core.model.RouteStartConfig
@@ -86,6 +87,17 @@ object MockLocationIntentBuilder {
     fun cancelRouteReplay(context: Context): Intent =
         Intent(context, MockLocationService::class.java).apply {
             action = MockLocationService.ACTION_ROUTE_REPLAY_CANCEL
+        }
+
+    fun enterFollower(
+        context: Context,
+        leader: GroupInvite,
+    ): Intent =
+        Intent(context, MockLocationService::class.java).apply {
+            action = MockLocationService.ACTION_ENTER_FOLLOWER
+            putExtra(ServiceConstants.EXTRA_FOLLOWER_HOST, leader.host)
+            putExtra(ServiceConstants.EXTRA_FOLLOWER_PORT, leader.port)
+            putExtra(ServiceConstants.EXTRA_FOLLOWER_GROUP_ID, leader.groupId)
         }
 
     fun exitFollower(context: Context): Intent =

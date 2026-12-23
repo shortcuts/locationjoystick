@@ -121,9 +121,14 @@ internal class GroupModeController(
         }
     }
 
-    fun exitLeaderMode() {
+    /** Ends leading but keeps the service: a phone that joins another group still needs it. */
+    fun stopLeading() {
         leaderSyncServer.stop()
         stopAdvertising()
+    }
+
+    fun exitLeaderMode() {
+        stopLeading()
         Log.i(TAG, "Exited LEADER mode")
         onLeaderExited()
     }

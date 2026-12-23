@@ -10,6 +10,8 @@
     { "category": "fix", "scope": "Tap to Walk", "summary": "A tap made while standing still no longer loses its direction check after the first second, so a walk that set off the wrong way is turned around sooner." },
     { "category": "fix", "scope": "Tap to Walk", "summary": "A tap that walks via roads can now still be turned around when the app learns the right direction, even if finding the road route took a while." },
     { "category": "fix", "scope": "Tap to Walk", "summary": "A Tap to Walk walk you paused, with the joystick or the pause button, now stays paused when the app corrects its direction. The correction applies when you resume." },
+    { "category": "feat", "scope": "Group Sync", "summary": "A computer can now set up a phone without tapping through the app. New adb commands join a group and finish the first-run setup, and the Control API can start the fake location at a place you choose. See the Control API page." },
+    { "category": "fix", "scope": "Group Sync", "summary": "Creating a group from a computer now works again on a phone that led a group before the app was closed. Before, it reported success although sharing was off." },
     { "category": "fix", "scope": "Control API", "summary": "The Control API no longer starts the fake location in the middle of the default map when no position is known. It now says so instead." },
     { "category": "fix", "scope": "Control API", "summary": "The Control API now reports the suggested teleport wait. Before, it always said that no wait was needed." }
   ]

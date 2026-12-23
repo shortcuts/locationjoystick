@@ -33,6 +33,10 @@ class AdbControlReceiver : BroadcastReceiver() {
                         null
                     },
                 api = intent.getBooleanExtra(ServiceConstants.EXTRA_ADB_API, false),
+                host = intent.getStringExtra(ServiceConstants.EXTRA_ADB_HOST),
+                port = intent.getIntExtra(ServiceConstants.EXTRA_ADB_PORT, 0),
+                groupId = intent.getStringExtra(ServiceConstants.EXTRA_ADB_GROUP_ID),
+                path = intent.getStringExtra(ServiceConstants.EXTRA_ADB_PATH),
             )
         appScope.launch {
             try {

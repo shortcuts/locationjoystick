@@ -2,15 +2,24 @@ package com.locationjoystick.core.location
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.util.Log
+import androidx.core.content.ContextCompat
 import com.locationjoystick.core.common.constants.AppConstants.ServiceConstants
+import com.locationjoystick.core.common.util.NetworkUtils
+import com.locationjoystick.core.common.util.isMockLocationEnabled
+import com.locationjoystick.core.common.util.isOverlayPermissionGranted
 import com.locationjoystick.core.data.GroupRepository
 import com.locationjoystick.core.data.MockLocationServiceStarter
 import com.locationjoystick.core.data.SettingsRepository
+import com.locationjoystick.core.model.GroupInvite
 import com.locationjoystick.core.model.GroupState
+import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.ReconnectRunResult
 import com.locationjoystick.core.model.ReconnectStatus
+import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -38,13 +47,19 @@ class AdbControlHandlerTest {
     private val groups = mockk<GroupRepository>(relaxed = true)
     private val settings = mockk<SettingsRepository>(relaxed = true)
     private val server = mockk<LeaderSyncServer>()
+    private val serverState = MutableStateFlow<LeaderServerState>(LeaderServerState.Stopped)
+    private val client = mockk<FollowerSyncClient>()
+    private val invite = GroupInvite("10.0.0.2", 8080, "ABC234")
+    private val joinExtras = AdbExtras(host = "10.0.0.2", port = 8080, groupId = "ABC234")
+    private val onboardingComplete = MutableStateFlow(false)
     private val starter = mockk<MockLocationServiceStarter>(relaxed = true)
     private val groupState = MutableStateFlow<GroupState>(GroupState.None)
     private val noLan = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val startIntent = mockk<Intent>()
     private val exitIntent = mockk<Intent>()
+    private val followIntent = mockk<Intent>()
     private val capture = mockk<ScreenCaptureSource>()
-    private val handler = AdbControlHandler(context, groups, settings, server, starter, capture)
+    private val handler = AdbControlHandler(context, groups, settings, server, client, starter, capture)
 
     @Before
     fun setUp() {
@@ -63,11 +78,33 @@ class AdbControlHandlerTest {
         every { settings.getAccessibilityDisclosureAccepted() } returns flowOf(false)
         every { capture.reconnectStatus } returns MutableStateFlow(ReconnectStatus(ReconnectRunResult.NOT_OFF, 1234L))
         every { capture.reconnectLoopActive } returns MutableStateFlow(true)
-        every { server.state } returns MutableStateFlow(LeaderServerState.Stopped)
+        every { server.state } returns serverState
+        every { server.currentPort } returns 8080
+        every { server.enableApi(any()) } answers {
+            serverState.value = (serverState.value as? LeaderServerState.Running)?.copy(apiKey = firstArg()) ?: serverState.value
+        }
+        coEvery { groups.getOrCreateApiKey() } returns "k"
+        every { MockLocationIntentBuilder.enterFollower(context, invite) } returns followIntent
+        mockkObject(NetworkUtils)
+        every { NetworkUtils.getLocalIpAddress() } returns "10.0.0.7"
+        every { client.isPollingLeader(any()) } returns false
+        coEvery { client.probeGroup(any()) } returns GroupProbe.FOUND
+        every { settings.getOnboardingComplete() } returns onboardingComplete
+        coEvery { settings.setOnboardingComplete(any()) } answers { onboardingComplete.value = firstArg() }
+        every { settings.getBypassMockLocationCheck() } returns flowOf(false)
+        mockkStatic(ContextCompat::class)
+        every { ContextCompat.checkSelfPermission(context, any()) } returns PackageManager.PERMISSION_GRANTED
+        mockkStatic("com.locationjoystick.core.common.util.AppOpsUtilsKt")
+        every { isMockLocationEnabled(context) } returns true
+        every { isOverlayPermissionGranted(context) } returns true
     }
 
     @After
     fun tearDown() = unmockkAll()
+
+    private fun serverRuns() {
+        serverState.value = LeaderServerState.Running(mockk())
+    }
 
     private suspend fun run(
         action: String,
@@ -100,6 +137,7 @@ class AdbControlHandlerTest {
                 startIntent
             }
             every { starter.start(startIntent) } answers {
+                serverRuns()
                 groupState.value = GroupState.Leader(code, "10.0.0.2", 8080)
             }
             val (ok, json) = run(ServiceConstants.ACTION_ADB_GROUP_CREATE)
@@ -112,6 +150,7 @@ class AdbControlHandlerTest {
     @Test
     fun `create while leader starts nothing`() =
         runTest {
+            serverRuns()
             groupState.value = GroupState.Leader("AB12", "10.0.0.2", 8080)
             val (ok, json) = run(ServiceConstants.ACTION_ADB_GROUP_CREATE)
             assertEquals(json.toString(), true, ok)
@@ -153,10 +192,200 @@ class AdbControlHandlerTest {
         runTest {
             val result = async { run(ServiceConstants.ACTION_ADB_GROUP_CREATE) }
             runCurrent()
-            advanceTimeBy(CREATE_TIMEOUT_MS + 1)
+            advanceTimeBy(COMMAND_TIMEOUT_MS + 1)
             val (ok, json) = result.await()
             assertFalse(ok)
             assertEquals("timeout", json.getString("error"))
+        }
+
+    @Test
+    fun `create while leader with a stopped server restarts the saved group and waits for the new port`() =
+        runTest {
+            groupState.value = GroupState.Leader("AB12", "10.0.0.2", 7000)
+            val result = async { run(ServiceConstants.ACTION_ADB_GROUP_CREATE, AdbExtras(api = true)) }
+            runCurrent()
+            verify(exactly = 1) { MockLocationIntentBuilder.startLeader(context, "AB12") }
+            verify(exactly = 1) { starter.start(startIntent) }
+            serverRuns()
+            runCurrent()
+            assertFalse("answered with the port of the dead server", result.isCompleted)
+            groupState.value = GroupState.Leader("AB12", "10.0.0.2", 8080)
+            val (ok, json) = result.await()
+            assertEquals(json.toString(), true, ok)
+            assertEquals(8080, json.getInt("port"))
+            assertEquals("k", json.getString("apiKey"))
+        }
+
+    @Test
+    fun `create with api is refused when the server stops before the api is on`() =
+        runTest {
+            serverRuns()
+            groupState.value = GroupState.Leader("AB12", "10.0.0.2", 8080)
+            every { server.enableApi(any()) } answers { serverState.value = LeaderServerState.Stopped }
+            val (ok, json) = run(ServiceConstants.ACTION_ADB_GROUP_CREATE, AdbExtras(api = true))
+            assertFalse(ok)
+            assertEquals("api_not_started", json.getString("error"))
+        }
+
+    @Test
+    fun `join probes then starts following then stores the group`() =
+        runTest {
+            groupState.value = GroupState.Leader("AB12", "10.0.0.7", 7000)
+            every { starter.start(followIntent) } answers { every { client.isPollingLeader(invite) } returns true }
+            coEvery { groups.joinGroup(invite) } answers {
+                groupState.value = GroupState.Follower("ABC234", "10.0.0.2", 8080, followerModeEnabled = true)
+            }
+            val (ok, json) = run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras)
+            assertEquals(json.toString(), true, ok)
+            assertEquals("FOLLOWER", json.getString("role"))
+            assertEquals("ABC234", json.getString("groupId"))
+            assertEquals(true, json.getBoolean("followerMode"))
+            coVerifyOrder {
+                client.probeGroup(invite)
+                starter.start(followIntent)
+                groups.joinGroup(invite)
+            }
+            // An idle leader's exit stops the service, which would kill the follow that comes next.
+            verify(exactly = 0) { starter.start(exitIntent) }
+        }
+
+    @Test
+    fun `join of the group already followed at that address does nothing`() =
+        runTest {
+            groupState.value = GroupState.Follower("ABC234", "10.0.0.2", 8080, followerModeEnabled = true)
+            every { client.isPollingLeader(invite) } returns true
+            val (ok, _) = run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras)
+            assertEquals(true, ok)
+            verify(exactly = 0) { starter.start(any()) }
+            coVerify(exactly = 0) { groups.joinGroup(any()) }
+        }
+
+    @Test
+    fun `join of the same group on a new port reconnects`() =
+        runTest {
+            groupState.value = GroupState.Follower("ABC234", "10.0.0.2", 7000, followerModeEnabled = true)
+            every { starter.start(followIntent) } answers { every { client.isPollingLeader(invite) } returns true }
+            val (ok, _) = run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras)
+            assertEquals(true, ok)
+            coVerify(exactly = 1) { groups.joinGroup(invite) }
+        }
+
+    @Test
+    fun `join refuses bad arguments before it touches the network`() =
+        runTest {
+            listOf(
+                joinExtras.copy(host = null),
+                joinExtras.copy(host = "8.8.8.8"),
+                joinExtras.copy(host = "leader.local"),
+                joinExtras.copy(host = "10.0.0.7"),
+                joinExtras.copy(port = 0),
+                joinExtras.copy(port = 65_536),
+                joinExtras.copy(groupId = null),
+                joinExtras.copy(groupId = "ABC234&x=1"),
+            ).forEach { extras ->
+                val (ok, json) = run(ServiceConstants.ACTION_ADB_GROUP_JOIN, extras)
+                assertFalse("$extras", ok)
+                assertEquals("$extras", "bad_args", json.getString("error"))
+            }
+            coVerify(exactly = 0) { client.probeGroup(any()) }
+        }
+
+    @Test
+    fun `a join that cannot reach its leader keeps the group the phone had`() =
+        runTest {
+            val leader = GroupState.Leader("AB12", "10.0.0.7", 7000)
+            listOf(
+                Triple("no_permission", GroupProbe.FOUND) { every { hasMockLocationPermission(context) } returns false },
+                Triple("no_local_network", GroupProbe.FOUND) {
+                    every { hasMockLocationPermission(context) } returns true
+                    every { NetworkUtils.getLocalIpAddress() } returns null
+                },
+                Triple("leader_unreachable", GroupProbe.UNREACHABLE) {
+                    every { NetworkUtils.getLocalIpAddress() } returns "10.0.0.7"
+                },
+                Triple("group_rejected", GroupProbe.REJECTED) {},
+            ).forEach { (error, probe, arrange) ->
+                groupState.value = leader
+                coEvery { client.probeGroup(any()) } returns probe
+                arrange()
+                val (ok, json) = run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras)
+                assertFalse(error, ok)
+                assertEquals(error, json.getString("error"))
+                assertEquals("LEADER", json.getString("role"))
+            }
+            verify(exactly = 0) { starter.start(any()) }
+            coVerify(exactly = 0) { groups.joinGroup(any()) }
+            coVerify(exactly = 0) { groups.leaveGroup() }
+        }
+
+    @Test
+    fun `join probes once more before it calls the leader unreachable`() =
+        runTest {
+            coEvery { client.probeGroup(any()) } returnsMany listOf(GroupProbe.UNREACHABLE, GroupProbe.FOUND)
+            every { starter.start(followIntent) } answers { every { client.isPollingLeader(invite) } returns true }
+            assertEquals(true, run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras).first)
+        }
+
+    @Test
+    fun `join reports a refused start and a service that never follows`() =
+        runTest {
+            every { starter.start(followIntent) } throws IllegalStateException("background start")
+            assertEquals("start_refused", run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras).second.getString("error"))
+            every { starter.start(followIntent) } returns Unit
+            assertEquals("timeout", run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras).second.getString("error"))
+            coVerify(exactly = 0) { groups.joinGroup(any()) }
+        }
+
+    @Test
+    fun `onboarding complete stores the path and the flag but never the disclosure`() =
+        runTest {
+            val (ok, json) = run(ServiceConstants.ACTION_ADB_ONBOARDING_COMPLETE, AdbExtras(path = "POKEMON_GO"))
+            assertEquals(json.toString(), true, ok)
+            assertEquals(true, json.getBoolean("onboardingComplete"))
+            assertEquals(false, json.getBoolean("disclosureAccepted"))
+            coVerifyOrder {
+                settings.setGuidedPath(GuidedPath.POKEMON_GO)
+                settings.setOnboardingComplete(true)
+            }
+            coVerify(exactly = 0) { settings.recordAccessibilityDisclosure(any()) }
+            coVerify(exactly = 0) { settings.setAccessibilityDisclosureChoice(any()) }
+        }
+
+    @Test
+    fun `onboarding complete without a path keeps the stored one`() =
+        runTest {
+            assertEquals(true, run(ServiceConstants.ACTION_ADB_ONBOARDING_COMPLETE).first)
+            coVerify(exactly = 0) { settings.setGuidedPath(any()) }
+        }
+
+    @Test
+    fun `onboarding complete lists every missing grant and stores nothing`() =
+        runTest {
+            every { ContextCompat.checkSelfPermission(context, any()) } returns PackageManager.PERMISSION_DENIED
+            every { isMockLocationEnabled(context) } returns false
+            every { isOverlayPermissionGranted(context) } returns false
+            val (ok, json) = run(ServiceConstants.ACTION_ADB_ONBOARDING_COMPLETE)
+            assertFalse(ok)
+            assertEquals("missing_permissions", json.getString("error"))
+            assertEquals("""["location","overlay","mock_location"]""", json.getJSONArray("missing").toString())
+            assertFalse(json.getBoolean("onboardingComplete"))
+        }
+
+    @Test
+    fun `onboarding complete honours a skipped mock location check`() =
+        runTest {
+            every { isMockLocationEnabled(context) } returns false
+            every { settings.getBypassMockLocationCheck() } returns flowOf(true)
+            assertEquals(true, run(ServiceConstants.ACTION_ADB_ONBOARDING_COMPLETE).first)
+        }
+
+    @Test
+    fun `onboarding complete refuses an unknown path`() =
+        runTest {
+            val (ok, json) = run(ServiceConstants.ACTION_ADB_ONBOARDING_COMPLETE, AdbExtras(path = "OTHER"))
+            assertFalse(ok)
+            assertEquals("bad_args", json.getString("error"))
+            coVerify(exactly = 0) { settings.setOnboardingComplete(any()) }
         }
 
     @Test

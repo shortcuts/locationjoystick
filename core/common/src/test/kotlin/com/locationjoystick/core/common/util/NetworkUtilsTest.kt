@@ -38,4 +38,11 @@ class NetworkUtilsTest {
         listOf("8.8.8.8", "100.64.1.2", "2001:4860:4860::8888")
             .forEach { assertFalse(it, NetworkUtils.isLanPeer(ip(it))) }
     }
+
+    @Test
+    fun `isPrivateIpv4 takes only private and link-local IPv4 literals`() {
+        listOf("10.0.0.2", "172.20.10.2", "192.168.43.7", "169.254.1.1").forEach { assertTrue(it, NetworkUtils.isPrivateIpv4(it)) }
+        listOf("8.8.8.8", "100.64.1.2", "127.0.0.1", "leader.local", "fe80::1", "", "10.0.0", "266.0.0.1", "010.0.0.1", "10.0.0.2:80")
+            .forEach { assertFalse(it, NetworkUtils.isPrivateIpv4(it)) }
+    }
 }

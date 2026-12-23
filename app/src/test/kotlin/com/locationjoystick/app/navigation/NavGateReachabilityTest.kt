@@ -36,4 +36,14 @@ class NavGateReachabilityTest {
     fun `first run that starts on onboarding is not redirected again`() {
         assertFalse(shouldReturnToOnboarding(ONBOARDING_ROUTE, onboardingComplete = false))
     }
+
+    @Test
+    fun `an open onboarding screen is left once onboarding completes elsewhere`() {
+        assertTrue(shouldLeaveOnboarding(ONBOARDING_ROUTE, onboardingComplete = true, coreGranted = true))
+    }
+
+    @Test
+    fun `other screens are never navigated away from`() {
+        assertFalse(shouldLeaveOnboarding(IDLE_ROUTE, onboardingComplete = true, coreGranted = true))
+    }
 }

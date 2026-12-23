@@ -3,7 +3,9 @@ package com.locationjoystick.core.location
 import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.model.GroupRole
 import com.locationjoystick.core.model.LatLng
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -53,6 +55,18 @@ class LeaderStopKeepsServerTest {
         assertTrue(server.isRunning)
         val body = URL("http://127.0.0.1:$port/position?token=ABC234").readText()
         assertTrue(body, body.contains("\"active\":false"))
+    }
+
+    @Test
+    fun `entering follower mode as an idle leader stops the server but not the service`() {
+        server.start("ABC234")
+        val service = spyk(newService(GroupRole.LEADER))
+        every { service.stopSelf() } returns Unit
+
+        service.enterFollowerMode("10.0.0.2", 8080, "XYZ789")
+
+        assertFalse(server.isRunning)
+        verify(exactly = 0) { service.stopSelf() }
     }
 
     @Test

@@ -972,12 +972,13 @@ class MockLocationService : Service() {
 
     fun getCurrentPosition(): LatLng = positionRef.get()
 
-    private fun enterFollowerMode(
+    internal fun enterFollowerMode(
         host: String,
         port: Int,
         groupId: String,
     ) {
         groupMode.stopFollowerRestoration()
+        groupMode.stopLeading()
         serviceScope.launch {
             // Await both cancellations before activating follower mode to avoid a race where
             // a completing replay/roam tick sets the mode back after we set FOLLOWER.

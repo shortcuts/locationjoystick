@@ -1,15 +1,24 @@
 package com.locationjoystick.core.location
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Log
+import androidx.core.content.ContextCompat
 import com.locationjoystick.core.common.constants.AppConstants.ServiceConstants
 import com.locationjoystick.core.common.constants.AppConstants.SyncConstants
+import com.locationjoystick.core.common.util.NetworkUtils
 import com.locationjoystick.core.common.util.RandomCode
+import com.locationjoystick.core.common.util.isMockLocationEnabled
+import com.locationjoystick.core.common.util.isOverlayPermissionGranted
 import com.locationjoystick.core.data.GroupRepository
 import com.locationjoystick.core.data.MockLocationServiceStarter
 import com.locationjoystick.core.data.SettingsRepository
+import com.locationjoystick.core.model.GroupInvite
 import com.locationjoystick.core.model.GroupRole
 import com.locationjoystick.core.model.GroupState
+import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.followerModeEnabled
 import com.locationjoystick.core.model.role
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -17,24 +26,34 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "AdbControlHandler"
 
-/** `goAsync` allows about ten seconds, so the wait for the leader state stays below it. */
-internal const val CREATE_TIMEOUT_MS = 8_000L
+/** `goAsync` allows about ten seconds, so each wait for the service stays below it. */
+internal const val COMMAND_TIMEOUT_MS = 8_000L
 
 private const val STARTED = "started"
+private const val MISSING_PERMISSIONS = "missing_permissions"
+private const val FOLLOW_CHECK_INTERVAL_MS = 50L
+private const val MAX_PORT = 65_535
 
 /** Extras of one adb broadcast, already read from the intent so a JVM test needs no `Bundle`. */
 data class AdbExtras(
     val enabled: Boolean? = null,
     val api: Boolean = false,
+    val host: String? = null,
+    val port: Int = 0,
+    val groupId: String? = null,
+    val path: String? = null,
 )
 
 data class AdbControlResult(
@@ -51,6 +70,7 @@ class AdbControlHandler
         private val groupRepository: GroupRepository,
         private val settingsRepository: SettingsRepository,
         private val leaderSyncServer: LeaderSyncServer,
+        private val followerSyncClient: FollowerSyncClient,
         private val serviceStarter: MockLocationServiceStarter,
         private val screenCaptureSource: ScreenCaptureSource,
     ) {
@@ -62,7 +82,9 @@ class AdbControlHandler
                 when (action) {
                     ServiceConstants.ACTION_ADB_STATE -> null
                     ServiceConstants.ACTION_ADB_GROUP_CREATE -> create(extras.api)
+                    ServiceConstants.ACTION_ADB_GROUP_JOIN -> join(extras)
                     ServiceConstants.ACTION_ADB_GROUP_LEAVE -> leave()
+                    ServiceConstants.ACTION_ADB_ONBOARDING_COMPLETE -> completeOnboarding(extras.path)
                     ServiceConstants.ACTION_ADB_RECONNECT -> reconnect(extras.enabled)
                     ServiceConstants.ACTION_ADB_RECONNECT_RESTART ->
                         if (screenCaptureSource.restartReconnectLoop()) null else "service_unbound"
@@ -79,27 +101,104 @@ class AdbControlHandler
         }
 
         private suspend fun create(enableApi: Boolean): String? {
-            when (groupRepository.groupState.first()) {
-                is GroupState.Follower -> return "already_follower"
-                is GroupState.Leader -> {}
-                GroupState.None -> {
-                    if (!hasMockLocationPermission(context)) return "no_permission"
-                    startLeader()?.let { return it }
+            val code =
+                when (val state = groupRepository.groupState.first()) {
+                    is GroupState.Follower -> return "already_follower"
+                    is GroupState.Leader -> state.groupId
+                    GroupState.None -> RandomCode.generate(SyncConstants.GROUP_CODE_LENGTH)
                 }
+            // The stored role outlives the process, so a leader can have no server.
+            if (leaderSyncServer.state.value !is LeaderServerState.Running) {
+                if (!hasMockLocationPermission(context)) return "no_permission"
+                startLeader(code)?.let { return it }
             }
-            if (enableApi) leaderSyncServer.enableApi(groupRepository.getOrCreateApiKey())
+            if (!enableApi) return null
+            leaderSyncServer.enableApi(groupRepository.getOrCreateApiKey())
+            return if (leaderSyncServer.state.value.apiEnabled) null else "api_not_started"
+        }
+
+        /** Stores the new group only once the service follows it, so a failed join keeps the group the phone had. */
+        private suspend fun join(extras: AdbExtras): String? {
+            val host = extras.host?.takeIf(NetworkUtils::isPrivateIpv4) ?: return "bad_args"
+            val groupId = extras.groupId?.takeIf(RandomCode::isGroupCode) ?: return "bad_args"
+            if (extras.port !in 1..MAX_PORT) return "bad_args"
+            val leader = GroupInvite(host, extras.port, groupId)
+            if (!hasMockLocationPermission(context)) return "no_permission"
+            val current = groupRepository.groupState.first()
+            if (current is GroupState.Follower &&
+                current.followerModeEnabled &&
+                GroupInvite(current.host, current.port, current.groupId) == leader &&
+                followerSyncClient.isPollingLeader(leader)
+            ) {
+                return null
+            }
+            val ownAddress = NetworkUtils.getLocalIpAddress()
+            if (ownAddress == null || !hasLocalNetworkPermission()) return "no_local_network"
+            if (ownAddress == host) return "bad_args"
+            val outcome = withTimeoutOrNull(COMMAND_TIMEOUT_MS) { startFollowing(leader) } ?: "timeout"
+            if (outcome != STARTED) return outcome
+            groupRepository.joinGroup(leader)
             return null
         }
 
+        private suspend fun startFollowing(leader: GroupInvite): String {
+            var probe = followerSyncClient.probeGroup(leader)
+            // One request can miss a leader whose Wi-Fi is in power save.
+            if (probe == GroupProbe.UNREACHABLE) probe = followerSyncClient.probeGroup(leader)
+            when (probe) {
+                GroupProbe.UNREACHABLE -> return "leader_unreachable"
+                GroupProbe.REJECTED -> return "group_rejected"
+                GroupProbe.FOUND -> {}
+            }
+            try {
+                serviceStarter.start(MockLocationIntentBuilder.enterFollower(context, leader))
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "service start refused", e)
+                return "start_refused"
+            }
+            while (!followerSyncClient.isPollingLeader(leader)) delay(FOLLOW_CHECK_INTERVAL_MS)
+            return STARTED
+        }
+
+        private fun hasLocalNetworkPermission(): Boolean = Build.VERSION.SDK_INT < 37 || isGranted(Manifest.permission.ACCESS_LOCAL_NETWORK)
+
+        private fun isGranted(permission: String): Boolean =
+            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+        /** The accessibility disclosure is left alone: accepting it is the user's own act. */
+        private suspend fun completeOnboarding(pathName: String?): String? {
+            val path = pathName?.let { name -> GuidedPath.entries.firstOrNull { it.name == name } ?: return "bad_args" }
+            if (missingGrants().isNotEmpty()) return MISSING_PERMISSIONS
+            path?.let { settingsRepository.setGuidedPath(it) }
+            settingsRepository.setOnboardingComplete(true)
+            return null
+        }
+
+        /** The same three grants the onboarding screen asks for, its stored mock location skip included. */
+        private suspend fun missingGrants(): List<String> =
+            buildList {
+                if (!isGranted(Manifest.permission.ACCESS_FINE_LOCATION)) add("location")
+                if (!isOverlayPermissionGranted(context)) add("overlay")
+                if (!settingsRepository.getBypassMockLocationCheck().first() && !isMockLocationEnabled(context)) add("mock_location")
+            }
+
         /** Null once the service reports the group, else the refusal code. */
-        private suspend fun startLeader(): String? {
-            val code = RandomCode.generate(SyncConstants.GROUP_CODE_LENGTH)
+        private suspend fun startLeader(code: String): String? {
             val outcome =
-                withTimeoutOrNull(CREATE_TIMEOUT_MS) {
+                withTimeoutOrNull(COMMAND_TIMEOUT_MS) {
                     coroutineScope {
                         // Subscribe before the start: the event is not replayed.
                         val noLan = async(start = CoroutineStart.UNDISPATCHED) { groupRepository.noLanAddressEvent.first() }
-                        val leader = async { groupRepository.groupState.first { it is GroupState.Leader && it.groupId == code } }
+                        // A saved group matches before the start, so only the running server's port proves the new state.
+                        val leader =
+                            async {
+                                combine(groupRepository.groupState, leaderSyncServer.state) { group, server ->
+                                    server is LeaderServerState.Running &&
+                                        group is GroupState.Leader &&
+                                        group.groupId == code &&
+                                        group.port == leaderSyncServer.currentPort
+                                }.first { it }
+                            }
                         try {
                             serviceStarter.start(MockLocationIntentBuilder.startLeader(context, code))
                         } catch (e: RuntimeException) {
@@ -137,6 +236,7 @@ class AdbControlHandler
         private suspend fun stateJson(error: String?): String {
             val json = JSONObject().put("ok", error == null)
             error?.let { json.put("error", it) }
+            if (error == MISSING_PERMISSIONS) json.put("missing", JSONArray(missingGrants()))
             val state = groupRepository.groupState.first()
             json.put("role", state.role.name)
             when (state) {
@@ -155,6 +255,7 @@ class AdbControlHandler
             json.put("reconnectEnabled", settingsRepository.getReconnectTapEnabled().first())
             json.put("reconnectCheckedAt", screenCaptureSource.reconnectStatus.value?.atMillis ?: JSONObject.NULL)
             json.put("reconnectLoopActive", screenCaptureSource.reconnectLoopActive.value)
+            json.put("onboardingComplete", settingsRepository.getOnboardingComplete().first())
             json.put("disclosureAccepted", settingsRepository.getAccessibilityDisclosureAccepted().first())
             return json.toString()
         }

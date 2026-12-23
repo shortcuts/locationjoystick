@@ -40,6 +40,15 @@ object NetworkUtils {
         return preferred?.second?.hostAddress
     }
 
+    /** True for an IPv4 literal in a private or link-local range. Never looks up a name. */
+    fun isPrivateIpv4(host: String): Boolean {
+        val octets = host.split('.').mapNotNull { it.toIntOrNull()?.toByte() }
+        if (octets.size != 4) return false
+        val addr = InetAddress.getByAddress(octets.toByteArray())
+        // The round trip rejects out-of-range, signed and zero-padded parts.
+        return addr.hostAddress == host && (addr.isSiteLocalAddress || addr.isLinkLocalAddress)
+    }
+
     /** True for loopback, IPv4 private/link-local and IPv6 link-local/ULA peers. Public peers are false. */
     fun isLanPeer(addr: InetAddress): Boolean =
         addr.isLoopbackAddress ||

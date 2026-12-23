@@ -1,6 +1,7 @@
 package com.locationjoystick.core.location
 
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.model.GroupInvite
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LeaderActivity
 import com.locationjoystick.core.model.RouteProgress
@@ -361,6 +362,25 @@ class FollowerSyncClientTest {
                 errorServer.stop()
             }
         }
+
+    @Test
+    fun `probeGroup tells a refusal from a leader that does not answer`() =
+        runBlocking {
+            assertEquals(GroupProbe.FOUND, client.probeGroup(GroupInvite("127.0.0.1", serverPort, "test-group")))
+            assertEquals(GroupProbe.REJECTED, client.probeGroup(GroupInvite("127.0.0.1", serverPort, "wrong-group")))
+            server.stop()
+            assertEquals(GroupProbe.UNREACHABLE, client.probeGroup(GroupInvite("127.0.0.1", serverPort, "test-group")))
+        }
+
+    @Test
+    fun `isPollingLeader holds only for the polled address while polling`() {
+        val leader = GroupInvite("127.0.0.1", serverPort, "test-group")
+        client.startPolling(leader.host, leader.port, leader.groupId) {}
+        assertTrue(client.isPollingLeader(leader))
+        assertFalse(client.isPollingLeader(leader.copy(port = serverPort + 1)))
+        client.stopPolling()
+        assertFalse(client.isPollingLeader(leader))
+    }
 
     private class AlwaysErrorServer : TokenAuthHttpServer(TAG) {
         fun start(groupId: String): Int = startServer(groupId)

@@ -384,21 +384,32 @@
 
     <h2 id="adb-setup">Setup over adb</h2>
     <p>
-      The server above exists only on a group leader. To create or leave a group, read the role, or turn on Reconnect accessory from a computer, send a broadcast over adb.
+      The server above exists only on a group leader. To create, join or leave a group, read the role, finish the first-run setup, or turn on Reconnect accessory from a computer, send a broadcast over adb.
       Only the adb shell can send it. Each command prints one JSON line as the broadcast result data.
     </p>
     <pre><code>adb shell am broadcast -n com.locationjoystick.app/com.locationjoystick.core.location.AdbControlReceiver \
   -a com.locationjoystick.app.adb.STATE</code></pre>
     <ul class="section-bullets">
-      <li><code>com.locationjoystick.app.adb.GROUP_CREATE</code> makes this phone a group leader. Add <code>--ez api true</code> to turn on the Control API and return its key. If the phone already leads a group, nothing new is created.</li>
+      <li><code>com.locationjoystick.app.adb.GROUP_CREATE</code> makes this phone a group leader. Add <code>--ez api true</code> to turn on the Control API and return its key. If the phone already leads a group, it keeps that group, and sharing starts again if it had stopped.</li>
+      <li><code>com.locationjoystick.app.adb.GROUP_JOIN --es host 192.168.1.20 --ei port 40123 --es id ABC234</code> joins a leader's group. Use the <code>host</code>, <code>port</code> and <code>groupId</code> that <code>GROUP_CREATE</code> returned. The phone leaves its old group only when the join works. It starts moving when the leader shares a position.</li>
       <li><code>com.locationjoystick.app.adb.GROUP_LEAVE</code> leaves the group.</li>
       <li><code>com.locationjoystick.app.adb.STATE</code> reads the role, group, host, port, key, the Reconnect accessory setting, whether its checks run (<code>reconnectLoopActive</code>) and the time of the last check (<code>reconnectCheckedAt</code>).</li>
       <li><code>com.locationjoystick.app.adb.RECONNECT --ez enabled true</code> turns Reconnect accessory on, or off with <code>false</code>. It does not accept the screen capture disclosure or grant the accessibility service.</li>
       <li><code>com.locationjoystick.app.adb.RECONNECT_RESTART</code> restarts the Reconnect accessory checks. It is refused with <code>service_unbound</code> when the accessibility service is not running.</li>
+      <li><code>com.locationjoystick.app.adb.ONBOARDING_COMPLETE</code> finishes the first-run setup. Add <code>--es path DEFAULT</code>, <code>POKEMON_GO</code> or <code>PIKMIN_BLOOM</code> to choose the game setup. Location, display over other apps and mock location must be allowed first. It does not accept the screen capture disclosure.</li>
     </ul>
     <pre><code>Broadcast completed: result=-1, data="{&quot;ok&quot;:true,&quot;role&quot;:&quot;LEADER&quot;,...}"</code></pre>
     <p>
-      <code>result=-1</code> means success. <code>result=0</code> means the command was refused, and the JSON carries an <code>error</code> code such as <code>already_follower</code>, <code>no_permission</code>, <code>no_lan_address</code>, <code>timeout</code>, <code>missing_enabled</code>, <code>service_unbound</code> or <code>unknown_action</code>.
+      <code>result=-1</code> means success. <code>result=0</code> means the command was refused, and the JSON carries an <code>error</code> code such as <code>already_follower</code>, <code>no_permission</code>, <code>no_lan_address</code>, <code>start_refused</code>, <code>api_not_started</code>, <code>timeout</code>, <code>missing_enabled</code>, <code>service_unbound</code> or <code>unknown_action</code>.
+    </p>
+    <ul class="section-bullets">
+      <li><code>bad_args</code>: a value is missing or wrong. The host must be a local address such as <code>192.168.1.20</code>, not a name or this phone's own address.</li>
+      <li><code>no_local_network</code>: this phone has no Wi-Fi address, or the app may not use nearby devices.</li>
+      <li><code>leader_unreachable</code>: the leader did not answer. The router may block traffic between phones.</li>
+      <li><code>group_rejected</code>: the leader answered but has another group code.</li>
+      <li><code>missing_permissions</code>: the <code>missing</code> list names what to allow: <code>location</code>, <code>overlay</code> or <code>mock_location</code>.</li>
+    </ul>
+    <p>
       To create a group on a phone that follows one, leave first.
       The result includes the Control API key, so treat the adb connection like the key itself.
     </p>
