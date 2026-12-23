@@ -62,6 +62,12 @@ class ControlApiRoutes
     ) {
         @Volatile private var joystickJob: Job? = null
 
+        /** Target of a teleport sent while spoofing was off: a later start without coordinates begins there. */
+        @Volatile private var idleTeleportTarget: LatLng? = null
+
+        private val isSpoofing: Boolean
+            get() = locationRepository.mockLocationState.value.let { it == MockLocationState.RUNNING || it == MockLocationState.PAUSED }
+
         /** Idempotent: re-registering overwrites the same handlers. */
         fun install() {
             eventLog.install()
@@ -73,20 +79,9 @@ class ControlApiRoutes
             post("teleport") { json ->
                 val target = parseLatLng(json) ?: return@post BAD_COORDS
                 // Read before teleporting: teleportTo overwrites the last-teleport time.
-                val cooldown = runCatching { runBlocking { mapController.currentCooldown(target) } }.getOrNull()
+                val body = jumpBody(target)
+                idleTeleportTarget = target.takeIf { !isSpoofing }
                 mapController.teleportTo(target)
-                val body = JSONObject().put("ok", true)
-                if (cooldown is CooldownState.Cooling) {
-                    body.put(
-                        "warning",
-                        JSONObject()
-                            .put("code", "teleport_cooldown")
-                            .put("message", "Suggested teleport cooldown has not elapsed")
-                            .put("remainingSeconds", cooldown.remainingSeconds)
-                            .put("totalSeconds", cooldown.totalSeconds)
-                            .put("distanceMeters", cooldown.distanceMeters),
-                    )
-                }
                 ApiResponse(200, body.toString())
             }
             post("walk") { json ->
@@ -113,7 +108,7 @@ class ControlApiRoutes
                 runBlocking { settingsRepository.setActiveProfileId(id) }
                 OK
             }
-            command("spoofing/start") { mapController.startSpoofing() }
+            post("spoofing/start") { json -> spoofingStart(json) }
             post("spoofing/stop") { _ ->
                 mapController.stopSpoofing()
                 val idle =
@@ -125,6 +120,38 @@ class ControlApiRoutes
                 if (idle != null) OK else apiError(504, "stop_timeout", "Spoofing did not stop in time")
             }
             post("joystick") { json -> joystick(json) }
+        }
+
+        /** `ok` plus the cooldown warning when a jump to [target] is inside the suggested wait. */
+        private fun jumpBody(target: LatLng): JSONObject {
+            val body = JSONObject().put("ok", true)
+            val cooldown = runCatching { runBlocking { mapController.currentCooldown(target) } }.getOrNull()
+            if (cooldown is CooldownState.Cooling) {
+                body.put(
+                    "warning",
+                    JSONObject()
+                        .put("code", "teleport_cooldown")
+                        .put("message", "Suggested teleport cooldown has not elapsed")
+                        .put("remainingSeconds", cooldown.remainingSeconds)
+                        .put("totalSeconds", cooldown.totalSeconds)
+                        .put("distanceMeters", cooldown.distanceMeters),
+                )
+            }
+            return body
+        }
+
+        private fun spoofingStart(json: JSONObject): ApiResponse {
+            val sent = if (json.has("lat") || json.has("lon")) parseLatLng(json) ?: return BAD_COORDS else null
+            // A client that sends no coordinates has always got a no-op here, so only a refused place is an error.
+            if (isSpoofing) return if (sent == null) OK else ALREADY_RUNNING
+            val requested = sent ?: idleTeleportTarget?.takeIf { it == locationRepository.currentPosition.value }
+            val (position, source) =
+                requested?.let { it to "request" }
+                    ?: runBlocking { mapController.knownStartPosition() }
+                    ?: return NO_START_POSITION
+            val body = jumpBody(position).put("position", latLngJson(position)).put("source", source)
+            mapController.startSpoofingAt(position)
+            return ApiResponse(200, body.toString())
         }
 
         private fun events(rawQuery: String): ApiResponse {
@@ -188,13 +215,8 @@ class ControlApiRoutes
 
         // While off, the in-memory position can be the map's startup fill, so read the saved or real one.
         private fun position(): ApiResponse {
-            val spoofing =
-                locationRepository.mockLocationState.value.let {
-                    it == MockLocationState.RUNNING ||
-                        it == MockLocationState.PAUSED
-                }
             val (p, source) =
-                if (spoofing) {
+                if (isSpoofing) {
                     locationRepository.currentPosition.value to "mock"
                 } else {
                     runBlocking {
@@ -480,6 +502,8 @@ class ControlApiRoutes
         private companion object {
             val OK = ApiResponse(200, "{\"ok\":true}")
             val NO_POSITION = apiError(409, "no_position", "No current position")
+            val NO_START_POSITION = apiError(409, "no_position", "No saved, home or real position; send lat and lon")
+            val ALREADY_RUNNING = apiError(409, "already_running", "Spoofing is already on; use teleport to move")
             val ROAM_NUMBER_KEYS = listOf("radiusMeters", "distanceMeters", "plantingStartRadiusMeters", "plantingEndRadiusMeters")
             val BAD_COORDS = apiError(400, "bad_request", "lat must be -90..90 and lon -180..180")
         }

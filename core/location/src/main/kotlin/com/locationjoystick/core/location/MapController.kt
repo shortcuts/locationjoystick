@@ -413,6 +413,20 @@ class MapController
             }
         }
 
+        /** Control API only: the app's own Start picks its position in [startSpoofing]. */
+        fun startSpoofingAt(position: LatLng) {
+            serviceStarter.start(MockLocationIntentBuilder.startSpoofing(context, position.latitude, position.longitude))
+        }
+
+        /**
+         * Where a Control API start without coordinates begins, with the name of its source. Null when nothing is
+         * known. The in-memory position is left out, because it can be the map's default centre.
+         */
+        suspend fun knownStartPosition(): Pair<LatLng, String>? =
+            settingsRepository.getLastLocation().first()?.let { it to "saved" }
+                ?: homePosition()?.let { it to "home" }
+                ?: realLocationRepository.lastKnownRealPosition()?.let { it to "real" }
+
         fun stopSpoofing() {
             serviceStarter.start(MockLocationIntentBuilder.stopSpoofing(context))
             ephemeralReplayController.clearPendingWaypoints()

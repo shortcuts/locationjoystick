@@ -13,7 +13,7 @@ Stored values are per device and are listed in the settings and preferences code
   4. The built-in default position, once location permission is granted, so the map always shows a point.
   Without permission, the position stays unset, and the next restore call retries.
 - The real-location lookup is read-only. It is not saved, does not touch the teleport cooldown, and does not teleport. It runs whether remembering is on or off, because the switch gates only the saved position.
-- **Start button** begins from the current position, then the Home favorite, then the saved position, then the default. The saved position is read even when remembering is off. Start must never begin from nothing.
+- **Start button** begins from the current position, then the Home favorite, then the saved position, then the default. The saved position is read even when remembering is off. Start must never begin from nothing. The Control API start is stricter: see [group-sync.md](group-sync.md), "Control API".
 - **Group Sync:** a follower's position comes from the leader, so the restore does not seed a position over it. See [group-sync.md](group-sync.md).
 - The restore is single-flight. An overlapping call does nothing, and a call after a restore that found nothing tries again.
 

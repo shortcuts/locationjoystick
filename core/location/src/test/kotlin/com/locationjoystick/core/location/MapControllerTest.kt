@@ -689,6 +689,41 @@ class MapControllerTest {
             coVerify(exactly = 0) { roaming.stopRoaming(any()) }
         }
 
+    @Test
+    fun `known start position is saved then home then real and never the default centre`() =
+        runTest {
+            val real = LatLng(5.0, 6.0)
+            val saved = LatLng(1.0, 2.0)
+            val home = FavoriteLocation("h", "Home", LatLng(3.0, 4.0), 0L)
+            listOf(
+                Triple(saved, real, saved to "saved"),
+                Triple(null, real, home.position to "home"),
+            ).forEach { (savedPos, realPos, expected) ->
+                val controller =
+                    buildRestoreController(
+                        LocationRepository(),
+                        mockk(relaxed = true) { every { lastKnownRealPosition() } returns realPos },
+                        backgroundScope,
+                        saved = savedPos,
+                        homeId = "h",
+                        favorites = listOf(home),
+                    )
+                assertEquals(expected, controller.knownStartPosition())
+            }
+            listOf(real to (real to "real"), null to null).forEach { (realPos, expected) ->
+                val controller =
+                    buildRestoreController(
+                        LocationRepository(),
+                        mockk(relaxed = true) {
+                            every { lastKnownRealPosition() } returns realPos
+                            every { hasFinePermission() } returns true
+                        },
+                        backgroundScope,
+                    )
+                assertEquals(expected, controller.knownStartPosition())
+            }
+        }
+
     private fun buildRestoreController(
         locationRepository: LocationRepository,
         realLocationRepository: RealLocationRepository,

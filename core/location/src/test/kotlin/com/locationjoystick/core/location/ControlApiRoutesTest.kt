@@ -224,14 +224,12 @@ class ControlApiRoutesTest {
         call("roam/pause")
         call("roam/resume")
         call("roam/stop")
-        call("spoofing/start")
         verify { mapController.pauseRouteReplay() }
         verify { mapController.resumeRouteReplay() }
         verify { mapController.stopRouteReplay() }
         verify { mapController.pauseRoaming() }
         verify { mapController.resumeRoaming() }
         verify { mapController.stopRoaming() }
-        verify { mapController.startSpoofing() }
     }
 
     @Test
@@ -357,6 +355,83 @@ class ControlApiRoutesTest {
         assertEquals(400, call("speed-profile", body = """{"id":"warp"}""").first)
         assertEquals(200, call("speed-profile", body = """{"id":"walk"}""").first)
         coVerify(exactly = 1) { settingsRepository.setActiveProfileId("walk") }
+    }
+
+    @Test
+    fun `spoofing start with coordinates starts there and warns inside the cooldown`() {
+        coEvery { mapController.currentCooldown(LatLng(1.5, 2.5)) } returns CooldownState.Cooling(30, 60, 1234.0)
+        val (code, body) = call("spoofing/start", body = """{"lat":1.5,"lon":2.5}""")
+        assertEquals(200, code)
+        val json = JSONObject(body)
+        assertEquals("request", json.getString("source"))
+        assertEquals(1.5, json.getJSONObject("position").getDouble("lat"), 0.0)
+        assertEquals(30, json.getJSONObject("warning").getInt("remainingSeconds"))
+        verify(exactly = 1) { mapController.startSpoofingAt(LatLng(1.5, 2.5)) }
+    }
+
+    @Test
+    fun `spoofing start without coordinates starts at the known position`() {
+        coEvery { mapController.knownStartPosition() } returns (LatLng(3.0, 4.0) to "home")
+        listOf("{}", "").forEach { sent ->
+            val (code, body) = call("spoofing/start", body = sent)
+            assertEquals(200, code)
+            assertEquals("home", JSONObject(body).getString("source"))
+            assertFalse(JSONObject(body).has("warning"))
+        }
+        verify(exactly = 2) { mapController.startSpoofingAt(LatLng(3.0, 4.0)) }
+    }
+
+    @Test
+    fun `spoofing start with no known position is refused and starts nothing`() {
+        coEvery { mapController.knownStartPosition() } returns null
+        // The map's default centre, which must never become the start.
+        locationRepository.setPositionInternal(LatLng(48.85, 2.35))
+        val (code, body) = call("spoofing/start")
+        assertEquals(409, code)
+        assertTrue(body, body.contains("no_position"))
+        verify(exactly = 0) { mapController.startSpoofingAt(any()) }
+        verify(exactly = 0) { mapController.startSpoofing() }
+    }
+
+    @Test
+    fun `spoofing start with bad coordinates is refused`() {
+        listOf("""{"lat":91,"lon":2}""", """{"lat":1}""", """{"lon":1}""").forEach {
+            assertEquals(it, 400, call("spoofing/start", body = it).first)
+        }
+        verify(exactly = 0) { mapController.startSpoofingAt(any()) }
+    }
+
+    @Test
+    fun `spoofing start while running or paused never moves`() {
+        locationRepository.sendSpoofingEvent(SpoofingEvent.START)
+
+        fun check(state: MockLocationState) {
+            assertEquals(state, locationRepository.mockLocationState.value)
+            val (code, body) = call("spoofing/start", body = """{"lat":1.5,"lon":2.5}""")
+            assertEquals(409, code)
+            assertTrue(body, body.contains("already_running"))
+            // A client that sends no coordinates always got a 200 no-op here.
+            assertEquals(200, call("spoofing/start").first)
+        }
+        check(MockLocationState.RUNNING)
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
+        locationRepository.pauseReplay()
+        check(MockLocationState.PAUSED)
+        verify(exactly = 0) { mapController.startSpoofingAt(any()) }
+        verify(exactly = 0) { mapController.startSpoofing() }
+    }
+
+    @Test
+    fun `spoofing start after an idle teleport starts at the teleport target`() {
+        coEvery { mapController.knownStartPosition() } returns (LatLng(3.0, 4.0) to "saved")
+        every { mapController.teleportTo(any()) } answers { locationRepository.setPositionInternal(firstArg()) }
+        call("teleport", body = """{"lat":1.5,"lon":2.5}""")
+        assertEquals("request", JSONObject(call("spoofing/start").second).getString("source"))
+        verify(exactly = 1) { mapController.startSpoofingAt(LatLng(1.5, 2.5)) }
+
+        // The position moved on since, so the old target is no longer what the client asked for.
+        locationRepository.setPositionInternal(LatLng(9.0, 9.0))
+        assertEquals("saved", JSONObject(call("spoofing/start").second).getString("source"))
     }
 
     @Test

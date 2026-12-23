@@ -65,6 +65,8 @@
     <p>Wrong method. The <code>Allow</code> header lists the right ones.</p>
     <h3 class="item" id="errors-409-no-position"><code>409</code> <code>no_position</code></h3>
     <p>The device has no position to report. While spoofing is off, it has no saved position and no real location yet.</p>
+    <h3 class="item" id="errors-409-already-running"><code>409</code> <code>already_running</code></h3>
+    <p>The fake location is already on, so it cannot start at another place. Use <a href="#ep-post-teleport"><code>/teleport</code></a> to move.</p>
     <h3 class="item" id="errors-409-conflict"><code>409</code> <code>conflict</code></h3>
     <p>A route is playing, so you cannot start roaming or edit that route.</p>
     <h3 class="item" id="errors-413-payload-too-large"><code>413</code> <code>payload_too_large</code></h3>
@@ -248,7 +250,16 @@
     </div>
     <div class="endpoint">
       <h3 class="endpoint-head" id="ep-post-spoofing-start"><span class="method method-post">POST</span><code class="endpoint-path">/spoofing/start</code></h3>
-      <p>Start the fake location. Does nothing if it is already running.</p>
+      <p>Start the fake location. Send both coordinates to start at that place, or an empty body to let the app choose.
+        The app then uses the last fake position, the Home favorite, or the phone's real location, in that order.
+        If you sent <a href="#ep-post-teleport"><code>/teleport</code></a> while the fake location was off, it starts at that target.</p>
+      <dl class="params">
+        <div class="param"><dt><code>lat</code></dt><dd><span class="param-type">double</span> Latitude, -90 to 90. Send it with <code>lon</code>.</dd></div>
+        <div class="param"><dt><code>lon</code></dt><dd><span class="param-type">double</span> Longitude, -180 to 180. Send it with <code>lat</code>.</dd></div>
+      </dl>
+      <p class="endpoint-returns">Returns <code>{"ok":true,"position":{"lat","lon"},"source":"request"|"saved"|"home"|"real"}</code>, plus the <code>warning</code> field of <code>/teleport</code> inside the suggested cooldown.
+        Returns <code>400 bad_request</code> for bad coordinates and <code>409 no_position</code> if the app knows no position.
+        If the fake location is already on or paused, nothing moves: a request with coordinates returns <code>409 already_running</code>, and one without returns <code>{"ok":true}</code>.</p>
     </div>
     <div class="endpoint">
       <h3 class="endpoint-head" id="ep-post-spoofing-stop"><span class="method method-post">POST</span><code class="endpoint-path">/spoofing/stop</code></h3>
