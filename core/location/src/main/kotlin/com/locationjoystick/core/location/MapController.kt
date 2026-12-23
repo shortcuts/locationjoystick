@@ -786,4 +786,6 @@ class MapController
 
         /** Per-position cooldown state flow, usable from any surface. */
         fun cooldownForPosition(pos: LatLng): Flow<CooldownState> = teleportUseCase.cooldownFor(pos)
+
+        suspend fun currentCooldown(pos: LatLng): CooldownState = teleportUseCase.currentCooldown(pos)
     }

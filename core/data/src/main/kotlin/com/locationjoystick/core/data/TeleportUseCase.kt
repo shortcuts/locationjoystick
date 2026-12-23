@@ -163,6 +163,14 @@ class TeleportUseCase
             }
         }
 
+        /** One read of the stored values. The first emission of [cooldownFor] is no substitute: its seeds make it Ready. */
+        suspend fun currentCooldown(target: LatLng): CooldownState =
+            CooldownEngine.computeState(
+                effectiveClockMs(settingsRepository.getCooldownClock().first()),
+                effectiveOrigin(settingsRepository.getLastLocation().first()),
+                target,
+            )
+
         /**
          * Returns a [Flow] of cooldown states keyed by favorite ID.
          *

@@ -68,7 +68,7 @@ class ControlApiRoutesTest {
 
     @Before
     fun setup() {
-        every { mapController.cooldownForPosition(any()) } returns flowOf(CooldownState.Ready)
+        coEvery { mapController.currentCooldown(any()) } returns CooldownState.Ready
         val walk = SpeedProfile("walk", "Walk", 10.0)
         every { settingsRepository.getSpeedProfiles() } returns flowOf(listOf(walk, SpeedProfile("bike", "Bike", 20.0)))
         every { settingsRepository.getActiveSpeedProfile() } returns flowOf(walk)
@@ -140,7 +140,7 @@ class ControlApiRoutesTest {
 
     @Test
     fun `teleport during cooldown still teleports and returns a warning`() {
-        every { mapController.cooldownForPosition(any()) } returns flowOf(CooldownState.Cooling(30, 60, 1234.0))
+        coEvery { mapController.currentCooldown(any()) } returns CooldownState.Cooling(30, 60, 1234.0)
         val (code, body) = call("teleport", body = """{"lat":1.5,"lon":2.5}""")
         assertEquals(200, code)
         val warning = JSONObject(body).getJSONObject("warning")
@@ -175,7 +175,7 @@ class ControlApiRoutesTest {
     fun `teleport cooldown read reports the target cooldown without moving`() {
         val now = System.currentTimeMillis()
         every { settingsRepository.getCooldownClock() } returns flowOf(now - 10_000L)
-        every { mapController.cooldownForPosition(LatLng(1.5, 2.5)) } returns flowOf(CooldownState.Cooling(50, 60, 1234.0))
+        coEvery { mapController.currentCooldown(LatLng(1.5, 2.5)) } returns CooldownState.Cooling(50, 60, 1234.0)
         val (code, body) = call("teleport/cooldown?lat=1.5&lon=2.5", "GET", null)
         assertEquals(200, code)
         val cooldown = JSONObject(body).getJSONObject("cooldown")

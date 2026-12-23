@@ -39,6 +39,10 @@
       <li>You can now keep a roam inside an area you draw on the map. Open the roaming sheet, tap Set area on map, drag to draw a box, then move, resize or rotate it. The roam only picks targets inside the box and walks in from outside if it starts elsewhere. A roam that follows roads may step at most 100 m outside the box. The Control API takes the same box, so other tools can set it.</li>
     </ul>
     <h4>Fixes</h4>
+    <h5>Control API</h5>
+    <ul>
+      <li>The Control API now reports the suggested teleport wait. Before, it always said that no wait was needed.</li>
+    </ul>
     <h5>Reconnect accessory</h5>
     <ul>
       <li>A reconnect tap now always counts toward the limit of tries, even when you leave the game, the screen turns off or the check stalls right after it. Before, those taps went uncounted, so the game could show its too-many-tries message.</li>

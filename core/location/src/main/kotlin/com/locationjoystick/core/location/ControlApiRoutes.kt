@@ -73,7 +73,7 @@ class ControlApiRoutes
             post("teleport") { json ->
                 val target = parseLatLng(json) ?: return@post BAD_COORDS
                 // Read before teleporting: teleportTo overwrites the last-teleport time.
-                val cooldown = runCatching { runBlocking { mapController.cooldownForPosition(target).first() } }.getOrNull()
+                val cooldown = runCatching { runBlocking { mapController.currentCooldown(target) } }.getOrNull()
                 mapController.teleportTo(target)
                 val body = JSONObject().put("ok", true)
                 if (cooldown is CooldownState.Cooling) {
@@ -217,7 +217,7 @@ class ControlApiRoutes
             val lon = queryParam(rawQuery, "lon")?.toDoubleOrNull() ?: Double.NaN
             if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return BAD_COORDS
             val target = LatLng(lat, lon)
-            val state = runCatching { runBlocking { mapController.cooldownForPosition(target).first() } }.getOrNull()
+            val state = runCatching { runBlocking { mapController.currentCooldown(target) } }.getOrNull()
             val lastTeleportAt = runBlocking { settingsRepository.getCooldownClock().first() }
             val cooldown = JSONObject()
             if (state is CooldownState.Cooling) {

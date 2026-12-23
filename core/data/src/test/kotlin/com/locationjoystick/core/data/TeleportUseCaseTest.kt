@@ -14,6 +14,8 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -145,6 +147,24 @@ class TeleportUseCaseTest {
                 assertTrue(awaitItem() is CooldownState.Cooling)
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `currentCooldown waits for the stored values instead of answering Ready`() =
+        runTest {
+            // DataStore reads suspend, unlike flowOf.
+            every { settingsRepository.getCooldownClock() } returns
+                flow {
+                    delay(1)
+                    emit(System.currentTimeMillis() - 500L)
+                }
+            every { settingsRepository.getLastLocation() } returns
+                flow {
+                    delay(1)
+                    emit(LatLng(0.0, 0.0))
+                }
+
+            assertTrue(useCase.currentCooldown(LatLng(10.0, 10.0)) is CooldownState.Cooling)
         }
 
     @Test
