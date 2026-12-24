@@ -2,9 +2,13 @@ package com.locationjoystick.app
 
 import android.Manifest
 import android.app.Application
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import androidx.test.runner.AndroidJUnitRunner
+import com.locationjoystick.core.location.AdbControlReceiver
 import dagger.hilt.android.testing.HiltTestApplication
 
 class HiltTestRunner : AndroidJUnitRunner() {
@@ -13,6 +17,27 @@ class HiltTestRunner : AndroidJUnitRunner() {
         name: String?,
         context: Context?,
     ): Application = super.newApplication(cl, HiltTestApplication::class.java.name, context)
+
+    // HiltTestApplication has no component between tests, so a broadcast from a tool on the computer kills the run.
+    override fun onCreate(arguments: Bundle?) {
+        setAdbControlReceiver(PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+        super.onCreate(arguments)
+    }
+
+    override fun finish(
+        resultCode: Int,
+        results: Bundle?,
+    ) {
+        setAdbControlReceiver(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+        super.finish(resultCode, results)
+    }
+
+    private fun setAdbControlReceiver(state: Int) =
+        targetContext.packageManager.setComponentEnabledSetting(
+            ComponentName(targetContext, AdbControlReceiver::class.java),
+            state,
+            PackageManager.DONT_KILL_APP,
+        )
 
     override fun onStart() {
         // Wake screen and dismiss keyguard so activities can reach RESUMED state.
