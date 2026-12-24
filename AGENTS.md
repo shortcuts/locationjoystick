@@ -35,26 +35,21 @@ Work is NOT complete until affected docs are updated where they state context. T
 
 | File | Update when |
 |------|-------------|
-| `AGENTS.md` (this file) — Feature Specifications table | Adding or removing a feature |
-| `AGENTS.md` — Key Services table | Adding, removing, or renaming a service or singleton |
 | `docs/architecture.md` — module table | Adding or removing a Gradle module (also update `docs/architecture.md` for architecture pattern changes) |
 | `docs/domain-models.md` | A model's rationale or a cross-module rule changes (a new field or enum value needs no edit) |
 | `docs/design-system.md` | A design rule or a use-when judgement changes (a new token or component needs no edit) |
-| `docs/features/<feature>.md` | The rationale or a constraint of the feature changes |
+| `docs/features/<feature>.md` | Adding or removing a feature, or its rationale or a constraint changes |
 | `docs/features/export-import.md` | The import/export scope or its rationale changes |
 | `README.md` — feature list | Adding or removing a user-visible feature |
-| `docs/wiki/<feature>.html` | Adding or changing any user-visible feature |
+| `docs/wiki/<feature>.html` | Adding or changing any user-visible feature (new page: follow `docs/wiki/CONTRIBUTING.md`) |
 | `app/src/androidTest/kotlin/com/locationjoystick/app/smoke/` (docs/testing.md) | Any app UI or flow change: a label, content description, screen, onboarding step or default the smoke tests tap or assert. Update the test in the same commit; `make smoke-test` must stay green. |
 | `scripts/release_smoke.py` (docs/testing.md) | Renaming or removing a Home card, or an onboarding label it taps. Run `make release-smoke`. |
 | `scripts/screenshot-gallery.sh` | Renaming, moving, or reordering any UI element it taps (labels, content descriptions, screen flow, defaults such as a FAB or setting that ships off). Run the affected step with `make screenshot` args `--auto --steps <N>` and confirm no `Could not find UI element` warning. |
 | `docs/wiki/changelog/<version>.json` + `docs/wiki/changelog.html` (docs/features/whats-new.md) | Every `feat` or `fix` commit with a user-visible change. Add the entry to the next version's JSON in the same commit, then run `make wiki-changelog`. The JSON is the only authored source: it feeds the in-app What's New popup and the generated HTML. `make lint` fails when the next version's JSON is missing. |
 
 Rules:
-- New feature → create `docs/features/<feature>.md` AND add row to AGENTS.md's Feature Specifications table AND README.md's feature list.
-- New Gradle module → add row to `docs/architecture.md`'s module table (the single source of truth — README.md links to it, doesn't duplicate it).
-- Deleted feature/module → remove from all tables above.
 - Doc changes go in the same commit as the code change, not a follow-up.
-- New user-visible feature → create `docs/wiki/<feature>.html` AND add it to `NAV_ITEMS` in `docs/wiki/wiki-init.js`. Follow `docs/wiki/CONTRIBUTING.md` for page structure, nav ordering, and writing style. Wiki pages are for **app users, not developers** — no code symbols, class names, Android internals, or library names.
+- Wiki pages are for **app users, not developers**: no code symbols, class names, Android internals or library names.
 - Wiki prose must pass the audience test in `docs/wiki/CONTRIBUTING.md`: could a non-technical user understand every sentence? If not, rewrite.
 - **README.md and the wiki are user-facing, not developer docs.** Wiki is the source of truth for feature detail; README only covers what the app does, how to install it, and how to join the Discord — for everything else, link to the wiki or to AGENTS.md/CONTRIBUTING.md. Write both in plain English: short sentences, no code symbols, no class/module names, no build steps. Assume the reader already knows how to install an app. Developer-facing detail (build steps, architecture, tech stack) goes in CONTRIBUTING.md/AGENTS.md, never README.md.
 
@@ -91,11 +86,11 @@ make bundle
 
 Rules:
 - Fix every lint error before declaring done. Warnings acceptable; errors not.
-- Run after every set of edits, not just end of session.
+- While you iterate, run one module's tests. Run all three before a commit.
 - If check fails, fix root cause. Don't suppress unless genuine false positive + inline comment explaining why.
 - Never suppress `Errors` category rules. Never batch-suppress with `@file:Suppress`.
 - Never add co-authoring or "Claude-Sessions" to the commit
-- If the disk is full, run rmgradle or clear the previous gradle builds/caches.
+- If the disk is full, run `make clean` or clear the previous gradle caches.
 
 ---
 
@@ -113,43 +108,9 @@ Rules:
 
 ## Feature Specifications
 
-→ See docs/features/
+One doc per feature in `docs/features/`. Read it before you change the feature.
 
-Working memory for long-running features: a feature doc with a "Status" line (none is open today) is the memory between sessions. Before work on it, read that section and its backlog epic (`radin backlog show`). Before a session ends, update the status, the open work and any kill there, and update the epic's entries through `radin backlog`. Write the rationale and each constraint, not the measurements.
-
-| Feature | Doc |
-|---------|-----|
-| Mock Location Engine + GPS Realism | docs/features/mock-location.md |
-| Foreground Service | docs/features/foreground-service.md |
-| Floating Joystick | docs/features/joystick.md |
-| Map (MapLibre) | docs/features/map.md |
-| Map tiles (OSM HTTP) | docs/features/map-tiles.md |
-| Route System | docs/features/routes.md |
-| Favorite Locations | docs/features/favorites.md |
-| Saved Places on the Map | docs/features/saved-places-on-map.md |
-| Speed Profiles | docs/features/speed-profiles.md |
-| Floating Widget | docs/features/widget.md |
-| Click-to-Move / Teleport | docs/features/click-to-move.md |
-| Roaming Mode | docs/features/roaming.md |
-| Planting | docs/features/planting.md |
-| Export / Import | docs/features/export-import.md |
-| QR Share / Transfer | docs/features/qr-transfer.md |
-| Location Links (Automatic & Capture) | docs/features/location-links.md |
-| Last Remembered Location | docs/features/last-location.md |
-| Onboarding | docs/features/onboarding.md |
-| Guided Paths (game setup) | docs/features/guided-paths.md |
-| Group Sync | docs/features/group-sync.md |
-| Draw Line | docs/features/draw-line.md |
-| Tap to Walk | docs/features/tap-to-walk.md |
-| Reconnect Accessory (Bluetooth reconnect tap) | docs/features/bluetooth-reconnect-tap.md |
-| Privacy Mode (GitHub APK only) | docs/features/privacy-mode.md |
-| Theme | docs/features/theme.md |
-| Hide Teleport Features | docs/features/hide-teleport.md |
-| What's New Popup | docs/features/whats-new.md |
-| Update Available Check | docs/features/update-check.md |
-| Play Review Prompt (Play build only) | docs/features/review-prompt.md |
-| External Teleport (Pokemod command) | docs/features/external-teleport.md |
-| Localization | docs/features/localization.md |
+Working memory for long-running features: a feature doc with a "Status" line is the memory between sessions. Before work on it, read that section and its backlog epic (`radin backlog show`). Before a session ends, update the status, the open work and any kill there, and update the epic's entries through `radin backlog`. Write the rationale and each constraint, not the measurements.
 
 ---
 
@@ -163,63 +124,18 @@ Working memory for long-running features: a feature doc with a "Status" line (no
 
 → See docs/design-system.md
 
-Any UI or UX change must respect docs/design-system.md. Run /maintain-design to change the design system itself.
+Any UI or UX change must respect docs/design-system.md.
 
 ---
 
 ## Key Services
 
-| Service | Module | Type | Purpose |
-|---------|--------|------|---------|
-| `MockLocationService` | `:core:location` | ForegroundService | Owns the mock location provider and the foreground lifecycle. Single owner of the spoofing state exposed to the UI. |
-| `JoystickOverlayService` | `:feature:joystick:impl` | Service | Overlay window for the joystick. Moving the stick pauses automated movement; the widget lock button owns locking. |
-| `FloatingWidgetService` | `:feature:widget:impl` | Service | Overlay window for the widget. Binds to `MockLocationService`. |
-| `RoamingEngine` | `:core:routing` | Class (not service) | Random roaming waypoints and road routing. Owned by `MockLocationService`. |
-| `ReplayOrchestrator` | `:core:location` | Class (not service) | Owns route-replay and walk-to orchestration, extracted from the service. Reports back through callbacks rather than holding UI state. |
-| `FollowerCatchUpCoordinator` | `:core:location` | Class (not service) | Owns follower catch-up state so the service does not hold it in loose fields. Mirrors `WalkCoordinator`. |
-| `FollowerResumeCoordinator` | `:core:location` | Class (not service) | Owns the wait that returns a follower to Follow leader after a manual mode. Owned by `MapController`; the service still performs the re-entry. |
-| `GroupModeController` | `:core:location` | Class (not service) | Owns leader advertising and the follower restoration and rediscovery jobs. Reports back through lambdas. |
-| `FollowerUpdateHandler` | `:core:location` | Class (not service) | Applies each polled leader position on a follower: target, bootstrap, pause or snap. Reads live service state through lambdas. |
-| `ServiceCommand` | `:core:location` | Sealed interface | One handled `MockLocationService` intent action with its extras read. `Intent?.toServiceCommand` returns null for an unknown action or a missing extra. |
-| `TestProviderController` | `:core:location` | Class (not service) | Owns the GPS test provider registration and the optional Play services fused mock mode. Reports a refused provider or revoked mock app through `onError`. |
-| `SpoofingErrorHandler` | `:core:location` | Class (not service) | Moves the service to ERROR, releases the wake lock and stops walk, replay and roaming. |
-| `SpoofingStateMachine` | `:core:data` | Class (not service) | Owns the spoofing-state flow and the legal transitions. `LocationRepository` exposes it; collaborators send events, never states. |
-| `ReplayStartLifecycle` | `:core:location` | Class (not service) | Owns route-start sessions and the lifecycle lock, so pause, resume and abort live in one place. |
-| `AltitudeAnchorCoordinator` | `:core:location` | Class (not service) | Owns altitude convergence state. Same pattern as `FollowerCatchUpCoordinator`. |
-| `PositionJitterCoordinator` | `:core:location` | Class (not service) | Owns the jitter offset. Its motion model is a constraint: it must not teleport between draws. See [features/mock-location.md](docs/features/mock-location.md). |
-| `OverlayNotificationReactor` | `:core:location` | Class (not service) | Keeps the notification icon and widget overlay in sync with live settings mid-session. |
-| `ExternalTeleportService` | `:core:location` | Service (exported, disabled by default) | Takes the outside teleport command and routes it through `TeleportUseCase`. The component state is the only gate. See [features/external-teleport.md](docs/features/external-teleport.md). |
-| `ExternalTeleportHandler` | `:core:location` | Class (`@Singleton`) | Runs one outside teleport command: decide, then teleport or start spoofing and persist the point. The service only owns the foreground window. |
-| `AdbControlHandler` | `:core:location` | Class (`@Singleton`) | Runs one adb broadcast command (group create, join and leave, role read, onboarding finish, Reconnect accessory) and returns the state as JSON. `AdbControlReceiver` is guarded by the `DUMP` permission. See [features/group-sync.md](docs/features/group-sync.md). |
-| `ContentApiRoutes` | `:core:location` | Class (`@Singleton`) | Content CRUD routes on the local sync server, installed beside `ControlApiRoutes`. |
-| `EphemeralReplayController` | `:core:location` | Class (`@Singleton`) | Owns the walk-to-ephemeral-replay transition. Shared by the map and the widget so the state machine lives once. |
-| `BackupRepository` | `:core:data` | Repository (`@Singleton`) | Applies an import in one transaction. Throws so the caller can report failure. |
-| `WalkCoordinator` | `:core:data` | Class (`@Singleton`) | Facade over the walk engine. Cancels an in-flight walk before a new one starts. |
-| `TeleportUseCase` | `:core:data` | Class (`@Singleton`) | Single entry point for teleports, so every path shares persistence and cooldown. |
-| `CaptureCoordinatesRepository` | `:core:data` | Repository (`@Singleton`) | Owns Capture mode state. Jumps go through `TeleportUseCase`. |
-| `RealLocationRepository` | `:core:data` | Repository (`@Singleton`) | Reads a real GPS fix without touching the mock-position cache or cooldown. |
-| `RealPositionSnapshotter` | `:core:data` | Class (`@Singleton`) | Retakes the real last known position at each fresh spoofing start, for the favorites card. Never runs while the provider is registered. |
-| `AgpsResetter` | `:core:data` | Class (`@Singleton`) | Resets the real GPS provider's A-GPS data at each fresh spoofing start when the setting is on. Must run before the mock provider registers. See [features/mock-location.md](docs/features/mock-location.md). |
-| `LaunchAfterLinkUseCase` | `:core:data` | Class (`@Singleton`) | Opens the user's chosen app after a handled map link. |
-| `GpxOpenRepository` | `:core:data` | Repository (`@Singleton`) | Holds externally opened GPX files until the map consumes them. |
-| `HotLocationsRepository` | `:core:data` | Repository (`@Singleton`) | Hot-location list from a cached wiki JSON with a bundled seed. Sibling of `UpdateCheckRepository`. |
-| `HotRoutesRepository` | `:core:data` | Repository (`@Singleton`) | Same pattern as `HotLocationsRepository`, for hot routes. |
-| `UpdateCheckRepository` | `:core:data` | Repository (`@Singleton`) | Latest-release check for the update badge. Cached; there is no toggle. |
-| `MockLocationServiceStarter` | `:core:data` (interface), `:core:location` (impl) | Class (`@Singleton`) | Single start path for `MockLocationService`. Checks location permission first; see [features/foreground-service.md](docs/features/foreground-service.md). |
-| `StartRouteReplayUseCase` | `:core:location` | Class (`@Singleton`) | Shared route-replay start for the map and the widget. `bypassHideTeleport` is Control API only. |
-| `ControlApiRoutes` | `:core:location` | Class (`@Singleton`) | Control API routes. Each calls the same controller method as the UI; see [features/group-sync.md](docs/features/group-sync.md). |
-| `GroundFlowFit` / `PhaseCorrelation` | `:core:model` | Objects | Pure-Kotlin tap to walk ground map: crop flow and the two-term heading and scale fit. See [features/tap-to-walk.md](docs/features/tap-to-walk.md). |
-| `ReconnectControlDetector` | `:feature:widget:impl` | Object | Classifies the target app's reconnect control from screenshot pixels. See [features/bluetooth-reconnect-tap.md](docs/features/bluetooth-reconnect-tap.md). |
-| `Geocoding` / `GeocodingProvider` | `:core:common` | Object + interface | Search and reverse lookup entry point. Falls back between providers with a shared cooldown. |
-| `AutoFitCoordinator` | `:core:location` | Class (`@Singleton`) | Measures the tap to walk ground map from the walks the app already makes. Keeps crops in memory only. See [features/tap-to-walk.md](docs/features/tap-to-walk.md). |
-| `ScreenCaptureSource` | `:core:location` | Class (`@Singleton`) | Bridges the screen accessibility service to consumers. Capture is gated on the in-app disclosure. Also carries the in-memory reconnect status for Settings. |
-| `ScreenshotReader` | `:feature:widget:impl` | Class | Owns the paced screenshot, the software copy of the hardware bitmap and the recycling for the screen accessibility service. Callers never hold a bitmap. |
-| `CloneBuilder` | `:app` (`github`) | Class (`@Singleton`) | Rewrites the installed APK into a clone under another package ID, name and icon hue. Keeps one stored signing key. See [features/privacy-mode.md](docs/features/privacy-mode.md). |
-| `AppUpdater` | `:app` (`github`) | Class (`@Singleton`) | Downloads the latest release for Settings, App update. Installs only an APK signed by the original's signers; inside a copy it rewrites the APK first. See [features/privacy-mode.md](docs/features/privacy-mode.md). |
-| `CloneInstaller` | `:app` (`github`) | Class (`@Singleton`) | Hands the clone APK to the system installer and reports the result. The UI, not the receiver, starts the confirm screen. |
-| `ReconnectNotifier` | `:feature:widget:impl` | Class | Maps each reconnect result to a post or cancel of the failure, not-found and gate-closed notices. Owns their streaks and channel. |
-| `ReviewPrompt` | `:app` (`play`) | Class (`@Singleton`) | Counts finished replays and roams, then asks once for a Play review while the main screen is in front. See [features/review-prompt.md](docs/features/review-prompt.md). |
-| `TapToWalkController` | `:feature:widget:impl` | Class (not service) | Owns the tap to walk overlay, the tap being walked and its re-aim. The service only wires it. |
+Each service, coordinator and repository states its job in its class KDoc. Find it by name. Rules that cross classes:
+
+- Every teleport goes through `TeleportUseCase`, so all paths share persistence and cooldown.
+- `MockLocationService` starts only through `MockLocationServiceStarter`, which checks the location permission first.
+- Collaborators send events to `SpoofingStateMachine`, never states.
+- `AgpsResetter` and `RealPositionSnapshotter` run before the mock provider registers.
 
 ---
 
@@ -293,11 +209,6 @@ val RoamingState.isPaused: Boolean get() = this is RoamingState.Paused
 
 → See docs/testing.md
 
-```bash
-make coverage        # generate HTML + XML reports
-make coverage-open   # open HTML report in browser
-```
-
 Agents that need a device (smoke tests, screenshots, live checks) follow "Driving the app on a device" in docs/testing.md. Never ask the user for device state.
 
 ### Verification without the user (backlog tasks)
@@ -317,71 +228,10 @@ A backlog task (radin) never ends `blocked`, `inconclusive` or "needs a live che
 
 ## Website (GitHub Pages)
 
-Static documentation site at `docs/wiki/`. Served via GitHub Pages; run locally with:
+Static site at `docs/wiki/`. `make wiki-serve` serves it at http://localhost:8080.
 
-```bash
-make wiki-serve   # http://localhost:8080
-```
-
-### Structure
-
-| File | Purpose |
-|------|---------|
-| `docs/wiki/index.html` | Overview + install + first-run setup quick start |
-| `docs/wiki/map.html` | Map screen + bottom sheets |
-| `docs/wiki/routes.html` | Routes (lists, creator, detail, replay options, import) |
-| `docs/wiki/favorites.html` | Favorites (lists, add methods, map picker, hot locations) |
-| `docs/wiki/saved-places.html` | Saved favorites and routes drawn on the map, tap to open, and the switch |
-| `docs/wiki/location-links.html` | Location links: sharing, opening, building a link by hand |
-| `docs/wiki/capture.html` | Capture mode: setup, collecting links, saving a route |
-| `docs/wiki/draw-line.html` | Draw a line on the map, then walk it or save it as a route |
-| `docs/wiki/group.html` | Group Sync (leader/follower Wi-Fi sync) |
-| `docs/wiki/tasks.html` | Common tasks hub; links goal-based how-to pages (`teleport-to-a-place`, `loop-a-route`, `follow-a-friend`, `move-to-a-new-phone`, `tap-to-walk-in-a-game`, `collect-links-into-a-route`) |
-| `docs/wiki/game-setup.html` | Game setup: the three paths, what each hides, how to switch |
-| `docs/wiki/settings.html` | Settings + language |
-| `docs/wiki/backup-transfer.html` | Export/import + QR transfer |
-| `docs/wiki/roaming.html`, `docs/wiki/planting.html` | Roaming sheet and walk around the block; Planting spiral and route circles |
-| `docs/wiki/overlays.html` | Joystick + widget overlays + Tap to Walk |
-| `docs/wiki/reconnect-accessory.html` | Reconnect accessory: the reconnect tap and its settings |
-| `docs/wiki/troubleshooting.html` | Troubleshooting (permissions, mock location, map, crash report) |
-| `docs/wiki/control-api.html` | Control API reference for developers |
-| `docs/wiki/tap-to-walk.html`, `language.html`, `share.html`, `capture-coordinates.html` | Redirect stubs (canonical + noindex) |
-| `docs/wiki/changelog.html` | Curated, user-facing release notes — **generated**, not hand-edited (see "Regenerating the changelog" below) |
-| `docs/wiki/changelog/<version>.json` | Per-version changelog source — feeds both `changelog.html` (via `make wiki-changelog`) and the in-app What's New popup |
-| `docs/wiki/compare.html` | Comparison with other fake GPS apps. Every cell cites the seller's own page; re-read them before editing |
-| `docs/wiki/privacy.html` | Privacy policy |
-| `docs/wiki/acknowledgements.html` | Third-party credits |
-| `docs/wiki/style.css` | Single stylesheet — all pages share it |
-| `docs/wiki/sitemap.xml`, `docs/wiki/llms.txt` | Page lists for search engines and AI search tools. `scripts/test_wiki_seo.py` fails when a real page is missing from either |
-| `docs/wiki/screenshots/` | Phone screenshots (PNG, numbered 01–26, number = script step) |
-| `docs/wiki/screenshots/marketing/` | Play Store feature graphic (1024×500) and 8-image gallery (1080×1920), English at the root and one `<locale>/` folder per other app locale — **generated**, not hand-edited |
-
-Nav groups (Start / Guides / Features / Configure / Help / About), order and labels are the single source of truth in the grouped `NAV_ITEMS` (`docs/wiki/wiki-init.js`) — every HTML page's sidebar renders from that script, so a new page needs an entry there, not a hand-edited `<nav>` block per file.
-
-### Regenerating screenshots
-
-Screenshots are captured from a connected device/emulator via:
-
-```bash
-make screenshot   # outputs to docs/wiki/screenshots/
-```
-
-The script (`scripts/screenshot-gallery.sh`) navigates the app and captures the numbered screens (see the script's header comment for the current list — it is the source of truth, not this doc). Re-run after any UI change. Commit updated PNGs alongside the code change. `--marketing-only` regenerates the `docs/wiki/screenshots/marketing/` images for every locale from existing screenshots without a device. `scripts/marketing-captions.json` holds the gallery order, the captions and the font of each locale; `scripts/marketing_assets.py` holds the layout. English stays at the folder root because the wiki `og:image` tags point there. A new app locale needs a block in the JSON, and its machine-made captions need a native-speaker check like app strings. Steps 30 and 31 capture the joystick and the widget over the map for the gallery only, because the wiki overlay shots sit over Home. `make screenshot-locales` captures the gallery sources again in each app locale into `docs/wiki/screenshots/<locale>/`, so each locale's gallery shows translated screens; it taps labels through the app's own translations, so a renamed English label needs no change there. `make preview-video` renders the Play preview video and the README `preview.gif` from `scripts/preview-video/`. Its footage comes from `scripts/preview-video/capture.sh`, which needs a device; the MP4 goes to YouTube by hand, so it and the footage stay out of git. Overlay screens (joystick, widget) require manual activation — the script pauses and prompts at those steps.
-
-### Regenerating the changelog
-
-After adding or editing a version's JSON under `docs/wiki/changelog/`, run `make wiki-changelog`
-to regenerate `docs/wiki/changelog.html`. Never hand-edit `changelog.html` — it's fully
-overwritten on the next run. See docs/features/whats-new.md, "Maintaining the Changelog", for
-the JSON schema and authoring rules.
-
-### Maintaining content
-
-- Each HTML page maps 1-to-1 to a feature. Update the page when the feature changes. `changelog.html` is the one page in this list that's generated rather than hand-edited — see "Regenerating the changelog" above.
-- Screenshots are referenced by number. Renaming a file breaks the page — update both together.
-- Sidebar nav is generated by `docs/wiki/wiki-init.js` (`NAV_ITEMS`), shared by every page. Add new pages there, not by hand-editing a `<nav>` block per file.
-- No external resources for page content — no CDN fonts (a self-hosted font file inside `docs/wiki` is allowed), no JS libraries for content rendering. (`wiki-init.js` itself loads the DocSearch CDN script and calls the GitHub API for the star count — an accepted exception for search/chrome, not precedent for page content.)
-
-### Design changes
-
-Invoke `/frontend-design:frontend-design` for any visual redesign or layout iteration. The skill owns aesthetic decisions; pass the desired direction and constraints as arguments. After the skill runs, verify with `make wiki-serve` and check all pages render correctly.
+- Read `docs/wiki/CONTRIBUTING.md` before you edit a page. `NAV_ITEMS` in `docs/wiki/wiki-init.js` is the only page list to edit by hand, with `sitemap.xml` and `llms.txt`.
+- Refresh screenshots with the `screenshots` skill, and commit them with the UI change. A page references a screenshot by its number, so rename both together. The header of `scripts/screenshot-gallery.sh` covers the Play images.
+- Never hand-edit `changelog.html` or `docs/wiki/screenshots/marketing/`: scripts generate both.
+- Load no external resource for page content: no CDN font and no JS library. `wiki-init.js` may load DocSearch and the GitHub star count.
+- Invoke `/frontend-design:frontend-design` for a visual redesign, then check every page with `make wiki-serve`.

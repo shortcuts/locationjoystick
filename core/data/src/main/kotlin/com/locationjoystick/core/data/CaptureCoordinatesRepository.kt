@@ -19,6 +19,7 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Owns the Capture mode state. Jumps go through [TeleportUseCase]. */
 @Singleton
 class CaptureCoordinatesRepository
     @Inject

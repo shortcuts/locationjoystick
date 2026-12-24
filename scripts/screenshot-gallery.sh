@@ -21,8 +21,8 @@
 #   - App installed and past onboarding (permissions granted)
 #   - At least one saved route must exist in the app (required for step 10)
 #
-# Overlay screens (joystick + widget) require manual activation — the script
-# will pause and prompt you at those steps. Overlay shots are taken over the
+# Without --auto, the script pauses at the overlay screens (joystick + widget)
+# and asks you to turn them on. Overlay shots are taken over the
 # app IdleScreen so the app map does not show behind them.
 #
 # Android Demo Mode is enabled for the duration of the run so screenshots show
@@ -53,6 +53,15 @@
 #
 # 30 and 31 feed the Play gallery only: the wiki overlay shots (13, 14) sit over
 # Home on purpose.
+#
+# --marketing-only: scripts/marketing-captions.json holds the gallery order, captions
+# and font per locale, and scripts/marketing_assets.py the layout. English stays at
+# the folder root because the wiki og:image tags point there. A new app locale needs
+# a block in the JSON, and a native speaker checks its captions.
+#
+# `make preview-video` renders the Play video and the README preview.gif from
+# scripts/preview-video/. Its footage (capture.sh) needs a device. The MP4 goes to
+# YouTube by hand, so it stays out of git.
 #
 # --locale ko|ja|zh-CN|zh-TW|fr|es captures the Play gallery sources (06, 07, 08, 15, 17,
 # 30, 31) in that app language into <output>/<locale>/, so each locale's gallery

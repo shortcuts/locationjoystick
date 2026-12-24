@@ -14,6 +14,7 @@ data class PendingGpxOpen(
     val id: Long = 0L,
 )
 
+/** Holds externally opened GPX files until the map consumes them. */
 @Singleton
 class GpxOpenRepository
     @Inject

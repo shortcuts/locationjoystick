@@ -71,6 +71,10 @@ import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import kotlin.random.Random
 
+/**
+ * Owns the mock location provider and the foreground lifecycle, and is the single owner of the spoofing state the UI reads.
+ * It starts only through `MockLocationServiceStarter`, which checks the location permission first.
+ */
 @AndroidEntryPoint
 class MockLocationService : Service() {
     companion object {

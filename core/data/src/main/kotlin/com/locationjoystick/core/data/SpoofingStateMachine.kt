@@ -41,6 +41,7 @@ internal fun nextSpoofingState(
             }
     }
 
+/** Owns the spoofing-state flow and its legal transitions. Collaborators send events, never states. */
 internal class SpoofingStateMachine(
     initial: MockLocationState = MockLocationState.IDLE,
 ) {

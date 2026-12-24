@@ -74,6 +74,7 @@ internal fun computeJoystickStep(
     return LatLng(latitude = lat, longitude = lon)
 }
 
+/** Overlay window for the joystick. Moving the stick pauses automated movement; the widget lock button owns locking. */
 @AndroidEntryPoint
 class JoystickOverlayService : OverlayService() {
     @Inject

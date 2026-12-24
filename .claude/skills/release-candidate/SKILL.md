@@ -9,8 +9,8 @@ description: |
 # Release Candidate Auditor
 
 Every failure becomes a backlog entry detailed enough to act on without re-running the
-audit. Route every finding through the `radin-record` skill — it is the only writer to
-`BACKLOG.md`.
+audit. Route every finding through the `radin-record` skill, which writes the
+backlog.
 
 Done when every step below has run and every failure it found is logged.
 
@@ -115,7 +115,7 @@ read the docs and compare against the changed sources:
 3. `README.md` names the feature when it is user-visible.
 4. `AGENTS.md` reflects new services, modules, or domain models.
 
-Also verify: the `Key Services` table matches the real services, and the module table covers every module added or removed
+Also verify: the module table covers every module added or removed
 since the tag.
 
 Per gap, invoke `radin-record`:

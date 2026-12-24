@@ -22,21 +22,19 @@ The modernization kept the colours. Three aspects changed:
 
 The wiki follows the same three changes (typeface self-hosted, no CDN). Colours stay.
 
-Elevation stays flat. The owner confirmed it. Hairlines (Linear) separate outlined surfaces.
+Elevation stays flat. Hairlines (Linear) separate outlined surfaces.
 
 ## Rules
 
 - Features read colour roles from the theme, never raw hex. Status colours and the map palette have their own helpers; use them rather than inventing colours.
 - No elevation. Cards are separated by fill and spacing. Only the outlined variants draw a hairline.
 - Use the type, shape and spacing tokens rather than literals. Never set font size inline.
-- Text is set in the bundled Inter font through the theme typography; a feature never names a font family. Inter has no CJK glyphs, so the zh locales fall back to the system font per glyph. Numbers that change or line up (coordinates, speed, distance, counters) use the `tabular()` text style so digits keep one width.
+- Text is set in the bundled Inter font through the theme typography; a feature never names a font family. Inter has no CJK glyphs, so the zh locales fall back to the system font per glyph. Numbers that change or line up (coordinates, speed, distance, counters) use the `tabular()` text style so digits keep one width. Prose does not.
 - Prefer the `Lj*` components over raw Material components. Raw Material is a last resort, and the components exist to hold these rules in one place.
 - Overlay windows (joystick, widget) sit outside the activity theme, so they must be wrapped in the app theme. Without it they render with the wrong colours.
 - The guided path reaches composables through `LocalGuidedPath`, which `LjTheme` provides. Read it there; never pass a path flag down as a parameter, because a forgotten call site then shows the wrong controls.
 - Motion must be short, carry meaning, and respect the system's reduce-motion setting. There is no motion token file on purpose: the app has little motion, and a token file would invite more.
 - Icons come from the shared icon set, not from the platform icon package in features. Icon-only buttons always need a content description.
-- Text uses the bundled typeface through the type tokens only. Never name a font family in a feature.
-- Numbers that change or line up (coordinates, speed, distance, counters) use tabular figures. Prose does not.
 - Interactive controls (buttons, chips, filter pills) use the full-round shape token. Containers (cards, sheets, dialogs) use the shape tokens by size. No feature builds its own corner radius.
 - Spacing comes from the `LjSpacing` scale. A literal padding or gap that fits a step is a bug; a literal that fits no step means the scale needs a step, not a literal.
 - A row in a saved-item list has a leading icon, a title and one secondary line. A second secondary line is a sign the row is carrying a detail view's content.

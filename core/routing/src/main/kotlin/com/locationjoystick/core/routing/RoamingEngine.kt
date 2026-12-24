@@ -30,6 +30,7 @@ import com.locationjoystick.core.common.util.randomPointInRadius as geoRandomPoi
 
 private const val TAG = "RoamingEngine"
 
+/** Random roaming waypoints and road routing. `MockLocationService` owns it. */
 @Singleton
 class RoamingEngine
     @Inject

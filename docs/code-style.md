@@ -5,7 +5,7 @@
 - Kotlin only. No Java.
 - Package declaration every file, match module structure.
 - No wildcard imports.
-- Max line length: 120 chars.
+- Aim for 120 characters a line. No check holds it.
 
 ## Compose
 

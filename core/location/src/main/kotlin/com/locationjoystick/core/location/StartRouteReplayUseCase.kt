@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Shared route-replay start for the map and the widget. `bypassHideTeleport` is for the Control API only. */
 @Singleton
 class StartRouteReplayUseCase
     @Inject

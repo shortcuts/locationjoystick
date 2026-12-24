@@ -12,7 +12,7 @@
 
 ## Coverage
 
-Coverage via [kotlinx-kover](https://github.com/Kotlin/kotlinx-kover) (v0.9.9). All modules use convention plugins. Root aggregates into merged report.
+Coverage via [kotlinx-kover](https://github.com/Kotlin/kotlinx-kover). All modules use convention plugins. Root aggregates into merged report.
 
 ```bash
 make coverage        # generate HTML + XML reports
@@ -37,7 +37,7 @@ End-to-end navigation suite. Requires a connected device or emulator. Runs again
 make smoke-test
 ```
 
-One smoke test class per screen, each checking that the screen loads, its main actions are present, and its navigation returns the user to where they came from. The test files are the reference for the exact assertions. Two classes go beyond the UI:
+One smoke test class per screen, each checking that the screen loads, its main actions are present, and its navigation returns the user to where they came from. The test files are the reference for the exact assertions. Three classes go beyond the UI:
 
 - The Control API smoke test checks that the leader exposes exactly the endpoints documented in the wiki, so the public contract and the code cannot drift apart unnoticed. It never asserts endpoint behaviour.
 - `MovementSmokeTest` drives each movement mode (walk, walk via roads, add next point, named route, teleport route, roaming, joystick) through the injected map controller, with the Drive profile at the 15 m/s cap so a test ends in seconds. Each test asserts arrival, no backtrack (the distance to the next stop never grows by more than two steps) and the published stop counter.
@@ -72,7 +72,7 @@ Use any attached `adb devices` entry. Never ask the user for device state: every
 7. **Recover from a wrong screen.** Back keeps the Compose nav stack, so it can land anywhere. The reliable reset is `adb shell am force-stop com.locationjoystick.app`, then relaunch (step 3). A session that was running at kill time restores onto the map: tap "Stop", then drawer, then "Home". Home is confirmed by the "Replay saved routes" text. `go_idle` in the screenshot script is this recovery.
 8. **App not in the foreground.** The launch command above brings it forward. If `mCurrentFocus` shows another window (lock screen, a permission dialog, the system settings), unlock first (step 1), dismiss the dialog with Back, and relaunch.
 9. **App sits on onboarding after a restart.** Onboarding stays until the path picker finishes, even with every permission granted. Repeat step 5.
-10. **A force-stop clears the Tap to Walk accessibility grant.** See "Test phone setup" above.
+10. **A force-stop clears the Tap to Walk accessibility grant.** See "Test phone setup" below.
 
 Check: with an unlocked device, `make smoke-test-one TEST_FILE=app/src/androidTest/kotlin/com/locationjoystick/app/smoke/IdleSmokeTest.kt` ends `BUILD SUCCESSFUL`.
 
@@ -124,7 +124,7 @@ make tap-smoke-selfcheck                        # pure verdict logic, no device
   `TeleportUseCase` persists last location and cooldown). The script refuses to start without
   `--ack-throwaway-account`, which `make tap-smoke` passes: running it is the acknowledgement. Never use the main account.
 - **Minutes, not hours.** The account is a throwaway, so the run never waits for walking pace or cooldowns. Every walk
-  uses the Run profile, the fastest one under the app's flow speed limit; slower walks only cost device time: one Walk row (`make tap-smoke ONLY=1 SPEED_PROFILE=walk`) took 703 s and passed (p90 8.1 m). Each tap
+  uses the Run profile, the fastest one under the app's flow speed limit; a slower walk passes too and only costs device time. Each tap
   teleports back to its start. One Run row takes about 5 minutes. Never start a run that takes hours: split it into rows.
 - **Truth is the reference ruler.** The bench's eight-leg perspective fit is a rich fit (hundreds of flows) and only
   scores the tap; the app under test measures its own map from one 40 m leg. The ruler fits only the band flows at or
@@ -133,7 +133,7 @@ make tap-smoke-selfcheck                        # pure verdict logic, no device
   fit on every other leg, is rejected. Each scored tap keeps the app target and the ruler truth, so a later ruler can
   rescore a run offline. The script reads the target from the
   tap-time position and compares it with the ruler's ground point for the tapped pixel. A first version walked to
-  arrival and matched the tapped patch against the frame after the walk; 8 to 11 of 12 taps came back ambiguous
+  arrival and matched the tapped patch against the frame after the walk; most taps came back ambiguous
   (repeating street content, the sprite and the animated rings in the patch), so it could not score a row.
 - **Per location.** Teleport, wait for tiles, measure the reference ruler (eight short legs with a frame every second, then the perspective fit), walk
   one 40 m leg north so the app stores its own map, then tap 12 scored points 5 to 40 m away. Each tap reopens the overlay,
@@ -193,4 +193,4 @@ Shared utils in `:core:testing`.
 
 - MapLibre rendering (GPU, not unit-testable)
 - `WindowManager` overlay (requires real device)
-- `LocationManager.addTestProvider` (requires real device + Developer Options)
+- The real `LocationManager.addTestProvider` (requires real device + Developer Options); `TestProviderControllerTest` covers its caller with a mock

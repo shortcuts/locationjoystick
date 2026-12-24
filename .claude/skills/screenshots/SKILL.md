@@ -1,25 +1,18 @@
 ---
 name: screenshots
-description: Refresh all wiki/Play Store gallery screenshots from a connected Android device. Use this skill whenever the user asks to update, regenerate, recapture, or refresh screenshots for the wiki, docs, or Play Store. Also triggers on "run screenshot script", "capture gallery", "update docs screenshots", "screenshot-gallery", or any mention of refreshing the 01_idle through 26_onboarding_path_picker PNGs. Always use this skill for screenshot-related tasks — don't attempt to run screenshot-gallery.sh manually without it.
+description: Refresh the wiki and Play Store screenshots from a connected Android device.
 ---
 
 # Screenshots Skill
 
-Captures the 26 numbered gallery screenshots from a connected Android device using
+Captures the numbered gallery screenshots from a connected Android device using
 `scripts/screenshot-gallery.sh --auto`, saving them to `docs/wiki/screenshots/`.
 The script header lists every file; each file number is its step number.
 
 In `--auto` mode the script runs fully non-interactively: the agent executes it
 directly via the Bash tool. No manual terminal steps needed.
 
-**New in v2:** Screenshots 16 and 17 show the "add button" (FAB) in the top-right
-corner of Routes and Favorites screens. Screenshots 14 and 15 (overlays) now include
-service startup verification to improve reliability.
-
-**New in v3:** Use `--steps` to run only specific steps instead of the full suite:
-- `--steps 16,17` — run steps 16 and 17 only
-- `--steps 14-17` — run steps 14 through 17
-- `--steps 01,03,05` — run steps 1, 3, 5
+`--steps` runs only the steps you name (Step 2 shows the forms).
 Seeding (routes, favorites) still runs automatically before the first selected step.
 
 ---
@@ -34,8 +27,7 @@ adb devices | grep -v "List of" | grep "device$"
 adb shell pm list packages | grep com.locationjoystick
 ```
 
-If device not found: tell the user to connect their Android device with USB debugging
-enabled, wait for it to appear under `adb devices`, then proceed.
+If no device is attached, stop and report that the screenshots were not refreshed.
 
 If app not installed: run `make install-on-phone` (not `make install`) to build and
 install the debug APK, then follow the onboarding section below before running the
@@ -176,10 +168,10 @@ The `--auto` flag replaces all manual pause points with adb automation:
 | Seed (pre-screenshots) | Navigates to Routes — if empty, creates "Morning Walk" and "City Loop" routes (2 waypoints each). Then navigates to Favorites — if empty, adds Tokyo, Paris, London via coordinates dialog. Ensures steps 03, 04, 06, 07, 10 all show populated lists. |
 | A (step 02: map) | Navigates to Map, taps the "start simulation" FAB to start spoofing so the map screenshot shows the running state (stop button visible, location marker active). `go_idle` between steps force-stops the app, ending spoofing cleanly before step 03. |
 | B (step 10: route detail) | Routes already seeded; opens overflow menu on first route and taps Edit |
-| C (step 14: joystick overlay) | Navigates to Map, taps "Start location simulation" FAB (`content-desc` substring `"location simulation"`), starts `FloatingWidgetService`, expands the widget panel (tap master FAB), taps `JOYSTICK_TOGGLE` (2nd feature icon after `MAP_FLOATING`), then collapses the panel so the joystick is the screenshot focus. Widget window position is read from `dumpsys window` to handle user drags. **Improved:** Service startup now verified via `dumpsys window` with retries; 3 failed attempts fall back gracefully. |
-| D (step 15: widget overlay) | Widget service already running from step 14; expands the panel (tap master FAB again) for the screenshot. **Improved:** Service startup now verified via `dumpsys window` with retries. |
-| E (step 16: routes add button) | Navigates to Routes list and captures the FAB (plus button) in the top-right corner. Shows the entry point for creating new routes. |
-| F (step 17: favorites add button) | Navigates to Favorites list and captures the FAB (plus button) in the top-right corner. Shows the entry point for adding new favorites. |
+| C (step 13: joystick overlay) | Navigates to Map, taps "Start location simulation" FAB (`content-desc` substring `"location simulation"`), starts `FloatingWidgetService`, expands the widget panel (tap master FAB), taps `JOYSTICK_TOGGLE` (2nd feature icon after `MAP_FLOATING`), then collapses the panel so the joystick is the screenshot focus. Widget window position is read from `dumpsys window` to handle user drags. Service startup is verified via `dumpsys window` with retries; 3 failed attempts fall back gracefully. |
+| D (step 14: widget overlay) | Widget service already running from step 13; expands the panel (tap master FAB again) for the screenshot. Service startup is verified via `dumpsys window` with retries. |
+| E (step 15: routes add button) | Navigates to Routes list and captures the FAB (plus button) in the top-right corner. Shows the entry point for creating new routes. |
+| F (step 16: favorites add button) | Navigates to Favorites list and captures the FAB (plus button) in the top-right corner. Shows the entry point for adding new favorites. |
 
 The script will print progress for every step. Total runtime ~2–3 minutes.
 
@@ -188,14 +180,14 @@ The script will print progress for every step. Total runtime ~2–3 minutes.
 To update only certain screenshots, add `--steps`:
 
 ```bash
-# Capture steps 16 and 17 (Routes and Favorites add buttons)
-./scripts/screenshot-gallery.sh --auto --steps 16,17
+# Capture steps 15 and 16 (Routes and Favorites add buttons)
+./scripts/screenshot-gallery.sh --auto --steps 15,16
 
-# Capture step 14 only (joystick overlay)
-./scripts/screenshot-gallery.sh --auto --steps 14
+# Capture step 13 only (joystick overlay)
+./scripts/screenshot-gallery.sh --auto --steps 13
 
-# Capture steps 14–17 (overlays and add buttons)
-./scripts/screenshot-gallery.sh --auto --steps 14-17
+# Capture steps 13–16 (overlays and add buttons)
+./scripts/screenshot-gallery.sh --auto --steps 13-16
 
 # Capture steps 01, 03, 05 (specific screens)
 ./scripts/screenshot-gallery.sh --auto --steps 01,03,05
@@ -216,7 +208,7 @@ steps 03–10 always show data if selected.
 ## Step 3 — Script output (automatic)
 
 The script automatically:
-1. Captures the numbered screenshots to `docs/wiki/screenshots/` (26 PNGs; the
+1. Captures the numbered screenshots to `docs/wiki/screenshots/` (the
    script header comment is the list of files and the step each one comes from)
 2. Re-saves any PNG over 1 MB as a 256-colour palette PNG (needs Pillow; skipped if absent)
 3. Generates the Play Store images for every locale in `scripts/marketing-captions.json`:

@@ -104,12 +104,12 @@ This applies to prose edits only. Screenshot regeneration, nav wiring in `wiki-i
 
 The sidebar is organized into six groups in fixed order:
 
-- **Start.** First-time setup and getting going. Pages: Getting Started.
-- **Guides.** Goal-based task pages. Pages: Common tasks (the hub) and the how-to pages it links.
-- **Features.** One page per everyday feature you navigate while using the app. Pages: Map, Overlays, Reconnect accessory, Routes, Favorites, Location Links, Capture, Group Sync.
-- **Configure.** Settings and data backup or transfer. Pages: Settings, Backup & Transfer.
-- **Help.** Fixing problems and integrations for developers. Pages: Troubleshooting, Control API.
-- **About.** Meta pages for the project. Pages: Compare apps, Changelog, Privacy, Acknowledgements.
+- **Start.** First-time setup and getting going.
+- **Guides.** Goal-based task pages.
+- **Features.** One page per everyday feature you navigate while using the app.
+- **Configure.** Settings and data backup or transfer.
+- **Help.** Fixing problems and integrations for developers.
+- **About.** Meta pages for the project.
 
 All nav items live in `docs/wiki/wiki-init.js`, in the `NAV_ITEMS` array. Each group is an object with a `group` name and an `items` array. See the current `NAV_ITEMS` at the top of `docs/wiki/wiki-init.js` for the live list and label wording — don't copy an example here, it drifts.
 

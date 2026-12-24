@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Applies an import in one transaction. It throws, so the caller can report the failure. */
 @Singleton
 class BackupRepository
     @Inject

@@ -1,6 +1,6 @@
 # Bluetooth Reconnect Tap
 
-**Status:** Implemented, off by default. The reliability proof is open (see "Reliability proof").
+**Status:** Implemented, off by default. The tap is proven; its success rate is not measured (see "Reliability proof").
 
 ## Goal
 
