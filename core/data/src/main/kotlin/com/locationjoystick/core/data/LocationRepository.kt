@@ -13,7 +13,11 @@ import com.locationjoystick.core.model.RoamEnd
 import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamProgress
 import com.locationjoystick.core.model.RoamStatus
+import com.locationjoystick.core.model.RouteEnd
+import com.locationjoystick.core.model.RouteEndReason
 import com.locationjoystick.core.model.RouteProgress
+import com.locationjoystick.core.model.RouteSession
+import com.locationjoystick.core.model.RouteStatus
 import com.locationjoystick.core.model.afterEntering
 import com.locationjoystick.core.model.pausedOrNull
 import com.locationjoystick.core.model.pausesReplay
@@ -143,6 +147,26 @@ class LocationRepository
             atMillis: Long,
         ) {
             _roamStatus.update { s -> if (s.progress == null) s else RoamStatus(null, RoamEnd(reason, atMillis)) }
+        }
+
+        private val _routeStatus = MutableStateFlow(RouteStatus())
+
+        /** Replay session and the last end reason. */
+        val routeStatus: StateFlow<RouteStatus> = _routeStatus.asStateFlow()
+
+        fun beginRoute(
+            routeId: String?,
+            isLooping: Boolean,
+        ) {
+            _routeStatus.update { it.copy(session = RouteSession(routeId, isLooping)) }
+        }
+
+        /** The first reason wins: a call with no session running changes nothing. */
+        fun endRoute(
+            reason: RouteEndReason,
+            atMillis: Long = System.currentTimeMillis(),
+        ) {
+            _routeStatus.update { s -> s.session?.let { RouteStatus(null, RouteEnd(it.routeId, reason, atMillis)) } ?: s }
         }
 
         private val _reportedAltitudeMeters = MutableStateFlow<Double?>(null)
@@ -395,6 +419,7 @@ class LocationRepository
         fun setWalkTarget(target: LatLng?) {
             _walkTarget.value = target
             if (target != null) {
+                endRoute(RouteEndReason.REPLACED)
                 setMockMode(MockMode.WALK_TO)
             } else if (_movement.value.mode == MockMode.WALK_TO) {
                 // Only reset a walk, so a mode set by another subsystem survives (e.g. replay after a walk).

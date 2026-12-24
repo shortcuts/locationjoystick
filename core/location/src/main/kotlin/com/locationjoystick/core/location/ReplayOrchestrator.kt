@@ -20,6 +20,7 @@ import com.locationjoystick.core.model.LoopMode
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.RoamEndReason
+import com.locationjoystick.core.model.RouteEndReason
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.core.model.Waypoint
@@ -124,6 +125,7 @@ internal class ReplayOrchestrator(
                 if (!isStartStillCurrent(generation)) return@launch
                 routeReplayEngine.stop()
                 teleportRouteEngine.stop()
+                locationRepository.endRoute(RouteEndReason.REPLACED)
                 val route = routeRepository.getRouteWithWaypoints(routeId).first() ?: return@launch
                 if (!isStartStillCurrent(generation)) return@launch
                 val isPlanted = route.plantingRadiusMeters != null
@@ -139,7 +141,7 @@ internal class ReplayOrchestrator(
                         waypoints = orderedWaypoints,
                         isLooping = isLooping,
                         randomizeOrder = route.randomizeTeleportOrder,
-                        persistMetadata = buildPersistMetadata(routeId, config.isReverse, orderedWaypoints.map { it.position }),
+                        persistMetadata = buildPersistMetadata(routeId, config.isReverse, isLooping, orderedWaypoints.map { it.position }),
                         onComplete = buildStartOnComplete(state, returnPosition, speedMs),
                     )
                     return@launch
@@ -176,7 +178,7 @@ internal class ReplayOrchestrator(
                         bounceAtEnds = !isPlanting && config.loopMode == LoopMode.WALK_BACK,
                         followRoadsToStart = config.followRoadsToStart,
                         boundaryIndices = boundaryIndices,
-                        persistMetadata = buildPersistMetadata(routeId, config.isReverse, replayWaypoints),
+                        persistMetadata = buildPersistMetadata(routeId, config.isReverse, isLooping, replayWaypoints),
                         onComplete = buildStartOnComplete(state, returnPosition, speedMs),
                     )
                 } finally {
@@ -189,12 +191,14 @@ internal class ReplayOrchestrator(
     private fun buildPersistMetadata(
         routeId: String,
         isBackward: Boolean,
+        isLooping: Boolean,
         metadataWaypoints: List<LatLng>,
     ): suspend () -> Unit =
         {
             locationRepository.setActiveRouteId(routeId)
             locationRepository.setIsReplayBackward(isBackward)
             locationRepository.setRouteWaypoints(metadataWaypoints)
+            locationRepository.beginRoute(routeId, isLooping)
         }
 
     /** Shared `onComplete` builder for [handleStart]'s two route-type branches. */
@@ -210,8 +214,7 @@ internal class ReplayOrchestrator(
                 lifecycle.markEngineStopped(state)
                 walkToPosition(returnPosition, speedMs, state = state)
             }
-            finishReplay()
-            locationRepository.emitCompletion(CompletionKind.ROUTE)
+            completeReplay()
         }
 
     fun handleEphemeralStart(
@@ -227,6 +230,7 @@ internal class ReplayOrchestrator(
                 previous?.cancelAndJoin()
                 if (!isStartStillCurrent(generation)) return@launch
                 routeReplayEngine.stop()
+                locationRepository.endRoute(RouteEndReason.REPLACED)
                 // Ephemeral (walk-here) replay has no persisted route, so it's never TELEPORT type.
                 activeReplayer = routeReplayEngine
                 startReplayWithWaypoints(
@@ -235,7 +239,7 @@ internal class ReplayOrchestrator(
                     speedMs = speedMs,
                     isLooping = false,
                     boundaryIndices = stopIndices,
-                    persistMetadata = null,
+                    persistMetadata = { locationRepository.beginRoute(routeId = null, isLooping = false) },
                 )
             }
     }
@@ -290,10 +294,8 @@ internal class ReplayOrchestrator(
             if (isStarting) return
             if (activeReplayer === routeReplayEngine && routeReplayEngine.isTeleportBetweenWaypointsActive()) {
                 routeReplayEngine
-                    .jumpToNextWaypoint(::tickPosition) {
-                        finishReplay()
-                        locationRepository.emitCompletion(CompletionKind.ROUTE)
-                    }?.let(::tickPosition)
+                    .jumpToNextWaypoint(::tickPosition) { completeReplay() }
+                    ?.let(::tickPosition)
             }
             // A hop to the next stop has just set the resume position; steering is irrelevant there.
             val resumeFrom =
@@ -301,10 +303,7 @@ internal class ReplayOrchestrator(
                     .takeUnless { activeReplayer === routeReplayEngine && routeReplayEngine.isTeleportBetweenWaypointsActive() }
             activeReplayer.resume(
                 onPositionUpdate = ::tickReplayPosition,
-                onComplete = {
-                    finishReplay()
-                    locationRepository.emitCompletion(CompletionKind.ROUTE)
-                },
+                onComplete = { completeReplay() },
                 resumeFrom = resumeFrom,
             )
             publishProgress()
@@ -330,10 +329,7 @@ internal class ReplayOrchestrator(
 
     private fun handleJumpToWaypoint(forward: Boolean) {
         if (locationRepository.currentMode.value != MockMode.ROUTE_REPLAY) return
-        val onReplayComplete: () -> Unit = {
-            finishReplay()
-            locationRepository.emitCompletion(CompletionKind.ROUTE)
-        }
+        val onReplayComplete: () -> Unit = { completeReplay() }
         val target =
             if (forward) {
                 activeReplayer.jumpToNextWaypoint(::tickPosition, onReplayComplete)
@@ -373,35 +369,24 @@ internal class ReplayOrchestrator(
         }
     }
 
-    suspend fun handleStop() {
+    suspend fun handleStop(reason: RouteEndReason = RouteEndReason.STOPPED) {
         abortInFlightStart()
         activeReplayJob?.cancelAndJoin()
         activeReplayJob = null
         locationRepository.setRouteWaypoints(null)
         locationRepository.setRouteProgress(null)
         activeReplayer.stop()
+        locationRepository.endRoute(reason)
         resetModeIfStillReplaying()
         locationRepository.setActiveRouteId(null)
         if (locationRepository.mockLocationState.value == MockLocationState.RUNNING) {
             startUpdateLoop()
         }
-        Log.i(TAG, "Replay stopped; service remains active in TELEPORT mode")
+        Log.i(TAG, "Replay ended ($reason); service remains active in TELEPORT mode")
     }
 
-    suspend fun handleCancel() {
-        abortInFlightStart()
-        activeReplayJob?.cancelAndJoin()
-        activeReplayJob = null
-        locationRepository.setRouteWaypoints(null)
-        locationRepository.setRouteProgress(null)
-        activeReplayer.stop()
-        resetModeIfStillReplaying()
-        locationRepository.setActiveRouteId(null)
-        if (locationRepository.mockLocationState.value == MockLocationState.RUNNING) {
-            startUpdateLoop()
-        }
-        Log.i(TAG, "Replay cancelled; service remains active in TELEPORT mode")
-    }
+    /** Stops a replay that another movement or an error takes over from. */
+    suspend fun handleCancel(reason: RouteEndReason = RouteEndReason.REPLACED) = handleStop(reason)
 
     /**
      * Only resets mode to TELEPORT if we are still in ROUTE_REPLAY, to avoid clobbering a mode
@@ -412,6 +397,12 @@ internal class ReplayOrchestrator(
         if (locationRepository.currentMode.value == MockMode.ROUTE_REPLAY) {
             finishReplay()
         }
+    }
+
+    private fun completeReplay() {
+        locationRepository.endRoute(RouteEndReason.COMPLETED)
+        finishReplay()
+        locationRepository.emitCompletion(CompletionKind.ROUTE)
     }
 
     /** Shared teardown for a completed/reset replay: clear route waypoints, zero speed, go idle. */
@@ -493,10 +484,7 @@ internal class ReplayOrchestrator(
         teleportBetweenWaypoints: Boolean = false,
         teleportBetweenDelaySeconds: Int = AppConstants.RouteConstants.TELEPORT_BETWEEN_DEFAULT_DELAY_SECONDS,
         persistMetadata: (suspend () -> Unit)? = null,
-        onComplete: suspend () -> Unit = {
-            finishReplay()
-            locationRepository.emitCompletion(CompletionKind.ROUTE)
-        },
+        onComplete: suspend () -> Unit = { completeReplay() },
     ) {
         if (!isStartStillCurrent(state.generation)) return
         startReplaySetup(
@@ -552,10 +540,7 @@ internal class ReplayOrchestrator(
         isLooping: Boolean,
         randomizeOrder: Boolean = false,
         persistMetadata: (suspend () -> Unit)? = null,
-        onComplete: suspend () -> Unit = {
-            finishReplay()
-            locationRepository.emitCompletion(CompletionKind.ROUTE)
-        },
+        onComplete: suspend () -> Unit = { completeReplay() },
     ) {
         startReplaySetup(
             state = state,

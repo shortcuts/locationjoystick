@@ -8,6 +8,7 @@ import com.locationjoystick.core.model.MovementState
 import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamingConfig
 import com.locationjoystick.core.model.RoamingKind
+import com.locationjoystick.core.model.RouteEndReason
 import com.locationjoystick.core.model.isActive
 import com.locationjoystick.core.model.isPaused
 import com.locationjoystick.core.routing.RoamingEngine
@@ -94,6 +95,7 @@ class RoamingRepositoryTest {
             fakeLocationRepository.sendSpoofingEvent(SpoofingEvent.START)
             fakeLocationRepository.pauseReplay()
             fakeLocationRepository.setActiveRouteId("route-1")
+            fakeLocationRepository.beginRoute("route-1", isLooping = false)
             fakeLocationRepository.setRouteWaypoints(listOf(LatLng(1.0, 2.0), LatLng(3.0, 4.0)))
             val config = createDefaultConfig()
 
@@ -106,6 +108,11 @@ class RoamingRepositoryTest {
             assertEquals(MockLocationState.RUNNING, fakeLocationRepository.mockLocationState.first())
             assertEquals(null, fakeLocationRepository.activeRouteId.first())
             assertEquals(null, fakeLocationRepository.routeWaypoints.first())
+            assertEquals(
+                RouteEndReason.REPLACED,
+                fakeLocationRepository.routeStatus.value.lastEnd
+                    ?.reason,
+            )
             repository.stopRoaming()
         }
 

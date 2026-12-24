@@ -36,6 +36,7 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.RoamEndReason
+import com.locationjoystick.core.model.RouteEndReason
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.followerModeEnabled
 import com.locationjoystick.core.model.groupId
@@ -737,6 +738,7 @@ class MockLocationService : Service() {
         followerSyncClient.stopPolling()
         locationRepository.sendSpoofingEvent(SpoofingEvent.STOP)
         locationRepository.setActiveRouteId(null)
+        locationRepository.endRoute(RouteEndReason.STOPPED)
         routeReplayEngine.cancelActiveReplay()
         teleportRouteEngine.cancelActiveReplay()
         roamingRepository.resetOnServiceDestroy()
@@ -953,6 +955,7 @@ class MockLocationService : Service() {
         locationRepository.sendSpoofingEvent(SpoofingEvent.STOP)
         locationRepository.setMockMode(MockMode.TELEPORT)
         locationRepository.setActiveRouteId(null)
+        locationRepository.endRoute(RouteEndReason.STOPPED)
         if (stopService) {
             stopSelf()
             Log.i(TAG, "Spoofing stopped")

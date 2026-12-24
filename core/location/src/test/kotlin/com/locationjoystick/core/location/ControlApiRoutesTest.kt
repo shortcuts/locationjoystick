@@ -20,6 +20,8 @@ import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.Route
+import com.locationjoystick.core.model.RouteEndReason
+import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.SpeedProfile
 import io.mockk.coEvery
@@ -573,6 +575,29 @@ class ControlApiRoutesTest {
     }
 
     @Test
+    fun `state route reports the stops during a replay and the end reason after`() {
+        val idle = JSONObject(call("state", method = "GET").second).getJSONObject("route")
+        assertFalse(idle.getBoolean("active"))
+        assertTrue(listOf("currentStop", "totalStops", "loop", "lastEnd").all(idle::isNull))
+
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
+        locationRepository.beginRoute("r1", isLooping = true)
+        locationRepository.setRouteProgress(RouteProgress(3, 8))
+        val running = JSONObject(call("state", method = "GET").second).getJSONObject("route")
+        assertTrue(running.getBoolean("active") && running.getBoolean("loop"))
+        assertEquals(3, running.getInt("currentStop"))
+        assertEquals(8, running.getInt("totalStops"))
+
+        locationRepository.endRoute(RouteEndReason.STOPPED, 5L)
+        val ended = JSONObject(call("state", method = "GET").second).getJSONObject("route")
+        assertTrue(listOf("currentStop", "totalStops", "loop").all(ended::isNull))
+        val lastEnd = ended.getJSONObject("lastEnd")
+        assertEquals("r1", lastEnd.getString("routeId"))
+        assertEquals("STOPPED", lastEnd.getString("reason"))
+        assertEquals(5L, lastEnd.getLong("at"))
+    }
+
+    @Test
     fun `state reconnect is null without a check and carries result and age after one`() {
         assertTrue(JSONObject(call("state", method = "GET").second).isNull("reconnect"))
         reconnectStatus.value = ReconnectStatus(ReconnectRunResult.NOT_OFF, System.currentTimeMillis() - 1000)
@@ -670,6 +695,20 @@ class ControlApiRoutesTest {
         val body = changeDuringPoll(0) { locationRepository.endRoam(RoamEndReason.COMPLETED, 5L) }
         val e = eventTypes(body).single()
         assertEquals("roam_end", e.getString("type"))
+        assertEquals("COMPLETED", e.getString("reason"))
+    }
+
+    @Test
+    fun `events returns the route end reason once, with the route id`() {
+        locationRepository.beginRoute("r1", isLooping = false)
+        val body =
+            changeDuringPoll(0) {
+                locationRepository.endRoute(RouteEndReason.COMPLETED)
+                locationRepository.endRoute(RouteEndReason.STOPPED)
+            }
+        val e = eventTypes(body).single()
+        assertEquals("route_end", e.getString("type"))
+        assertEquals("r1", e.getString("routeId"))
         assertEquals("COMPLETED", e.getString("reason"))
     }
 

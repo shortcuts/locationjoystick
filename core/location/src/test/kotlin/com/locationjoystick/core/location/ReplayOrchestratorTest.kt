@@ -19,7 +19,9 @@ import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
 import com.locationjoystick.core.model.Route
+import com.locationjoystick.core.model.RouteEndReason
 import com.locationjoystick.core.model.RouteProgress
+import com.locationjoystick.core.model.RouteSession
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.core.model.Waypoint
@@ -243,6 +245,42 @@ class ReplayOrchestratorTest {
                     bounceAtEnds = true,
                 )
             }
+        }
+
+    @Test
+    fun replayEnd_reportsWhyTheRouteEnded() =
+        runTest {
+            val first = LatLng(1.0, 1.0)
+            val last = LatLng(2.0, 2.0)
+            val route = Route("r", "R", waypoints = listOf(Waypoint("a", first, 0), Waypoint("b", last, 1)))
+            locationRepository.setPositionInternal(first)
+            coEvery { routeRepository.getRouteWithWaypoints(any()) } returns flowOf(route)
+            val onComplete = slot<() -> Unit>()
+            every {
+                routeReplayEngine.start(any(), any(), any(), any(), capture(onComplete), any(), any(), any())
+            } returns Unit
+
+            fun start(id: String) = orchestrator.handleStart(id, 1.4, RouteStartConfig(loopMode = LoopMode.RESTART, teleportToStart = true))
+
+            fun lastEnd() =
+                locationRepository.routeStatus.value.lastEnd
+                    ?.let { it.routeId to it.reason }
+
+            start("done")
+            assertEquals(RouteSession("done", isLooping = true), locationRepository.routeStatus.value.session)
+            onComplete.captured.invoke()
+            assertEquals("done" to RouteEndReason.COMPLETED, lastEnd())
+
+            start("old")
+            start("new")
+            assertEquals("old" to RouteEndReason.REPLACED, lastEnd())
+
+            orchestrator.handleStop()
+            assertEquals("new" to RouteEndReason.STOPPED, lastEnd())
+
+            orchestrator.handleEphemeralStart(listOf(first, last), 1.4)
+            orchestrator.handleCancel(RouteEndReason.ERROR)
+            assertEquals(null to RouteEndReason.ERROR, lastEnd())
         }
 
     @Test

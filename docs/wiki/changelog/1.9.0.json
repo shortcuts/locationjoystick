@@ -13,6 +13,7 @@
     { "category": "feat", "scope": "Group Sync", "summary": "A computer can now set up a phone without tapping through the app. New adb commands join a group and finish the first-run setup, and the Control API can start the fake location at a place you choose. See the Control API page." },
     { "category": "fix", "scope": "Group Sync", "summary": "Creating a group from a computer now works again on a phone that led a group before the app was closed. Before, it reported success although sharing was off." },
     { "category": "fix", "scope": "Control API", "summary": "The Control API no longer starts the fake location in the middle of the default map when no position is known. It now says so instead." },
-    { "category": "fix", "scope": "Control API", "summary": "The Control API now reports the suggested teleport wait. Before, it always said that no wait was needed." }
+    { "category": "fix", "scope": "Control API", "summary": "The Control API now reports the suggested teleport wait. Before, it always said that no wait was needed." },
+    { "category": "feat", "scope": "Control API", "summary": "The Control API now reports which stop a playing route has reached and whether it loops. It also tells you when a route ends and why: finished, stopped, replaced or failed." }
   ]
 }

@@ -585,7 +585,7 @@ class MapController
             locationRepository.cancelWalkRoadRouteFetch()
             walkCoordinator.cancel()
             if (_sharedState.value.ephemeralWaypoints.isNotEmpty()) {
-                context.startService(MockLocationIntentBuilder.cancelRouteReplay(context))
+                context.startService(MockLocationIntentBuilder.stopRouteReplay(context))
             }
             ephemeralReplayController.clearPendingWaypoints()
             _sharedState.update { it.copy(walkMode = WalkMode.Idle, routeTrace = null) }

@@ -60,6 +60,15 @@ class ApiEventLog
                     ) {
                         append("roam_end") { put("reason", it.reason.name) }
                     }
+                    on(
+                        locationRepository.routeStatus
+                            .drop(1)
+                            .map { it.lastEnd }
+                            .filterNotNull()
+                            .distinctUntilChanged(),
+                    ) {
+                        append("route_end") { put("routeId", it.routeId ?: JSONObject.NULL).put("reason", it.reason.name) }
+                    }
                     on(settingsRepository.getLastTeleportTime().drop(1)) { append("teleport") }
                     on(server.droppedFollowers) { append("follower_dropped") { put("id", it) } }
                 }

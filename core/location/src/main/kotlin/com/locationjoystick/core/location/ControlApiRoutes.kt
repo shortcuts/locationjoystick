@@ -290,6 +290,7 @@ class ControlApiRoutes
                     ).put("reconnectCheckedAt", screenCaptureSource.reconnectStatus.value?.atMillis ?: JSONObject.NULL)
                     .put("reconnectLoopActive", screenCaptureSource.reconnectLoopActive.value)
                     .put("activeRouteId", locationRepository.activeRouteId.value ?: JSONObject.NULL)
+                    .put("route", routeJson())
                     .put(
                         "walk",
                         JSONObject()
@@ -299,6 +300,27 @@ class ControlApiRoutes
                     .put("cooldown", standingCooldownJson())
                     .put("speedProfileId", runBlocking { settingsRepository.getActiveSpeedProfile().first() }.id)
             return ApiResponse(200, json.toString())
+        }
+
+        private fun routeJson(): JSONObject {
+            val status = locationRepository.routeStatus.value
+            val movement = locationRepository.currentMovement()
+            val progress = locationRepository.routeProgress.value.takeIf { status.session != null }
+            return JSONObject()
+                .put("active", movement.isActive(MockMode.ROUTE_REPLAY))
+                .put("paused", movement.isPaused(MockMode.ROUTE_REPLAY))
+                .put("currentStop", progress?.current ?: JSONObject.NULL)
+                .put("totalStops", progress?.total ?: JSONObject.NULL)
+                .put("loop", status.session?.isLooping ?: JSONObject.NULL)
+                .put(
+                    "lastEnd",
+                    status.lastEnd?.let {
+                        JSONObject()
+                            .put("routeId", it.routeId ?: JSONObject.NULL)
+                            .put("reason", it.reason.name)
+                            .put("at", it.atMillis)
+                    } ?: JSONObject.NULL,
+                )
         }
 
         private fun roamingJson(): JSONObject {

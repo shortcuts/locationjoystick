@@ -9,6 +9,7 @@ import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RoamingConfig
 import com.locationjoystick.core.model.RoamingKind
+import com.locationjoystick.core.model.RouteEndReason
 import com.locationjoystick.core.model.canStartRoaming
 import com.locationjoystick.core.routing.RoamingEngine
 import com.locationjoystick.core.routing.RouteReplayEngine
@@ -72,6 +73,7 @@ class RoamingRepository
                 locationRepository.setRouteWaypoints(null)
                 locationRepository.setRouteProgress(null)
                 locationRepository.setActiveRouteId(null)
+                locationRepository.endRoute(RouteEndReason.REPLACED)
             }
             Log.d(
                 TAG,

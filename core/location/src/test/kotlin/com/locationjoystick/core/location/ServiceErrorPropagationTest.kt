@@ -8,6 +8,7 @@ import com.locationjoystick.core.data.WalkCoordinator
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.RoamEndReason
+import com.locationjoystick.core.model.RouteEndReason
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -73,7 +74,7 @@ class ServiceErrorPropagationTest {
             handler.stopMovementOnError()
 
             verify { walk.cancel() }
-            coVerify { orchestrator.handleCancel() }
+            coVerify { orchestrator.handleCancel(RouteEndReason.ERROR) }
             coVerify { roaming.stopRoaming(RoamEndReason.ERROR) }
             assertEquals(MockMode.TELEPORT, locationRepository.currentMode.value)
         }

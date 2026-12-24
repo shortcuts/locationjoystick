@@ -9,6 +9,7 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.RoamEndReason
+import com.locationjoystick.core.model.RouteEndReason
 import com.locationjoystick.core.routing.RouteReplayEngine
 import com.locationjoystick.core.routing.TeleportRouteEngine
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -130,6 +131,7 @@ class TeleportUseCase
                 locationRepository.setRouteProgress(null)
                 locationRepository.setActiveRouteId(null)
             }
+            locationRepository.endRoute(RouteEndReason.REPLACED)
             locationRepository.setMockMode(MockMode.TELEPORT)
             val stopReplay =
                 Intent().apply {

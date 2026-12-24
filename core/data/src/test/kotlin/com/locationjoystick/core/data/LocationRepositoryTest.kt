@@ -7,6 +7,7 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
+import com.locationjoystick.core.model.RouteEndReason
 import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.isPaused
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -567,6 +568,19 @@ class LocationRepositoryTest {
         }
 
     // setActiveRouteId
+
+    @Test
+    fun `a walk that starts over a replay ends the route as replaced`() {
+        repository.beginRoute("route-123", isLooping = false)
+
+        repository.setWalkTarget(LatLng(1.0, 2.0))
+
+        assertEquals(
+            RouteEndReason.REPLACED,
+            repository.routeStatus.value.lastEnd
+                ?.reason,
+        )
+    }
 
     @Test
     fun `setActiveRouteId emits route id`() =
