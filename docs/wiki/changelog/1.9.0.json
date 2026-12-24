@@ -18,6 +18,7 @@
     { "category": "feat", "scope": "Control API", "summary": "The Control API can now save the routes in a GPX file. The route list now includes each route's group, and a tool can ask for a shorter list without the stops." },
     { "category": "fix", "scope": "Route System", "summary": "Walking to a place while a saved route plays now ends the route. Before, the route kept running unseen and could stop your walk or start again later." },
     { "category": "fix", "scope": "Route System", "summary": "Starting a route while another one plays no longer shows the old route's stop count until the new route starts moving." },
-    { "category": "feat", "scope": "Control API", "summary": "The Control API can now set a route's group when it creates or changes a route." }
+    { "category": "feat", "scope": "Control API", "summary": "The Control API can now set a route's group when it creates or changes a route." },
+    { "category": "fix", "scope": "Route System", "summary": "Walking a path you drew or tapped while a teleport route plays now ends that route. Before, it could keep jumping you to its stops." }
   ]
 }

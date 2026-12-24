@@ -1723,6 +1723,16 @@ class ReplayOrchestratorTest {
         }
 
     @Test
+    fun handleEphemeralStart_overATeleportRoute_stopsTheTeleportEngine() =
+        runTest {
+            locationRepository.setPositionInternal(LatLng(0.0, 0.0))
+
+            orchestrator.handleEphemeralStart(listOf(LatLng(1.0, 1.0), LatLng(2.0, 2.0)), 1.4)
+
+            coVerify { teleportRouteEngine.stop() }
+        }
+
+    @Test
     fun handleEphemeralStart_ticksPublishTravelDirectionBearing() =
         runTest {
             var capturedCallback: ((LatLng) -> Unit)? = null
