@@ -20,7 +20,7 @@ The modernization kept the colours. Three aspects changed:
 - **Shape:** pill buttons and chips, soft cards, larger top corners on sheets (Uber: one pill shape for every interactive element). The 8 dp button corner of the old system is retired.
 - **Density:** comfortable two-line rows with a leading icon, plus one spacing step between `sm` and `md`. Why: the old code used a 12 dp literal about 15 times, so the scale was missing a step.
 
-The wiki follows the same three changes (typeface self-hosted, no CDN). Colours stay.
+The website keeps the colours of the app and has its own typeface, Overpass (self-hosted, no CDN). Why: it comes from road signs, which fits a page built around a walked route.
 
 Elevation stays flat. Hairlines (Linear) separate outlined surfaces.
 
@@ -75,7 +75,7 @@ Pick by intent. The component inventory is in code.
 
 The wiki is user-facing and is written under `docs/wiki/CONTRIBUTING.md`. Keep its look aligned with the app, but do not copy code terms into pages.
 
-- Wiki colours, radii and fonts are defined once in the `:root` block of `docs/wiki/style.css`. Change them there, not per page, and take the values from the app's colour definitions so the two stay the same.
+- Wiki colours, line style and fonts are defined once in `docs/wiki/theme.css`. The home page and the wiki pages both load it. Change them there, not per page, and take the values from the app's colour definitions so the two stay the same.
 - Light variants go under the light colour-scheme media query.
 - Hairline borders and flat surfaces only. No box shadows.
 - Screenshots sit in a flat phone frame (surface fill, hairline border), so a screen reads as the app on a phone, not as a loose image.

@@ -42,11 +42,19 @@ Do not mix types on one page. If content fits multiple types (e.g. an explanatio
 
 ### Screenshots
 
-Put a screenshot in the section it illustrates. Wrap the section in `<section class="has-shot">` and place `<aside class="shot"><img class="phone-shot" …></aside>` right after the section heading. From 1200 px wide the right rail shows the screenshot of the section being read in a phone frame; click it to enlarge. Below that, the text column decides, not the window: a wide column wraps the text around the phone, and a narrow one keeps it under the heading. On the landing page the rail starts with the hero screenshot, so wide screens never show two phones. Use one screenshot per section.
+Put a screenshot in the section it illustrates. Wrap the section in `<section class="has-shot">` and place `<aside class="shot"><img class="phone-shot" …></aside>` right after the section heading. From 1200 px wide the right rail shows the screenshot of the section being read in a phone frame; click it to enlarge. Below that, the text column decides, not the window: a wide column wraps the text around the phone, and a narrow one keeps it under the heading. On `getting-started.html` the rail starts with the hero screenshot, so wide screens never show two phones. Use one screenshot per section.
 
 Check a layout change at every width with `scripts/wiki-widths.sh <out-dir> [page.html ...]`. It saves headless Chrome screenshots at phone, tablet, laptop and short-laptop sizes.
 
-Only the landing page carries a hero (`.hero`). Use `.btn` for the one primary action on a page, never two.
+### Home page
+
+`index.html` presents the app. It has its own layout in `home.css` and no sidebar. `getting-started.html` is the tutorial.
+
+- The orange route starts at the blue dot of `screenshots/home-map.webp`, a crop of `screenshots/30_joystick_on_map.png`. Its first points are fractions of that image. When you replace the image, set the points again so the route stays on the streets.
+- The old tutorial lived at `/`. The home page sends its old section links to `getting-started.html`. Keep that line.
+- The outline in the right rail repeats the route: walked up to the section you read, with the dot on it.
+
+Only `getting-started.html` carries a hero (`.hero`). Use `.btn` for the one primary action on a page, never two.
 
 ### Length and clarity
 
@@ -195,7 +203,7 @@ Every real page (not a redirect stub) must have:
 - Link to sibling pages using relative `href`s (e.g. `href="map.html"`, not full URLs).
 - Link each related page once per section; reuse the link text if you need to refer to it again.
 - Every image must have `alt` text describing its content.
-- Give every screenshot `width="1080" height="2400"`, so the page does not jump while it loads. Add `loading="lazy"` to every image except the landing page hero.
+- Give every screenshot `width="1080" height="2400"`, so the page does not jump while it loads. Add `loading="lazy"` to every image except the hero of `getting-started.html` and the home page.
 
 ### Sitemap
 

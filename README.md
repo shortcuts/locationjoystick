@@ -80,7 +80,7 @@ To install the APK, open the downloaded file. If Android blocks it, allow instal
 2. Follow the first-run steps. They turn on mock location and pick your game.
 3. Open Map, long-press a spot, and pick an action such as teleport or walk.
 
-The [setup guide](https://locationjoystick.shrtcts.fr/) shows every step with screenshots. The [common tasks](https://locationjoystick.shrtcts.fr/tasks.html) page has short guides for teleporting, looping a route, and following a friend. If something fails, read [troubleshooting](https://locationjoystick.shrtcts.fr/troubleshooting.html).
+The [setup guide](https://locationjoystick.shrtcts.fr/getting-started.html) shows every step with screenshots. The [common tasks](https://locationjoystick.shrtcts.fr/tasks.html) page has short guides for teleporting, looping a route, and following a friend. If something fails, read [troubleshooting](https://locationjoystick.shrtcts.fr/troubleshooting.html).
 
 ## Community
 

@@ -46,5 +46,6 @@ Third-party files keep their own licenses:
 
 - `core/designsystem/src/main/kotlin/com/locationjoystick/core/designsystem/JoystickIcon.kt`: Apache License 2.0, in [third_party/LICENSE-Apache-2.0.txt](third_party/LICENSE-Apache-2.0.txt).
 - Inter font: SIL Open Font License 1.1, in [Inter-OFL-1.1.txt](core/designsystem/src/main/assets/licenses/Inter-OFL-1.1.txt).
+- Overpass font, on the website (`docs/wiki/fonts/overpass.woff2`): SIL Open Font License 1.1, from [Red Hat](https://github.com/RedHatOfficial/Overpass/blob/master/OFL.txt).
 
 The [acknowledgements page](https://locationjoystick.shrtcts.fr/acknowledgements.html) lists the libraries and map data.

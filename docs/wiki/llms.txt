@@ -4,7 +4,8 @@
 
 ## Start
 
-- [Getting Started](https://locationjoystick.shrtcts.fr/): locationjoystick is a free, open-source fake GPS app for Android. Install it, grant three permissions, and walk your fake location across the map.
+- [locationjoystick](https://locationjoystick.shrtcts.fr/): What the app does, the ways to move, what it cannot do, and common questions.
+- [Getting Started](https://locationjoystick.shrtcts.fr/getting-started.html): Install locationjoystick on Android, grant three permissions, and walk your fake location across the map. The setup takes about ten minutes.
 
 ## Guides
 

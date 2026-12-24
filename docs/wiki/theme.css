@@ -1,0 +1,47 @@
+/* Colours, fonts and line style. The home page and style.css share this file, so both change together. */
+@font-face{
+  font-family:Overpass;
+  src:url("fonts/overpass.woff2") format("woff2");
+  font-weight:400 800;
+  font-display:swap;
+}
+
+:root{
+  color-scheme:dark light;
+  --bg:       #1E1E24;
+  --surface:  #2D2D3A;
+  --border:   #8A8490;
+  --rule:     #3A3A47;
+  --text:     #F7EBE8;
+  --muted:    #B0A8B4;
+  --accent:   #F79D5C;
+  --accent-bg:color-mix(in srgb,var(--accent) 10%,transparent);
+  --info:     #6EA8FE;
+  --danger:   #EF4444;
+  /* The route of the home page: the part already walked, and the blue dot that walks it. */
+  --walked:   #F79D5C;
+  --dot:      #2F8DE4;
+  --hair:     1px solid var(--rule);
+  --track:    3px solid;
+  --mono:     ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:     Overpass,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --head:     var(--sans);
+  --head-weight:700;
+  --head-track:-0.03em;
+}
+
+@media(prefers-color-scheme:light){
+  :root{
+    --bg:#FAF7F5;
+    --surface:#F0E9E4;
+    --border:#7A6F68;
+    --rule:#E0D6CF;
+    --text:#231E1B;
+    --muted:#5C5259;
+    --accent:#984313;
+    --danger:#B3261E;
+    --info:#1A56C4;
+    --walked:#E8823A;
+    --dot:#1677CF;
+  }
+}

@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fake GPS joystick app for Android | locationjoystick</title>
   <link rel="icon" href="icon.png" type="image/png">
-  <meta name="description" content="locationjoystick is a free, open-source fake GPS app for Android. Install it, grant three permissions, and walk your fake location across the map.">
+  <meta name="description" content="Free, open-source fake GPS app for Android. Move your location with a floating joystick, saved routes or a tap on the map. No root, no account, no ads.">
   <link rel="canonical" href="https://locationjoystick.shrtcts.fr/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="locationjoystick">
   <meta property="og:title" content="Fake GPS joystick app for Android | locationjoystick">
-  <meta property="og:description" content="locationjoystick is a free, open-source fake GPS app for Android. Install it, grant three permissions, and walk your fake location across the map.">
+  <meta property="og:description" content="Free, open-source fake GPS app for Android. Move your location with a floating joystick, saved routes or a tap on the map. No root, no account, no ads.">
   <meta property="og:url" content="https://locationjoystick.shrtcts.fr/">
   <meta property="og:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Fake GPS joystick app for Android | locationjoystick">
-  <meta name="twitter:description" content="locationjoystick is a free, open-source fake GPS app for Android. Install it, grant three permissions, and walk your fake location across the map.">
+  <meta name="twitter:description" content="Free, open-source fake GPS app for Android. Move your location with a floating joystick, saved routes or a tap on the map. No root, no account, no ads.">
   <meta name="twitter:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <script type="application/ld+json">
   {
@@ -50,112 +50,112 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@4">
+  <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="home.css">
 </head>
 <body>
-<div class="layout">
-
-  <main>
-    <div class="hero">
-      <div class="hero-text">
-        <h1 id="getting-started">Getting Started</h1>
-        <p>locationjoystick is a free, open-source fake GPS app for Android. It moves your location with a floating joystick, saved routes, or a tap on the map. It needs no root and no account.</p>
-        <p>In this tutorial you install locationjoystick, grant three permissions, and walk your fake location across the map. It takes about ten minutes. Each step ends with a result you can check.</p>
-        <p class="hero-actions"><a class="btn" href="https://play.google.com/store/apps/details?id=com.locationjoystick.app" target="_blank" rel="noopener">Install on Google Play</a> <a class="hero-alt" href="#option-b">Or download the APK</a></p>
-      </div>
-      <img class="phone-shot hero-shot" src="screenshots/01_idle.png" alt="Home screen with the start button at the top" width="200" height="433">
-    </div>
-
-    <h2 id="install">1. Install the app</h2>
-    <p>Pick one. The two builds follow different release cycles.</p>
-    <ul>
-      <li><strong>Google Play</strong>: the stable build. It is the safe, latest tested release. Google Play updates it for you.</li>
-      <li><strong>GitHub APK</strong>: the dev build. It gets changes first and can be rougher. You update it by hand.</li>
-    </ul>
-    <h3>Option A: Google Play</h3>
-    <ol class="quickstart">
-      <li><a href="https://play.google.com/store/apps/details?id=com.locationjoystick.app" target="_blank" rel="noopener">Open locationjoystick on Google Play</a> and tap <strong>Install</strong>.</li>
-    </ol>
-    <h3 id="option-b">Option B: GitHub APK</h3>
-    <ol class="quickstart">
-      <li><a href="https://github.com/shortcuts/locationjoystick/releases/latest" target="_blank" rel="noopener">Download the latest APK</a> from GitHub Releases.</li>
-      <li>Open the downloaded file. If Android asks you to allow installs from unknown sources, turn it on for your browser or file manager. Then try again.</li>
-      <li>If Google Play Protect shows "App scan recommended", tap <strong>Install without scanning</strong>.</li>
-    </ol>
-    <p><strong>Result:</strong> The locationjoystick icon appears on your home screen. Tap it to open the app.</p>
-
-    <section class="has-shot">
-    <h2 id="permissions">2. Grant the three permissions</h2>
-    <aside class="shot" id="permissions-shot">
-      <img class="phone-shot" src="screenshots/19_onboarding_mock_location.png" alt="Setup screen asking to set locationjoystick as the mock location app" width="1080" height="2400" loading="lazy" decoding="async">
-    </aside>
-    <p>The first time you open the app, a full-screen Accessibility notice appears first. Accept, Decline or Skip: the app works either way. Then it asks for three permissions. Once all three are granted, the last setup screen asks which game you play. See <a href="game-setup.html">Game setup</a>. Below the game choices is an optional Tap to Walk setup card. It asks for screen access. It is skipped on Android older than 11 and on game paths that hide <a href="overlays.html#tap-to-walk">Tap to Walk</a>. You can change the game later in Settings.</p>
-    <ol class="quickstart">
-      <li><strong>Location.</strong> Tap <strong>Allow</strong> and choose <strong>Precise location</strong>.<br>
-        <strong>Result:</strong> The next setup screen appears.</li>
-      <li><strong>Display over other apps.</strong> The app opens Settings. Turn on locationjoystick, then go back to the app.<br>
-        <strong>Result:</strong> The setup screen shows this permission as granted.</li>
-      <li><strong>Mock location app.</strong> Turn on Developer options and choose locationjoystick. Follow <a href="#developer-options">Turn on Developer options</a> below, then return here. Tap <strong>Check again</strong>.<br>
-        <strong>Result:</strong> The check passes and the Map screen opens.</li>
-    </ol>
-    <p><strong>Result:</strong> The Map screen opens with a marker at your real location.</p>
-
-    <h3 id="developer-options">Turn on Developer options</h3>
-    <p>Android hides these settings until you turn them on. The mock location app choice lives here.</p>
-    <ol class="quickstart">
-      <li>Open <strong>Settings</strong>, then <strong>About phone</strong>.</li>
-      <li>Tap <strong>Build number</strong> seven times. Android says "You are now a developer."<br>
-        <strong>Result:</strong> <strong>Developer options</strong> appears in Settings.</li>
-      <li>Open <strong>Settings → Developer options</strong>. Scroll to the <strong>Debugging</strong> group and tap <strong>Select mock location app</strong>.</li>
-      <li>Tap <strong>locationjoystick</strong>.<br>
-        <strong>Result:</strong> locationjoystick is the selected mock location app.</li>
-    </ol>
-    <p>If the app is not in the list, or the check fails, see <a href="troubleshooting.html#app-missing-from-list">Troubleshooting</a>.</p>
-    </section>
-
-    <section class="has-shot">
-    <h2 id="first-walk">3. Take your first walk</h2>
-    <aside class="shot" id="home-screen">
-      <img class="phone-shot" src="screenshots/01_idle.png" alt="Home screen with the start button at the top" width="1080" height="2400" loading="lazy" decoding="async">
-    </aside>
-    <ol class="quickstart">
-      <li>On the Home screen, tap the start button at the top. It turns on spoofing.<br>
-        <strong>Result:</strong> The button shows that spoofing is on.</li>
-      <li>Open the side menu and tap <strong>Map</strong>.<br>
-        <strong>Result:</strong> The map opens with your marker on it.</li>
-      <li>Tap a street a few blocks away.<br>
-        <strong>Result:</strong> A menu opens at the point you tapped.</li>
-      <li>Tap <strong>Walk here</strong>.<br>
-        <strong>Result:</strong> Your marker moves toward the point at your current speed, and the map follows it.</li>
-    </ol>
-    <p>Want to jump instead of walk? Choose <strong>Teleport</strong> in the same menu. See <a href="map.html">Map</a> for every option.</p>
-    </section>
-
-    <h2 id="finish">4. Stop spoofing</h2>
-    <ol class="quickstart">
-      <li>Go back to the Home screen.</li>
-      <li>Tap the start button again.<br>
-        <strong>Result:</strong> The button is off and shows where spoofing will start next time.</li>
-    </ol>
-
-    <h2 id="updating">Update the app</h2>
-    <ol class="quickstart">
-      <li>Installed from Google Play? Open the app's Play Store page and tap <strong>Update</strong>. Your data stays.</li>
-      <li>Installed from a file? Download the new APK and open it. Android asks "Replace app?". Confirm. Your data stays.</li>
-    </ol>
-
-    <h2 id="whats-next">What you did</h2>
-    <p>You installed the app, granted three permissions, and walked your marker across the map. Next:</p>
-    <ul class="section-bullets">
-      <li><a href="map.html">Map</a> covers search, teleport, and routes.</li>
-      <li><a href="overlays.html">Overlays</a> covers the joystick and floating widget for use inside other apps.</li>
-      <li><a href="troubleshooting.html">Troubleshooting</a> covers setup problems.</li>
-      <li><a href="compare.html">Compare apps</a> shows how locationjoystick differs from other fake GPS apps.</li>
-    </ul>
-  </main>
-
+<header>
+<strong>locationjoystick</strong>
+<nav aria-label="Project links"><a href="getting-started.html">Guide</a><a href="https://discord.gg/r9DRnkwbMf">Discord</a><a href="https://github.com/shortcuts/locationjoystick">GitHub</a></nav>
+</header>
+<main>
+<div class="hero">
+<div>
+<h1 id="top">Walk anywhere from your sofa.</h1>
+<p class="lead">locationjoystick is a free fake GPS app for Android. Push the joystick, and your phone reports a location that moves. It needs no root and no account.</p>
+<p class="get"><a class="btn" href="https://play.google.com/store/apps/details?id=com.locationjoystick.app">Get it on Google Play</a><a href="https://github.com/shortcuts/locationjoystick/releases/latest">Download the APK</a></p>
+<p class="note">Android 9 or later. Open source. No ads and no paid features.</p>
 </div>
-<script src="wiki-init.js"></script>
+<div class="phone"><img src="screenshots/home-map.webp" width="720" height="1472" alt="The app's map of Paris: a blue dot marks the reported location, and a floating joystick sits on the right."></div>
+</div>
+
+<section aria-labelledby="move">
+<h2 id="move">Ways to move</h2>
+<dl class="rows">
+<div><dt><a href="overlays.html">Joystick</a></dt><dd>It floats on top of your other apps. Pull farther to go faster. Let go to stop.</dd></div>
+<div><dt><a href="map.html">Tap the map</a></dt><dd>Teleport to a spot, walk straight to it, or follow real roads.</dd></div>
+<div><dt><a href="routes.html">Routes</a></dt><dd>Place stops, draw a line with your finger or open a GPX file. Then replay it or loop it.</dd></div>
+<div><dt><a href="roaming.html">Roaming</a></dt><dd>It wanders near you on its own, with the screen off too.</dd></div>
+<div><dt><a href="group.html">Group Sync</a></dt><dd>One phone leads, and the others on the same Wi-Fi follow.</dd></div>
+</dl>
+</section>
+
+<section aria-labelledby="install">
+<h2 id="install">Set it up without root</h2>
+<ol class="rows">
+<li><h3>Install the app</h3><p><a href="https://play.google.com/store/apps/details?id=com.locationjoystick.app">Google Play</a> has the stable build. <a href="https://github.com/shortcuts/locationjoystick/releases/latest">GitHub</a> has the dev build, with changes first and more bugs.</p></li>
+<li><h3>Select it as the mock location app</h3><p>Android has this setting in Developer options. The first run of the app takes you there.</p></li>
+<li><h3>Open the map and walk</h3><p>Tap a street a few blocks away and choose how to get there. <a href="getting-started.html">Every step with screenshots</a></p></li>
+</ol>
+</section>
+
+<section aria-labelledby="limits">
+<h2 id="limits">What it cannot do</h2>
+<div class="rows">
+<div><h3>It cannot hide</h3><p>Android marks every mock location, and any app can read that mark.</p></div>
+<div><h3>It cannot protect your account</h3><p>Some games detect a fake location and act on the account. Read the rules of your game first.</p></div>
+</div>
+</section>
+
+<section aria-labelledby="questions">
+<h2 id="questions">Questions</h2>
+<div class="rows">
+<div><h3>Does it work with my game?</h3><p>The first run asks <a href="game-setup.html">which game you play</a> and sets the app up for it. It cannot promise that a game accepts the location, and some games only do on a rooted phone.</p></div>
+<div><h3>Why does my location jump back?</h3><p>Google's location services refresh your real position. <a href="troubleshooting.html">Troubleshooting</a> lists the fixes.</p></div>
+<div><h3>Does it work offline?</h3><p>Straight routes, teleports and favorites do. New map areas, road-following paths and full place search need internet.</p></div>
+<div><h3>Who sees my real location?</h3><p>There are no accounts, ads or analytics. If the map opens at your real position, public map services receive it. <a href="privacy.html">Privacy policy</a></p></div>
+<div><h3>How does it compare with other fake GPS apps?</h3><p>The wiki has <a href="compare.html">a comparison with sources</a>.</p></div>
+</div>
+</section>
+</main>
+<footer>
+<p class="end">You have arrived.</p>
+<p>GPL version 3. Made by <a href="https://shrtcts.fr/">shortcuts</a>. <a href="tasks.html">Common tasks</a>, <a href="changelog.html">changelog</a>.</p>
+<p>Independent app, not affiliated with Niantic, Scopely, Nintendo or The Pokémon Company. All names and trademarks belong to their owners.</p>
+</footer>
+<script>
+// The tutorial used to live here: send its old section links to its new page.
+if (location.hash.length > 1 && !document.getElementById(location.hash.slice(1))) location.replace('getting-started.html' + location.hash);
+// The route starts at the blue dot of the screenshot, runs down the gutter, and ends beside the last line.
+const NS = 'http://www.w3.org/2000/svg', body = document.body, still = matchMedia('(prefers-reduced-motion: reduce)');
+const make = (cls, ...tags) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); body.append(s); return tags.map((t) => { const e = document.createElementNS(NS, t[0]); e.setAttribute('class', t[1]); s.append(e); return e; }); };
+const [street] = make('road', ['path', 'street']), [route, dot] = make('walk', ['path', 'route'], ['circle', 'dot']);
+let table = [], total = 0, at = 0, frame = 0;
+function draw() {
+  const o = body.getBoundingClientRect(), box = (q) => { const r = (q.nodeType ? q : document.querySelector(q)).getBoundingClientRect(); return { x: r.x - o.x, y: r.y - o.y, w: r.width, h: r.height }; };
+  const img = box('.phone img'), phone = box('.phone'), small = innerWidth <= 700, r = small ? 14 : 26;
+  // Real streets in the screenshot: Rue Boissy d'Anglas, Place de la Concorde, Pont de la Concorde.
+  const floor = phone.y + phone.h, pts = [[.5, .4725], [.465, .544], [.394, .582], [.375, .66], [.4, .755], [.375, .8], [.265, .915], [.245, .99]].map(([x, y]) => [img.x + img.w * x, img.y + img.h * y]).filter((q) => q[1] < floor - 4);
+  pts.push([pts.at(-1)[0], floor + (small ? 26 : 44)]);
+  const tops = [...document.querySelectorAll('section')].map((s) => { const b = box(s), h = box(s.children[1]); return { y: b.y, x: small ? 24 : h.x - 48 }; });
+  const turn = small ? 40 : 92;
+  pts.push([tops[0].x, pts.at(-1)[1] + (small ? 24 : 50)]);
+  // Between two sections the street shifts a little, so that it reads as a street and not as a border.
+  tops.slice(1).forEach((t, i) => { const k = small ? 5 : 15, a = i % 2 ? k : -k, b = i % 2 ? -k : k; pts.push([t.x + (i ? a : 0), t.y + 16], [t.x + b, t.y + 16 + turn * .4]); });
+  const end = box('.end'); pts.push([pts.at(-1)[0], end.y - 40], [small ? 24 : end.x - 30, end.y + end.h * .42]);
+  let d = `M${pts[0]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p, c, n] = [pts[i - 1], pts[i], pts[i + 1]], cut = (a) => { const l = Math.hypot(a[0] - c[0], a[1] - c[1]), k = Math.min(r, l / 2) / (l || 1); return [c[0] + (a[0] - c[0]) * k, c[1] + (a[1] - c[1]) * k]; };
+    d += `L${cut(p)}Q${c} ${cut(n)}`;
+  }
+  d += `L${pts.at(-1)}`;
+  street.setAttribute('d', d); route.setAttribute('d', d); dot.setAttribute('r', small ? 8 : 10);
+  total = route.getTotalLength(); table = [];
+  for (let l = 0; l <= total; l += 6) table.push([route.getPointAtLength(l).y, l]);
+  at = Math.min(at, total); go();
+}
+function goal() {
+  const max = document.documentElement.scrollHeight - innerHeight; if (scrollY >= max - 2) return total;
+  if (scrollY < 4) return 0;
+  const y = scrollY + innerHeight * .55; let l = 0;
+  for (const [py, pl] of table) { if (py > y) break; l = pl; }
+  return l;
+}
+function place() { const p = route.getPointAtLength(at); dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); route.style.strokeDasharray = `${at} ${total + 20}`; route.style.visibility = at < 1 ? 'hidden' : 'visible'; }
+function go() { cancelAnimationFrame(frame); const step = () => { const g = goal(); at = still.matches || Math.abs(g - at) < .5 ? g : at + (g - at) * .13; place(); if (at !== g) frame = requestAnimationFrame(step); }; step(); }
+addEventListener('scroll', go, { passive: true });
+new ResizeObserver(draw).observe(body); document.fonts.ready.then(draw);
+</script>
 </body>
 </html>

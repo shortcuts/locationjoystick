@@ -1,0 +1,49 @@
+/* Home page only. Colours and fonts come from theme.css. */
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--text);font:18px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:1120px;padding:0 40px;position:relative}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:3px}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:28px 0;position:relative;z-index:3}
+header strong{font-weight:700}
+nav{display:flex;gap:24px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:72px;align-items:start;padding-top:56px}
+h1{font-size:clamp(46px,6.6vw,84px);line-height:.98;letter-spacing:-.04em;font-weight:700;text-wrap:balance}
+.lead{font-size:21px;line-height:1.45;max-width:29em;margin-top:28px;color:var(--muted);text-wrap:pretty}
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:32px}
+.btn{background:var(--accent);color:var(--bg);text-decoration:none;font-weight:600;padding:14px 20px 11px;border-radius:8px}
+.btn:hover{filter:brightness(1.1)}
+.note{margin-top:16px;font-size:16px;color:var(--muted)}
+.phone{position:relative;z-index:1}
+.phone img{display:block;width:100%;height:auto;border-radius:26px;outline:1px solid var(--rule)}
+section{display:grid;grid-template-columns:300px minmax(0,1fr);gap:96px;padding-top:112px}
+h2{font-size:31px;line-height:1.1;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
+.rows>*{border-top:1px solid var(--rule);padding:18px 0 19px}
+.rows>:first-child{border-top:0;padding-top:4px}
+dt,h3{font-size:18px;font-weight:700}
+dd,.rows p{color:var(--muted);max-width:35em}
+ol.rows{list-style:none;padding:0}
+footer{margin-top:120px;padding:0 0 48px 396px;color:var(--muted);font-size:16px}
+footer>*+*{margin-top:18px}
+.end{font-size:31px;line-height:1.15;letter-spacing:-.025em;font-weight:700;color:var(--text)}
+.road,.walk{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.road{z-index:0}.walk{z-index:2}
+main,footer{position:relative}main{z-index:auto}
+path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.street{stroke:var(--rule);stroke-width:12}
+.route{stroke:var(--walked);stroke-width:5}
+.dot{fill:var(--dot);stroke:#fff;stroke-width:3.5}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr) 260px;gap:40px}section{grid-template-columns:200px minmax(0,1fr);gap:72px}footer{padding-left:272px}}
+@media(max-width:700px){
+html{font-size:17px}body{padding:0 20px 0 52px}
+header{padding:20px 0;margin-left:-32px;flex-wrap:wrap;gap:4px 16px}nav{gap:16px}
+.hero{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:28px}.hero>div{margin-left:-32px}
+.lead{font-size:19px;margin-top:20px}
+/* Wider than this, the crop cuts off the blue dot that the route starts from. */
+.phone{margin-left:-32px;max-width:430px;height:420px;overflow:hidden;border-radius:22px}.phone img{border-radius:0;margin-top:-90px}
+section{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:80px}
+footer{padding-left:0;margin-top:88px}
+.street{stroke-width:9}.route{stroke-width:4}
+}
