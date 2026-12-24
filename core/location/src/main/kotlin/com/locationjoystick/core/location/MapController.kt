@@ -10,6 +10,7 @@ import com.locationjoystick.core.data.GroupRepository
 import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.data.MockLocationServiceStarter
 import com.locationjoystick.core.data.RealLocationRepository
+import com.locationjoystick.core.data.RoadRouteFetch
 import com.locationjoystick.core.data.RoamingRepository
 import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
@@ -438,7 +439,9 @@ class MapController
          * Joystick overlay still closes. Next Start (widget or app) resumes spoofing.
          */
         fun parkSpoofingKeepWidget() {
-            cancelAnyActiveMovement()
+            // The service ends the replay as STOPPED; a cancel sent here would report REPLACED.
+            locationRepository.cancelWalkRoadRouteFetch()
+            walkCoordinator.cancel()
             serviceStarter.start(MockLocationIntentBuilder.parkSpoofingKeepWidget(context))
             ephemeralReplayController.clearPendingWaypoints()
             _sharedState.update { it.copy(walkMode = WalkMode.Idle, routeTrace = null) }
@@ -456,7 +459,11 @@ class MapController
         private fun cancelAnyActiveMovement() {
             locationRepository.cancelWalkRoadRouteFetch()
             walkCoordinator.cancel()
-            if (_sharedState.value.ephemeralWaypoints.isNotEmpty()) {
+            val hasReplay =
+                _sharedState.value.ephemeralWaypoints.isNotEmpty() ||
+                    locationRepository.currentMode.value == MockMode.ROUTE_REPLAY ||
+                    locationRepository.roadRouteFetch.value is RoadRouteFetch.ReplayFetch
+            if (hasReplay) {
                 context.startService(MockLocationIntentBuilder.cancelRouteReplay(context))
                 ephemeralReplayController.clearPendingWaypoints()
             }

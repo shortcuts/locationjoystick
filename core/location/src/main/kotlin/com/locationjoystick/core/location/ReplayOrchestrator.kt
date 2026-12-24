@@ -285,6 +285,10 @@ internal class ReplayOrchestrator(
     fun handleResume(speedMs: Double) {
         lifecycle.locked {
             val state = lifecycle.current
+            if (state == null && locationRepository.currentMode.value != MockMode.ROUTE_REPLAY) {
+                Log.w(TAG, "ignored resume: no replay")
+                return
+            }
             val isStarting = lifecycle.isStarting()
             locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
             onSpoofingEvent(SpoofingEvent.START)
@@ -373,7 +377,8 @@ internal class ReplayOrchestrator(
         abortInFlightStart()
         activeReplayJob?.cancelAndJoin()
         activeReplayJob = null
-        locationRepository.setRouteWaypoints(null)
+        // A walk via roads that replaced this replay already draws its own line here.
+        if (locationRepository.currentMode.value != MockMode.WALK_TO) locationRepository.setRouteWaypoints(null)
         locationRepository.setRouteProgress(null)
         activeReplayer.stop()
         locationRepository.endRoute(reason)
@@ -400,6 +405,8 @@ internal class ReplayOrchestrator(
     }
 
     private fun completeReplay() {
+        // A walk can replace the replay before its cancel reaches the engine.
+        if (locationRepository.currentMode.value == MockMode.WALK_TO) return
         locationRepository.endRoute(RouteEndReason.COMPLETED)
         finishReplay()
         locationRepository.emitCompletion(CompletionKind.ROUTE)

@@ -10,6 +10,7 @@ import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.isPaused
 import com.locationjoystick.core.routing.OsrmClient
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -125,6 +126,46 @@ class MapControllerWalkCancellationTest {
                     "from the cancelled ephemeral replay",
                 walkMode is WalkMode.Walking && walkMode.target == target2,
             )
+        }
+
+    @Test
+    fun `a walk cancels a saved route that plays, is paused or is still planning`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val replays =
+                listOf<(LocationRepository) -> Unit>(
+                    { it.setMockMode(MockMode.ROUTE_REPLAY) },
+                    {
+                        it.setMockMode(MockMode.ROUTE_REPLAY)
+                        it.pauseReplay()
+                    },
+                    { it.beginRoadRouteFetch() },
+                )
+            val walks =
+                listOf<(MapController) -> Unit>(
+                    { it.walkTo(LatLng(48.9000, 2.3522)) },
+                    { it.walkViaRoads(LatLng(48.9000, 2.3522)) },
+                )
+            for (walk in walks) {
+                for (startReplay in replays) {
+                    clearMocks(MockLocationIntentBuilder, answers = false)
+                    val harness = buildHarness(backgroundScope, mockk(relaxed = true))
+                    startReplay(harness.locationRepository)
+
+                    walk(harness.mapController)
+
+                    verify(exactly = 1) { MockLocationIntentBuilder.cancelRouteReplay(any()) }
+                }
+            }
+        }
+
+    @Test
+    fun `a walk with no replay sends no replay cancel`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val harness = buildHarness(backgroundScope, mockk(relaxed = true))
+
+            harness.mapController.walkTo(LatLng(48.9000, 2.3522))
+
+            verify(exactly = 0) { MockLocationIntentBuilder.cancelRouteReplay(any()) }
         }
 
     // Regression for issue #99: a teleport from a screen that bypasses MapController (Favorites,

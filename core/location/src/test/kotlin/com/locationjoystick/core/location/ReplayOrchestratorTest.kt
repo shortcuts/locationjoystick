@@ -404,6 +404,7 @@ class ReplayOrchestratorTest {
 
     @Test
     fun handleResume_emitsRunningState_and_startsEngine() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
         orchestrator.handleResume(1.4)
 
         verify { routeReplayEngine.resume(any(), any(), any()) }
@@ -412,6 +413,7 @@ class ReplayOrchestratorTest {
 
     @Test
     fun handleResume_teleportBetweenWaypointsActive_jumpsToNextWaypoint_before_resuming() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
         val next = LatLng(1.0, 2.0)
         every { routeReplayEngine.isTeleportBetweenWaypointsActive() } returns true
         every { routeReplayEngine.jumpToNextWaypoint(any(), any()) } returns next
@@ -431,6 +433,7 @@ class ReplayOrchestratorTest {
 
     @Test
     fun handleResume_plainReplay_neverJumpsToNextWaypoint() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
         every { routeReplayEngine.isTeleportBetweenWaypointsActive() } returns false
 
         orchestrator.handleResume(1.4)
@@ -442,6 +445,7 @@ class ReplayOrchestratorTest {
 
     @Test
     fun handleResume_passesTheSteeredPositionToTheEngine() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
         val steered = LatLng(5.0, 5.0)
         locationRepository.setPositionInternal(steered)
         every { routeReplayEngine.isTeleportBetweenWaypointsActive() } returns false
@@ -453,6 +457,7 @@ class ReplayOrchestratorTest {
 
     @Test
     fun handleResume_teleportBetweenWaypointsActive_keepsTheHopTargetInsteadOfTheSteeredPosition() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
         locationRepository.setPositionInternal(LatLng(5.0, 5.0))
         every { routeReplayEngine.isTeleportBetweenWaypointsActive() } returns true
         every { routeReplayEngine.jumpToNextWaypoint(any(), any()) } returns LatLng(1.0, 2.0)
@@ -659,6 +664,48 @@ class ReplayOrchestratorTest {
         }
 
     @Test
+    fun walkOverSavedRoute_cancelEndsTheRouteAndLaterResumeKeepsTheWalk() =
+        runTest {
+            val first = LatLng(1.0, 1.0)
+            val last = LatLng(2.0, 2.0)
+            val route = Route("saved", "Saved", waypoints = listOf(Waypoint("a", first, 0), Waypoint("b", last, 1)))
+            coEvery { routeRepository.getRouteWithWaypoints("saved") } returns flowOf(route)
+            orchestrator.handleStart("saved", 1.4, RouteStartConfig(teleportToStart = true))
+            assertEquals("saved", locationRepository.activeRouteId.value)
+
+            val walkLine = listOf(first, LatLng(3.0, 3.0))
+            locationRepository.setRouteWaypoints(walkLine)
+            locationRepository.setWalkTarget(walkLine.last())
+            orchestrator.handleCancel()
+            orchestrator.handleResume(1.4)
+
+            verify(exactly = 0) { routeReplayEngine.resume(any(), any(), any()) }
+            assertNull(locationRepository.activeRouteId.value)
+            assertEquals(
+                RouteEndReason.REPLACED,
+                locationRepository.routeStatus.value.lastEnd
+                    ?.reason,
+            )
+            assertEquals(MockMode.WALK_TO, locationRepository.currentMode.value)
+            assertEquals(walkLine, locationRepository.routeWaypoints.value)
+        }
+
+    @Test
+    fun replayFinishingAfterAWalkReplacedIt_keepsTheWalk() =
+        runTest {
+            val onComplete = slot<() -> Unit>()
+            every {
+                routeReplayEngine.start(any(), any(), any(), any(), capture(onComplete), any(), any(), any(), any())
+            } returns Unit
+            orchestrator.handleEphemeralStart(listOf(LatLng(1.0, 1.0), LatLng(2.0, 2.0)), 1.4)
+            locationRepository.setWalkTarget(LatLng(3.0, 3.0))
+
+            onComplete.captured.invoke()
+
+            assertEquals(MockMode.WALK_TO, locationRepository.currentMode.value)
+        }
+
+    @Test
     fun handleStop_doesNotClobberModeSetByNewWalkStartedDuringCancellation() =
         runTest {
             locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
@@ -686,6 +733,7 @@ class ReplayOrchestratorTest {
     // The resumed-replay completion path must behave identically to the never-paused one.
     @Test
     fun handleResume_onComplete_doesNotForceIdleState() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
         val onCompleteSlot = slot<() -> Unit>()
         orchestrator.handleResume(1.4)
         verify { routeReplayEngine.resume(any(), capture(onCompleteSlot), any()) }
@@ -698,6 +746,7 @@ class ReplayOrchestratorTest {
 
     @Test
     fun handleResume_onComplete_doesNotCallStopSpoofing() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
         locationRepository.sendSpoofingEvent(SpoofingEvent.START)
         val onCompleteSlot = slot<() -> Unit>()
         orchestrator.handleResume(1.4)
@@ -724,6 +773,7 @@ class ReplayOrchestratorTest {
     // in-transit value once a replay finishes naturally.
     @Test
     fun handleResume_onComplete_zeroesSpeed() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
         val onCompleteSlot = slot<() -> Unit>()
         orchestrator.handleResume(1.4)
         verify { routeReplayEngine.resume(any(), capture(onCompleteSlot), any()) }
