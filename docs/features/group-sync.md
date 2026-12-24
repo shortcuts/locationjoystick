@@ -124,6 +124,10 @@ The content routes give JSON create, read, update and delete for favorites, rout
 
 Route replacement keeps the route's id and creation time, and is refused while that route is playing.
 
+`POST /routes/gpx` takes GPX text, so a client needs no GPX parser and the app's parser and limits stay the only ones. A file where every route is too large is not an error, because the answer must still name the skipped routes. The larger body limit applies only to this route, and only after the key check, so a peer without the key cannot make the phone buffer a large body.
+
+The short route list is opt-in, so existing clients keep the full answer.
+
 ## Leader activity
 
 A follower's map, floating map and floating widget show what the leader is doing, as if the follower did it: a route with its progress, roaming or a walk, each playing or paused. The leader adds optional fields to its sync update, not the Control API, because that API is off by default.

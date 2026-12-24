@@ -1,6 +1,8 @@
 package com.locationjoystick.core.location
 
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.common.util.parseGpxRoutes
+import com.locationjoystick.core.common.util.toRoute
 import com.locationjoystick.core.data.FavoriteRepository
 import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.data.RouteRepository
@@ -10,6 +12,7 @@ import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.core.model.SpeedProfile
 import com.locationjoystick.core.model.Waypoint
+import com.locationjoystick.core.model.distanceTo
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -45,9 +48,15 @@ class ContentApiRoutes
                 runBlocking { favoriteRepository.deleteFavorite(id) }.fold({ OK }, { INTERNAL })
             }
 
-            handle("GET", "routes") { _, _ ->
-                ok(200, JSONArray(runBlocking { routeRepository.getRoutes().first() }.filter { !it.isReserved() }.map(::routeJson)))
+            server.registerApiRoute("GET", API_PREFIX + "routes") { request ->
+                val toJson = if ("waypoints=false" in request.query.split("&")) ::routeSummaryJson else ::routeJson
+                ok(200, JSONArray(runBlocking { routeRepository.getRoutes().first() }.filter { !it.isReserved() }.map(toJson)))
             }
+            server.registerApiRoute(
+                "POST",
+                API_PREFIX + "routes/gpx",
+                maxBodyBytes = AppConstants.ExportConstants.MAX_GPX_IMPORT_SIZE_BYTES.toInt(),
+            ) { request -> importGpx(request.body.orEmpty()) }
             handle("POST", "routes", body = true) { _, json -> saveRoute(null, json) }
             handle("GET", "routes/{id}") { id, _ -> findRoute(id!!)?.let { ok(200, routeJson(it)) } ?: ROUTE_404 }
             handle("PUT", "routes/{id}", body = true) { id, json -> saveRoute(id!!, json) }
@@ -196,7 +205,43 @@ class ContentApiRoutes
             return result.fold({ ok(if (existing == null) 201 else 200, routeJson(saved)) }, { INTERNAL })
         }
 
-        private fun routeJson(r: Route) =
+        private fun importGpx(gpx: String): ApiResponse {
+            val parsed =
+                try {
+                    parseGpxRoutes(gpx)
+                } catch (_: Exception) {
+                    return apiError(400, "bad_request", "Malformed GPX")
+                }
+            if (parsed.isEmpty()) return apiError(400, "bad_request", "No routes in the GPX")
+            val (importable, oversized) =
+                parsed.partition { it.waypoints.size <= AppConstants.ExportConstants.MAX_GPX_ROUTE_WAYPOINTS }
+            val routes = importable.map { it.toRoute() }
+            val saved =
+                runBlocking {
+                    routes.all { routeRepository.insertRoute(it).isSuccess }.also { allSaved ->
+                        // A client retries a failed import, so a partial save would leave duplicates.
+                        if (!allSaved) routes.forEach { routeRepository.deleteRoute(it.id) }
+                    }
+                }
+            if (!saved) return INTERNAL
+            val skipped = oversized.map { JSONObject().put("name", it.name).put("waypointCount", it.waypoints.size) }
+            return ok(
+                if (routes.isEmpty()) 200 else 201,
+                JSONObject().put("saved", JSONArray(routes.map(::routeSummaryJson))).put("skipped", JSONArray(skipped)),
+            )
+        }
+
+        private fun routeSummaryJson(r: Route): JSONObject {
+            val start = r.waypoints.firstOrNull()?.position
+            return routeFieldsJson(r)
+                .put("waypointCount", r.waypoints.size)
+                .put(
+                    "start",
+                    start?.let { JSONObject().put("lat", it.latitude).put("lon", it.longitude) } ?: JSONObject.NULL,
+                ).put("lengthMeters", r.waypoints.zipWithNext { a, b -> a.position.distanceTo(b.position) }.sum())
+        }
+
+        private fun routeFieldsJson(r: Route): JSONObject =
             JSONObject()
                 .apply { r.plantingRadiusMeters?.let { put("plantingRadiusMeters", it) } }
                 .put("id", r.id)
@@ -207,6 +252,10 @@ class ContentApiRoutes
                 .put("randomizeTeleportOrder", r.randomizeTeleportOrder)
                 .put("createdAt", r.createdAt)
                 .put("updatedAt", r.updatedAt)
+                .put("category", r.category ?: JSONObject.NULL)
+
+        private fun routeJson(r: Route): JSONObject =
+            routeFieldsJson(r)
                 .put(
                     "waypoints",
                     JSONArray(

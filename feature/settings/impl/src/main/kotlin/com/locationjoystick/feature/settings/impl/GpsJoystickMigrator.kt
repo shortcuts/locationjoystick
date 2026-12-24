@@ -3,6 +3,7 @@ package com.locationjoystick.feature.settings.impl
 import android.util.Log
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.parseGpxRoutes
+import com.locationjoystick.core.common.util.toRoute
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.Route
@@ -82,21 +83,7 @@ internal object GpsJoystickMigrator {
         val (importable, oversized) =
             parseGpxRoutes(bytes.toString(Charsets.UTF_8))
                 .partition { it.waypoints.size <= AppConstants.ExportConstants.MAX_GPX_ROUTE_WAYPOINTS }
-        val routes =
-            importable.map { gpxRoute ->
-                Route(
-                    id = UUID.randomUUID().toString(),
-                    name = gpxRoute.name,
-                    waypoints =
-                        gpxRoute.waypoints.mapIndexed { index, position ->
-                            Waypoint(id = UUID.randomUUID().toString(), position = position, orderIndex = index)
-                        },
-                    isLooping = false,
-                    routeType = RouteType.STRAIGHT,
-                    createdAt = System.currentTimeMillis(),
-                    updatedAt = System.currentTimeMillis(),
-                )
-            }
+        val routes = importable.map { it.toRoute() }
         return MigrationResult(favorites = favorites, routes = routes, skippedOversizedRouteCount = oversized.size)
     }
 

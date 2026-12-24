@@ -386,6 +386,23 @@ class LeaderSyncServerTest {
     }
 
     @Test
+    fun `larger body limit applies to its own route and only with the key`() {
+        val port = server.start("gid")
+        server.enableApi("k")
+        server.registerApiRoute("POST", "/api/v1/big", maxBodyBytes = 100_000) { ApiResponse(200, "${it.body!!.length}") }
+        val body = "a".repeat(100_000)
+        assertEquals("100000", call(port, "/api/v1/big", method = "POST", body = body).second)
+        assertEquals(413, call(port, "/api/v1/big", method = "POST", declaredLength = 100_001).first)
+        java.net.Socket("localhost", port).use { socket ->
+            socket.getOutputStream().write(
+                "POST /api/v1/big HTTP/1.1\r\nAuthorization: Bearer wrong\r\nContent-Length: 100000\r\n\r\n".toByteArray(),
+            )
+            val reply = socket.getInputStream().bufferedReader().readLine()
+            assertTrue(reply, reply?.contains("401") == true)
+        }
+    }
+
+    @Test
     fun `restart disables api and rotating key rejects old key`() {
         var port = server.start("gid")
         server.enableApi("k")

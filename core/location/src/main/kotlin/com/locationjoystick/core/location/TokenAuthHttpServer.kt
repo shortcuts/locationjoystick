@@ -78,6 +78,13 @@ abstract class TokenAuthHttpServer(
         writer.flush()
     }
 
+    /** Runs before the body is read, so an override checks auth before it allows a larger body. */
+    protected open fun maxApiBodyBytes(
+        method: String,
+        path: String,
+        headers: Map<String, String>,
+    ): Int = AppConstants.SyncConstants.API_MAX_BODY_BYTES
+
     /** Override to set per-socket options (e.g. read timeout) before the request is parsed. */
     protected open fun configureSocket(socket: Socket) {}
 
@@ -134,7 +141,7 @@ abstract class TokenAuthHttpServer(
                 if (path.startsWith(API_PREFIX)) {
                     val declared = headers["content-length"]?.toIntOrNull() ?: 0
                     val body =
-                        if (declared < 0 || declared > AppConstants.SyncConstants.API_MAX_BODY_BYTES) {
+                        if (declared < 0 || declared > maxApiBodyBytes(method, path.substringBefore("?"), headers)) {
                             null
                         } else {
                             val buf = CharArray(declared)

@@ -2,9 +2,12 @@ package com.locationjoystick.core.common.util
 
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.model.LatLng
+import com.locationjoystick.core.model.Route
+import com.locationjoystick.core.model.Waypoint
 import com.locationjoystick.core.model.isValid
 import org.w3c.dom.Element
 import org.w3c.dom.NodeList
+import java.util.UUID
 import javax.xml.parsers.DocumentBuilderFactory
 
 /** One parsed `<trk>` or `<rte>` element, with its own name and points — never merged across elements. */
@@ -12,6 +15,17 @@ data class GpxImportedRoute(
     val name: String,
     val waypoints: List<LatLng>,
 )
+
+fun GpxImportedRoute.toRoute(): Route {
+    val now = System.currentTimeMillis()
+    return Route(
+        id = UUID.randomUUID().toString(),
+        name = name,
+        waypoints = waypoints.mapIndexed { i, position -> Waypoint(UUID.randomUUID().toString(), position, i) },
+        createdAt = now,
+        updatedAt = now,
+    )
+}
 
 /**
  * Parses every `<trk>` and `<rte>` element in [gpxContent] into its own [GpxImportedRoute] — a GPX

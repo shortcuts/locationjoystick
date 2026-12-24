@@ -12,6 +12,7 @@ import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.GpxImportError
 import com.locationjoystick.core.common.util.buildGpx
 import com.locationjoystick.core.common.util.parseGpxRoutes
+import com.locationjoystick.core.common.util.toRoute
 import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
@@ -23,9 +24,7 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteStartConfig
-import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.core.model.SavedItemSortMode
-import com.locationjoystick.core.model.Waypoint
 import com.locationjoystick.core.model.sortedBySavedItemMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -42,7 +41,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.UUID
 import javax.inject.Inject
 
 private const val TAG = "RoutesViewModel"
@@ -272,27 +270,7 @@ class RoutesViewModel
                     val maxPoints = AppConstants.ExportConstants.MAX_GPX_ROUTE_WAYPOINTS
                     throw GpxImportError.AllOversized(maxPoints)
                 }
-                val routes =
-                    importable.map { gpxRoute ->
-                        val waypoints =
-                            gpxRoute.waypoints.mapIndexed { index, latLng ->
-                                Waypoint(
-                                    id = UUID.randomUUID().toString(),
-                                    position = latLng,
-                                    orderIndex = index,
-                                )
-                            }
-                        Route(
-                            id = UUID.randomUUID().toString(),
-                            name = gpxRoute.name,
-                            waypoints = waypoints,
-                            isLooping = false,
-                            routeType = RouteType.STRAIGHT,
-                            createdAt = System.currentTimeMillis(),
-                            updatedAt = System.currentTimeMillis(),
-                        )
-                    }
-                GpxImportOutcome(routes, oversized.size)
+                GpxImportOutcome(importable.map { it.toRoute() }, oversized.size)
             }
 
         internal suspend fun readGpxContent(uri: Uri): String =

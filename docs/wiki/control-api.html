@@ -70,7 +70,7 @@
     <h3 class="item" id="errors-409-conflict"><code>409</code> <code>conflict</code></h3>
     <p>A route is playing, so you cannot start roaming or edit that route.</p>
     <h3 class="item" id="errors-413-payload-too-large"><code>413</code> <code>payload_too_large</code></h3>
-    <p>Body is over 64 KiB.</p>
+    <p>Body is over 64 KiB, or over 10 MiB for <a href="#ep-post-routes-gpx"><code>/routes/gpx</code></a>.</p>
     <h3 class="item" id="errors-431-request-header-fields-too-large"><code>431</code> (no body)</h3>
     <p>The request has too many header lines. The response has no body and no error code.</p>
     <h3 class="item" id="errors-500-internal-error"><code>500</code> <code>internal_error</code></h3>
@@ -325,7 +325,10 @@
     <div class="endpoint">
       <h3 class="endpoint-head" id="ep-get-routes"><span class="method method-get">GET</span><code class="endpoint-path">/routes</code></h3>
       <p>List all routes (excludes the internal paste-temp scratch route).</p>
-      <p class="endpoint-returns">Returns an array of route objects with <code>id</code>, <code>name</code>, <code>routeType</code>, <code>isLooping</code>, <code>speedProfileId</code> (string or null), <code>randomizeTeleportOrder</code>, <code>plantingRadiusMeters</code> (only when set), <code>createdAt</code>, <code>updatedAt</code>, and <code>waypoints</code> (array of <code>{id,lat,lon,orderIndex,waitSeconds}</code>).</p>
+      <dl class="params">
+        <div class="param"><dt><code>waypoints</code></dt><dd><span class="param-type">query, boolean</span> <span class="param-flag">optional</span> Send <code>?waypoints=false</code> for a short list. Each route then has <code>waypointCount</code>, <code>start</code> (<code>{lat,lon}</code>, or null for a route with no stops) and <code>lengthMeters</code> in place of <code>waypoints</code>. The length is the sum of straight lines between the stops, also for a route that follows roads.</dd></div>
+      </dl>
+      <p class="endpoint-returns">Returns an array of route objects with <code>id</code>, <code>name</code>, <code>routeType</code>, <code>isLooping</code>, <code>speedProfileId</code> (string or null), <code>randomizeTeleportOrder</code>, <code>plantingRadiusMeters</code> (only when set), <code>createdAt</code>, <code>updatedAt</code>, <code>category</code> (the group name, or null), and <code>waypoints</code> (array of <code>{id,lat,lon,orderIndex,waitSeconds}</code>).</p>
     </div>
     <div class="endpoint">
       <h3 class="endpoint-head" id="ep-post-routes"><span class="method method-post">POST</span><code class="endpoint-path">/routes</code></h3>
@@ -340,6 +343,11 @@
         <div class="param"><dt><code>waypoints</code></dt><dd><span class="param-type">array of objects</span> <span class="param-flag">required</span> Each item is <code>{lat,lon,waitSeconds?}</code>. At least 2 waypoints required.</dd></div>
       </dl>
       <p class="endpoint-returns">Returns <code>201 Created</code> with the new route object.</p>
+    </div>
+    <div class="endpoint">
+      <h3 class="endpoint-head" id="ep-post-routes-gpx"><span class="method method-post">POST</span><code class="endpoint-path">/routes/gpx</code></h3>
+      <p>Save every route in a GPX file. The body is the GPX text itself, not JSON. The limits are the same as for a file opened on the phone: 10 MiB for the file and 10,000 points for each route.</p>
+      <p class="endpoint-returns">Returns <code>201 Created</code> with <code>saved</code> (route objects as in <code>GET /routes?waypoints=false</code>) and <code>skipped</code> (array of <code>{name,waypointCount}</code>, the routes with too many points). Returns <code>200</code> with an empty <code>saved</code> when every route is too large. Returns <code>400 bad_request</code> if the text is not readable GPX or has no route. If a save fails, no route is kept.</p>
     </div>
     <div class="endpoint">
       <h3 class="endpoint-head" id="ep-get-routes-id"><span class="method method-get">GET</span><code class="endpoint-path">/routes/{id}</code></h3>

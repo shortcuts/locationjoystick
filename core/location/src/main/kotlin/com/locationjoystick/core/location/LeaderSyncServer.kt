@@ -127,6 +127,8 @@ class LeaderSyncServer
         // ponytail: handlers are non-suspend, run on the connection thread; bridge coroutines with runBlocking.
         private val routes = ConcurrentHashMap<String, MutableMap<String, (ApiRequest) -> ApiResponse>>()
 
+        private val bodyLimits = ConcurrentHashMap<Pair<String, String>, Int>()
+
         private val _state = MutableStateFlow<LeaderServerState>(LeaderServerState.Stopped)
         val state: StateFlow<LeaderServerState> = _state.asStateFlow()
 
@@ -157,8 +159,10 @@ class LeaderSyncServer
         fun registerApiRoute(
             method: String,
             path: String,
+            maxBodyBytes: Int = AppConstants.SyncConstants.API_MAX_BODY_BYTES,
             handler: (ApiRequest) -> ApiResponse,
         ) {
+            bodyLimits[method to path] = maxBodyBytes
             routes.getOrPut(path) { ConcurrentHashMap() }[method] = handler
         }
 
@@ -235,6 +239,21 @@ class LeaderSyncServer
             writer.flush()
         }
 
+        override fun maxApiBodyBytes(
+            method: String,
+            path: String,
+            headers: Map<String, String>,
+        ): Int =
+            bodyLimits[method to path]?.takeIf { isAuthorized(headers) }
+                ?: super.maxApiBodyBytes(method, path, headers)
+
+        private fun isAuthorized(headers: Map<String, String>): Boolean {
+            val key = (_state.value as? LeaderServerState.Running)?.apiKey ?: return false
+            val expected = "Bearer $key".toByteArray(Charsets.UTF_8)
+            val given = (headers["authorization"] ?: "").toByteArray(Charsets.UTF_8)
+            return MessageDigest.isEqual(expected, given)
+        }
+
         /** Exact path, else the same path with its last segment replaced by `{id}`. Returns methods + captured segment. */
         private fun resolve(path: String): Pair<Map<String, (ApiRequest) -> ApiResponse>, String?>? {
             routes[path]?.let { return it to null }
@@ -246,11 +265,8 @@ class LeaderSyncServer
         }
 
         private fun routeApi(request: ApiRequest): ApiResponse {
-            val key = (_state.value as? LeaderServerState.Running)?.apiKey
-            if (key == null) return apiError(404, "not_found", "Not found")
-            val expected = "Bearer $key".toByteArray(Charsets.UTF_8)
-            val given = (request.headers["authorization"] ?: "").toByteArray(Charsets.UTF_8)
-            if (!MessageDigest.isEqual(expected, given)) return apiError(401, "unauthorized", "Missing or invalid API key")
+            if (!_state.value.apiEnabled) return apiError(404, "not_found", "Not found")
+            if (!isAuthorized(request.headers)) return apiError(401, "unauthorized", "Missing or invalid API key")
             if (request.body == null) return apiError(413, "payload_too_large", "Request body too large")
             val (methods, pathParam) = resolve(request.path) ?: return apiError(404, "not_found", "Not found")
             val handler = methods[request.method] ?: return apiError(405, "method_not_allowed", "Method not allowed")

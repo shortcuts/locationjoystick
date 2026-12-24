@@ -189,7 +189,7 @@ class ControlApiRoutes
         private fun get(
             path: String,
             handler: (ApiRequest) -> ApiResponse,
-        ) = server.registerApiRoute("GET", API_PREFIX + path, handler)
+        ) = server.registerApiRoute("GET", API_PREFIX + path, handler = handler)
 
         private fun post(
             path: String,

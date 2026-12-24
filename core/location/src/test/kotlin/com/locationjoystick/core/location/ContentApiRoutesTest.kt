@@ -19,6 +19,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -138,6 +139,69 @@ class ContentApiRoutesTest {
         assertEquals(404, call("GET", "routes/${paste.id}").first)
         assertEquals(404, call("DELETE", "routes/${paste.id}").first)
         assertEquals("route_not_found", errorCode(call("GET", "routes/nope").second))
+    }
+
+    @Test
+    fun `routes list carries the group and drops waypoints only on request`() {
+        val grouped =
+            route.copy(
+                category = "Parks",
+                waypoints = route.waypoints.map { it.copy(position = LatLng(it.orderIndex.toDouble(), 5.0)) },
+            )
+        every { routeRepository.getRoutes() } returns flowOf(listOf(grouped, route.copy(id = "r2", waypoints = emptyList())))
+
+        val full = JSONArray(call("GET", "routes").second).getJSONObject(0)
+        assertEquals("Parks", full.getString("category"))
+        assertEquals(2, full.getJSONArray("waypoints").length())
+
+        val short = JSONArray(call("GET", "routes?waypoints=false").second)
+        val first = short.getJSONObject(0)
+        assertFalse(first.has("waypoints"))
+        assertEquals("Parks", first.getString("category"))
+        assertEquals(2, first.getInt("waypointCount"))
+        assertEquals(0.0, first.getJSONObject("start").getDouble("lat"), 0.0)
+        assertEquals(5.0, first.getJSONObject("start").getDouble("lon"), 0.0)
+        assertEquals(111_195.0, first.getDouble("lengthMeters"), 1.0)
+        val empty = short.getJSONObject(1)
+        assertTrue(empty.isNull("category") && empty.isNull("start"))
+        assertEquals(0.0, empty.getDouble("lengthMeters"), 0.0)
+    }
+
+    private fun track(
+        name: String,
+        points: Int,
+    ) = "<trk><name>$name</name><trkseg>" + """<trkpt lat="1" lon="2"/>""".repeat(points) + "</trkseg></trk>"
+
+    @Test
+    fun `gpx import saves each route and names the oversized ones`() {
+        val (code, body) = call("POST", "routes/gpx", "<gpx>${track("Loop", 2)}${track("Edge", 10_000)}${track("Huge", 10_001)}</gpx>")
+        assertEquals(201, code)
+        val saved = JSONObject(body).getJSONArray("saved")
+        assertEquals(listOf("Loop", "Edge"), List(saved.length()) { saved.getJSONObject(it).getString("name") })
+        val skipped = JSONObject(body).getJSONArray("skipped")
+        assertEquals(1, skipped.length())
+        assertEquals("Huge", skipped.getJSONObject(0).getString("name"))
+        assertEquals(10_001, skipped.getJSONObject(0).getInt("waypointCount"))
+        val id = saved.getJSONObject(0).getString("id")
+        coVerify { routeRepository.insertRoute(match { it.id == id && it.name == "Loop" && it.waypoints.size == 2 }) }
+        coVerify(exactly = 2) { routeRepository.insertRoute(any()) }
+
+        val (allSkipped, _) = call("POST", "routes/gpx", "<gpx>${track("Huge", 10_001)}</gpx>")
+        assertEquals(200, allSkipped)
+    }
+
+    @Test
+    fun `gpx import rejects unreadable and empty files and undoes a partial save`() {
+        for (bad in listOf("", "<gpx", "<gpx></gpx>")) {
+            assertEquals(bad, 400, call("POST", "routes/gpx", bad).first)
+        }
+        coVerify(exactly = 0) { routeRepository.insertRoute(any()) }
+
+        val inserted = mutableListOf<Route>()
+        coEvery { routeRepository.insertRoute(capture(inserted)) } returnsMany
+            listOf(Result.success(Unit), Result.failure(IllegalStateException()))
+        assertEquals(500, call("POST", "routes/gpx", "<gpx>${track("A", 2)}${track("B", 2)}</gpx>").first)
+        coVerify { routeRepository.deleteRoute(inserted[0].id) }
     }
 
     @Test
