@@ -15,6 +15,12 @@ h1{font-size:clamp(46px,6.6vw,84px);line-height:.98;letter-spacing:-.04em;font-w
 .get{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:32px}
 .btn{background:var(--accent);color:var(--bg);text-decoration:none;font-weight:600;padding:14px 20px 11px;border-radius:8px}
 .btn:hover{filter:brightness(1.1)}
+/* The mark is the knob of a joystick: it leans towards the label on hover. */
+.gh{display:inline-flex;align-items:center;gap:10px;min-height:48px;text-decoration:none;font-weight:600;gap:12px;min-height:52px;padding:0 22px 0 5px;border:1.5px solid var(--rule);border-radius:26px}
+.gh i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--text);transition:transform .2s ease-out}
+.gh path{fill:var(--bg)}
+.gh:hover i{transform:translateX(5px)}
+@media(prefers-reduced-motion:reduce){.gh i{transition:none}}
 .note{margin-top:16px;font-size:16px;color:var(--muted)}
 .phone{position:relative;z-index:1}
 .phone img{display:block;width:100%;height:auto;border-radius:26px;outline:1px solid var(--rule)}
