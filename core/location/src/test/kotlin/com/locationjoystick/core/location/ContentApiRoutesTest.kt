@@ -244,6 +244,18 @@ class ContentApiRoutesTest {
     }
 
     @Test
+    fun `route create and update set the group and null clears it`() {
+        val (code, body) = call("POST", "routes", """{"name":"Z","waypoints":$wp,"category":" Parks "}""")
+        assertEquals(201, code)
+        assertEquals("Parks", JSONObject(body).getString("category"))
+        every { routeRepository.getRouteWithWaypoints("r1") } returns flowOf(route.copy(category = "c"))
+        assertEquals(200, call("PUT", "routes/r1", """{"name":"Z","waypoints":$wp,"category":"Lakes"}""").first)
+        coVerify { routeRepository.updateRoute(match { it.category == "Lakes" }) }
+        assertEquals(200, call("PUT", "routes/r1", """{"name":"Z","waypoints":$wp,"category":null}""").first)
+        coVerify { routeRepository.updateRoute(match { it.category == null }) }
+    }
+
+    @Test
     fun `speed profiles list five with active and enabled flags`() {
         val list = JSONArray(call("GET", "speed-profiles").second)
         assertEquals(5, list.length())

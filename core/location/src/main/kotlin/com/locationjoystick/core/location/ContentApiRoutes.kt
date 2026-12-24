@@ -100,6 +100,9 @@ class ContentApiRoutes
 
         private fun favorites() = ok(200, JSONArray(runBlocking { favoriteRepository.getFavorites().first() }.map(::favoriteJson)))
 
+        private fun parseCategory(json: JSONObject): String? =
+            if (json.isNull("category")) null else json.optString("category").trim().ifEmpty { null }
+
         private fun saveFavorite(
             id: String?,
             json: JSONObject,
@@ -108,7 +111,7 @@ class ContentApiRoutes
             val name = json.optString("name", "").trim()
             require(name.isNotEmpty()) { "name is required" }
             val position = parseLatLng(json) ?: throw IllegalArgumentException(BAD_COORDS_MESSAGE)
-            val category = if (json.isNull("category")) null else json.optString("category").trim().ifEmpty { null }
+            val category = parseCategory(json)
             val saved =
                 FavoriteLocation(
                     id = existing?.id ?: UUID.randomUUID().toString(),
@@ -186,6 +189,7 @@ class ContentApiRoutes
                             require(it in min..max) { "plantingRadiusMeters out of range" }
                         }
                 }
+            val category = if (json.has("category")) parseCategory(json) else existing?.category
             val now = System.currentTimeMillis()
             val saved =
                 Route(
@@ -199,7 +203,7 @@ class ContentApiRoutes
                     plantingRadiusMeters = plantingRadius,
                     createdAt = existing?.createdAt ?: now,
                     updatedAt = now,
-                    category = existing?.category,
+                    category = category,
                 )
             val result = runBlocking { if (existing == null) routeRepository.insertRoute(saved) else routeRepository.updateRoute(saved) }
             return result.fold({ ok(if (existing == null) 201 else 200, routeJson(saved)) }, { INTERNAL })

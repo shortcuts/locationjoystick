@@ -340,6 +340,7 @@
         <div class="param"><dt><code>speedProfileId</code></dt><dd><span class="param-type">string</span> <span class="param-flag">optional</span> Speed profile ID. Unset means none.</dd></div>
         <div class="param"><dt><code>randomizeTeleportOrder</code></dt><dd><span class="param-type">boolean</span> <span class="param-flag">optional</span></dd></div>
         <div class="param"><dt><code>plantingRadiusMeters</code></dt><dd><span class="param-type">number</span> <span class="param-flag">optional</span> Circle radius, 5 to 200. Makes the route a Planting route. Left out on update keeps the current value. <code>null</code> clears it.</dd></div>
+        <div class="param"><dt><code>category</code></dt><dd><span class="param-type">string</span> <span class="param-flag">optional</span> Group name. Left out on update keeps the current group. <code>null</code> clears it.</dd></div>
         <div class="param"><dt><code>waypoints</code></dt><dd><span class="param-type">array of objects</span> <span class="param-flag">required</span> Each item is <code>{lat,lon,waitSeconds?}</code>. At least 2 waypoints required.</dd></div>
       </dl>
       <p class="endpoint-returns">Returns <code>201 Created</code> with the new route object.</p>
@@ -364,6 +365,7 @@
         <div class="param"><dt><code>speedProfileId</code></dt><dd><span class="param-type">string</span> <span class="param-flag">optional</span> Speed profile ID. Unset means none.</dd></div>
         <div class="param"><dt><code>randomizeTeleportOrder</code></dt><dd><span class="param-type">boolean</span> <span class="param-flag">optional</span></dd></div>
         <div class="param"><dt><code>plantingRadiusMeters</code></dt><dd><span class="param-type">number</span> <span class="param-flag">optional</span> Circle radius, 5 to 200. Makes the route a Planting route. Left out on update keeps the current value. <code>null</code> clears it.</dd></div>
+        <div class="param"><dt><code>category</code></dt><dd><span class="param-type">string</span> <span class="param-flag">optional</span> Group name. Left out on update keeps the current group. <code>null</code> clears it.</dd></div>
         <div class="param"><dt><code>waypoints</code></dt><dd><span class="param-type">array of objects</span> <span class="param-flag">required</span> Each item is <code>{lat,lon,waitSeconds?}</code>. At least 2 waypoints required.</dd></div>
       </dl>
       <p class="endpoint-returns">Returns <code>404 route_not_found</code> if not found, or <code>409 conflict</code> if the route is playing.</p>
