@@ -40,6 +40,7 @@ import io.mockk.verifyOrder
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -281,6 +282,24 @@ class ReplayOrchestratorTest {
             orchestrator.handleEphemeralStart(listOf(first, last), 1.4)
             orchestrator.handleCancel(RouteEndReason.ERROR)
             assertEquals(null to RouteEndReason.ERROR, lastEnd())
+        }
+
+    @Test
+    fun startOverRoute_clearsItsStopCount_beforeTheFirstTick() =
+        runTest {
+            val route = Route("r", "R", waypoints = listOf(Waypoint("a", LatLng(1.0, 1.0), 0), Waypoint("b", LatLng(2.0, 2.0), 1)))
+            locationRepository.setPositionInternal(LatLng(0.0, 0.0))
+            coEvery { routeRepository.getRouteWithWaypoints(any()) } returns flowOf(route)
+            coEvery { walkToEngine.walkToOnce(any(), any(), any(), any()) } coAnswers { awaitCancellation() }
+
+            locationRepository.setRouteProgress(RouteProgress(2, 3))
+            orchestrator.handleStart("r", 1.4, RouteStartConfig())
+            assertNull(locationRepository.routeProgress.value)
+
+            locationRepository.setRouteProgress(RouteProgress(2, 3))
+            orchestrator.handleEphemeralStart(listOf(LatLng(1.0, 1.0), LatLng(2.0, 2.0)), 1.4)
+            assertNull(locationRepository.routeProgress.value)
+            orchestrator.handleStop()
         }
 
     @Test

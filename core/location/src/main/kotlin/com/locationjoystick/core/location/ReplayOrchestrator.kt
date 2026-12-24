@@ -125,6 +125,7 @@ internal class ReplayOrchestrator(
                 if (!isStartStillCurrent(generation)) return@launch
                 routeReplayEngine.stop()
                 teleportRouteEngine.stop()
+                locationRepository.setRouteProgress(null)
                 locationRepository.endRoute(RouteEndReason.REPLACED)
                 val route = routeRepository.getRouteWithWaypoints(routeId).first() ?: return@launch
                 if (!isStartStillCurrent(generation)) return@launch
@@ -230,6 +231,7 @@ internal class ReplayOrchestrator(
                 previous?.cancelAndJoin()
                 if (!isStartStillCurrent(generation)) return@launch
                 routeReplayEngine.stop()
+                locationRepository.setRouteProgress(null)
                 locationRepository.endRoute(RouteEndReason.REPLACED)
                 // Ephemeral (walk-here) replay has no persisted route, so it's never TELEPORT type.
                 activeReplayer = routeReplayEngine
