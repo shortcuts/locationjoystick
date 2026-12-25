@@ -28,7 +28,7 @@ The spiral's ring spacing is a whole number of metres, with a minimum of one. Ea
 
 ## Walk-around planning
 
-Straight-line planning generates all points up front, with an optional return to the centre at the end.
+Straight-line planning generates all points up front, with an optional return to the start at the end.
 
 Road-following planning picks random points one at a time, asks the routing service for each leg, and adds up road distance until the budget is spent. A call budget caps the number of routing requests. If one leg fails, only that leg falls back to a straight line. Road legs already fetched are kept.
 
@@ -36,19 +36,20 @@ The routing requests always use the foot profile, never the speed profile's tran
 
 ## Roam area
 
-A walk-around roam can be confined to one rectangle, drawn on the main map. It replaces the radius. Planting ignores it, and the Control API refuses an area on a planting start.
+A walk-around roam can be confined to one shape that the user draws around a spot on the main map. It replaces the radius. Planting ignores it, and the Control API refuses an area on a planting start.
 
-- **Shape:** two corners (south-west and north-east) and one optional angle. The box is turned clockwise from north about its centre. The corners alone describe an axis-aligned box, so every client without an angle keeps working.
-- **Why not a bounding box:** a thin box turned 45 degrees is mostly empty inside its bounding box. A bounding-box test would accept points the rectangle excludes. All geometry lives in one place (`RoamArea` in `:core:model`), in a local east and north metre frame about the centre. The editor, the planner and the API validation use the same functions.
-- **Minimum side:** 20 m. That fits one roam target plus the excursion limit. The maximum side is twice the radius maximum.
-- **Targets:** every roam target is strictly inside, pulled in by a small margin from the edge. Clamping a random point to the box would pile targets on the edges, so the planner draws inside the box instead.
-- **Straight-line plans:** a chord between two inside points stays inside, because a rectangle is convex. No excursion check is needed.
-- **Road-following plans:** a road leg may step at most 100 m outside the box. A leg that goes further is dropped, its routing call still counts against the call budget, and another target is drawn. Roads that cross the edge are common near a park or a block, so a hard ban would often find no leg at all.
-- **Start outside the box:** the roam walks in a straight line to the nearest inside point and never teleports. A teleport counts against the cooldown. A road leg for the walk-in would add a call and a failure mode for no gain.
-- **Return to start:** the final leg goes to the start when it is inside. Otherwise it goes to the nearest inside point, because returning to an outside start would leave the box.
-- **Editing pivot:** the box centre. The stored angle is defined about the centre, so no other pivot needs a translation step. Resizing a corner pins the opposite corner in the world, so the centre moves with it.
-- **Editor:** a layer above the map takes the touches, like draw line ([draw-line.md](draw-line.md)). The roaming sheet minimizes while the editor is open. Done saves the area as the roaming default and Cancel keeps the old one. The layer blocks map pan and zoom, so frame the map first. The widget shows the saved area read-only and can clear it. It has no editor.
-- **Persistence:** the area is part of the roaming defaults and of the settings export. A missing, partial or invalid stored area reads as no area.
+- **Why freehand:** parks, blocks and shorelines are not rectangles, and one stroke needs no handles to learn. A shape is redrawn, not edited point by point. A Control API client sends a rectangle as four points.
+- **Shape:** an ordered list of WGS-84 points. The last point joins the first, so lifting the finger always closes the shape. The point count is capped, because every inside test reads every edge and the whole shape is stored and exported.
+- **One home for the geometry:** `RoamArea` in `:core:model`. The editor, the planner, the import and the API validation use the same functions.
+- **Self-crossing:** a finger often crosses its own line, so that is allowed. Inside follows the even-odd rule. The editor fills with the same rule, so what looks filled is where the roam goes. A middle that is circled twice is outside.
+- **Validity:** the shape needs a width and height within limits, room inside for a target, and no wrap across the 180 degree meridian. A straight scribble has no inside. The check reads the stored points only and derives nothing that a save could round, so a shape that was valid stays valid. The editor refuses an invalid drawing and says so. A stored or imported one reads as no area.
+- **Targets:** every roam target is strictly inside, a small margin from the edge. The random draw has a bounded number of tries, then falls back to a point in the middle of the shape, because a thin shape fills little of its bounding box.
+- **Straight legs:** two inside points can have a gap between them, so the planner checks the whole segment and not its ends. It draws another target when the segment leaves the shape. After a bounded number of draws it walks part of the way toward the last one, so a narrow winding shape still gets a moving roam.
+- **Road legs:** a road leg may step at most 100 m outside, measured along the leg and not only at its points. A leg that goes further is dropped, its routing call still counts against the call budget, and another target is drawn. Roads that cross the edge are common near a park or a block, so a hard ban would often find no leg at all. A road leg that fell back to a straight line follows the straight rule.
+- **Start outside:** the roam walks in a straight line to the nearest inside point and never teleports. A teleport counts against the cooldown. A road leg for the walk-in would add a call and a failure mode for no gain.
+- **Return to start:** the final leg goes to the start when it is inside, else to the nearest inside point. When the straight way back leaves the shape, the roam goes back the way it came until the end point is in sight.
+- **Editor:** the draw line layer takes the drawing ([draw-line.md](draw-line.md)). The roaming sheet minimizes while the editor is open. Done saves the area as the roaming default and Cancel keeps the old one. The editor blocks map pan and zoom, so frame the map first. The widget shows the saved area read-only and can clear it. It has no editor.
+- **Persistence:** the area is one preference value, so it can never be half written. It is part of the roaming defaults and of the settings export.
 - **Control API:** a start request takes the area and a request without it never uses the saved one. The state reports the area of a running roam. See [group-sync.md](group-sync.md) and the Control API page.
 
 ## Routing reliability

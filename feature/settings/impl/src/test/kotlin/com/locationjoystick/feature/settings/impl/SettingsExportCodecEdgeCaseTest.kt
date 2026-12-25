@@ -382,24 +382,30 @@ class SettingsExportCodecEdgeCaseTest {
     }
 
     @Test
-    fun `roam area round trips with its angle`() {
-        val area = RoamArea(LatLng(48.85, 2.35), LatLng(48.86, 2.37), 45.0)
+    fun `roam area round trips point for point`() {
+        val area = RoamArea(listOf(LatLng(48.85, 2.0 + 1.0 / 3), LatLng(48.86, 2.35), LatLng(48.855, 2.37)))
         val data = baseData().copy(settings = baseData().settings.copy(roamingDefaults = RoamingDefaults(area = area)))
         val parsed = SettingsExportCodec.parseExportData(SettingsExportCodec.serializeExportData(data))
         assertEquals(area, parsed.settings.roamingDefaults.area)
     }
 
     @Test
-    fun `roam area with swapped corners imports as no area`() {
-        val json =
-            """{"schemaVersion":1,"exportedAt":0,"settings":{"speedUnit":"KMH","roamingDefaults":{"area":""" +
-                """{"swLat":48.86,"swLng":2.37,"neLat":48.85,"neLng":2.35}}},""" +
-                """"speedProfiles":[],"routes":[],"favoriteLocations":[]}"""
-        assertNull(
-            SettingsExportCodec
-                .parseExportData(json)
-                .settings.roamingDefaults.area,
-        )
+    fun `roam area with a missing coordinate or too few points imports as no area`() {
+        listOf(
+            """[{"lat":48.85,"lon":2.35},{"lat":48.86},{"lat":48.86,"lon":2.37}]""",
+            """[{"lat":48.85,"lon":2.35},{"lat":48.86,"lon":2.37}]""",
+            """[1,2,3]""",
+        ).forEach { area ->
+            val json =
+                """{"schemaVersion":1,"exportedAt":0,"settings":{"speedUnit":"KMH","roamingDefaults":{"area":$area}},""" +
+                    """"speedProfiles":[],"routes":[],"favoriteLocations":[]}"""
+            assertNull(
+                area,
+                SettingsExportCodec
+                    .parseExportData(json)
+                    .settings.roamingDefaults.area,
+            )
+        }
     }
 
     @Test

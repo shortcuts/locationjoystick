@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
 
 class RoamAreaTest {
     private val centre = LatLng(48.8566, 2.3522)
@@ -18,88 +20,122 @@ class RoamAreaTest {
             centre.longitude + eastM / (111_194.9266 * cos(Math.toRadians(centre.latitude))),
         )
 
-    private fun area(
-        width: Double,
-        height: Double,
-        angle: Double,
-    ) = RoamArea.fromCenter(centre, width, height, angle)
+    private fun shape(vararg corners: Pair<Int, Int>) = RoamArea(corners.map { (e, n) -> at(e.toDouble(), n.toDouble()) })
+
+    /** Two 100 m wide towers, 100 m apart, joined at the bottom. */
+    private val u =
+        shape(-150 to -150, 150 to -150, 150 to 150, 50 to 150, 50 to -50, -50 to -50, -50 to 150, -150 to 150)
+
+    /** One closed stroke that crosses itself in the middle. */
+    private val bowTie = shape(-100 to -100, 100 to 100, 100 to -100, -100 to 100)
+
+    /** A pentagram: its middle is wound twice, so the even-odd rule leaves it out. */
+    private val star = RoamArea(List(5) { at(200 * sin(it * 4 * Math.PI / 5), 200 * cos(it * 4 * Math.PI / 5)) })
+
+    private val sliver = shape(-2000 to -2000, 2000 to 1995, 2000 to 2000, -2000 to -1995)
+
+    private val shapes = mapOf("u" to u, "bow tie" to bowTie, "star" to star, "sliver" to sliver)
 
     @Test
-    fun `axis-aligned box contains points by its sides`() {
-        val a = area(400.0, 100.0, 0.0)
-        assertTrue(a.contains(at(190.0, 40.0)))
-        assertFalse(a.contains(at(210.0, 0.0)))
-        assertFalse(a.contains(at(0.0, 60.0)))
+    fun `contains follows the drawn shape, not its bounding box`() {
+        assertTrue(u.contains(at(100.0, 100.0)))
+        assertTrue(u.contains(at(0.0, -100.0)))
+        assertFalse(u.contains(at(0.0, 100.0)))
+        assertFalse(u.contains(at(200.0, 0.0)))
     }
 
     @Test
-    fun `box turned 90 degrees swaps its sides`() {
-        val a = area(400.0, 100.0, 90.0)
-        assertTrue(a.contains(at(40.0, 190.0)))
-        assertFalse(a.contains(at(190.0, 0.0)))
+    fun `a shape that crosses itself uses the even-odd rule`() {
+        assertTrue(bowTie.contains(at(80.0, 0.0)))
+        assertFalse(bowTie.contains(at(0.0, 80.0)))
+        assertTrue(star.contains(at(0.0, 150.0)))
+        assertFalse(star.contains(at(0.0, 0.0)))
     }
 
     @Test
-    fun `thin box turned 45 degrees rejects a point its bounding box accepts`() {
-        val a = area(400.0, 20.0, 45.0)
-        assertFalse(a.contains(at(100.0, 100.0)))
-        assertTrue(a.contains(at(100.0, -100.0)))
+    fun `a segment is inside only when all of it is`() {
+        assertTrue(u.containsSegment(at(-100.0, 100.0), at(-100.0, -100.0)))
+        assertFalse(u.containsSegment(at(-100.0, 100.0), at(100.0, 100.0)))
+        assertFalse(u.containsSegment(at(0.0, 0.0), at(-100.0, 0.0)))
+        // Leaves exactly through a corner of the gap.
+        assertFalse(u.containsSegment(at(-100.0, -100.0), at(0.0, 0.0)))
+        assertTrue(u.containsSegment(at(-100.0, 0.0), at(-100.0, 0.0)))
+    }
+
+    @Test
+    fun `part way stops before the gap`() {
+        val stop = u.partWay(at(-100.0, 100.0), at(100.0, 100.0))
+        assertEquals(25.0, stop.distanceTo(at(-100.0, 100.0)), 1.0)
+        assertTrue(u.containsSegment(at(-100.0, 100.0), stop))
     }
 
     @Test
     fun `distance outside is zero inside and the gap to the edge outside`() {
-        val a = area(400.0, 100.0, 0.0)
-        assertEquals(0.0, a.distanceOutsideMeters(at(10.0, 10.0)), 0.001)
-        assertEquals(30.0, a.distanceOutsideMeters(at(0.0, 80.0)), 0.5)
-        assertEquals(42.4, a.distanceOutsideMeters(at(230.0, 80.0)), 0.5)
+        assertEquals(0.0, u.distanceOutsideMeters(at(-100.0, 0.0)), 0.0)
+        assertEquals(50.0, u.distanceOutsideMeters(at(0.0, 100.0)), 0.5)
+        assertEquals(30.0, u.distanceOutsideMeters(at(180.0, 0.0)), 0.5)
     }
 
     @Test
-    fun `nearest inside of a far point lies strictly inside the turned box`() {
-        val a = area(400.0, 20.0, 45.0)
-        val p = a.nearestInside(at(1000.0, 1000.0))
-        assertTrue(a.contains(p))
-        assertTrue(a.distanceOutsideMeters(at(1000.0, 1000.0)) > 100.0)
-        assertEquals(0.0, a.distanceOutsideMeters(p), 0.0)
+    fun `a path strays when only the middle of a leg is far outside`() {
+        val wide = shape(-450 to -150, 450 to -150, 450 to 450, 250 to 450, 250 to -50, -250 to -50, -250 to 450, -450 to 450)
+        assertFalse(wide.staysWithin(listOf(at(-300.0, 400.0), at(300.0, 400.0)), 100.0))
+        assertTrue(u.staysWithin(listOf(at(-100.0, 100.0), at(100.0, 100.0)), 100.0))
     }
 
     @Test
-    fun `random points stay inside at every tested angle`() {
-        listOf(0.0, 45.0, 90.0).forEach { angle ->
-            val a = area(300.0, 40.0, angle)
-            repeat(200) { assertTrue("angle $angle", a.contains(a.randomPointInside())) }
+    fun `nearest inside is strictly inside and close to the edge that faces the point`() {
+        val p = u.nearestInside(at(0.0, 0.0))
+        assertTrue(u.contains(p))
+        assertEquals(51.0, p.distanceTo(at(0.0, 0.0)), 0.5)
+        listOf(at(1000.0, 1000.0), at(-1000.0, 30.0), at(0.0, 5.0)).forEach { far ->
+            shapes.forEach { (name, area) -> assertTrue(name, area.contains(area.nearestInside(far))) }
         }
     }
 
     @Test
-    fun `dragging a corner keeps the opposite corner in place`() {
-        val a = area(400.0, 100.0, 30.0)
-        val pinned = a.corners()[RoamArea.Corner.SW.ordinal]
-        val dragged = a.dragCorner(RoamArea.Corner.NE, at(300.0, 200.0))
-        val after = dragged.corners()[RoamArea.Corner.SW.ordinal]
-        assertEquals(pinned.latitude, after.latitude, 1e-6)
-        assertEquals(pinned.longitude, after.longitude, 1e-6)
-        assertEquals(30.0, dragged.angleDeg, 0.0)
+    fun `random points stay inside every shape and move about`() {
+        shapes.forEach { (name, area) ->
+            val drawn = List(200) { area.randomPointInside() }
+            drawn.forEach { assertTrue(name, area.contains(it)) }
+            assertTrue(name, drawn.distinct().size > 100)
+        }
     }
 
     @Test
-    fun `dragging a corner past the minimum keeps the side at the floor`() {
-        val dragged = area(400.0, 100.0, 0.0).dragCorner(RoamArea.Corner.NE, at(-199.0, -49.0))
-        assertEquals(20.0, dragged.widthMeters, 0.5)
-        assertEquals(20.0, dragged.heightMeters, 0.5)
+    fun `random point ends when every try misses`() {
+        val stuck =
+            object : Random() {
+                override fun nextBits(bitCount: Int) = 0
+            }
+        shapes.forEach { (name, area) -> assertTrue(name, area.contains(area.randomPointInside(stuck))) }
     }
 
     @Test
-    fun `rotate to a point east of the centre sets 90 degrees`() {
-        assertEquals(90.0, area(400.0, 100.0, 0.0).rotateTo(at(100.0, 0.0)).angleDeg, 0.01)
-        assertEquals(270.0, area(400.0, 100.0, 0.0).rotateTo(at(-100.0, 0.0)).angleDeg, 0.01)
+    fun `validity accepts drawn shapes and refuses ones that cannot hold a roam`() {
+        shapes.forEach { (name, area) -> assertTrue(name, area.isValid()) }
+        val square = shape(-50 to -50, 50 to -50, 50 to 50, -50 to 50)
+        val refused =
+            mapOf(
+                "no points" to RoamArea(emptyList()),
+                "two points" to RoamArea(square.points.take(2)),
+                "straight scribble" to shape(0 to 0, 100 to 100, 200 to 200),
+                "there and back" to shape(0 to 0, 100 to 100, 200 to 200, 100 to 100),
+                "too small" to shape(0 to 0, 10 to 0, 10 to 10, 0 to 10),
+                "too large" to shape(0 to 0, 210_000 to 0, 210_000 to 1000, 0 to 1000),
+                "not finite" to RoamArea(square.points + LatLng(Double.NaN, 2.35)),
+                "out of range" to RoamArea(square.points + LatLng(48.85, 181.0)),
+                "across the 180 degree meridian" to
+                    RoamArea(listOf(LatLng(0.0, 179.999), LatLng(0.002, 179.999), LatLng(0.002, -179.999), LatLng(0.0, -179.999))),
+                "too many points" to RoamArea(List(201) { at(100 * cos(it * 0.03), 100 * sin(it * 0.03)) }),
+            )
+        refused.forEach { (name, area) -> assertFalse(name, area.isValid()) }
     }
 
     @Test
-    fun `validity rejects bad order, small sides and bad angle`() {
-        assertTrue(area(400.0, 100.0, 359.0).isValid())
-        assertFalse(area(400.0, 100.0, 360.0).isValid())
-        assertFalse(area(10.0, 100.0, 0.0).isValid())
-        assertFalse(area(400.0, 100.0, 0.0).let { RoamArea(it.ne, it.sw) }.isValid())
+    fun `the smallest allowed square holds a roam`() {
+        val side = 20.0001
+        val area = RoamArea(listOf(at(0.0, 0.0), at(side, 0.0), at(side, side), at(0.0, side)))
+        assertTrue(area.isValid())
     }
 }

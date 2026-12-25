@@ -47,6 +47,9 @@ import com.locationjoystick.core.model.SpeedUnit
 import com.locationjoystick.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 
 interface SettingsSnapshotPreferences {
     /** Returns all settings needed by the settings UI in a single DataStore scan. */
@@ -264,14 +267,19 @@ internal fun Preferences.toRoamingDefaults(): RoamingDefaults =
         area = toRoamArea(),
     )
 
-/** A partial or invalid stored area reads as no area, so a half-written set of keys never confines a roam. */
+/** An invalid or unreadable stored area reads as no area. */
 private fun Preferences.toRoamArea(): RoamArea? {
-    val swLat = this[Keys.ROAMING_AREA_SW_LAT] ?: return null
-    val swLng = this[Keys.ROAMING_AREA_SW_LNG] ?: return null
-    val neLat = this[Keys.ROAMING_AREA_NE_LAT] ?: return null
-    val neLng = this[Keys.ROAMING_AREA_NE_LNG] ?: return null
-    return RoamArea(LatLng(swLat, swLng), LatLng(neLat, neLng), this[Keys.ROAMING_AREA_ANGLE_DEG] ?: 0.0).takeIf { it.isValid() }
+    val raw = this[Keys.ROAMING_AREA] ?: return null
+    return try {
+        val array = JSONArray(raw)
+        val points = List(array.length()) { i -> array.getJSONObject(i).let { LatLng(it.getDouble("lat"), it.getDouble("lon")) } }
+        RoamArea(points).takeIf { it.isValid() }
+    } catch (e: JSONException) {
+        null
+    }
 }
+
+private fun RoamArea.toJson(): String = JSONArray(points.map { JSONObject().put("lat", it.latitude).put("lon", it.longitude) }).toString()
 
 internal fun MutablePreferences.writeRoamingDefaults(defaults: RoamingDefaults) {
     this[Keys.ROAMING_RADIUS_METERS] = defaults.radiusMeters
@@ -288,17 +296,6 @@ internal fun MutablePreferences.writeRoamingDefaults(defaults: RoamingDefaults) 
     this[Keys.ROAMING_PLANTING_EXPAND_ONLY] = defaults.plantingExpandOnly
     this[Keys.ROAMING_PLANTING_SPEED_PROFILE_ID] = defaults.plantingSpeedProfileId
     val area = defaults.area
-    if (area == null) {
-        remove(Keys.ROAMING_AREA_SW_LAT)
-        remove(Keys.ROAMING_AREA_SW_LNG)
-        remove(Keys.ROAMING_AREA_NE_LAT)
-        remove(Keys.ROAMING_AREA_NE_LNG)
-        remove(Keys.ROAMING_AREA_ANGLE_DEG)
-    } else {
-        this[Keys.ROAMING_AREA_SW_LAT] = area.sw.latitude
-        this[Keys.ROAMING_AREA_SW_LNG] = area.sw.longitude
-        this[Keys.ROAMING_AREA_NE_LAT] = area.ne.latitude
-        this[Keys.ROAMING_AREA_NE_LNG] = area.ne.longitude
-        this[Keys.ROAMING_AREA_ANGLE_DEG] = area.angleDeg
-    }
+    // One value for the whole shape, so it can never be half written.
+    if (area == null) remove(Keys.ROAMING_AREA) else this[Keys.ROAMING_AREA] = area.toJson()
 }

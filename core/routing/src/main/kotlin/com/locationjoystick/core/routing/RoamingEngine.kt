@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.max
@@ -38,7 +39,7 @@ class RoamingEngine
         private val osrmClient: OsrmClient,
         private val routeInterpolator: RouteInterpolator,
         private val routingErrorReporter: RoutingErrorReporter,
-        dispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
+        private val dispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
     ) : AutoCloseable {
         private val engineScope = CoroutineScope(SupervisorJob() + dispatcher)
 
@@ -92,10 +93,13 @@ class RoamingEngine
          * completes immediately with no movement.
          */
         suspend fun planRoute(config: RoamingConfig): List<LatLng> =
-            when (config.kind) {
-                RoamingKind.PLANTING -> planPlantingSpiral(config)
-                RoamingKind.WALK_AROUND ->
-                    if (config.useRoadSnapping) planRoadFollowingRoute(config) else planStraightLineRoute(config)
+            // Callers plan from the main thread, and a long roam in a drawn area takes many inside tests.
+            withContext(dispatcher) {
+                when (config.kind) {
+                    RoamingKind.PLANTING -> planPlantingSpiral(config)
+                    RoamingKind.WALK_AROUND ->
+                        if (config.useRoadSnapping) planRoadFollowingRoute(config) else planStraightLineRoute(config)
+                }
             }
 
         private fun planPlantingSpiral(config: RoamingConfig): List<LatLng> =
@@ -112,17 +116,45 @@ class RoamingEngine
             val numPoints = max(2, (config.distanceMeters * AppConstants.RoamingConstants.WAYPOINTS_PER_1000M / 1000.0).roundToInt())
             val center = config.centerPosition
             val area = config.area
-            val radius = config.radiusMeters
-            val randomTarget = { area?.randomPointInside() ?: randomPointInRadius(center, radius) }
             val points = mutableListOf(center)
             if (area != null && !area.contains(center)) points.add(area.nearestInside(center))
-            if (config.returnToInitialLocation) {
-                repeat(numPoints - 1) { points.add(randomTarget()) }
-                points.add(returnPoint(center, area))
-            } else {
-                repeat(numPoints) { points.add(randomTarget()) }
+            repeat(if (config.returnToInitialLocation) numPoints - 1 else numPoints) {
+                points.addAll(area?.randomStraightLeg(points.last()) ?: listOf(randomPointInRadius(center, config.radiusMeters)))
             }
+            if (config.returnToInitialLocation) walkHome(points, returnPoint(center, area), area)
             return points
+        }
+
+        /**
+         * The points of a straight walk from [from] to the inside point [to], or null when it would leave the area.
+         * A road leg can end just outside, so the walk first steps back in there.
+         */
+        private fun RoamArea.straightLeg(
+            from: LatLng,
+            to: LatLng,
+        ): List<LatLng>? {
+            val entry = if (contains(from)) from else nearestInside(from)
+            return if (containsSegment(entry, to)) listOfNotNull(entry.takeIf { it != from }, to) else null
+        }
+
+        /** A straight walk to a random target. When every target drawn is around a corner, it goes part of the way to the last one. */
+        private fun RoamArea.randomStraightLeg(from: LatLng): List<LatLng> {
+            repeat(AppConstants.RoamingConstants.MAX_AREA_TARGET_DRAWS) {
+                straightLeg(from, randomPointInside())?.let { return it }
+            }
+            val entry = if (contains(from)) from else nearestInside(from)
+            return listOf(entry, partWay(entry, randomPointInside()))
+        }
+
+        /** Ends [points] at [home] with a straight walk. While that would leave [area], it first goes back the way it came. */
+        private fun walkHome(
+            points: MutableList<LatLng>,
+            home: LatLng,
+            area: RoamArea?,
+        ) {
+            var walked = points.lastIndex
+            while (area != null && walked > 0 && area.straightLeg(points.last(), home) == null) points.add(points[--walked])
+            points.addAll(area?.straightLeg(points.last(), home) ?: listOf(home))
         }
 
         /** The start when it is inside [area] (or there is none); else the nearest point inside, so a return never leaves the area. */
@@ -144,12 +176,19 @@ class RoamingEngine
             var totalSegments = 0
             var fallbackCount = 0
 
-            /** Adds one road leg to [dest] and returns its length, or null when the leg strays too far outside the area. */
+            /** Adds one leg to [dest] and returns its length, or null when it strays: a road leg too far outside the area, a straight one at all. */
             suspend fun addLeg(dest: LatLng): Double? {
-                val (result, fellBack) = fetchSegmentOrFallback(profile, allWaypoints.last(), dest)
+                val from = allWaypoints.last()
+                val (result, fellBack) = fetchSegmentOrFallback(profile, from, dest)
                 callCount++
-                if (area != null && result.waypoints.any { area.distanceOutsideMeters(it) > RoamArea.MAX_EXCURSION_METERS }) return null
-                allWaypoints.addAll(result.waypoints.drop(1))
+                val leg =
+                    when {
+                        area == null -> result.waypoints.drop(1)
+                        fellBack -> area.straightLeg(from, dest)
+                        else ->
+                            result.waypoints.drop(1).takeIf { area.staysWithin(listOf(from) + it, RoamArea.MAX_EXCURSION_METERS) }
+                    } ?: return null
+                allWaypoints.addAll(leg)
                 totalSegments++
                 if (fellBack) fallbackCount++
                 return result.distanceMeters
@@ -168,10 +207,10 @@ class RoamingEngine
 
             if (config.returnToInitialLocation) {
                 cover(target)
-                // Final leg: follow roads back to the start. It always lands, so an excursion falls back to a straight leg.
+                // Final leg: follow roads back to the start. It always lands, so a stray leg falls back to a straight walk.
                 val home = returnPoint(center, area)
                 if (addLeg(home) == null) {
-                    allWaypoints.add(home)
+                    walkHome(allWaypoints, home, area)
                     totalSegments++
                     fallbackCount++
                 }

@@ -516,8 +516,7 @@ class ControlApiRoutes
 
         private fun latLngJson(p: LatLng) = JSONObject().put("lat", p.latitude).put("lon", p.longitude)
 
-        private fun roamAreaJson(a: RoamArea) =
-            JSONObject().put("sw", latLngJson(a.sw)).put("ne", latLngJson(a.ne)).put("angleDeg", a.angleDeg)
+        private fun roamAreaJson(a: RoamArea) = JSONObject().put("points", JSONArray(a.points.map(::latLngJson)))
 
         private fun Float.finiteOrNull(): Double? = if (isFinite()) toDouble() else null
 
@@ -552,14 +551,17 @@ private sealed interface ParsedRoamArea {
 private fun parseRoamArea(json: JSONObject): ParsedRoamArea {
     if (!json.has("roamArea") || json.isNull("roamArea")) return ParsedRoamArea.Absent
     val obj = json.optJSONObject("roamArea") ?: return ParsedRoamArea.Invalid("roamArea must be an object")
-    val sw = obj.optJSONObject("sw")?.let(::parseLatLng)
-    val ne = obj.optJSONObject("ne")?.let(::parseLatLng)
-    if (sw == null || ne == null) return ParsedRoamArea.Invalid("roamArea needs sw and ne with lat and lon")
-    val area = RoamArea(sw, ne, if (obj.has("angleDeg")) obj.optDouble("angleDeg", Double.NaN) else 0.0)
+    val array = obj.optJSONArray("points") ?: return ParsedRoamArea.Invalid("roamArea needs a points array")
+    if (array.length() !in RoamArea.MIN_POINTS..RoamArea.MAX_POINTS) {
+        return ParsedRoamArea.Invalid("roamArea needs ${RoamArea.MIN_POINTS} to ${RoamArea.MAX_POINTS} points")
+    }
+    val points = List(array.length()) { i -> array.optJSONObject(i)?.let(::parseLatLng) }.filterNotNull()
+    if (points.size != array.length()) return ParsedRoamArea.Invalid("every roamArea point needs lat -90..90 and lon -180..180")
+    val area = RoamArea(points)
     if (!area.isValid()) {
         return ParsedRoamArea.Invalid(
-            "roamArea needs sw south and west of ne, sides from ${RoamArea.SIDE_MIN_METERS.toInt()} m to " +
-                "${RoamArea.SIDE_MAX_METERS.toInt()} m, and angleDeg in [0, 360)",
+            "roamArea must be ${RoamArea.SIDE_MIN_METERS.toInt()} m to ${RoamArea.SIDE_MAX_METERS.toInt()} m wide and tall, " +
+                "have room inside and not cross the 180 degree meridian",
         )
     }
     return ParsedRoamArea.Area(area)

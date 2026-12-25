@@ -37,8 +37,8 @@ fun DrawLineState.finished(): Pair<DrawLineState, List<LatLng>?> =
 /** Simplifies the raw points and caps them at the route limit. Null under 2 points. */
 fun finishDrawnLine(points: List<LatLng>): List<LatLng>? {
     val simplified = rdpSimplify(points, AppConstants.DrawConstants.SIMPLIFY_EPSILON_METERS)
-    if (simplified.size < 2) return null
-    val max = AppConstants.ExportConstants.MAX_GPX_ROUTE_WAYPOINTS
-    if (simplified.size <= max) return simplified
-    return List(max) { simplified[(it * (simplified.size - 1L) / (max - 1)).toInt()] }
+    return if (simplified.size < 2) null else simplified.thinnedTo(AppConstants.ExportConstants.MAX_GPX_ROUTE_WAYPOINTS)
 }
+
+/** At most [max] of the points, evenly picked, both ends kept. */
+fun List<LatLng>.thinnedTo(max: Int): List<LatLng> = if (size <= max) this else List(max) { this[(it * (size - 1L) / (max - 1)).toInt()] }

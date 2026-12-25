@@ -54,8 +54,9 @@
     <string name="map_route_complete">"路線完成"</string>
     <string name="map_roaming_complete">"漫遊完成"</string>
     <string name="map_speed_strip_with_eta">"%1$s · ~%2$s"</string>
-    <string name="map_roam_area_hint_draw">"在地圖上拖曳以繪製區域"</string>
-    <string name="map_roam_area_hint_edit">"拖曳角落可調整大小，拖曳中間可移動，拖曳頂部把手可旋轉"</string>
+    <string name="map_roam_area_hint_draw">"用一根手指在地圖上圈出一個地方"</string>
+    <string name="map_roam_area_hint_review">"輕觸「完成」，漫遊將保持在此形狀內"</string>
+    <string name="map_roam_area_hint_rejected">"形狀太小、太大或太窄。請重新圈出一個地方。"</string>
     <string name="map_roam_area_done">"完成"</string>
     <string name="map_roam_area_redraw">"重新繪製"</string>
 </resources>

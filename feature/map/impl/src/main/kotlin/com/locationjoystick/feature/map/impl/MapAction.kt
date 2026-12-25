@@ -3,7 +3,6 @@ package com.locationjoystick.feature.map.impl
 import com.locationjoystick.core.map.maplibre.SavedPlaceHit
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.LatLng
-import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamingKind
 import com.locationjoystick.core.model.RouteStartConfig
 
@@ -204,12 +203,9 @@ sealed interface MapAction {
 
     data object EditRoamArea : MapAction
 
+    /** The finger lifted from the area editor. Empty when the drag was too short for a line. */
     data class RoamAreaDrawn(
-        val area: RoamArea,
-    ) : MapAction
-
-    data class RoamAreaChanged(
-        val area: RoamArea,
+        val points: List<LatLng>,
     ) : MapAction
 
     data object RedrawRoamArea : MapAction

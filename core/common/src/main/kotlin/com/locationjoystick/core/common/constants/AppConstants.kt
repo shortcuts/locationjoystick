@@ -125,6 +125,9 @@ object AppConstants {
         const val DISTANCE_MAX_METERS = 50_000.0
         const val WAYPOINTS_PER_1000M = 30
         const val MAX_OSRM_PLANNING_CALLS = 50
+
+        /** Random targets tried for one straight leg inside a drawn roam area before it settles for part of the way. */
+        const val MAX_AREA_TARGET_DRAWS = 20
         const val PLANTING_START_RADIUS_METERS = 5.0
         const val PLANTING_END_RADIUS_METERS = 39.0
         const val ROAMING_MIN_RADIUS_METERS = 1.0

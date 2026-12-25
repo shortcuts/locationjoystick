@@ -292,15 +292,16 @@ class ControlApiRoutesTest {
         verify { mapController.startRoaming(RoamingDefaults(radiusMeters = 1.0, distanceMeters = 50_000.0), LatLng(5.0, 6.0), any()) }
     }
 
-    @Test
-    fun `roam start takes a rotated area, and a request without one ignores the saved area`() {
-        locationRepository.setPositionInternal(LatLng(5.0, 6.0))
-        val body = """{"roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.01,"lon":6.02},"angleDeg":45}}"""
-        assertEquals(200, call("roam/start", body = body).first)
-        val area = RoamArea(LatLng(5.0, 6.0), LatLng(5.01, 6.02), 45.0)
-        verify { mapController.startRoaming(RoamingDefaults(area = area), LatLng(5.0, 6.0), any()) }
+    private val roamArea = RoamArea(listOf(LatLng(5.0, 6.0), LatLng(5.01, 6.0), LatLng(5.01, 6.02), LatLng(5.0, 6.02)))
+    private val roamPoints = """{"lat":5.0,"lon":6.0},{"lat":5.01,"lon":6.0},{"lat":5.01,"lon":6.02},{"lat":5.0,"lon":6.02}"""
 
-        every { settingsRepository.getRoamingDefaults() } returns flowOf(RoamingDefaults(area = area))
+    @Test
+    fun `roam start takes a drawn area, and a request without one ignores the saved area`() {
+        locationRepository.setPositionInternal(LatLng(5.0, 6.0))
+        assertEquals(200, call("roam/start", body = """{"roamArea":{"points":[$roamPoints]}}""").first)
+        verify { mapController.startRoaming(RoamingDefaults(area = roamArea), LatLng(5.0, 6.0), any()) }
+
+        every { settingsRepository.getRoamingDefaults() } returns flowOf(RoamingDefaults(area = roamArea))
         assertEquals(200, call("roam/start", body = """{"radiusMeters":250}""").first)
         verify { mapController.startRoaming(RoamingDefaults(radiusMeters = 250.0, area = null), LatLng(5.0, 6.0), any()) }
     }
@@ -309,24 +310,28 @@ class ControlApiRoutesTest {
     fun `roam start with an invalid area is 400 and never starts roaming`() {
         locationRepository.setPositionInternal(LatLng(5.0, 6.0))
         listOf(
-            """{"roamArea":{"sw":{"lat":5.01,"lon":6.0},"ne":{"lat":5.0,"lon":6.02}}}""",
-            """{"roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.0001,"lon":6.0001}}}""",
-            """{"roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.01,"lon":6.02},"angleDeg":360}}""",
-            """{"roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.01,"lon":6.02},"angleDeg":-1}}""",
-            """{"roamArea":{"sw":{"lat":5.0,"lon":6.0}}}""",
-            """{"kind":"PLANTING","roamArea":{"sw":{"lat":5.0,"lon":6.0},"ne":{"lat":5.01,"lon":6.02}}}""",
+            """{"roamArea":[$roamPoints]}""",
+            """{"roamArea":{}}""",
+            """{"roamArea":{"points":[]}}""",
+            """{"roamArea":{"points":[{"lat":5.0,"lon":6.0},{"lat":5.01,"lon":6.02}]}}""",
+            """{"roamArea":{"points":[$roamPoints,{"lat":5.0}]}}""",
+            """{"roamArea":{"points":[$roamPoints,{"lat":91,"lon":6.0}]}}""",
+            """{"roamArea":{"points":[$roamPoints,7]}}""",
+            """{"roamArea":{"points":[{"lat":5.0,"lon":6.0},{"lat":5.01,"lon":6.01},{"lat":5.02,"lon":6.02}]}}""",
+            """{"roamArea":{"points":[${List(51) { roamPoints }.joinToString(",")}]}}""",
+            """{"kind":"PLANTING","roamArea":{"points":[$roamPoints]}}""",
         ).forEach { assertEquals(it, 400, call("roam/start", body = it).first) }
         verify(exactly = 0) { mapController.startRoaming(any(), any(), any()) }
     }
 
     @Test
     fun `state roaming reports the area of a running roam`() {
-        val area = RoamArea(LatLng(5.0, 6.0), LatLng(5.01, 6.02), 90.0)
-        locationRepository.beginRoam(0.0, area)
+        locationRepository.beginRoam(0.0, roamArea)
         val reported = JSONObject(call("state", method = "GET").second).getJSONObject("roaming").getJSONObject("area")
-        assertEquals(90.0, reported.getDouble("angleDeg"), 0.0)
-        assertEquals(5.01, reported.getJSONObject("ne").getDouble("lat"), 0.0)
-        assertEquals(6.0, reported.getJSONObject("sw").getDouble("lon"), 0.0)
+        val points = reported.getJSONArray("points")
+        assertEquals(4, points.length())
+        assertEquals(5.01, points.getJSONObject(2).getDouble("lat"), 0.0)
+        assertEquals(6.02, points.getJSONObject(2).getDouble("lon"), 0.0)
     }
 
     @Test

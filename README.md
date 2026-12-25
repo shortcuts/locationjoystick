@@ -53,7 +53,7 @@ Move a floating joystick, long-press the map to walk somewhere, replay a saved r
 - Jump back to saved places with [favorites](https://locationjoystick.shrtcts.fr/favorites.html), and search and sort them.
 - See your favorites and routes on the [map](https://locationjoystick.shrtcts.fr/saved-places.html). Tap one to go there or start it.
 - [Draw a line](https://locationjoystick.shrtcts.fr/draw-line.html) on the map with your finger, then walk it or save it as a route.
-- Roam freely at random, following roads if you like, or preview planting circles and spiral roaming.
+- [Roam](https://locationjoystick.shrtcts.fr/roaming.html) freely at random, following roads if you like. Keep the roam inside an area you draw on the map. You can also preview planting circles and spiral roaming.
 - [Capture](https://locationjoystick.shrtcts.fr/capture.html) locations from shared map links, then save them as a route.
 - Tap the game screen to walk toward that spot, without opening the app. See [Tap to Walk](https://locationjoystick.shrtcts.fr/tap-to-walk-in-a-game.html).
 - Group devices to automate control: other phones on the same Wi-Fi follow one leader phone with [Group Sync](https://locationjoystick.shrtcts.fr/group.html).

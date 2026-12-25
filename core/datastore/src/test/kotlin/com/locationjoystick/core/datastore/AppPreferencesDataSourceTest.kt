@@ -51,12 +51,16 @@ class AppPreferencesDataSourceTest {
         }
 
     @Test
-    fun `roam area round-trips with its angle and clears when set to null`() =
+    fun `roam area round-trips point for point, clears when set to null and reads as none when invalid`() =
         runTest {
-            val area = RoamArea(LatLng(48.85, 2.35), LatLng(48.86, 2.37), 45.0)
+            // Coordinates with no short decimal form: a save that rounds them would change the shape.
+            val area = RoamArea(listOf(LatLng(0.1 + 0.2, 1.0 / 3), LatLng(0.3002, 1.0 / 3), LatLng(0.3002, 0.3336)))
+            assertTrue(area.isValid())
             dataSource.updateRoamingDefaults(RoamingDefaults(area = area))
             assertEquals(area, dataSource.getRoamingDefaults().first().area)
             dataSource.updateRoamingDefaults(RoamingDefaults(area = null))
+            assertNull(dataSource.getRoamingDefaults().first().area)
+            dataSource.updateRoamingDefaults(RoamingDefaults(area = RoamArea(area.points.take(2))))
             assertNull(dataSource.getRoamingDefaults().first().area)
         }
 

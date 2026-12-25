@@ -54,8 +54,9 @@
     <string name="map_route_complete">"Ruta completada"</string>
     <string name="map_roaming_complete">"Modo vagar completado"</string>
     <string name="map_speed_strip_with_eta">"%1$s · ~%2$s"</string>
-    <string name="map_roam_area_hint_draw">"Arrastra en el mapa para dibujar el área"</string>
-    <string name="map_roam_area_hint_edit">"Arrastra una esquina para cambiar el tamaño, el centro para mover, el asa superior para girar"</string>
+    <string name="map_roam_area_hint_draw">"Rodea un lugar del mapa con un dedo"</string>
+    <string name="map_roam_area_hint_review">"Toca Listo para vagar solo dentro de esta forma"</string>
+    <string name="map_roam_area_hint_rejected">"La forma es demasiado pequeña, grande o fina. Vuelve a rodear un lugar."</string>
     <string name="map_roam_area_done">"Listo"</string>
     <string name="map_roam_area_redraw">"Redibujar"</string>
 </resources>

@@ -135,15 +135,7 @@ internal object SettingsExportCodec {
         roamingObj.put("plantingExpandOnly", data.settings.roamingDefaults.plantingExpandOnly)
         roamingObj.put("plantingSpeedProfileId", data.settings.roamingDefaults.plantingSpeedProfileId)
         data.settings.roamingDefaults.area?.let { area ->
-            roamingObj.put(
-                "area",
-                JSONObject()
-                    .put("swLat", area.sw.latitude)
-                    .put("swLng", area.sw.longitude)
-                    .put("neLat", area.ne.latitude)
-                    .put("neLng", area.ne.longitude)
-                    .put("angleDeg", area.angleDeg),
-            )
+            roamingObj.put("area", JSONArray(area.points.map { JSONObject().put("lat", it.latitude).put("lon", it.longitude) }))
         }
         settingsObj.put("roamingDefaults", roamingObj)
         root.put("settings", settingsObj)
@@ -383,7 +375,7 @@ internal object SettingsExportCodec {
                             "plantingSpeedProfileId",
                             RoamingDefaults().plantingSpeedProfileId,
                         ),
-                    area = roamingDefaultsObj.optJSONObject("area")?.toRoamArea(),
+                    area = roamingDefaultsObj.optJSONArray("area")?.toRoamArea(),
                 )
             } else {
                 RoamingDefaults()
@@ -589,12 +581,9 @@ private fun parseSavedItemSortMode(
         },
     )
 
-/** An area with a missing key or an invalid shape reads as no area, so an old or hand-edited export still imports. */
-private fun JSONObject.toRoamArea(): RoamArea? {
-    if (!has("swLat") || !has("swLng") || !has("neLat") || !has("neLng")) return null
-    return RoamArea(
-        sw = LatLng(optDouble("swLat"), optDouble("swLng")),
-        ne = LatLng(optDouble("neLat"), optDouble("neLng")),
-        angleDeg = optDouble("angleDeg", 0.0),
-    ).takeIf { it.isValid() }
+/** An area with a missing coordinate or an invalid shape reads as no area, so a hand-edited export still imports. */
+private fun JSONArray.toRoamArea(): RoamArea? {
+    val points =
+        List(length()) { i -> optJSONObject(i).let { LatLng(it?.optDouble("lat") ?: Double.NaN, it?.optDouble("lon") ?: Double.NaN) } }
+    return RoamArea(points).takeIf { it.isValid() }
 }

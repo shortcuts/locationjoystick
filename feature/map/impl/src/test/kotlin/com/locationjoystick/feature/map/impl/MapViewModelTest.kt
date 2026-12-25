@@ -62,6 +62,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.math.cos
+import kotlin.math.sin
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MapViewModelTest {
@@ -1090,13 +1092,13 @@ class MapViewModelTest {
     @Test
     fun `drawing and finishing a roam area saves it and brings the sheet back, clearing saves null`() =
         runTest {
-            val area = RoamArea.fromCenter(LatLng(48.85, 2.35), 300.0, 200.0, 30.0)
+            val area = RoamArea(listOf(LatLng(48.85, 2.35), LatLng(48.86, 2.35), LatLng(48.86, 2.37)))
             viewModel.onAction(MapAction.OpenRoamingSheet)
             viewModel.onAction(MapAction.EditRoamArea)
             assertTrue(viewModel.uiState.value.isRoamingSheetMinimized)
-            assertEquals(RoamAreaEditState.Drawing, viewModel.uiState.value.roamAreaEdit)
+            assertEquals(RoamAreaEditState.Drawing(), viewModel.uiState.value.roamAreaEdit)
 
-            viewModel.onAction(MapAction.RoamAreaDrawn(area))
+            viewModel.onAction(MapAction.RoamAreaDrawn(area.points))
             viewModel.onAction(MapAction.FinishRoamArea)
             advanceUntilIdle()
             assertEquals(RoamAreaEditState.Off, viewModel.uiState.value.roamAreaEdit)
@@ -1115,6 +1117,20 @@ class MapViewModelTest {
                     ?.area,
             )
             coVerify { settingsRepository.updateRoamingDefaults(RoamingDefaults(area = null)) }
+        }
+
+    @Test
+    fun `a drawing too short for a line is refused, and one with too many points is thinned out`() =
+        runTest {
+            viewModel.onAction(MapAction.OpenRoamingSheet)
+            viewModel.onAction(MapAction.EditRoamArea)
+            viewModel.onAction(MapAction.RoamAreaDrawn(emptyList()))
+            assertEquals(RoamAreaEditState.Drawing(rejected = true), viewModel.uiState.value.roamAreaEdit)
+
+            val circle = List(1000) { LatLng(48.85 + 0.01 * sin(it * 0.00628), 2.35 + 0.01 * cos(it * 0.00628)) }
+            viewModel.onAction(MapAction.RoamAreaDrawn(circle))
+            val drawn = (viewModel.uiState.value.roamAreaEdit as RoamAreaEditState.Review).area
+            assertEquals(200, drawn.points.size)
         }
 
     @Test

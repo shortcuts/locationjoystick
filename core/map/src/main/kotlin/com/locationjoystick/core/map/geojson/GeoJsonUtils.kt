@@ -68,8 +68,8 @@ fun buildRoamAreaGeoJson(
     projection: MapProjection,
 ): String {
     if (area == null) return emptyGeoJson()
-    val corners = projection.toMap(area.corners())
-    return buildLineGeoJson(corners + corners.first())
+    val ring = projection.toMap(area.points)
+    return buildLineGeoJson(ring + ring.first())
 }
 
 fun buildPointsGeoJson(points: List<LatLng>): String {

@@ -15,6 +15,7 @@ Key files: `DrawLineLayer` in `:core:map`, `DrawnLine.kt` in `:core:common`, the
 - A drag on the map already pans it, and a long press already starts a walk. A gesture on the map itself would clash with both.
 - A transparent layer above the map view takes the drag, so the map never sees the touches. Removing the layer ends draw mode in one state change. Switching MapLibre's scroll and zoom gestures off instead is global and easy to leave off after an error.
 - The layer converts each screen point through the map projection and the tile source projection. It stores WGS-84 only ([map.md](map.md), "GCJ-02 boundary").
+- The roam area editor uses the same layer to draw a shape ([roaming.md](roaming.md), "Roam area"). It also asks the layer to report a drag too short for a line, because the editor must answer every drawing.
 - The layer draws its own preview in screen space. The floating map resets its map sources on every update, so a map source would flicker.
 
 ## Point density

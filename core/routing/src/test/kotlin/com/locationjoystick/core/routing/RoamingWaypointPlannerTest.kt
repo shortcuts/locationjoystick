@@ -253,31 +253,113 @@ class RoamingWaypointPlannerTest {
         center.longitude + eastM / (111_194.9266 * cos(Math.toRadians(center.latitude))),
     )
 
-    private val box = RoamArea.fromCenter(center, 400.0, 400.0)
+    private fun square(
+        eastM: Double,
+        half: Double = 200.0,
+    ) = RoamArea(listOf(at(eastM - half, -half), at(eastM - half, half), at(eastM + half, half), at(eastM + half, -half)))
+
+    private val box = square(0.0)
+
+    /** Two towers 600 m apart, joined at the bottom. The start is in the left one. */
+    private val u =
+        RoamArea(
+            listOf(
+                at(-100.0, -900.0),
+                at(900.0, -900.0),
+                at(900.0, 100.0),
+                at(700.0, 100.0),
+                at(700.0, -700.0),
+                at(100.0, -700.0),
+                at(100.0, 100.0),
+                at(-100.0, 100.0),
+            ),
+        )
+
+    private fun assertStaysIn(
+        area: RoamArea,
+        route: List<LatLng>,
+    ) = route.zipWithNext().forEach { (a, b) -> assertTrue("$a to $b leaves the area", area.containsSegment(a, b)) }
 
     @Test
-    fun `planRoute straight-line with area keeps every waypoint inside at any angle and returns to start`() =
+    fun `planRoute straight-line in a concave area keeps every leg inside and returns to start`() =
         runBlocking {
-            listOf(0.0, 45.0, 90.0).forEach { angle ->
-                val area = box.copy(angleDeg = angle)
+            repeat(20) {
                 val config =
                     RoamingConfig(
                         centerPosition = center,
                         radiusMeters = 5.0,
-                        distanceMeters = 1000.0,
+                        distanceMeters = 3000.0,
                         returnToInitialLocation = true,
-                        area = area,
+                        area = u,
                     )
                 val route = engine.planRoute(config)
-                route.forEach { assertTrue("angle $angle outside", area.contains(it)) }
+                assertStaysIn(u, route)
                 assertEquals(center, route.last())
+                assertTrue("never left the first tower", route.any { it.longitude > at(400.0, 0.0).longitude })
+            }
+        }
+
+    @Test
+    fun `planRoute straight-line in a thin area around corners still moves and stays inside`() =
+        runBlocking {
+            // A narrow path with four bends: a random target is almost never in sight.
+            val ys = listOf(0.0, 500.0, 0.0, 500.0, 0.0)
+            val upper = ys.mapIndexed { i, y -> at(i * 200.0, y + 8.0) }
+            val lower = ys.mapIndexed { i, y -> at(i * 200.0, y - 8.0) }.reversed()
+            val area = RoamArea(upper + lower)
+            assertTrue(area.isValid())
+            val config =
+                RoamingConfig(centerPosition = area.nearestInside(center), radiusMeters = 5.0, distanceMeters = 1000.0, area = area)
+            val route = engine.planRoute(config)
+            assertStaysIn(area, route)
+            assertTrue(route.zipWithNext().sumOf { (a, b) -> a.distanceTo(b) } > 100.0)
+        }
+
+    @Test
+    fun `planRoute road-following in a concave area keeps every straight fallback leg inside`() =
+        runBlocking {
+            coEvery { mockOsrmClient.getRouteWithDistance(any(), any()) } returns Result.failure(Exception("Network error"))
+            repeat(20) {
+                val config =
+                    RoamingConfig(
+                        centerPosition = center,
+                        radiusMeters = 5.0,
+                        distanceMeters = 3000.0,
+                        useRoadSnapping = true,
+                        returnToInitialLocation = true,
+                        area = u,
+                    )
+                val route = engine.planRoute(config)
+                assertStaysIn(u, route)
+                assertEquals(center, route.last())
+            }
+        }
+
+    @Test
+    fun `planRoute road-following drops a road that crosses the gap of a concave area between two far points`() =
+        runBlocking {
+            coEvery { mockOsrmClient.getRouteWithDistance(any(), any()) } answers {
+                Result.success(OsrmRouteResult(waypoints = it.invocation.args[1] as List<LatLng>, distanceMeters = 600.0))
+            }
+            repeat(20) {
+                val config =
+                    RoamingConfig(
+                        centerPosition = center,
+                        radiusMeters = 5.0,
+                        distanceMeters = 3000.0,
+                        useRoadSnapping = true,
+                        returnToInitialLocation = true,
+                        area = u,
+                    )
+                val route = engine.planRoute(config)
+                assertTrue(u.staysWithin(route, 101.0))
             }
         }
 
     @Test
     fun `planRoute straight-line from outside the area walks in first and returns inside`() =
         runBlocking {
-            val area = RoamArea.fromCenter(at(500.0, 0.0), 400.0, 400.0)
+            val area = square(500.0)
             val config =
                 RoamingConfig(
                     centerPosition = center,
@@ -344,7 +426,7 @@ class RoamingWaypointPlannerTest {
             coEvery { mockOsrmClient.getRouteWithDistance(any(), any()) } answers {
                 Result.success(OsrmRouteResult(waypoints = it.invocation.args[1] as List<LatLng>, distanceMeters = 600.0))
             }
-            val area = RoamArea.fromCenter(at(500.0, 0.0), 400.0, 400.0)
+            val area = square(500.0)
             val config =
                 RoamingConfig(
                     centerPosition = center,

@@ -2,7 +2,7 @@
   "version": "1.9.0",
   "date": "2026-12-20",
   "entries": [
-    { "category": "feat", "scope": "Roaming Mode", "summary": "You can now keep a roam inside an area you draw on the map. Open the roaming sheet, tap Set area on map, drag to draw a box, then move, resize or rotate it. The roam only picks targets inside the box and walks in from outside if it starts elsewhere. A roam that follows roads may step at most 100 m outside the box. The Control API takes the same box, so other tools can set it." },
+    { "category": "feat", "scope": "Roaming Mode", "summary": "You can now keep a roam inside an area you draw on the map. Open the roaming sheet, tap Set area on map, and circle a spot with your finger. The roam only picks targets inside your shape and walks in from outside if it starts elsewhere. A roam that follows roads may step at most 100 m outside the shape. The Control API takes a shape too, so other tools can set it." },
     { "category": "feat", "scope": "Map (MapLibre)", "summary": "Place search finds more malls, restaurants and villages, even with a slightly wrong spelling, and lists places near the middle of the map first." },
     { "category": "feat", "scope": "Map (MapLibre)", "summary": "Your saved favorites and routes now show on the map and the floating map. Tap a favorite on the map to teleport or walk there, or tap a route to start it with the usual options. Turn it off in Settings, Favorites & routes." },
     { "category": "fix", "scope": "Reconnect accessory", "summary": "A reconnect tap now always counts toward the limit of tries, even when you leave the game, the screen turns off or the check stalls right after it. Before, those taps went uncounted, so the game could show its too-many-tries message." },

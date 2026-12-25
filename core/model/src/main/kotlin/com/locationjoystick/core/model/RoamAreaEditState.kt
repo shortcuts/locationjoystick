@@ -4,10 +4,13 @@ package com.locationjoystick.core.model
 sealed interface RoamAreaEditState {
     data object Off : RoamAreaEditState
 
-    /** Waiting for the first drag, which draws the box. */
-    data object Drawing : RoamAreaEditState
+    /** Waiting for a drawing. [rejected] is true when the last one could not hold a roam, so the user is told. */
+    data class Drawing(
+        val rejected: Boolean = false,
+    ) : RoamAreaEditState
 
-    data class Editing(
+    /** Shows a finished shape that waits for Done, Redraw or Cancel. */
+    data class Review(
         val area: RoamArea,
     ) : RoamAreaEditState
 }
@@ -18,15 +21,12 @@ sealed interface RoamAreaEditEvent {
         val existing: RoamArea?,
     ) : RoamAreaEditEvent
 
+    /** The finger lifted. An invalid [area] is refused and the editor waits for another drawing. */
     data class Drawn(
         val area: RoamArea,
     ) : RoamAreaEditEvent
 
-    data class Changed(
-        val area: RoamArea,
-    ) : RoamAreaEditEvent
-
-    /** Throws the box away and waits for a new drag. */
+    /** Throws the shape away and waits for a new drawing. */
     data object Redraw : RoamAreaEditEvent
 
     data object Finish : RoamAreaEditEvent
@@ -39,18 +39,22 @@ fun RoamAreaEditState.next(event: RoamAreaEditEvent): RoamAreaEditState? =
     when (event) {
         is RoamAreaEditEvent.Begin ->
             if (this is RoamAreaEditState.Off) {
-                event.existing?.let { RoamAreaEditState.Editing(it) } ?: RoamAreaEditState.Drawing
+                event.existing?.let { RoamAreaEditState.Review(it) } ?: RoamAreaEditState.Drawing()
             } else {
                 null
             }
-        is RoamAreaEditEvent.Drawn -> if (this is RoamAreaEditState.Drawing) RoamAreaEditState.Editing(event.area) else null
-        is RoamAreaEditEvent.Changed -> if (this is RoamAreaEditState.Editing) RoamAreaEditState.Editing(event.area) else null
-        RoamAreaEditEvent.Redraw -> if (this is RoamAreaEditState.Editing) RoamAreaEditState.Drawing else null
-        RoamAreaEditEvent.Finish -> if (this is RoamAreaEditState.Editing) RoamAreaEditState.Off else null
+        is RoamAreaEditEvent.Drawn ->
+            when {
+                this !is RoamAreaEditState.Drawing -> null
+                event.area.isValid() -> RoamAreaEditState.Review(event.area)
+                else -> RoamAreaEditState.Drawing(rejected = true)
+            }
+        RoamAreaEditEvent.Redraw -> if (this is RoamAreaEditState.Review) RoamAreaEditState.Drawing() else null
+        RoamAreaEditEvent.Finish -> if (this is RoamAreaEditState.Review) RoamAreaEditState.Off else null
         RoamAreaEditEvent.Cancel -> if (this is RoamAreaEditState.Off) null else RoamAreaEditState.Off
     }
 
-/** The box being edited, or null while drawing or off. */
-val RoamAreaEditState.editingArea: RoamArea? get() = (this as? RoamAreaEditState.Editing)?.area
+/** The finished shape on screen, or null while drawing or off. */
+val RoamAreaEditState.reviewedArea: RoamArea? get() = (this as? RoamAreaEditState.Review)?.area
 
 val RoamAreaEditState.isActive: Boolean get() = this !is RoamAreaEditState.Off

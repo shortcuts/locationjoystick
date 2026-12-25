@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.locationjoystick.core.common.util.etaSeconds
 import com.locationjoystick.core.common.util.formatCapturedPointsForClipboard
 import com.locationjoystick.core.common.util.parsePastedCoordinates
+import com.locationjoystick.core.common.util.thinnedTo
 import com.locationjoystick.core.data.CaptureCoordinatesRepository
 import com.locationjoystick.core.data.CooldownState
 import com.locationjoystick.core.data.DeepLinkRepository
@@ -27,8 +28,8 @@ import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamAreaEditEvent
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.RouteStartConfig
-import com.locationjoystick.core.model.editingArea
 import com.locationjoystick.core.model.next
+import com.locationjoystick.core.model.reviewedArea
 import com.locationjoystick.core.model.toConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -622,14 +623,13 @@ class MapViewModel
                     if (!_uiState.value.isRoamingSheetMinimized) sheet(SheetEvent.MinimizeRoaming)
                 }
 
-                is MapAction.RoamAreaDrawn -> areaEdit(RoamAreaEditEvent.Drawn(action.area))
-
-                is MapAction.RoamAreaChanged -> areaEdit(RoamAreaEditEvent.Changed(action.area))
+                is MapAction.RoamAreaDrawn ->
+                    areaEdit(RoamAreaEditEvent.Drawn(RoamArea(action.points.thinnedTo(RoamArea.MAX_POINTS))))
 
                 MapAction.RedrawRoamArea -> areaEdit(RoamAreaEditEvent.Redraw)
 
                 MapAction.FinishRoamArea -> {
-                    val area = _uiState.value.roamAreaEdit.editingArea ?: return
+                    val area = _uiState.value.roamAreaEdit.reviewedArea ?: return
                     areaEdit(RoamAreaEditEvent.Finish)
                     applyRoamArea(area)
                 }

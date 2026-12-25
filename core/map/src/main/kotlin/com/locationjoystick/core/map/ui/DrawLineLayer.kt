@@ -32,7 +32,8 @@ import org.maplibre.android.maps.MapLibreMap
 /**
  * Transparent layer over a map that records one finger drag as a WGS-84 line. It sits above the
  * map view, so the map never sees the touches and pan, zoom and long-press stay untouched.
- * Compose it only while draw mode is on; [onLine] gets the simplified line on release.
+ * Compose it only while draw mode is on; [onLine] gets the simplified line on release, or
+ * [onTooShort] runs when the drag left no line.
  */
 @Composable
 fun DrawLineLayer(
@@ -40,6 +41,7 @@ fun DrawLineLayer(
     projection: MapProjection,
     onLine: (List<LatLng>) -> Unit,
     modifier: Modifier = Modifier,
+    onTooShort: () -> Unit = {},
     strokeColor: Color = MaterialTheme.colorScheme.primary,
     strokeWidthPx: Float = 8f,
 ) {
@@ -47,6 +49,7 @@ fun DrawLineLayer(
     val screenPoints = remember { mutableStateListOf<Offset>() }
     val currentProjection by rememberUpdatedState(projection)
     val currentOnLine by rememberUpdatedState(onLine)
+    val currentOnTooShort by rememberUpdatedState(onTooShort)
 
     fun wgs(at: Offset): LatLng? {
         val latLng = map?.projection?.fromScreenLocation(PointF(at.x, at.y)) ?: return null
@@ -76,7 +79,7 @@ fun DrawLineLayer(
                             val (next, line) = state.finished()
                             state = next
                             screenPoints.clear()
-                            line?.let(currentOnLine)
+                            if (line != null) currentOnLine(line) else currentOnTooShort()
                         },
                         onDragCancel = {
                             state = DrawLineState.Armed

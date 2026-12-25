@@ -80,6 +80,21 @@ class DrawnLineTest {
     }
 
     @Test
+    fun `a closed scribble keeps its shape`() {
+        val square =
+            listOf(
+                origin,
+                north(100.0),
+                LatLng(north(100.0).latitude, origin.longitude + 0.001),
+                LatLng(
+                    origin.latitude,
+                    origin.longitude + 0.001,
+                ),
+            )
+        assertEquals(square + origin, finishDrawnLine(square + origin))
+    }
+
+    @Test
     fun `the cap keeps the true end point when float steps would drift`() {
         val spiral =
             List(10_004) {

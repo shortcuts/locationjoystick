@@ -71,8 +71,8 @@ import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.RecentSearch
 import com.locationjoystick.core.model.RouteStartConfig
-import com.locationjoystick.core.model.editingArea
 import com.locationjoystick.core.model.isActive
+import com.locationjoystick.core.model.reviewedArea
 import com.locationjoystick.feature.map.api.MAP_ROUTE
 import com.locationjoystick.feature.map.impl.R
 import kotlinx.coroutines.flow.Flow
@@ -430,7 +430,7 @@ internal fun MapScreen(
                         },
                     )
 
-                    // The editor layer draws the box itself while editing, so the map outline would double it.
+                    // The editor layer draws the shape itself while it is open, so the map outline would double it.
                     roamAreaSource.value?.setGeoJson(
                         buildRoamAreaGeoJson(uiState.roamAreaOnMap.takeIf { !uiState.roamAreaEdit.isActive }, proj),
                     )
@@ -492,15 +492,19 @@ internal fun MapScreen(
             }
 
             if (uiState.roamAreaEdit.isActive) {
-                RoamAreaLayer(
-                    map = mapRef.value,
-                    projection = proj,
-                    area = uiState.roamAreaEdit.editingArea,
-                    onDrawn = { onAction(MapAction.RoamAreaDrawn(it)) },
-                    onChange = { onAction(MapAction.RoamAreaChanged(it)) },
-                )
+                val reviewed = uiState.roamAreaEdit.reviewedArea
+                if (reviewed == null) {
+                    DrawLineLayer(
+                        map = mapRef.value,
+                        projection = proj,
+                        onLine = { onAction(MapAction.RoamAreaDrawn(it)) },
+                        onTooShort = { onAction(MapAction.RoamAreaDrawn(emptyList())) },
+                    )
+                } else {
+                    RoamAreaLayer(map = mapRef.value, projection = proj, area = reviewed)
+                }
                 RoamAreaEditBar(
-                    isDrawing = uiState.roamAreaEdit.editingArea == null,
+                    state = uiState.roamAreaEdit,
                     onAction = onAction,
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = paddingValues.calculateTopPadding() + LjSpacing.sm),
                 )
