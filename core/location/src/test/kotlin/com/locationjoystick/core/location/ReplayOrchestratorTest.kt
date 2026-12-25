@@ -710,6 +710,21 @@ class ReplayOrchestratorTest {
         }
 
     @Test
+    fun handleCancel_keepsTheLineOnlyWhenAWalkOrRoamOwnsIt() =
+        runTest {
+            val line = listOf(LatLng(1.0, 1.0), LatLng(2.0, 2.0))
+            for (mode in MockMode.entries) {
+                locationRepository.setMockMode(mode)
+                locationRepository.setRouteWaypoints(line)
+
+                orchestrator.handleCancel()
+
+                val expected = if (mode == MockMode.WALK_TO || mode == MockMode.ROAMING) line else null
+                assertEquals("$mode", expected, locationRepository.routeWaypoints.value)
+            }
+        }
+
+    @Test
     fun replayFinishingAfterAWalkReplacedIt_keepsTheWalk() =
         runTest {
             val onComplete = slot<() -> Unit>()

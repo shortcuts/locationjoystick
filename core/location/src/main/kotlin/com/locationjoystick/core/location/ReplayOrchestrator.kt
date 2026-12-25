@@ -380,8 +380,9 @@ internal class ReplayOrchestrator(
         abortInFlightStart()
         activeReplayJob?.cancelAndJoin()
         activeReplayJob = null
-        // A walk via roads that replaced this replay already draws its own line here.
-        if (locationRepository.currentMode.value != MockMode.WALK_TO) locationRepository.setRouteWaypoints(null)
+        // A walk via roads or a roam that replaced this replay already draws its own line here.
+        val mode = locationRepository.currentMode.value
+        if (mode != MockMode.WALK_TO && mode != MockMode.ROAMING) locationRepository.setRouteWaypoints(null)
         locationRepository.setRouteProgress(null)
         activeReplayer.stop()
         locationRepository.endRoute(reason)
