@@ -19,6 +19,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,6 +43,11 @@ internal sealed interface GroupModeState {
     data class Rediscovering(
         val job: Job,
     ) : GroupModeState
+
+    /** Follower mode was asked for but polling has not started. */
+    data class EnteringFollower(
+        val job: Job,
+    ) : GroupModeState
 }
 
 private val GroupModeState.job: Job?
@@ -49,6 +55,7 @@ private val GroupModeState.job: Job?
         when (this) {
             is GroupModeState.RestoringFollower -> job
             is GroupModeState.Rediscovering -> job
+            is GroupModeState.EnteringFollower -> job
             else -> null
         }
 
@@ -265,10 +272,40 @@ internal class GroupModeController(
         job: Job,
         wrap: (Job) -> GroupModeState,
     ) {
-        if (transition { if (it is GroupModeState.Advertising) null else wrap(job) }) job.start() else job.cancel()
+        val accepted =
+            transition {
+                val entering = it is GroupModeState.EnteringFollower && !it.job.isCompleted
+                if (it is GroupModeState.Advertising || entering) null else wrap(job)
+            }
+        if (accepted) job.start() else job.cancel()
     }
 
-    /** Cancels any in-flight follower restoration or rediscovery job. */
+    /** Runs [prepare], then [start], unless a role change came in between. */
+    fun enterFollower(
+        prepare: suspend () -> Unit,
+        start: () -> Unit,
+    ) {
+        val job =
+            scope.launch(start = CoroutineStart.LAZY) {
+                // A half-cancelled replay would leave its route state behind.
+                withContext(NonCancellable) { prepare() }
+                startIfStillEntering(coroutineContext.job, start)
+            }
+        startJob(job, GroupModeState::EnteringFollower)
+    }
+
+    /** Holds the lock of [transition] over [start], so an exit either prevents the start or comes after it. */
+    @Synchronized
+    private fun startIfStillEntering(
+        job: Job,
+        start: () -> Unit,
+    ) {
+        if (state.job !== job) return
+        start()
+        transition { GroupModeState.Idle }
+    }
+
+    /** Cancels any in-flight follower entry, restoration or rediscovery job. */
     fun stopFollowerRestoration() {
         transition { if (it.job != null) GroupModeState.Idle else it }
     }

@@ -166,6 +166,45 @@ class GroupModeControllerTest {
     }
 
     @Test
+    fun `a follower entry starts once and returns to Idle`() {
+        val controller = newController(GroupState.None)
+        var starts = 0
+
+        controller.enterFollower(prepare = {}, start = { starts++ })
+        settle()
+
+        assertEquals(1, starts)
+        assertEquals(GroupModeState.Idle, controller.state)
+    }
+
+    @Test
+    fun `a follower entry that is still preparing never starts after an exit`() {
+        val controller = newController(GroupState.None)
+        val started = mutableListOf<String>()
+
+        controller.enterFollower(prepare = { gate.await() }, start = { started += "new" })
+        controller.stopFollowerRestoration()
+        controller.enterFollower(prepare = {}, start = { started += "old" })
+        gate.complete(null)
+        settle()
+
+        assertEquals(listOf("old"), started)
+    }
+
+    @Test
+    fun `a late loss of the old group does not cancel a follower entry`() {
+        val controller = newController(GroupState.None)
+        var starts = 0
+
+        controller.enterFollower(prepare = { gate.await() }, start = { starts++ })
+        controller.rediscoverFollowerGroup("AAA111")
+        gate.complete(null)
+        settle()
+
+        assertEquals(1, starts)
+    }
+
+    @Test
     fun `stopAdvertising while idle does nothing`() {
         val controller = newController(GroupState.None)
         controller.stopAdvertising()

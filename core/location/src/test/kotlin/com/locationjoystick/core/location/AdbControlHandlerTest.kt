@@ -17,6 +17,7 @@ import com.locationjoystick.core.model.GroupState
 import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.ReconnectRunResult
 import com.locationjoystick.core.model.ReconnectStatus
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -26,18 +27,21 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
+import io.mockk.verifySequence
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -331,9 +335,64 @@ class AdbControlHandlerTest {
         runTest {
             every { starter.start(followIntent) } throws IllegalStateException("background start")
             assertEquals("start_refused", run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras).second.getString("error"))
+            verify(exactly = 0) { starter.start(exitIntent) }
             every { starter.start(followIntent) } returns Unit
             assertEquals("timeout", run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras).second.getString("error"))
             coVerify(exactly = 0) { groups.joinGroup(any()) }
+        }
+
+    @Test
+    fun `a join that times out sends the service back to the role the phone had`() =
+        runTest {
+            val oldFollowIntent = mockk<Intent>()
+            val oldLeader = GroupInvite("10.0.0.3", 7000, "AB12CD")
+            every { MockLocationIntentBuilder.enterFollower(context, oldLeader) } returns oldFollowIntent
+            listOf(
+                GroupState.None to exitIntent,
+                GroupState.Follower("AB12CD", "10.0.0.3", 7000, followerModeEnabled = false) to exitIntent,
+                GroupState.Follower("AB12CD", "10.0.0.3", 7000, followerModeEnabled = true) to oldFollowIntent,
+            ).forEach { (state, undoIntent) ->
+                clearMocks(starter)
+                groupState.value = state
+                val (ok, json) = run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras)
+                assertFalse("$state", ok)
+                assertEquals("timeout", json.getString("error"))
+                assertEquals(state, groupState.value)
+                verifySequence {
+                    starter.start(followIntent)
+                    starter.start(undoIntent)
+                }
+            }
+        }
+
+    @Test
+    fun `a leader whose join times out leads its group again with sharing and api as before`() =
+        runTest {
+            groupState.value = GroupState.Leader("AB12CD", "10.0.0.7", 7000, sharingEnabled = false)
+            serverState.value = LeaderServerState.Running(mockk(), apiKey = "k")
+            every { starter.start(followIntent) } answers { serverState.value = LeaderServerState.Stopped }
+            every { starter.start(startIntent) } answers {
+                serverRuns()
+                groupState.value = GroupState.Leader("AB12CD", "10.0.0.7", 8080, sharingEnabled = true)
+            }
+            val (ok, json) = run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras)
+            assertFalse(ok)
+            assertEquals("timeout", json.getString("error"))
+            assertEquals("LEADER", json.getString("role"))
+            assertEquals("k", json.getString("apiKey"))
+            verify(exactly = 1) { MockLocationIntentBuilder.startLeader(context, "AB12CD") }
+            // An idle exit stops the service, which would kill the leader start.
+            verify(exactly = 0) { starter.start(exitIntent) }
+            coVerify(exactly = 1) { groups.setSharingEnabled(false) }
+        }
+
+    @Test
+    fun `a join whose undo also hangs still answers inside the broadcast limit`() =
+        runTest {
+            groupState.value = GroupState.Leader("AB12CD", "10.0.0.7", 7000)
+            run(ServiceConstants.ACTION_ADB_GROUP_JOIN, joinExtras)
+            // The two probes before the wait can take 3.2 s of the ten.
+            assertTrue("waited $currentTime ms", currentTime <= 6_000L)
         }
 
     @Test

@@ -8,7 +8,7 @@ import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Job
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,7 +30,8 @@ class LeaderStopKeepsServerTest {
             isGroupLeader = role == GroupRole.LEADER
             stubGroupMode(
                 GroupModeController(
-                    scope = CoroutineScope(SupervisorJob()),
+                    // Cancelled: the follower entry needs parts that only onCreate builds.
+                    scope = CoroutineScope(Job().apply { cancel() }),
                     leaderSyncServer = server,
                     controlApiRoutes = mockk(relaxed = true),
                     contentApiRoutes = mockk(relaxed = true),

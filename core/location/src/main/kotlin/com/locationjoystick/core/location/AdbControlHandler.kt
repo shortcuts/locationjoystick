@@ -41,6 +41,10 @@ private const val TAG = "AdbControlHandler"
 /** `goAsync` allows about ten seconds, so each wait for the service stays below it. */
 internal const val COMMAND_TIMEOUT_MS = 8_000L
 
+/** A join spends up to 3.2 s on its two probes first, and its undo must fit in the same `goAsync` limit. */
+private const val FOLLOW_TIMEOUT_MS = 3_000L
+private const val UNDO_TIMEOUT_MS = 2_500L
+
 private const val STARTED = "started"
 private const val MISSING_PERMISSIONS = "missing_permissions"
 private const val FOLLOW_CHECK_INTERVAL_MS = 50L
@@ -135,13 +139,52 @@ class AdbControlHandler
             val ownAddress = NetworkUtils.getLocalIpAddress()
             if (ownAddress == null || !hasLocalNetworkPermission()) return "no_local_network"
             if (ownAddress == host) return "bad_args"
-            val outcome = withTimeoutOrNull(COMMAND_TIMEOUT_MS) { startFollowing(leader) } ?: "timeout"
-            if (outcome != STARTED) return outcome
+            val apiWasEnabled = leaderSyncServer.state.value.apiEnabled
+            startFollowing(leader)?.let { return it }
+            val follows =
+                withTimeoutOrNull(FOLLOW_TIMEOUT_MS) {
+                    while (!followerSyncClient.isPollingLeader(leader)) delay(FOLLOW_CHECK_INTERVAL_MS)
+                    true
+                }
+            if (follows == null) {
+                returnToStoredRole(apiWasEnabled)
+                return "timeout"
+            }
             groupRepository.joinGroup(leader)
             return null
         }
 
-        private suspend fun startFollowing(leader: GroupInvite): String {
+        /**
+         * Undoes a follower start that the service took but did not finish. Each role needs one intent, because an
+         * exit stops an idle service and would kill a start sent next to it.
+         */
+        private suspend fun returnToStoredRole(apiWasEnabled: Boolean) {
+            val stored = groupRepository.groupState.first()
+            if (stored is GroupState.Leader) {
+                startLeader(stored.groupId, UNDO_TIMEOUT_MS)?.let {
+                    Log.w(TAG, "leader not restored: $it")
+                    return
+                }
+                // A leader start turns sharing on, and a new server starts with the API off.
+                if (!stored.sharingEnabled) groupRepository.setSharingEnabled(false)
+                if (apiWasEnabled) leaderSyncServer.enableApi(groupRepository.getOrCreateApiKey())
+                return
+            }
+            val undo =
+                if (stored is GroupState.Follower && stored.followerModeEnabled) {
+                    MockLocationIntentBuilder.enterFollower(context, GroupInvite(stored.host, stored.port, stored.groupId))
+                } else {
+                    MockLocationIntentBuilder.exitFollower(context)
+                }
+            try {
+                serviceStarter.start(undo)
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "join not undone", e)
+            }
+        }
+
+        /** Null once the start is sent, else the refusal code; nothing has changed then. */
+        private suspend fun startFollowing(leader: GroupInvite): String? {
             var probe = followerSyncClient.probeGroup(leader)
             // One request can miss a leader whose Wi-Fi is in power save.
             if (probe == GroupProbe.UNREACHABLE) probe = followerSyncClient.probeGroup(leader)
@@ -156,8 +199,7 @@ class AdbControlHandler
                 Log.w(TAG, "service start refused", e)
                 return "start_refused"
             }
-            while (!followerSyncClient.isPollingLeader(leader)) delay(FOLLOW_CHECK_INTERVAL_MS)
-            return STARTED
+            return null
         }
 
         private fun hasLocalNetworkPermission(): Boolean = Build.VERSION.SDK_INT < 37 || isGranted(Manifest.permission.ACCESS_LOCAL_NETWORK)
@@ -183,9 +225,14 @@ class AdbControlHandler
             }
 
         /** Null once the service reports the group, else the refusal code. */
-        private suspend fun startLeader(code: String): String? {
+        private suspend fun startLeader(
+            code: String,
+            timeoutMs: Long = COMMAND_TIMEOUT_MS,
+        ): String? {
+            // After a failed join this server can still run, with its stop waiting in the service queue.
+            val oldServer = (leaderSyncServer.state.value as? LeaderServerState.Running)?.executor
             val outcome =
-                withTimeoutOrNull(COMMAND_TIMEOUT_MS) {
+                withTimeoutOrNull(timeoutMs) {
                     coroutineScope {
                         // Subscribe before the start: the event is not replayed.
                         val noLan = async(start = CoroutineStart.UNDISPATCHED) { groupRepository.noLanAddressEvent.first() }
@@ -194,6 +241,7 @@ class AdbControlHandler
                             async {
                                 combine(groupRepository.groupState, leaderSyncServer.state) { group, server ->
                                     server is LeaderServerState.Running &&
+                                        server.executor !== oldServer &&
                                         group is GroupState.Leader &&
                                         group.groupId == code &&
                                         group.port == leaderSyncServer.currentPort

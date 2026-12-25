@@ -600,7 +600,7 @@ class MockLocationService : Service() {
             }
 
             is ServiceCommand.StartLeader -> {
-                groupMode.enterLeaderMode(command.groupId)
+                enterLeaderMode(command.groupId)
             }
 
             ServiceCommand.ExitLeader -> {
@@ -986,43 +986,64 @@ class MockLocationService : Service() {
     ) {
         groupMode.stopFollowerRestoration()
         groupMode.stopLeading()
-        serviceScope.launch {
-            // Await both cancellations before activating follower mode to avoid a race where
-            // a completing replay/roam tick sets the mode back after we set FOLLOWER.
-            coroutineScope {
-                launch { handleReplayCancel() }
-                launch { roamingRepository.stopRoaming(RoamEndReason.REPLACED) }
-            }
-            locationRepository.setMockMode(MockMode.FOLLOWER)
-            followerCatchUp.clear()
-            followerSyncClient.startPolling(
-                host,
-                port,
-                groupId,
-                onGroupLost = {
-                    Log.w(TAG, "Group $groupId lost — attempting NSD re-discovery before giving up")
-                    groupMode.rediscoverFollowerGroup(groupId)
-                },
-                selfState = {
-                    FollowerSelfState(
-                        spoofing = locationRepository.mockLocationState.value == MockLocationState.RUNNING,
-                        following = locationRepository.currentMode.value == MockMode.FOLLOWER,
-                        position = locationRepository.currentPosition.value,
-                        odometerM = Math.round(locationRepository.odometerMeters.value),
-                        reconnect = screenCaptureSource.reconnectStatus.value,
-                    )
-                },
-            ) { followerUpdateHandler.onUpdate(it) }
-            Log.i(TAG, "Entered FOLLOWER mode for group $groupId at $host:$port")
-        }
+        groupMode.enterFollower(
+            prepare = {
+                // Await both cancellations before activating follower mode to avoid a race where
+                // a completing replay/roam tick sets the mode back after we set FOLLOWER.
+                coroutineScope {
+                    launch { handleReplayCancel() }
+                    launch { roamingRepository.stopRoaming(RoamEndReason.REPLACED) }
+                }
+            },
+            start = { startFollowing(host, port, groupId) },
+        )
     }
 
-    internal fun exitFollowerMode() {
+    private fun startFollowing(
+        host: String,
+        port: Int,
+        groupId: String,
+    ) {
+        locationRepository.setMockMode(MockMode.FOLLOWER)
+        followerCatchUp.clear()
+        followerSyncClient.startPolling(
+            host,
+            port,
+            groupId,
+            onGroupLost = {
+                Log.w(TAG, "Group $groupId lost — attempting NSD re-discovery before giving up")
+                groupMode.rediscoverFollowerGroup(groupId)
+            },
+            selfState = {
+                FollowerSelfState(
+                    spoofing = locationRepository.mockLocationState.value == MockLocationState.RUNNING,
+                    following = locationRepository.currentMode.value == MockMode.FOLLOWER,
+                    position = locationRepository.currentPosition.value,
+                    odometerM = Math.round(locationRepository.odometerMeters.value),
+                    reconnect = screenCaptureSource.reconnectStatus.value,
+                )
+            },
+        ) { followerUpdateHandler.onUpdate(it) }
+        Log.i(TAG, "Entered FOLLOWER mode for group $groupId at $host:$port")
+    }
+
+    /** A leader follows nobody, so this also ends a follow that a failed join left behind. */
+    internal fun enterLeaderMode(groupId: String) {
+        stopFollowing()
+        if (locationRepository.currentMode.value == MockMode.FOLLOWER) locationRepository.setMockMode(MockMode.TELEPORT)
+        groupMode.enterLeaderMode(groupId)
+    }
+
+    private fun stopFollowing() {
         groupMode.stopFollowerRestoration()
         followerSyncClient.stopPolling()
         followerCatchUp.clear()
         groupRepository.setLeaderPosition(null)
         groupRepository.setLeaderActivity(null)
+    }
+
+    internal fun exitFollowerMode() {
+        stopFollowing()
         locationRepository.setMockMode(MockMode.TELEPORT)
         Log.i(TAG, "Exited FOLLOWER mode")
         stopSelfIfIdle()
