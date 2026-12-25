@@ -23,6 +23,7 @@ Run with: uv run --with pillow python -I scripts/reconnect_bench.py <subcommand>
 
 import argparse
 import csv
+import functools
 import io
 import re
 import subprocess
@@ -34,6 +35,8 @@ CORPUS = ROOT / "scripts" / "reconnect-matrix"
 BENCH = CORPUS / "bench"
 LABELS = BENCH / "labels.csv"
 OVERRIDES = BENCH / "overrides.csv"
+# Screen sizes of the test phones stay out of git.
+SCREENS = CORPUS / "screens.txt"
 
 # AppConstants.ReconnectTapConstants.SEARCH_X_MIN_PCT and SEARCH_Y_MAX_PCT.
 SEARCH_X_MIN_PCT = 0.55
@@ -48,13 +51,20 @@ def search_window(w, h):
     return int(w * SEARCH_X_MIN_PCT), int(h * SEARCH_Y_MAX_PCT)
 
 
-# Full screen heights of the phones the matrix ran on; older shots kept the whole screen.
-MATRIX_SCREEN_HEIGHTS = {2340, 2400}
+@functools.cache
+def corpus_screens():
+    """(full screen heights of the matrix phones, (w, h) of the spinner phone) from SCREENS."""
+    try:
+        meta = dict(line.split("=", 1) for line in SCREENS.read_text().split())
+        return {int(h) for h in meta["matrix_heights"].split(",")}, (int(meta["spinner_w"]), int(meta["spinner_h"]))
+    except (OSError, KeyError, ValueError) as e:
+        raise SystemExit(f"Cannot read the test phones' screen sizes from {SCREENS} ({e!r}). It needs three lines: "
+                         "matrix_heights=<h>,<h>  spinner_w=<w>  spinner_h=<h>") from e
 
 
 def matrix_screen_height(saved_h):
-    """The full screen height of a reconnect_matrix.py shot, whether or not its bottom 5% was dropped."""
-    if saved_h in MATRIX_SCREEN_HEIGHTS:
+    """The full screen height of a reconnect_matrix.py shot: older shots kept the whole screen, later ones dropped 5%."""
+    if saved_h in corpus_screens()[0]:
         return saved_h
     return round(saved_h / (1 - MATRIX_BOTTOM_CROP))
 
@@ -78,9 +88,9 @@ def rows():
         out.append((p, w, matrix_screen_height(h), label_from_name("_" + p.stem.split("_")[0].upper() + ".png")
                     if p.parent.name == "corpus" else label_from_name(p.name), group))
     for burst in sorted((CORPUS / "spinner").glob("*")):
-        # Spinner bursts are search-window crops of a 1080x2340 screen.
+        # Spinner bursts are search-window crops, so the full screen size is not in the frame.
         for p in sorted(burst.glob("*.png")):
-            out.append((p, 1080, 2340, label_from_name(p.name), f"spinner_{burst.name}"))
+            out.append((p, *corpus_screens()[1], label_from_name(p.name), f"spinner_{burst.name}"))
     for burst in sorted((BENCH / "frames").glob("*")):
         meta = dict(line.split("=", 1) for line in (burst / "screen.txt").read_text().split())
         # Ten frames (about 20 s) share a group: the scene barely moves within it, so one group never straddles the split.
