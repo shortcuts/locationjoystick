@@ -157,6 +157,44 @@ class TapToWalkControllerTest {
     }
 
     @Test
+    fun walkFit_afterATapReplacedARoam_reaimsTheWalk() {
+        for (move in listOf(TapToWalkMove.WALK, TapToWalkMove.VIA_ROADS)) {
+            walkFitFlow.value = null
+            walkTargetFlow.value = null
+            sharedStateFlow.value = MapSharedState()
+            movementFlow.value = MovementState.Running(ActiveMode.ROAMING)
+            val tap = tapAbove(300.0)
+            controller.moveTo(tap, move)
+
+            // The roam stops, and the walk starts, before the walk target is visible.
+            movementFlow.value = MovementState.Manual(MockMode.TELEPORT)
+            movementFlow.value = MovementState.Running(ActiveMode.WALK_TO)
+            val first = TapToWalkOverlay.computeGroundWalkTarget(feet, provisional, tap.x, tap.y)!!
+            walkTargetFlow.value = first
+            sharedStateFlow.value = MapSharedState(walkMode = WalkMode.Walking(target = first, start = feet))
+            walkFitFlow.value = storedCalibration
+
+            val reaimed = TapToWalkOverlay.computeGroundWalkTarget(feet, GroundMap(storedCalibration, 1080.0, 2400.0), tap.x, tap.y)!!
+            verify(exactly = 1) { if (move == TapToWalkMove.WALK) mapController.walkTo(reaimed) else mapController.walkViaRoads(reaimed) }
+        }
+    }
+
+    @Test
+    fun walkThatStopped_whileRunningOrPaused_endsTheWalkState() {
+        for (walk in listOf(MovementState.Running(ActiveMode.WALK_TO), MovementState.Paused(ActiveMode.WALK_TO))) {
+            val tap = tapAbove(300.0)
+            controller.moveTo(tap, TapToWalkMove.WALK)
+            walkTargetFlow.value = TapToWalkOverlay.computeGroundWalkTarget(feet, provisional, tap.x, tap.y)!!
+            movementFlow.value = walk
+
+            walkTargetFlow.value = null
+            movementFlow.value = MovementState.Manual(MockMode.TELEPORT)
+
+            assertEquals(TapToWalkState.Hidden, controller.state.value)
+        }
+    }
+
+    @Test
     fun walkFit_winsOverTheStoredMapForANewTap() {
         val turned = storedCalibration.copy(headingDeg = -150.0)
         groundCalibrationFlow.value = storedScreen

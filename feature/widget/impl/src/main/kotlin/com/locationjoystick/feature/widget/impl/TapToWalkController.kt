@@ -21,6 +21,7 @@ import com.locationjoystick.core.model.ScreenFeatureGates
 import com.locationjoystick.core.model.StoredGroundCalibration
 import com.locationjoystick.core.model.TapToWalkMove
 import com.locationjoystick.core.model.effectiveTapToWalkMoves
+import com.locationjoystick.core.model.isActive
 import com.locationjoystick.core.model.isPaused
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -85,8 +86,18 @@ internal class TapToWalkController(
         // A cleared walk fit means the stored map just replaced it; that store re-aims on its own.
         scope.launch { walkFit.collect { if (it != null) reaimOnNewMap() } }
         scope.launch { visible.collect { if (!it) dismiss() } }
-        // A map that came while the walk was paused is applied once it resumes.
-        scope.launch { locationRepository.movement.collect { if (!it.isPaused(MockMode.WALK_TO)) reaimOnNewMap() } }
+        scope.launch { reaimWhenAWalkResumesOrEnds() }
+    }
+
+    /** A map that came while the walk was paused is applied once it resumes. */
+    private suspend fun reaimWhenAWalkResumesOrEnds() {
+        var wasWalk = false
+        locationRepository.movement.collect { movement ->
+            val isPaused = movement.isPaused(MockMode.WALK_TO)
+            // A walk that only starts may not show its target yet, which would read as a walk that ended.
+            if (wasWalk && !isPaused) reaimOnNewMap()
+            wasWalk = isPaused || movement.isActive(MockMode.WALK_TO)
+        }
     }
 
     fun onClicked() {
