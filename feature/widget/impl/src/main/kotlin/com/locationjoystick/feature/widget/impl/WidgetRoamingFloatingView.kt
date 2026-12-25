@@ -21,6 +21,9 @@ import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.SpeedUnit
 import com.locationjoystick.feature.widget.impl.R
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 @Composable
@@ -49,6 +52,7 @@ internal fun RoamingFloatingView(
 ) {
     var preview by remember { mutableStateOf<List<LatLng>?>(null) }
     var isPreviewLoading by remember { mutableStateOf(false) }
+    var previewJob by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
     FloatingPickerShell(
         title = stringResource(R.string.widget_panel_content_roaming),
@@ -68,20 +72,29 @@ internal fun RoamingFloatingView(
                 showViewOnMap = false,
                 routePlaying = routePlaying,
                 onDraftChange = {
-                    if (it.kind != draft.kind || it.area != draft.area) preview = null
+                    if (it.kind != draft.kind || it.area != draft.area) {
+                        previewJob?.cancel()
+                        preview = null
+                        isPreviewLoading = false
+                    }
                     onDraftChange(it)
                 },
                 onGenerate = { kind ->
                     val next = draft.copy(kind = kind)
                     onDraftChange(next)
-                    scope.launch {
-                        isPreviewLoading = true
-                        try {
-                            preview = onGenerate(next)?.takeIf { it.size >= 2 }
-                        } finally {
-                            isPreviewLoading = false
+                    previewJob?.cancel()
+                    isPreviewLoading = true
+                    previewJob =
+                        scope.launch {
+                            try {
+                                val planned = onGenerate(next)
+                                // A cancelled plan can still return, for an area that is no longer set.
+                                ensureActive()
+                                preview = planned?.takeIf { it.size >= 2 }
+                            } finally {
+                                if (isActive) isPreviewLoading = false
+                            }
                         }
-                    }
                 },
                 onStart = { kind ->
                     onStart(draft.copy(kind = kind), preview)

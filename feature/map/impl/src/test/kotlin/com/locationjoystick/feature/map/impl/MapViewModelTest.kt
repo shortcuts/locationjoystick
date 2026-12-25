@@ -43,9 +43,11 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -54,6 +56,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -1172,6 +1175,28 @@ class MapViewModelTest {
             assertNotNull(viewModel.uiState.value.roamingPreviewWaypoints)
 
             viewModel.onAction(MapAction.UpdatePlantingSpacing(5))
+            testDispatcher.scheduler.advanceUntilIdle()
+            assertNull(viewModel.uiState.value.roamingPreviewWaypoints)
+        }
+
+    @Test
+    fun `clearing the roam area drops a preview still being planned for it`() =
+        runTest {
+            val center = LatLng(48.8, 2.3)
+            val oldPlan = CompletableDeferred<List<LatLng>>()
+            every { locationRepository.currentPosition } returns MutableStateFlow(center)
+            // A plan past its last suspension point still returns after a cancel.
+            coEvery { roamingRepository.planRoute(any()) } coAnswers { withContext(NonCancellable) { oldPlan.await() } }
+            viewModel = createViewModel()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            viewModel.onAction(MapAction.OpenRoamingSheet)
+            viewModel.onAction(MapAction.GenerateRoamingPreview)
+            testDispatcher.scheduler.advanceUntilIdle()
+            viewModel.onAction(MapAction.ClearRoamArea)
+            assertFalse(viewModel.uiState.value.isRoamingPreviewLoading)
+
+            oldPlan.complete(listOf(center, LatLng(48.9, 2.4)))
             testDispatcher.scheduler.advanceUntilIdle()
             assertNull(viewModel.uiState.value.roamingPreviewWaypoints)
         }

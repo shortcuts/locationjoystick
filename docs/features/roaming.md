@@ -17,6 +17,8 @@ The whole path is planned before walking starts. The map shows the complete wand
 
 If no preview exists at start, or the mode changed since the last preview, planning runs at start.
 
+A preview still being planned is dropped when the mode or the area changes. Its late result would otherwise show, and Start would walk it outside the new area.
+
 Two details matter:
 
 - Walking starts toward the first point ahead of the start, not the start itself. Targeting the start point would make the first tick a zero-distance snap that wastes the tick's movement.

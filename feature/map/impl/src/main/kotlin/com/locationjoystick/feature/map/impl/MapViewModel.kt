@@ -33,6 +33,8 @@ import com.locationjoystick.core.model.reviewedArea
 import com.locationjoystick.core.model.toConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -47,6 +49,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -68,6 +71,8 @@ class MapViewModel
     ) : ViewModel() {
         /** Pin that came from an intercepted/deep link; confirming it opens the user's chosen app. */
         private var linkPinnedTarget: LatLng? = null
+
+        private var roamingPreviewJob: Job? = null
 
         private val _uiState = MutableStateFlow(MapUiState())
         val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
@@ -97,11 +102,11 @@ class MapViewModel
             }
         }
 
-        /** Sets the sheet draft's area, saves it as the roaming default and drops a preview planned for the old one. */
+        /** Sets the sheet draft's area, saves it as the roaming default and drops a preview planned, or still being planned, for the old one. */
         private fun applyRoamArea(area: RoamArea?) {
             sheet(SheetEvent.UpdateRoamingDraft { it.copy(area = area) })
             if (_uiState.value.isRoamingSheetMinimized) sheet(SheetEvent.ExpandRoaming)
-            _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+            dropRoamingPreview()
             viewModelScope.launch {
                 settingsRepository.updateRoamingDefaults(
                     mapController.sharedState.value.roamingDefaults
@@ -323,13 +328,13 @@ class MapViewModel
 
                 // Walk
                 is MapAction.LongPressTapToWalk -> {
-                    _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+                    dropRoamingPreview()
                     mapController.walkTo(action.position)
                     launchAfterLinkIfPinned(action.position)
                 }
 
                 is MapAction.WalkViaRoadsTo -> {
-                    _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+                    dropRoamingPreview()
                     mapController.walkViaRoads(action.position)
                     launchAfterLinkIfPinned(action.position)
                 }
@@ -379,9 +384,9 @@ class MapViewModel
                     _uiState.update {
                         it.copy(
                             pendingTapPosition = null,
-                            roamingPreviewWaypoints = null,
                         )
                     }
+                    dropRoamingPreview()
                     sheet(SheetEvent.ClosePendingTap)
                     sheet(SheetEvent.CloseRoaming)
                     hidePasteCoordinatesSheet()
@@ -500,12 +505,12 @@ class MapViewModel
                 // Roaming
                 MapAction.OpenRoamingSheet -> {
                     sheet(SheetEvent.OpenRoaming(mapController.sharedState.value.roamingDefaults))
-                    _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+                    dropRoamingPreview()
                 }
 
                 MapAction.DismissRoamingSheet -> {
                     sheet(SheetEvent.CloseRoaming)
-                    _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+                    dropRoamingPreview()
                 }
 
                 MapAction.GenerateRoamingPreview -> {
@@ -547,17 +552,17 @@ class MapViewModel
                 is MapAction.UpdateRoamingKind -> {
                     val sameKind = _uiState.value.roamingDraft?.kind == action.kind
                     sheet(SheetEvent.UpdateRoamingDraft { it.copy(kind = action.kind) })
-                    if (!sameKind) _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+                    if (!sameKind) dropRoamingPreview()
                 }
 
                 is MapAction.UpdatePlantingStartRadius -> {
                     sheet(SheetEvent.UpdateRoamingDraft { it.copy(plantingStartRadiusMeters = action.meters) })
-                    _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+                    dropRoamingPreview()
                 }
 
                 is MapAction.UpdatePlantingEndRadius -> {
                     sheet(SheetEvent.UpdateRoamingDraft { it.copy(plantingEndRadiusMeters = action.meters) })
-                    _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+                    dropRoamingPreview()
                 }
 
                 is MapAction.TogglePlantingInfiniteLoops -> {
@@ -566,7 +571,7 @@ class MapViewModel
 
                 is MapAction.TogglePlantingExpandOnly -> {
                     sheet(SheetEvent.UpdateRoamingDraft { it.copy(plantingExpandOnly = action.enabled) })
-                    _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+                    dropRoamingPreview()
                 }
 
                 is MapAction.UpdatePlantingLoopCount -> {
@@ -575,7 +580,7 @@ class MapViewModel
 
                 is MapAction.UpdatePlantingSpacing -> {
                     sheet(SheetEvent.UpdateRoamingDraft { it.copy(plantingSpacingMeters = action.meters) })
-                    _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+                    dropRoamingPreview()
                 }
 
                 MapAction.StartRoaming -> {
@@ -736,9 +741,9 @@ class MapViewModel
                 it.copy(
                     pendingTapPosition = coords,
                     pendingCameraTarget = coords,
-                    roamingPreviewWaypoints = null,
                 )
             }
+            dropRoamingPreview()
             sheet(SheetEvent.OpenPendingTap)
         }
 
@@ -749,7 +754,7 @@ class MapViewModel
         }
 
         private fun handleTapToTeleport(position: LatLng) {
-            _uiState.update { it.copy(roamingPreviewWaypoints = null) }
+            dropRoamingPreview()
             if (mapController.isSpoofingLocally()) {
                 _uiState.update { it.copy(pendingTapPosition = position) }
                 sheet(SheetEvent.OpenPendingTap)
@@ -783,15 +788,26 @@ class MapViewModel
         private fun generateRoamingPreview() {
             val draft = _uiState.value.roamingDraft ?: return
             val center = mapController.sharedState.value.currentPosition ?: return
-            viewModelScope.launch {
-                _uiState.update { it.copy(isRoamingPreviewLoading = true) }
-                try {
-                    val config = draft.toConfig(center)
-                    val waypoints = roamingRepository.planRoute(config)
-                    _uiState.update { it.copy(roamingPreviewWaypoints = waypoints) }
-                } finally {
-                    _uiState.update { it.copy(isRoamingPreviewLoading = false) }
+            roamingPreviewJob?.cancel()
+            _uiState.update { it.copy(isRoamingPreviewLoading = true) }
+            roamingPreviewJob =
+                viewModelScope.launch {
+                    try {
+                        val config = draft.toConfig(center)
+                        val waypoints = roamingRepository.planRoute(config)
+                        // A cancelled plan can still return.
+                        ensureActive()
+                        _uiState.update { it.copy(roamingPreviewWaypoints = waypoints) }
+                    } finally {
+                        // A cancelled plan leaves the flag to whoever cancelled it: a newer plan may be loading.
+                        if (isActive) _uiState.update { it.copy(isRoamingPreviewLoading = false) }
+                    }
                 }
-            }
+        }
+
+        /** Removes the planned path and stops a plan still being made, so it cannot come back for settings that changed. */
+        private fun dropRoamingPreview() {
+            roamingPreviewJob?.cancel()
+            _uiState.update { it.copy(roamingPreviewWaypoints = null, isRoamingPreviewLoading = false) }
         }
     }
