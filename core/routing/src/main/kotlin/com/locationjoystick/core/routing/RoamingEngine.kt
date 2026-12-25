@@ -111,9 +111,12 @@ class RoamingEngine
                 expandOnly = config.plantingExpandOnly,
             )
 
+        private fun straightLegCount(meters: Double): Int =
+            max(2, (meters * AppConstants.RoamingConstants.WAYPOINTS_PER_1000M / 1000.0).roundToInt())
+
         private fun planStraightLineRoute(config: RoamingConfig): List<LatLng> {
             if (config.distanceMeters <= 0.0) return listOf(config.centerPosition)
-            val numPoints = max(2, (config.distanceMeters * AppConstants.RoamingConstants.WAYPOINTS_PER_1000M / 1000.0).roundToInt())
+            val numPoints = straightLegCount(config.distanceMeters)
             val center = config.centerPosition
             val area = config.area
             val points = mutableListOf(center)
@@ -175,6 +178,9 @@ class RoamingEngine
             var callCount = 0
             var totalSegments = 0
             var fallbackCount = 0
+            var droppedInARow = 0
+
+            fun roadsGivenUp() = droppedInARow >= AppConstants.RoamingConstants.MAX_DROPPED_LEGS_IN_A_ROW
 
             /** Adds one leg to [dest] and returns its length, or null when it strays: a road leg too far outside the area, a straight one at all. */
             suspend fun addLeg(dest: LatLng): Double? {
@@ -187,7 +193,12 @@ class RoamingEngine
                         fellBack -> area.straightLeg(from, dest)
                         else ->
                             result.waypoints.drop(1).takeIf { area.staysWithin(listOf(from) + it, RoamArea.MAX_EXCURSION_METERS) }
-                    } ?: return null
+                    }
+                if (leg == null) {
+                    droppedInARow++
+                    return null
+                }
+                droppedInARow = 0
                 allWaypoints.addAll(leg)
                 totalSegments++
                 if (fellBack) fallbackCount++
@@ -198,8 +209,18 @@ class RoamingEngine
 
             suspend fun cover(distance: Double) {
                 var covered = 0.0
-                while (covered < distance && callCount < AppConstants.RoamingConstants.MAX_OSRM_PLANNING_CALLS) {
+                while (covered < distance && !roadsGivenUp() && callCount < AppConstants.RoamingConstants.MAX_OSRM_PLANNING_CALLS) {
                     covered += addLeg(randomTarget()) ?: 0.0
+                }
+                if (area == null || !roadsGivenUp()) return
+                // No usable road near the area: walk the rest straight, or the roam would end with nothing walked.
+                repeat(straightLegCount(distance)) {
+                    if (covered >= distance) return
+                    val leg = area.randomStraightLeg(allWaypoints.last())
+                    covered += (listOf(allWaypoints.last()) + leg).zipWithNext().sumOf { (a, b) -> haversineDistance(a, b) }
+                    allWaypoints.addAll(leg)
+                    totalSegments++
+                    fallbackCount++
                 }
             }
 
@@ -209,7 +230,7 @@ class RoamingEngine
                 cover(target)
                 // Final leg: follow roads back to the start. It always lands, so a stray leg falls back to a straight walk.
                 val home = returnPoint(center, area)
-                if (addLeg(home) == null) {
+                if (roadsGivenUp() || addLeg(home) == null) {
                     walkHome(allWaypoints, home, area)
                     totalSegments++
                     fallbackCount++

@@ -126,6 +126,9 @@ object AppConstants {
         const val WAYPOINTS_PER_1000M = 30
         const val MAX_OSRM_PLANNING_CALLS = 50
 
+        /** Legs dropped one after another before a roam in a drawn area stops asking for roads. */
+        const val MAX_DROPPED_LEGS_IN_A_ROW = 5
+
         /** Random targets tried for one straight leg inside a drawn roam area before it settles for part of the way. */
         const val MAX_AREA_TARGET_DRAWS = 20
         const val PLANTING_START_RADIUS_METERS = 5.0

@@ -400,6 +400,30 @@ class RoamingWaypointPlannerTest {
         }
 
     @Test
+    fun `planRoute road-following with no road near the area walks straight inside it and says so`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val received = mutableListOf<String>()
+            backgroundScope.launch { routingErrorReporter.errors.collect { received.add(it) } }
+            coEvery { mockOsrmClient.getRouteWithDistance(any(), any()) } returns
+                Result.success(OsrmRouteResult(waypoints = listOf(at(0.0, 900.0), at(50.0, 900.0)), distanceMeters = 50.0))
+            val config =
+                RoamingConfig(
+                    centerPosition = center,
+                    radiusMeters = 5.0,
+                    distanceMeters = 1000.0,
+                    useRoadSnapping = true,
+                    returnToInitialLocation = true,
+                    area = u,
+                )
+            val route = engine.planRoute(config)
+            assertStaysIn(u, route)
+            assertEquals(center, route.last())
+            assertTrue(route.zipWithNext().sumOf { (a, b) -> a.distanceTo(b) } >= 1000.0)
+            coVerify(exactly = 5) { mockOsrmClient.getRouteWithDistance(any(), any()) }
+            assertTrue("got: $received", received.single().contains("partially unavailable"))
+        }
+
+    @Test
     fun `planRoute road-following keeps a leg that steps 50 m outside the area`() =
         runBlocking {
             coEvery { mockOsrmClient.getRouteWithDistance(any(), any()) } answers {
