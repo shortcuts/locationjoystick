@@ -37,6 +37,10 @@ object ReconnectControlDetector {
     private const val MIN_HALF_ASPECT = 0.2f
     private const val MAX_HALF_ASPECT = 0.6f
 
+    // The game draws the ball at a fixed inset from the right edge, 0.085 to 0.09 of the short side on every phone measured. The
+    // Max Potion icon of the item bag passes every shape test and sits at 0.236.
+    private const val MAX_RIGHT_INSET = 0.16f
+
     // A merged half is clipped to this many radii of the other half (anti-aliased rim), then must fill this share of the
     // half-disc. Measured: the ball's lower half fills about 0.76, the dot alone 0.14.
     private const val CLIP_RADIUS = 1.1f
@@ -113,6 +117,7 @@ object ReconnectControlDetector {
         for ((u, l) in wholeOrLowerMerged + upperMerged) {
             val split = (u.bottom + l.top) / 2
             val dot = flats.firstOrNull { isDot(it, l, split) } ?: continue
+            if (width - dot.centerX > shortSide * MAX_RIGHT_INSET) continue
             when (stateOf(l, dot)) {
                 ReconnectState.ON -> return ReconnectControl(ReconnectState.ON, dot.centerX, dot.centerY)
                 ReconnectState.SEARCHING -> Unit

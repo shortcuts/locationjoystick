@@ -247,7 +247,7 @@ class ReconnectControlDetectorTest {
         val h = 1600
         val px = IntArray(w * h) { 0xFF202020.toInt() }
         val half = 60
-        val dx = 1800
+        val dx = w - 140
         val dy = 200
         for (y in -half until half) {
             for (x in -half until half) px[(dy + y) * w + dx + x] = s.pixels[(240 + y) * s.width + 791 + x]
@@ -255,6 +255,15 @@ class ReconnectControlDetectorTest {
         val c = checkNotNull(ReconnectControlDetector.detect(px, w, h))
         assertEquals(ReconnectState.OFF, c.state)
         assertTrue("x=${c.centerX}", abs(c.centerX - dx) <= 6)
+    }
+
+    /** The Max Potion icon in the item bag reads as an OFF ball at 1100 of 1440 px, and two taps opened it. */
+    @Test
+    fun ballShapeAwayFromTheRightEdge_readsNull() {
+        val s = load("reconnect/hud_off_night.png")
+        val w = s.width + 130
+        val px = IntArray(w * s.height) { i -> if (i % w < s.width) s.pixels[i / w * s.width + i % w] else 0xFF202020.toInt() }
+        assertNull(ReconnectControlDetector.detect(px, w, s.height))
     }
 
     @Test
