@@ -1100,6 +1100,7 @@ class MapViewModelTest {
             viewModel.onAction(MapAction.EditRoamArea)
             assertTrue(viewModel.uiState.value.isRoamingSheetMinimized)
             assertEquals(RoamAreaEditState.Drawing(), viewModel.uiState.value.roamAreaEdit)
+            assertTrue("a following camera would move the map under the finger", viewModel.uiState.value.isUserPanning)
 
             viewModel.onAction(MapAction.RoamAreaDrawn(area.points))
             viewModel.onAction(MapAction.FinishRoamArea)

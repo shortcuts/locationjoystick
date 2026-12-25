@@ -625,6 +625,8 @@ class MapViewModel
                 MapAction.EditRoamArea -> {
                     val draft = _uiState.value.roamingDraft ?: return
                     areaEdit(RoamAreaEditEvent.Begin(draft.area))
+                    // A following camera would move the map under the drawing finger.
+                    _uiState.update { it.copy(isUserPanning = true) }
                     if (!_uiState.value.isRoamingSheetMinimized) sheet(SheetEvent.MinimizeRoaming)
                 }
 
