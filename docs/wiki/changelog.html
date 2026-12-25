@@ -53,6 +53,7 @@
     <ul>
       <li>The Control API no longer starts the fake location in the middle of the default map when no position is known. It now says so instead.</li>
       <li>The Control API now reports the suggested teleport wait. Before, it always said that no wait was needed.</li>
+      <li>The Control API no longer reports an old roam as just ended when the next roam starts. This happened when the old roam had ended before the group was created.</li>
     </ul>
     <h5>Group Sync</h5>
     <ul>

@@ -53,19 +53,19 @@ class ApiEventLog
                     on(locationRepository.currentMode.drop(1)) { append("mode") { put("mode", it.name) } }
                     on(
                         locationRepository.roamStatus
-                            .drop(1)
                             .map { it.lastEnd }
-                            .filterNotNull()
-                            .distinctUntilChanged(),
+                            .distinctUntilChanged()
+                            .drop(1)
+                            .filterNotNull(),
                     ) {
                         append("roam_end") { put("reason", it.reason.name) }
                     }
                     on(
                         locationRepository.routeStatus
-                            .drop(1)
                             .map { it.lastEnd }
-                            .filterNotNull()
-                            .distinctUntilChanged(),
+                            .distinctUntilChanged()
+                            .drop(1)
+                            .filterNotNull(),
                     ) {
                         append("route_end") { put("routeId", it.routeId ?: JSONObject.NULL).put("reason", it.reason.name) }
                     }

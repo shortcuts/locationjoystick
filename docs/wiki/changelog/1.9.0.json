@@ -21,6 +21,7 @@
     { "category": "feat", "scope": "Control API", "summary": "The Control API can now set a route's group when it creates or changes a route." },
     { "category": "fix", "scope": "Route System", "summary": "Walking a path you drew or tapped while a teleport route plays now ends that route. Before, it could keep jumping you to its stops." },
     { "category": "fix", "scope": "Roaming Mode", "summary": "Starting a roam while a route is paused no longer removes the roam's line from the map." },
-    { "category": "fix", "scope": "Roaming Mode", "summary": "Switching the roaming mode while a preview loads no longer brings back the path of the old mode." }
+    { "category": "fix", "scope": "Roaming Mode", "summary": "Switching the roaming mode while a preview loads no longer brings back the path of the old mode." },
+    { "category": "fix", "scope": "Control API", "summary": "The Control API no longer reports an old roam as just ended when the next roam starts. This happened when the old roam had ended before the group was created." }
   ]
 }

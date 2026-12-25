@@ -718,6 +718,29 @@ class ControlApiRoutesTest {
     }
 
     @Test
+    fun `an end from before the log started is not reported when the next roam or route begins`() {
+        val repository = LocationRepository()
+        repository.beginRoam(0.0)
+        repository.endRoam(RoamEndReason.COMPLETED, 5L)
+        repository.beginRoute("old", isLooping = false)
+        repository.endRoute(RouteEndReason.COMPLETED, 6L)
+        // Unconfined, so each change is recorded before the next one can replace it.
+        val log = ApiEventLog(server, repository, settingsRepository, CoroutineScope(scope.coroutineContext + Dispatchers.Unconfined))
+        log.install()
+
+        repository.beginRoam(0.0)
+        repository.beginRoute("new", isLooping = false)
+        assertEquals(emptyList<String>(), eventTypes(JSONObject(log.poll(0, 0).body)).map { it.getString("type") })
+
+        repository.endRoam(RoamEndReason.STOPPED, 7L)
+        repository.endRoute(RouteEndReason.STOPPED, 8L)
+        assertEquals(
+            listOf("roam_end STOPPED", "route_end STOPPED"),
+            eventTypes(JSONObject(log.poll(0, 0).body)).map { "${it.getString("type")} ${it.getString("reason")}" },
+        )
+    }
+
+    @Test
     fun `events returns a recorded teleport`() {
         val body = changeDuringPoll(0) { teleportTime.value = 99L }
         assertEquals("teleport", eventTypes(body).single().getString("type"))
