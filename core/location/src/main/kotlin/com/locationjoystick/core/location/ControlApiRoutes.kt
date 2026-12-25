@@ -80,8 +80,13 @@ class ControlApiRoutes
                 val target = parseLatLng(json) ?: return@post BAD_COORDS
                 // Read before teleporting: teleportTo overwrites the last-teleport time.
                 val body = jumpBody(target)
-                idleTeleportTarget = target.takeIf { !isSpoofing }
+                val idle = !isSpoofing
+                idleTeleportTarget = target.takeIf { idle }
                 mapController.teleportTo(target)
+                // A start right after this reply compares the target with the position, so the move must be done.
+                if (idle && !waitUntilAt(target)) {
+                    return@post apiError(504, "teleport_timeout", "The position did not change in time")
+                }
                 ApiResponse(200, body.toString())
             }
             post("walk") { json ->
@@ -121,6 +126,13 @@ class ControlApiRoutes
             }
             post("joystick") { json -> joystick(json) }
         }
+
+        private fun waitUntilAt(target: LatLng): Boolean =
+            runBlocking {
+                withTimeoutOrNull(AppConstants.SyncConstants.API_TELEPORT_WAIT_MS) {
+                    locationRepository.currentPosition.first { it == target }
+                }
+            } != null
 
         /** `ok` plus the cooldown warning when a jump to [target] is inside the suggested wait. */
         private fun jumpBody(target: LatLng): JSONObject {

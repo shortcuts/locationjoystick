@@ -163,6 +163,7 @@
         <div class="param"><dt><code>lat</code></dt><dd><span class="param-type">double</span> <span class="param-flag">required</span> Latitude, -90 to 90.</dd></div>
         <div class="param"><dt><code>lon</code></dt><dd><span class="param-type">double</span> <span class="param-flag">required</span> Longitude, -180 to 180.</dd></div>
       </dl>
+      <p class="endpoint-returns">While the fake location is off, the reply comes once the position has changed. Returns <code>504 teleport_timeout</code> if it has not changed after a few seconds.</p>
     </div>
     <div class="endpoint">
       <h3 class="endpoint-head" id="ep-post-walk"><span class="method method-post">POST</span><code class="endpoint-path">/walk</code></h3>

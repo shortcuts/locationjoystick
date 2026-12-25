@@ -36,8 +36,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -71,6 +73,7 @@ class ControlApiRoutesTest {
     @Before
     fun setup() {
         coEvery { mapController.currentCooldown(any()) } returns CooldownState.Ready
+        every { mapController.teleportTo(any()) } answers { locationRepository.setPositionInternal(firstArg()) }
         val walk = SpeedProfile("walk", "Walk", 10.0)
         every { settingsRepository.getSpeedProfiles() } returns flowOf(listOf(walk, SpeedProfile("bike", "Bike", 20.0)))
         every { settingsRepository.getActiveSpeedProfile() } returns flowOf(walk)
@@ -431,14 +434,31 @@ class ControlApiRoutesTest {
     @Test
     fun `spoofing start after an idle teleport starts at the teleport target`() {
         coEvery { mapController.knownStartPosition() } returns (LatLng(3.0, 4.0) to "saved")
-        every { mapController.teleportTo(any()) } answers { locationRepository.setPositionInternal(firstArg()) }
-        call("teleport", body = """{"lat":1.5,"lon":2.5}""")
+        // The service moves the position later, on its own thread.
+        every { mapController.teleportTo(any()) } answers {
+            val target = firstArg<LatLng>()
+            scope.launch {
+                delay(300)
+                locationRepository.setPositionInternal(target)
+            }
+        }
+        assertEquals(200, call("teleport", body = """{"lat":1.5,"lon":2.5}""").first)
         assertEquals("request", JSONObject(call("spoofing/start").second).getString("source"))
         verify(exactly = 1) { mapController.startSpoofingAt(LatLng(1.5, 2.5)) }
 
         // The position moved on since, so the old target is no longer what the client asked for.
         locationRepository.setPositionInternal(LatLng(9.0, 9.0))
         assertEquals("saved", JSONObject(call("spoofing/start").second).getString("source"))
+    }
+
+    @Test
+    fun `a teleport that never moves the position is 504 while off and 200 while spoofing`() {
+        every { mapController.teleportTo(any()) } returns Unit
+        val (code, body) = call("teleport", body = """{"lat":1.5,"lon":2.5}""")
+        assertEquals(504, code)
+        assertTrue(body, body.contains("teleport_timeout"))
+        locationRepository.sendSpoofingEvent(SpoofingEvent.START)
+        assertEquals(200, call("teleport", body = """{"lat":1.5,"lon":2.5}""").first)
     }
 
     @Test

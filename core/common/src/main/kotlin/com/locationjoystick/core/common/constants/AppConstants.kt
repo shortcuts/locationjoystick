@@ -611,6 +611,9 @@ object AppConstants {
         /** How long `spoofing/stop` waits for IDLE; teardown is in-process, so this stays under a client timeout. */
         const val API_STOP_WAIT_MS = 3_000L
 
+        /** How long an idle `teleport` waits for the service to move the position, under a client timeout too. */
+        const val API_TELEPORT_WAIT_MS = 3_000L
+
         /** Events kept for `GET /events`; a client further behind gets `truncated` and re-reads `/state`. */
         const val API_EVENTS_BUFFER = 256
         const val API_EVENTS_DEFAULT_WAIT_MS = 20_000L
