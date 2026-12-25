@@ -767,8 +767,8 @@ def _device_size(serial):
     return int(w), int(h)
 
 
-# The bench constants (taps, flow bands, gesture centre) were first fitted on a 1080x2340 screen. Other
-# screens use the same layout scaled by their own width and height, so no device is special-cased.
+# Reference frame of the bench constants (taps, flow bands, gesture centre), the same as GROUND_MAP_REFERENCE_WIDTH
+# and GROUND_MAP_REFERENCE_HEIGHT in GroundMap.kt. A screen scales them by its own width and height.
 REF_W, REF_H = 1080, 2340
 
 
@@ -828,7 +828,7 @@ def cmd_capture(args):
         print(f"captured {pair}")
 
 
-def _uinput_script(events, width=1080, height=2340, frame_ms=20):
+def _uinput_script(events, width=REF_W, height=REF_H, frame_ms=20):
     """`uinput` JSON stream (register a virtual multitouch screen, inject each event frame, delay) for events."""
     import json
 
@@ -1361,8 +1361,8 @@ def fit_perspective_horizon(moves, anchor, margin=0.03, **kw):
 
 
 # Tap smoke ruler: fit near the feet only. One perspective term over the whole band misreads the scale at the
-# feet, where every tap lands (docs/features/tap-to-walk.md, "Gate error cause"). Row 1200 of a 2340 px frame.
-RULER_MIN_ROW_FRAC, RULER_MIN_FLOW_PX, RULER_HALF_TOL = 1200 / 2340, 2.0, 0.25
+# feet, where every tap lands (docs/features/tap-to-walk.md, "Gate error cause"). Row 1200 of the reference frame.
+RULER_MIN_ROW_FRAC, RULER_MIN_FLOW_PX, RULER_HALF_TOL = 1200 / REF_H, 2.0, 0.25
 
 
 def near_feet_moves(moves, h):

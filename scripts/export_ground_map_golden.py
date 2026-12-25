@@ -11,7 +11,7 @@ import registration_bench as rb  # noqa: E402
 
 CAM = {"s": 7.5, "sy": 3.1, "a": -0.0022, "px": 540.0, "py": 1510.0}
 PIXELS = [(x, y) for y in (800, 1100, 1400) for x in (150, 540, 930)]
-SCREENS = [(1080, 2340), (1080, 2400)]
+SCREENS = [(rb.REF_W, rb.REF_H), (1000, 2000)]  # the reference frame, and another shape for the scaling
 for heading in (-20.0, 5.0, -21.0):
     cal = dict(CAM, theta_deg=heading)
     for w, h in SCREENS:

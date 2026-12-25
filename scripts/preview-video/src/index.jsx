@@ -19,7 +19,7 @@ const H = 1080;
 const BG = "#15151C"; // app launcher background
 const ACCENT = "#FFA062";
 const SCREEN_H = 940;
-const SCREEN_W = Math.round((SCREEN_H * 1080) / 2400); // device captures are 1080x2400
+const SCREEN_W = Math.round((SCREEN_H * 1080) / 2400); // aspect ratio of the footage and stills
 
 // key: footage/<key>.mp4 when render.sh found it, else stills/<key>.png. Viewers skip fast, so
 // a scene lasts 3.5 s and cuts with a 0.3 s slide.

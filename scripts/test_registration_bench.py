@@ -33,12 +33,12 @@ def test_similarity_from_points_recovers_known_transform():
 
 
 def test_landing_error_zero_for_identical_and_linear_in_bearing_error():
-    m = cv2.getRotationMatrix2D((540, 960), 0.0, 1.0)
-    assert rb.landing_error_m(m, m, 1080, 2400, 0.23) == 0.0
+    m = cv2.getRotationMatrix2D((500, 1000), 0.0, 1.0)
+    assert rb.landing_error_m(m, m, 1000, 2000, 0.23) == 0.0
     # 1 degree of rotation about the centre moves the far corner by ~ half-diagonal * sin(1 deg).
-    rot = cv2.getRotationMatrix2D((540, 1200), 1.0, 1.0)
-    err_m = rb.landing_error_m(rot, np.array([[1, 0, 0], [0, 1, 0]], dtype=np.float64), 1080, 2400, 1.0)
-    half_diag = math.hypot(540, 1200)
+    rot = cv2.getRotationMatrix2D((500, 1000), 1.0, 1.0)
+    err_m = rb.landing_error_m(rot, np.array([[1, 0, 0], [0, 1, 0]], dtype=np.float64), 1000, 2000, 1.0)
+    half_diag = math.hypot(500, 1000)
     assert abs(err_m - half_diag * math.sin(math.radians(1.0))) < 0.5
 
 
@@ -116,7 +116,7 @@ def test_register_unpitched_recovers_heading_and_tap_landing_error():
     ref = cv2.GaussianBlur(synthetic_map(seed=3, size=1100), (0, 0), 2)
     marker, mpp = (550, 550), 0.6
     true = rb.ground_to_game(cam, 47.0) @ rb.ref_to_ground(marker, mpp)
-    game = cv2.warpPerspective(ref, true, (1080, 2340))
+    game = cv2.warpPerspective(ref, true, (rb.REF_W, rb.REF_H))
     est, score = rb.register_unpitched(ref, game, cam, marker, mpp)
     err = rb.tap_landing_error_m(est, rb.ground_to_game(cam, 47.0), rb.TAP_PROBES)
     assert err < 1.0, err
@@ -152,9 +152,9 @@ def test_heading_from_moves_returns_none_when_low_confidence():
 
 
 def test_content_flow_recovers_known_shift():
-    canvas = np.zeros((2340, 1080), np.uint8)
-    canvas[500:1400, :] = cv2.resize(textured_map(seed=6), (1080, 900))
-    shifted = cv2.warpAffine(canvas, np.float32([[1, 0, -12], [0, 1, 7]]), (1080, 2340))
+    canvas = np.zeros((rb.REF_H, rb.REF_W), np.uint8)
+    canvas[500:1400, :] = cv2.resize(textured_map(seed=6), (rb.REF_W, 900))
+    shifted = cv2.warpAffine(canvas, np.float32([[1, 0, -12], [0, 1, 7]]), (rb.REF_W, rb.REF_H))
     fx, fy, resp = rb.content_flow(canvas, shifted)
     assert abs(fx + 12) < 0.5 and abs(fy - 7) < 0.5 and resp > 0.3, (fx, fy, resp)
 
@@ -224,10 +224,10 @@ def test_tap_to_ground_inverts_ground_to_screen_map():
 
 def test_patch_offset_finds_shifted_content_and_ignores_player_sprite():
     rng = np.random.default_rng(11)
-    canvas = cv2.GaussianBlur(rng.integers(0, 256, (2340, 1080), dtype=np.uint8), (0, 0), 3)
+    canvas = cv2.GaussianBlur(rng.integers(0, 256, (rb.REF_H, rb.REF_W), dtype=np.uint8), (0, 0), 3)
     anchor, p, want = (520, 1560), (640, 1440), (9, -6)
     shift = (anchor[0] - p[0] + want[0], anchor[1] - p[1] + want[1])
-    after = cv2.warpAffine(canvas, np.float32([[1, 0, shift[0]], [0, 1, shift[1]]]), (1080, 2340))
+    after = cv2.warpAffine(canvas, np.float32([[1, 0, shift[0]], [0, 1, shift[1]]]), (rb.REF_W, rb.REF_H))
     for img in (canvas, after):
         cv2.circle(img, anchor, 30, 255, -1)  # player sprite
     off, ncc = rb.patch_offset(canvas, after, p, anchor)
@@ -235,7 +235,7 @@ def test_patch_offset_finds_shifted_content_and_ignores_player_sprite():
 
 
 def test_patch_offset_rejects_repeating_content():
-    yy, xx = np.mgrid[0:2340, 0:1080]
+    yy, xx = np.mgrid[0:rb.REF_H, 0:rb.REF_W]
     checker = (((xx // 50) + (yy // 50)) % 2 * 255).astype(np.uint8)  # period 100 px: every shift ties
     anchor, p = (520, 1560), (640, 1440)
     off, ncc = rb.patch_offset(checker, checker, p, anchor)
@@ -248,7 +248,7 @@ def test_frame_meta_has_only_state_fields():
     assert "SECRET-SENTINEL" not in repr(row) and row["pos"] == [1.0, 2.0] and row["state_bearing"] == 45.0
 
 
-def _needle_frame(angle_deg, size=40, w=1080, h=2340):
+def _needle_frame(angle_deg, size=40, w=rb.REF_W, h=rb.REF_H):
     """Blank frame with a red teardrop (tip toward angle_deg, clockwise from up) and a white tail in the top-right."""
     img = np.zeros((h, w, 3), np.uint8)
     cx, cy = 985, 150
@@ -266,7 +266,7 @@ def test_needle_heading_reads_rotated_synthetic_needle():
     for ang in (0, 40, -40, 135, -170):
         got = rb.needle_heading(_needle_frame(ang))
         assert got is not None and abs((got["angle_deg"] - ang + 180) % 360 - 180) < 8, (ang, got)
-    assert rb.needle_heading(np.zeros((2340, 1080, 3), np.uint8)) is None
+    assert rb.needle_heading(np.zeros((rb.REF_H, rb.REF_W, 3), np.uint8)) is None
     assert rb.needle_heading(_needle_frame(0, size=400)) is None  # larger than 0.06 of the short side
 
 
@@ -274,7 +274,7 @@ def test_twist_events_pairs_two_fingers_and_releases():
     ev = rb.twist_events(540, 1500, 250, 0.0, 40.0)
     xs = [v for t, c, v in ev if t == 3 and c == 0x35]
     ys = [v for t, c, v in ev if t == 3 and c == 0x36]
-    assert len(xs) == len(ys) == 48 and all(0 <= x <= 1079 for x in xs) and all(0 <= y <= 2339 for y in ys)
+    assert len(xs) == len(ys) == 48 and all(0 <= x < rb.REF_W for x in xs) and all(0 <= y < rb.REF_H for y in ys)
     assert {v for t, c, v in ev if c == 0x2F} == {0, 1}
     assert [v for t, c, v in ev if c == 0x39 and v == -1] == [-1, -1]
     assert ev[-2:] == [(3, 0x39, -1), (0, 0, 0)]
@@ -319,7 +319,7 @@ def test_perspective_fit_rejects_static_screen_with_no_flow():
 
 def test_near_feet_moves_keep_only_low_rows_that_moved():
     fl = [(5.0, 5.0, 0.9, 200, 600), (5.0, 5.0, 0.9, 200, 1300), (0.5, 0.5, 0.9, 200, 1500), (3.0, 0.0, 0.9, 800, 1500)]
-    kept = rb.near_feet_moves([(0.0, np.array([0.0, 6.0]), fl)], 2340)
+    kept = rb.near_feet_moves([(0.0, np.array([0.0, 6.0]), fl)], rb.REF_H)
     assert [(f[3], f[4]) for f in kept[0][2]] == [(200, 1300), (800, 1500)]
 
 
@@ -370,7 +370,7 @@ def _scrolling_legs(w, h, feet_frac, figure=True, ring_frac=None):
 
 
 def test_detect_feet_finds_static_figure_at_two_screen_sizes_and_none_without_one():
-    for w, h in ((1080, 2340), (720, 1600)):
+    for w, h in ((rb.REF_W, rb.REF_H), (720, 1600)):
         x, y = rb.detect_feet(_scrolling_legs(w, h, 0.66))
         assert abs(x - 0.5 * w) < 0.01 * w and abs(y - 0.66 * h) < 0.01 * h, (w, h, x, y)
     assert rb.detect_feet(_scrolling_legs(720, 1600, 0.66, figure=False)) is None
@@ -384,7 +384,7 @@ def test_anchor_uses_prior_when_no_figure_survives_the_legs():
 
 def test_detect_feet_falls_back_to_prior_when_ring_merges_into_figure():
     # Detected row ~0.70h (ring bar joined the figure's run) is far from the prior: the prior is used, not the merge.
-    for w, h in ((1080, 2400), (720, 1600)):
+    for w, h in ((1000, 2000), (720, 1600)):
         x, y = rb.detect_feet(_scrolling_legs(w, h, 0.66, ring_frac=0.70))
         assert abs(y - 0.66 * h) < 0.025 * h, (w, h, y)  # merged ring would put it at ~0.70h
         assert abs(x - 0.5 * w) < 0.01 * w, (w, h, x)
@@ -400,9 +400,9 @@ def test_horizon_refit_drops_bands_above_the_horizon():
         d = 6.0 * np.array([math.sin(math.radians(b)), math.cos(math.radians(b))])
         fl = []
         for fy in rb.FLOW_ROWS:
-            y = (fy[0] + fy[1]) / 2 * 2340
+            y = (fy[0] + fy[1]) / 2 * rb.REF_H
             for x in (250, 540, 850):
-                good = y > 700 + 0.03 * 2340  # above that: far content, coherent but off-model
+                good = y > 700 + 0.03 * rb.REF_H  # above that: far content, coherent but off-model
                 f = rb.predict_flow(h, hi, d, (x, y)) * (1.0 if good else 0.4)  # far content moves less
                 fl.append((*(f + rng.normal(0, 0.5, 2)), 0.9, x, y))
         moves += [(float(b), d, fl)] * 6
@@ -420,18 +420,18 @@ def test_adb_devices_parser_keeps_only_authorized_devices():
 
 
 def test_pixel_constants_scale_with_screen_height_and_width():
-    assert rb._sy(1720, 2340) == 1720
-    assert rb._sy(1720, 2400) == 1764  # 1720 * 2400 / 2340 = 1764.1
-    assert rb._sx(930, 1080) == 930
+    assert rb._sy(1720, rb.REF_H) == 1720
+    assert rb._sy(1720, 3000) == 2205  # 1720 * 3000 / 2340 = 2205.1
+    assert rb._sx(930, rb.REF_W) == 930
     assert rb._sx(930, 540) == 465
 
 
 def _ground_scene(h, seed=3, size=1200, ppm=4.0):
-    """Frame of a random ground texture seen through ground->game map h (1080x2340)."""
+    """Frame of a random ground texture seen through ground->game map h, in the reference frame."""
     rng = np.random.default_rng(seed)
     tex = cv2.GaussianBlur(rng.integers(0, 256, (size, size), dtype=np.uint8), (0, 0), 5)
     a = np.array([[ppm, 0, size / 2], [0, -ppm, size / 2], [0, 0, 1]])
-    return cv2.warpPerspective(tex, a @ np.linalg.inv(h), (1080, 2340), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    return cv2.warpPerspective(tex, a @ np.linalg.inv(h), (rb.REF_W, rb.REF_H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
 
 
 CAM = {"s": 7.5, "sy": 3.1, "a": -0.0022, "px": 540.0, "py": 1510.0}
@@ -491,9 +491,9 @@ def test_twist_from_frames_reads_the_camera_twist_and_eigenvalues_separate_zoom(
 
 
 def test_focal_from_fit_is_constant_when_only_pitch_terms_change():
-    f = rb.focal_from_fit(CAM, 2340)
+    f = rb.focal_from_fit(CAM, rb.REF_H)
     assert f == f and f > 0
-    assert rb.focal_from_fit({**CAM, "s": CAM["s"] * 1.3}, 2340) != f
+    assert rb.focal_from_fit({**CAM, "s": CAM["s"] * 1.3}, rb.REF_H) != f
 
 
 CHAMFER_CAM = {"s": 7.0, "sy": 3.0, "a": -0.0008, "px": 540.0, "py": 1400.0}
@@ -512,7 +512,7 @@ def _chamfer_margin(ref_seed, game_seed, theta):
     marker, mpp = (550, 550), 0.6
     ref_road = _road_map(ref_seed)
     true = rb.ground_to_game(CHAMFER_CAM, theta) @ rb.ref_to_ground(marker, mpp)
-    game = cv2.warpPerspective(_road_map(game_seed).astype(np.uint8) * 255, true, (1080, 2340))
+    game = cv2.warpPerspective(_road_map(game_seed).astype(np.uint8) * 255, true, (rb.REF_W, rb.REF_H))
     ref = {"dt_road": rb.truncated_dt(ref_road), "dt_water": None, "water_n": 0}
     hs, costs = rb.search_costs(game, np.zeros_like(game), CHAMFER_CAM, ref, marker, mpp)
     return rb.margin_score(hs, costs)
