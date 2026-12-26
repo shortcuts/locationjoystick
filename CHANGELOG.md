@@ -1,5 +1,48 @@
 # Changelog
 
+## [1.9.0](https://github.com/shortcuts/locationjoystick/compare/v1.8.0...v1.9.0) (2026-12-26)
+
+
+### Features
+
+* **control-api:** import GPX text and list routes without waypoints ([3163a21](https://github.com/shortcuts/locationjoystick/commit/3163a21ede35d67586856636f51f29d8dd2e030e))
+* **control-api:** join a group and finish onboarding over adb ([d20357f](https://github.com/shortcuts/locationjoystick/commit/d20357fed485af1ea8db7bfe331c0e9727056360))
+* **control-api:** report route progress and why a route ended ([0cedcb1](https://github.com/shortcuts/locationjoystick/commit/0cedcb103c36f65426d9b28f31d9afd0cfe899b0))
+* **control-api:** set a route's group on create and update ([cb9c71f](https://github.com/shortcuts/locationjoystick/commit/cb9c71f8460346f5cb9508bfaa51887ae5577d0d))
+* **control-api:** start spoofing at coordinates, never at the map default ([162ee20](https://github.com/shortcuts/locationjoystick/commit/162ee20be804aa421acd24fe8cc75609a78e0b4c))
+* **map:** fall through on empty search and bias to map center ([02b1bf1](https://github.com/shortcuts/locationjoystick/commit/02b1bf1bbea5476cee2bbc7d71d320e40a83b531))
+* **map:** show saved favorites and routes on the map ([5f1f9c9](https://github.com/shortcuts/locationjoystick/commit/5f1f9c9b2959ee9d06914ff159c401b01a9962ce))
+* **roaming:** confine a roam to a drawn, rotatable rectangle ([cdec7ba](https://github.com/shortcuts/locationjoystick/commit/cdec7ba0cb7428b486e1363b5d1aa353c88b5139))
+* **roaming:** keep a roam inside a shape drawn with a finger ([ec53adf](https://github.com/shortcuts/locationjoystick/commit/ec53adfe560d25f59c3b059a45a50ea097e7146d))
+
+
+### Bug Fixes
+
+* **api:** answer an idle teleport only once the position has moved ([10a263f](https://github.com/shortcuts/locationjoystick/commit/10a263ff0ac0e0eb468eb716948cb44dc6e9df26))
+* **api:** stop reporting an old roam or route end when the next one begins ([8bfc7b2](https://github.com/shortcuts/locationjoystick/commit/8bfc7b26ee9f670c4838c24e095eca47a996a83e))
+* **control-api:** report the cooldown wait instead of always none ([14296a1](https://github.com/shortcuts/locationjoystick/commit/14296a107766d495fd2593c75d3f45658ed46d41))
+* **group:** return to the stored role when an adb join times out ([69c5e0e](https://github.com/shortcuts/locationjoystick/commit/69c5e0e6cfe24a59ac9ac0535633269f59fc0e3e))
+* **map:** draw a saved route's dot only at its start, and add a wiki page and device test ([d46b7d5](https://github.com/shortcuts/locationjoystick/commit/d46b7d576269f0b457aa1c54dd14ae4cdb8c8225))
+* **reconnect:** count a delivered tap against the budget when the gate closes after it ([6b7c624](https://github.com/shortcuts/locationjoystick/commit/6b7c6241ca8c59fc875620110296de4033e01439))
+* **reconnect:** count a tap made by a check that then times out ([9d4a3ff](https://github.com/shortcuts/locationjoystick/commit/9d4a3ff59e76479331f6776ad439e716d6485366))
+* **reconnect:** ignore a ball shape away from the right edge ([c4e104e](https://github.com/shortcuts/locationjoystick/commit/c4e104eb45e24142193e18912760b90a99b6d493))
+* **reconnect:** post the gate-closed notice only after the game was in front ([9b15dd0](https://github.com/shortcuts/locationjoystick/commit/9b15dd02e0a4a136008b8047bca2416c61c78f8e))
+* **reconnect:** post the gate-closed notice only while the game is in front ([3fd7075](https://github.com/shortcuts/locationjoystick/commit/3fd70759f3c2cb9ba61491b2968d93cd5e075ab7))
+* **reconnect:** reword the paused notice to match when it now fires ([5b70e6e](https://github.com/shortcuts/locationjoystick/commit/5b70e6e069f8437b30ed339d7a30b4ecf04ab01f))
+* **replay:** clear stop count when a route is replaced ([2b3b487](https://github.com/shortcuts/locationjoystick/commit/2b3b4872258fa1ac4a0426a217372b7d5f85b099))
+* **replay:** end a saved route when a walk replaces it ([b6642ae](https://github.com/shortcuts/locationjoystick/commit/b6642ae3ebfd9cf013a9e11a08f02c5939ce2f02))
+* **replay:** stop a teleport route when a drawn or tapped walk replaces it ([c5ffb4b](https://github.com/shortcuts/locationjoystick/commit/c5ffb4b321033f63ab54a79e96f452fe3d9e5210))
+* **roaming:** drop a preview planned for an old area or mode ([5b9718e](https://github.com/shortcuts/locationjoystick/commit/5b9718ec791cebd82b084c410daf2b8c93134be6))
+* **roaming:** keep the roam line when a paused route is cancelled ([042ee3d](https://github.com/shortcuts/locationjoystick/commit/042ee3d4b1817f792b5524f6295a4c4d418b3deb))
+* **roaming:** stop following the position while an area is drawn ([c837bf4](https://github.com/shortcuts/locationjoystick/commit/c837bf40d4b0b96c37f58f9d4e74123a33e20343))
+* **roaming:** walk straight inside the area when no road is near ([eb8822e](https://github.com/shortcuts/locationjoystick/commit/eb8822eca52d76b415e23be343f126bfc4e368c1))
+* **tap-to-walk:** keep a paused walk paused when a newer map re-aims it ([753dd12](https://github.com/shortcuts/locationjoystick/commit/753dd12b003348b1d5d01a77abc1c391c7e14f93))
+* **tap-to-walk:** keep a road-walk tap re-aimable while the router answers ([7880ef6](https://github.com/shortcuts/locationjoystick/commit/7880ef6ece999904e986bec24963bbb693e8a19f))
+* **tap-to-walk:** keep a tap over a roam open to a corrected map ([3c87baa](https://github.com/shortcuts/locationjoystick/commit/3c87baa578c52d0a416e1fc0075ae893be2b9dff))
+* **tap-to-walk:** keep aiming through a tick that lands before the walk's step ([87b5d1a](https://github.com/shortcuts/locationjoystick/commit/87b5d1a3d8a755bbe372bc8d21ac27128ad84578))
+* **tap-to-walk:** read nothing when the screenshot's software copy fails ([beade95](https://github.com/shortcuts/locationjoystick/commit/beade95dd01b6480d81c1451168348855887a525))
+* **tap-to-walk:** recycle a screenshot whose read is cancelled before the copy ([f5f96ec](https://github.com/shortcuts/locationjoystick/commit/f5f96ec9494d994393a8a41a81fdb3825075ee7d))
+
 ## [1.8.0](https://github.com/shortcuts/locationjoystick/compare/v1.7.0...v1.8.0) (2026-12-19)
 
 
