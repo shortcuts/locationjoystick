@@ -5,10 +5,10 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import com.locationjoystick.core.data.FavoriteRepository
+import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.model.LatLng
-import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.Waypoint
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -17,6 +17,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.maplibre.android.maps.MapView
 import javax.inject.Inject
@@ -33,8 +34,18 @@ class SavedPlacesMapSmokeTest : BaseSmokeTest() {
 
     @Inject lateinit var settingsRepository: SettingsRepository
 
-    // A fresh install opens the map on the default source's centre, so a place there sits under the map's centre.
-    private val center = MapTileSource.DEFAULT.defaultCenter
+    @Inject lateinit var locationRepository: LocationRepository
+
+    // Off the default centre: a late real GPS fix replaces a position that still equals the default.
+    private val center = offset(ORIGIN, 90.0, 1_000.0)
+
+    // The map opens on the current position, and earlier classes in the run leave theirs behind.
+    @Before
+    override fun setup() {
+        super.setup()
+        composeRule.waitUntil(10_000) { locationRepository.currentPosition.value != null }
+        locationRepository.setPositionInternal(center)
+    }
 
     /** Opens the map, taps its centre once, and reports whether [text] shows within [timeoutMs]. */
     private fun openMapAndTapCenter(
