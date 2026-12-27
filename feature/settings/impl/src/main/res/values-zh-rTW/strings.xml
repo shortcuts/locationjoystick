@@ -244,4 +244,7 @@
     <string name="settings_menus_map_source_satellite_default_city">"法國巴黎"</string>
     <string name="settings_menus_map_source_amap_note">"高德圖磚使用 GCJ-02 座標系。應用程式會自動換算座標，確保標記、路線與點擊位置對齊；所有資料仍以 WGS-84 儲存。"</string>
     <string name="settings_menus_map_source_satellite_note">"衛星影像來自 Sentinel-2，每像素 10 公尺。放大到街道級別以上會變得模糊。"</string>
+    <string name="settings_menus_map_source_arcgis">"ArcGIS World Imagery"</string>
+    <string name="settings_menus_map_source_arcgis_default_city">"法國巴黎"</string>
+    <string name="settings_menus_map_source_arcgis_note">"來自 Esri 的全球衛星與航拍底圖。在 OpenStreetMap 無法存取的地區也能載入，且在街道層級仍然清晰。"</string>
 </resources>

@@ -124,6 +124,9 @@
     <string name="settings_menus_map_source_satellite_default_city">"París, Francia"</string>
     <string name="settings_menus_map_source_amap_note">"Las teselas de Amap usan el sistema de coordenadas GCJ-02. La app convierte las posiciones para que los marcadores, las rutas y los toques coincidan. Sigue guardando todos los datos en WGS-84."</string>
     <string name="settings_menus_map_source_satellite_note">"Las imágenes de satélite vienen de Sentinel-2 a 10 m por píxel. Con un zoom mayor que el nivel de calle se ven borrosas."</string>
+    <string name="settings_menus_map_source_arcgis">"ArcGIS World Imagery"</string>
+    <string name="settings_menus_map_source_arcgis_default_city">"París, Francia"</string>
+    <string name="settings_menus_map_source_arcgis_note">"Un mapa base satelital y aéreo mundial de Esri. Se carga donde OpenStreetMap está bloqueado y se mantiene nítido hasta el nivel de calle."</string>
     <string name="settings_menus_reconnect_accessory">"Reconectar accesorio"</string>
     <string name="settings_menus_reconnect_accessory_description">"Comprueba con regularidad si tu accesorio aparece desconectado y toca su botón de conexión."</string>
     <string name="settings_menus_reconnect_accessory_automatically">"Reconectar el accesorio automáticamente"</string>

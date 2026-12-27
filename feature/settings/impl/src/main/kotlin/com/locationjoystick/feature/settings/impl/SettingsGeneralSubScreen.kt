@@ -232,6 +232,7 @@ private fun MapSourceSection(
         when (uiState.settings.mapTileSource) {
             MapTileSource.AMAP -> R.string.settings_menus_map_source_amap_note
             MapTileSource.SATELLITE -> R.string.settings_menus_map_source_satellite_note
+            MapTileSource.ARCGIS -> R.string.settings_menus_map_source_arcgis_note
             MapTileSource.OSM -> null
         }
     if (sourceNote != null) {
@@ -265,6 +266,12 @@ private fun mapTileSourceLabel(source: MapTileSource): String =
                 R.string.settings_menus_map_source_item,
                 stringResource(R.string.settings_menus_map_source_satellite),
                 stringResource(R.string.settings_menus_map_source_satellite_default_city),
+            )
+        MapTileSource.ARCGIS ->
+            stringResource(
+                R.string.settings_menus_map_source_item,
+                stringResource(R.string.settings_menus_map_source_arcgis),
+                stringResource(R.string.settings_menus_map_source_arcgis_default_city),
             )
     }
 

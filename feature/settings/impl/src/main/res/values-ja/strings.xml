@@ -124,6 +124,9 @@
     <string name="settings_menus_map_source_satellite_default_city">"フランス、パリ"</string>
     <string name="settings_menus_map_source_amap_note">"Amap のタイルは GCJ-02 座標系を使います。マーカー、ルート、タップ位置が合うよう、アプリが位置を変換します。データはすべて WGS-84 のまま保存します。"</string>
     <string name="settings_menus_map_source_satellite_note">"衛星画像は 1 ピクセルあたり 10 m の Sentinel-2 から取得します。道路レベルを超えて拡大するとぼやけます。"</string>
+    <string name="settings_menus_map_source_arcgis">"ArcGIS World Imagery"</string>
+    <string name="settings_menus_map_source_arcgis_default_city">"フランス、パリ"</string>
+    <string name="settings_menus_map_source_arcgis_note">"Esri による全世界の衛星・航空写真ベースマップです。OpenStreetMap が利用できない地域でも読み込め、ストリートレベルまで鮮明です。"</string>
     <string name="settings_menus_reconnect_accessory">"アクセサリの再接続"</string>
     <string name="settings_menus_reconnect_accessory_description">"アクセサリが切断と表示されていないかを定期的に確認し、接続ボタンをタップします。"</string>
     <string name="settings_menus_reconnect_accessory_automatically">"アクセサリを自動で再接続"</string>

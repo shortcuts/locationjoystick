@@ -124,6 +124,9 @@
     <string name="settings_menus_map_source_satellite_default_city">"法国巴黎"</string>
     <string name="settings_menus_map_source_amap_note">"高德瓦片使用 GCJ-02 坐标系。应用会自动换算坐标，确保标记、路线与点击位置对齐；所有数据仍以 WGS-84 保存。"</string>
     <string name="settings_menus_map_source_satellite_note">"卫星影像来自 Sentinel-2，每像素 10 米。放大到街道级别以上会变得模糊。"</string>
+    <string name="settings_menus_map_source_arcgis">"ArcGIS World Imagery"</string>
+    <string name="settings_menus_map_source_arcgis_default_city">"法国巴黎"</string>
+    <string name="settings_menus_map_source_arcgis_note">"来自 Esri 的全球卫星和航拍底图。在 OpenStreetMap 无法访问的地区也能加载，并且在街道级别依然清晰。"</string>
     <string name="settings_menus_reconnect_accessory">"重新连接配件"</string>
     <string name="settings_menus_reconnect_accessory_description">"定期检查你的配件是否显示为已断开，并点击其连接按钮。"</string>
     <string name="settings_menus_reconnect_accessory_automatically">"自动重新连接配件"</string>

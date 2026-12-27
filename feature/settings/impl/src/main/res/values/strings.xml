@@ -124,6 +124,9 @@
     <string name="settings_menus_map_source_satellite_default_city">"Paris, France"</string>
     <string name="settings_menus_map_source_amap_note">"Amap tiles use the GCJ-02 coordinate system. The app converts positions so markers, routes, and taps line up. It still stores all data in WGS-84."</string>
     <string name="settings_menus_map_source_satellite_note">"Satellite images come from Sentinel-2 at 10 m per pixel. Zoomed in past street level they look blurry."</string>
+    <string name="settings_menus_map_source_arcgis">"ArcGIS World Imagery"</string>
+    <string name="settings_menus_map_source_arcgis_default_city">"Paris, France"</string>
+    <string name="settings_menus_map_source_arcgis_note">"A worldwide satellite and aerial basemap from Esri. It loads where OpenStreetMap is blocked and stays sharp down to street level."</string>
     <string name="settings_menus_reconnect_accessory">"Reconnect accessory"</string>
     <string name="settings_menus_reconnect_accessory_description">"Regularly checks whether your accessory shows as disconnected and taps its connect button."</string>
     <string name="settings_menus_reconnect_accessory_automatically">"Reconnect accessory automatically"</string>

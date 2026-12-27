@@ -124,6 +124,9 @@
     <string name="settings_menus_map_source_satellite_default_city">"프랑스 파리"</string>
     <string name="settings_menus_map_source_amap_note">"Amap 지도는 GCJ-02 좌표계를 사용합니다. 마커, 경로, 탭한 위치가 맞도록 앱이 좌표를 변환합니다. 데이터는 모두 WGS-84로 저장됩니다."</string>
     <string name="settings_menus_map_source_satellite_note">"위성 이미지는 Sentinel-2에서 제공하며 해상도는 픽셀당 10 m입니다. 거리 수준보다 더 확대하면 흐리게 보입니다."</string>
+    <string name="settings_menus_map_source_arcgis">"ArcGIS World Imagery"</string>
+    <string name="settings_menus_map_source_arcgis_default_city">"프랑스 파리"</string>
+    <string name="settings_menus_map_source_arcgis_note">"Esri에서 제공하는 전 세계 위성 및 항공 사진 베이스맵입니다. OpenStreetMap이 차단된 곣에서도 불러오며 거리 수준까지 선명합니다."</string>
     <string name="settings_menus_reconnect_accessory">"액세서리 재연결"</string>
     <string name="settings_menus_reconnect_accessory_description">"액세서리의 연결이 끊긴 것으로 표시되는지 주기적으로 확인하고 연결 버튼을 탭합니다."</string>
     <string name="settings_menus_reconnect_accessory_automatically">"액세서리 자동 재연결"</string>

@@ -1,0 +1,7 @@
+{
+  "version": "1.10.0",
+  "date": "2026-12-27",
+  "entries": [
+    { "category": "feat", "scope": "Map (MapLibre)", "summary": "A new map style, ArcGIS World Imagery from Esri, shows worldwide satellite and aerial photos down to street level. Pick it in Settings, Map source. It loads in places where OpenStreetMap is blocked and, unlike the Sentinel-2 satellite style, stays sharp when you zoom right in." }
+  ]
+}

@@ -72,6 +72,22 @@ enum class MapTileSource(
         coordinateSystem = MapCoordinateSystem.WGS84,
         defaultCenter = LatLng(latitude = 48.8566, longitude = 2.3522),
     ),
+
+    /**
+     * Esri World Imagery (ArcGIS Online). Keyless, worldwide, WGS-84 aerial/satellite imagery at
+     * high zoom. Loads where OSM is blocked (e.g. mainland China) and, unlike the Sentinel-2 layer,
+     * stays sharp down to street level. Esri serves tiles in {z}/{y}/{x} order.
+     */
+    ARCGIS(
+        tileUrlTemplates =
+            listOf("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
+        minZoom = 0f,
+        maxZoom = 19f,
+        clampCamera = false,
+        coordinateSystem = MapCoordinateSystem.WGS84,
+        // Paris — matches the OSM default so the worldwide imagery opens on a known landmark.
+        defaultCenter = LatLng(latitude = 48.8566, longitude = 2.3522),
+    ),
     ;
 
     companion object {

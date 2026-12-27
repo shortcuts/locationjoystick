@@ -124,6 +124,9 @@
     <string name="settings_menus_map_source_satellite_default_city">"Paris, France"</string>
     <string name="settings_menus_map_source_amap_note">"Les tuiles Amap utilisent le système de coordonnées GCJ-02. L\'application convertit les positions pour que marqueurs, itinéraires et touches s\'alignent. Elle stocke toujours toutes les données en WGS-84."</string>
     <string name="settings_menus_map_source_satellite_note">"Les images satellite viennent de Sentinel-2 à 10 m par pixel. Zoomées au-delà du niveau de la rue, elles paraissent floues."</string>
+    <string name="settings_menus_map_source_arcgis">"ArcGIS World Imagery"</string>
+    <string name="settings_menus_map_source_arcgis_default_city">"Paris, France"</string>
+    <string name="settings_menus_map_source_arcgis_note">"Un fond de carte satellite et aérien mondial fourni par Esri. Il se charge là où OpenStreetMap est bloqué et reste net jusqu'au niveau de la rue."</string>
     <string name="settings_menus_reconnect_accessory">"Reconnexion d\'accessoire"</string>
     <string name="settings_menus_reconnect_accessory_description">"Vérifie régulièrement si votre accessoire apparaît comme déconnecté et touche son bouton de connexion."</string>
     <string name="settings_menus_reconnect_accessory_automatically">"Reconnecter l\'accessoire automatiquement"</string>

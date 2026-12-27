@@ -4,4 +4,5 @@
     <string name="map_attribution_osm">"© Colaboradores de OpenStreetMap"</string>
     <string name="map_attribution_amap">"© Amap (AutoNavi) · GCJ-02"</string>
     <string name="map_attribution_satellite">"© EOX · Contiene datos modificados de Copernicus Sentinel de 2016"</string>
+    <string name="map_attribution_arcgis">"© Esri · Maxar, Earthstar Geographics, GIS User Community"</string>
 </resources>

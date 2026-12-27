@@ -4,4 +4,5 @@
     <string name="map_attribution_osm">"© OpenStreetMap 기여자"</string>
     <string name="map_attribution_amap">"© Amap (AutoNavi) · GCJ-02"</string>
     <string name="map_attribution_satellite">"© EOX · 수정된 Copernicus Sentinel 데이터 2016 포함"</string>
+    <string name="map_attribution_arcgis">"© Esri · Maxar, Earthstar Geographics, GIS User Community"</string>
 </resources>
