@@ -243,4 +243,8 @@
     <string name="qr_share_or_enter_code">"或输入代码：%1$s"</string>
     <string name="hot_item_tree_collapse_cd">"折叠"</string>
     <string name="hot_item_tree_expand_cd">"展开"</string>
+    <string name="settings_menus_map_source_openfreemap_liberty">"OpenFreeMap Liberty"</string>
+    <string name="settings_menus_map_source_openfreemap_bright">"OpenFreeMap Bright"</string>
+    <string name="settings_menus_map_source_openfreemap_positron">"OpenFreeMap Positron"</string>
+    <string name="settings_menus_map_source_openfreemap_note">"带标注的矢量街道地图。全球可用，无需密钥，在 OSM 被屏蔽的地方也能加载。"</string>
 </resources>

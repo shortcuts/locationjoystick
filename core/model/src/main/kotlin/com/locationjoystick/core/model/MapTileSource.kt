@@ -23,6 +23,8 @@ enum class MapCoordinateSystem {
  */
 enum class MapTileSource(
     val tileUrlTemplates: List<String>,
+    /** When set, the base map is this MapLibre vector style URL instead of raster XYZ tiles. */
+    val styleUrl: String? = null,
     val minZoom: Float,
     val maxZoom: Float,
     val clampCamera: Boolean,
@@ -68,6 +70,44 @@ enum class MapTileSource(
         tileUrlTemplates = listOf("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"),
         minZoom = 0f,
         maxZoom = 14f,
+        clampCamera = false,
+        coordinateSystem = MapCoordinateSystem.WGS84,
+        defaultCenter = LatLng(latitude = 48.8566, longitude = 2.3522),
+    ),
+
+    /**
+     * OpenFreeMap vector street maps (openfreemap.org): open-source, worldwide, keyless, served
+     * over MapLibre vector styles rather than raster tiles. Sharp street-level labels where the
+     * Sentinel-2 imagery is coarse, and reachable from mainland China where OSM is throttled.
+     * [tileUrlTemplates] is empty: the base map comes entirely from [styleUrl].
+     */
+    OPENFREEMAP_LIBERTY(
+        tileUrlTemplates = emptyList(),
+        styleUrl = "https://tiles.openfreemap.org/styles/liberty",
+        minZoom = 0f,
+        maxZoom = 20f,
+        clampCamera = false,
+        coordinateSystem = MapCoordinateSystem.WGS84,
+        defaultCenter = LatLng(latitude = 48.8566, longitude = 2.3522),
+    ),
+
+    /** OpenFreeMap "Bright" vector style — see [OPENFREEMAP_LIBERTY]. */
+    OPENFREEMAP_BRIGHT(
+        tileUrlTemplates = emptyList(),
+        styleUrl = "https://tiles.openfreemap.org/styles/bright",
+        minZoom = 0f,
+        maxZoom = 20f,
+        clampCamera = false,
+        coordinateSystem = MapCoordinateSystem.WGS84,
+        defaultCenter = LatLng(latitude = 48.8566, longitude = 2.3522),
+    ),
+
+    /** OpenFreeMap "Positron" (light, minimal) vector style — see [OPENFREEMAP_LIBERTY]. */
+    OPENFREEMAP_POSITRON(
+        tileUrlTemplates = emptyList(),
+        styleUrl = "https://tiles.openfreemap.org/styles/positron",
+        minZoom = 0f,
+        maxZoom = 20f,
         clampCamera = false,
         coordinateSystem = MapCoordinateSystem.WGS84,
         defaultCenter = LatLng(latitude = 48.8566, longitude = 2.3522),

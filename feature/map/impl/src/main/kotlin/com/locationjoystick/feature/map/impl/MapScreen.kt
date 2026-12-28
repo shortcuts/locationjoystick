@@ -238,7 +238,7 @@ internal fun MapScreen(
         val source = currentTileSource
         appliedTileSource.value = source
         map.applyZoomBounds(source)
-        map.setStyle(Style.Builder().fromUri(AppConstants.MapConstants.EMPTY_MAP_STYLE_URI)) { style ->
+        map.setStyle(Style.Builder().fromUri(source.styleUrl ?: AppConstants.MapConstants.EMPTY_MAP_STYLE_URI)) { style ->
             val layers = style.addLocationLayers(tileSource = source, includeSearchMarker = true)
             positionSource.value = layers.positionSource
             tracedSource.value = layers.tracedSource

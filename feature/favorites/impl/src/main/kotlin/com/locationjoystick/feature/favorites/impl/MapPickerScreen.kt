@@ -133,7 +133,7 @@ internal fun MapPickerScreen(
         val sourceProj = source.projection
         appliedTileSource.value = source
         map.applyZoomBounds(source)
-        map.setStyle(Style.Builder().fromUri(AppConstants.MapConstants.EMPTY_MAP_STYLE_URI)) { style ->
+        map.setStyle(Style.Builder().fromUri(source.styleUrl ?: AppConstants.MapConstants.EMPTY_MAP_STYLE_URI)) { style ->
             val layers =
                 style.addPickerLayers(
                     tileSource = source,

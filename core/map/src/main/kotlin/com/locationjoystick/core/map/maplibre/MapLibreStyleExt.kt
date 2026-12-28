@@ -80,6 +80,8 @@ fun Style.addRasterTiles(
     previewSourceId: String = MapLibreSourceIds.OSM_PREVIEW,
     previewLayerId: String = MapLibreLayerIds.OSM_PREVIEW,
 ) {
+    // A vector source loads its whole base map from its style URI, so add no raster tiles.
+    if (tileSource.styleUrl != null) return
     addSource(rasterSource(tileSource, previewSourceId, previewMaxZoom(tileSource)))
     addLayer(rasterLayer(previewLayerId, previewSourceId))
     addSource(rasterSource(tileSource, detailSourceId, tileSource.maxZoom))
@@ -88,6 +90,7 @@ fun Style.addRasterTiles(
 
 /** [Style.Builder] variant of [Style.addRasterTiles]. */
 fun Style.Builder.addRasterTiles(tileSource: MapTileSource): Style.Builder {
+    if (tileSource.styleUrl != null) return this
     withSource(rasterSource(tileSource, MapLibreSourceIds.OSM_PREVIEW, previewMaxZoom(tileSource)))
     withLayer(rasterLayer(MapLibreLayerIds.OSM_PREVIEW, MapLibreSourceIds.OSM_PREVIEW))
     withSource(rasterSource(tileSource, MapLibreSourceIds.OSM, tileSource.maxZoom))
