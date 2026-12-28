@@ -224,7 +224,11 @@ class ScreenAccessibilityService :
                     imePackages,
                 )
             // A gate stuck closed otherwise leaves no trace of the window that closed it.
-            if (next != foregroundPackage) Log.d(TAG, "Gate foreground: $foregroundPackage -> $next (${event.className})")
+            // The change types tell an opened shade from a heads-up notification. Never log the event's text: it can hold a message.
+            if (next != foregroundPackage) {
+                val kind = "${event.className}, change ${event.contentChangeTypes}, texts ${event.text.size}, full ${event.isFullScreen}"
+                Log.d(TAG, "Gate foreground: $foregroundPackage -> $next ($kind)")
+            }
             foregroundPackage = next
         }
     }
