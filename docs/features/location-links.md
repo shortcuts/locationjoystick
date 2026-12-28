@@ -111,6 +111,8 @@ The picker is a sheet of installed apps with their icons. With no stored choice,
 
 The app list uses the launcher query only, so the app does not need broad package-listing permission.
 
+The app to open on Start uses the same picker but its own setting. See [mock-location.md](mock-location.md), "Open an app on Start".
+
 ## Implementation map
 
 - Automatic entry: the main activity reads the link and hands it to a shared channel. The map view model consumes it and pins the coordinate through the same path as paste.

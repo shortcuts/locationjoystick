@@ -19,7 +19,10 @@ Before any of these, on a fresh install, the accessibility disclosure is shown o
 Screen 2 is the path picker. It has no skip, and finishing it is what marks onboarding complete.
 
 - Choose a guided path. Default is preselected. The paths and what they hide are in [guided-paths.md](guided-paths.md).
+- An optional row picks the app to open on Start. It is the same picker and the same stored setting as in General settings, and it stays on None even when a game path is chosen. See [mock-location.md](mock-location.md), "Open an app on Start".
 - An optional Tap to Walk card is shown on paths that use Tap to Walk. It is not required to continue. Its disclosure can also appear here as a fallback, if the user did not answer on screen 1.
+
+The finish button is pinned under the scrolling content, so optional rows never push it off a small screen.
 
 The progress label counts granted permissions on screen 1. The picker always shows the last step.
 

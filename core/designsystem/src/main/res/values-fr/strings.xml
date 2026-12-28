@@ -106,4 +106,8 @@
     <string name="roaming_sheet_area_edit">"Modifier la zone"</string>
     <string name="roaming_sheet_area_clear">"Effacer"</string>
     <string name="roaming_sheet_area_replaces_radius">"La zone remplace le rayon."</string>
+    <string name="launch_after_start_section">"Ouvrir une app au démarrage"</string>
+    <string name="launch_after_start_desc">"Ouvre l’app choisie chaque fois que vous touchez Démarrer dans cette app."</string>
+    <string name="launch_after_start_title">"Après le démarrage, ouvrir"</string>
+    <string name="launch_app_none">"Rien"</string>
 </resources>

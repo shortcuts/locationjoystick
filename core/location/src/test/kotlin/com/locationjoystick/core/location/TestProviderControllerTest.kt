@@ -56,6 +56,21 @@ class TestProviderControllerTest {
         TestProviderController(locationManager, { errors++ }, 34, fusedMock = fused, fusedMockWanted = { fusedWanted })
 
     @Test
+    fun `reports ready only when Android accepts gps, and not ready after remove`() {
+        val ready = mutableListOf<Boolean>()
+        val provider = TestProviderController(locationManager, { errors++ }, 34, onAddedChange = { ready += it })
+
+        every { locationManager.addTestProvider(LocationManager.GPS_PROVIDER, any<ProviderProperties>()) } throws SecurityException()
+        provider.setup()
+        assertEquals(emptyList<Boolean>(), ready)
+
+        every { locationManager.addTestProvider(LocationManager.GPS_PROVIDER, any<ProviderProperties>()) } returns Unit
+        provider.setup()
+        provider.remove()
+        assertEquals(listOf(true, false), ready)
+    }
+
+    @Test
     fun `switch off clears a mock mode a crash left on, then feeds nothing`() {
         val provider = fusedController()
 

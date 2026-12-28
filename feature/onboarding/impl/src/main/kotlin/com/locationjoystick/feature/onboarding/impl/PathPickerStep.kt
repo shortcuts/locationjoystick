@@ -4,11 +4,14 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -27,10 +30,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.common.util.InstalledApp
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LjTheme
+import com.locationjoystick.core.designsystem.UiConstants
 import com.locationjoystick.core.designsystem.component.AccessibilityDisclosureDialog
+import com.locationjoystick.core.designsystem.component.LaunchAppPicker
 import com.locationjoystick.core.designsystem.component.LjGuidedStepCard
 import com.locationjoystick.core.designsystem.component.LjLanguageDropdown
 import com.locationjoystick.core.designsystem.component.LjPrimaryButton
@@ -42,12 +48,15 @@ import com.locationjoystick.core.designsystem.component.WideContentClamp
 import com.locationjoystick.core.model.AppLanguage
 import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.feature.onboarding.impl.R
+import com.locationjoystick.core.designsystem.R as DesignR
 
 /** Last onboarding step: pick the game path, and (unless Pikmin Bloom) the Tap to Walk disclosure card. */
 @Composable
 internal fun PathPickerStep(
     uiState: OnboardingUiState,
+    launchableApps: List<InstalledApp>,
     onSelectPath: (GuidedPath) -> Unit,
+    onSelectLaunchApp: (String?) -> Unit,
     onAccessibilityDisclosureAnswered: (accepted: Boolean) -> Unit,
     onAccessibilityDisclosureSkipped: () -> Unit,
     onFinish: () -> Unit,
@@ -78,7 +87,22 @@ internal fun PathPickerStep(
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
         onNavigationClick = null,
-        bottomBar = bottomBar,
+        bottomBar = {
+            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                // Pinned, so the optional cards never push the only way forward below the fold.
+                LjPrimaryButton(
+                    text = stringResource(R.string.onboarding_start_using_locationjoystick),
+                    onClick = onFinish,
+                    modifier =
+                        Modifier
+                            .navigationBarsPadding()
+                            .padding(horizontal = 20.dp, vertical = LjSpacing.sm)
+                            .widthIn(max = UiConstants.WIDE_CONTENT_MAX_WIDTH)
+                            .fillMaxWidth(),
+                )
+                bottomBar()
+            }
+        },
         containerColor = MaterialTheme.colorScheme.background,
         showSpoofToggle = false,
         actions = {
@@ -135,15 +159,30 @@ internal fun PathPickerStep(
                 Spacer(modifier = Modifier.height(LjSpacing.sm))
             }
 
+            Spacer(modifier = Modifier.height(LjSpacing.xs))
+            Text(
+                text = stringResource(R.string.onboarding_optional),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(LjSpacing.xs))
+            LaunchAppPicker(
+                title = stringResource(DesignR.string.launch_after_start_title),
+                apps = launchableApps,
+                selected = launchableApps.find { it.packageName == uiState.launchAfterStartPackage },
+                onSelect = onSelectLaunchApp,
+            )
+            Spacer(modifier = Modifier.height(LjSpacing.xs))
+            Text(
+                text = stringResource(DesignR.string.launch_after_start_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
             if (showsTapToWalkAccessCard(showsTapToWalk, Build.VERSION.SDK_INT)) {
-                Spacer(modifier = Modifier.height(LjSpacing.xs))
-                Text(
-                    text = stringResource(R.string.onboarding_optional),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(modifier = Modifier.height(LjSpacing.xs))
+                Spacer(modifier = Modifier.height(LjSpacing.sm))
                 LjGuidedStepCard(
                     title = stringResource(R.string.onboarding_tap_to_walk_access),
                     description = stringResource(R.string.onboarding_tap_to_walk_access_desc),
@@ -154,12 +193,6 @@ internal fun PathPickerStep(
                 )
             }
 
-            Spacer(modifier = Modifier.height(LjSpacing.md))
-            LjPrimaryButton(
-                text = stringResource(R.string.onboarding_start_using_locationjoystick),
-                onClick = onFinish,
-                modifier = Modifier.fillMaxWidth(),
-            )
             Spacer(modifier = Modifier.height(12.dp))
         }
     }
@@ -228,7 +261,9 @@ private fun PathPickerStepPreview() {
     LjTheme(guidedPath = GuidedPath.DEFAULT) {
         PathPickerStep(
             uiState = OnboardingUiState(),
+            launchableApps = emptyList(),
             onSelectPath = {},
+            onSelectLaunchApp = {},
             onAccessibilityDisclosureAnswered = {},
             onAccessibilityDisclosureSkipped = {},
             onFinish = {},

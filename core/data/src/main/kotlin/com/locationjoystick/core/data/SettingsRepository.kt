@@ -561,6 +561,10 @@ class SettingsRepository
 
         suspend fun setExternalTeleportEnabled(enabled: Boolean) = dataSource.setExternalTeleportEnabled(enabled)
 
+        fun getLaunchAfterStartPackage(): Flow<String?> = dataSource.getLaunchAfterStartPackage()
+
+        suspend fun setLaunchAfterStartPackage(packageName: String?) = dataSource.setLaunchAfterStartPackage(packageName)
+
         fun getCollapsedGroups(kind: GroupedListKind): Flow<Set<String>> = dataSource.getCollapsedGroups(kind)
 
         suspend fun setCollapsedGroups(

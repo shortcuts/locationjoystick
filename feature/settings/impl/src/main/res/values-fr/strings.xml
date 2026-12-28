@@ -168,7 +168,6 @@
     <string name="settings_menus_capture_desc">"Collecte les liens de carte d\'autres applications dans une liste, s\'y téléporte, ou les deux. Ce sont les mêmes réglages que la page Capture. Les liens profonds (geo:, google.navigation: et liens de partage vers l\'application) fonctionnent toujours et n\'exigent aucune configuration ici."</string>
     <string name="settings_menus_capture_browser_automatic">"Automatique"</string>
     <string name="settings_menus_capture_launch_after_title">"Après un lien de carte, ouvrir"</string>
-    <string name="settings_menus_capture_launch_after_none">"Rien"</string>
     <string name="settings_menus_external_apps">"Autres applications"</string>
     <string name="settings_menus_external_teleport">"Téléportation depuis d\'autres applications"</string>
     <string name="settings_menus_external_teleport_desc">"Permet à d\'autres applications de ce téléphone de déplacer votre position, par exemple avec la commande de téléportation Pokemod (theappninjas.gpsjoystick.TELEPORT). Désactivé par défaut. Ne l\'activez que pour une application de confiance."</string>

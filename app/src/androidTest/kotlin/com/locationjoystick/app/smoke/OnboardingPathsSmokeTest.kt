@@ -52,6 +52,7 @@ class OnboardingPathsSmokeTest : BaseSmokeTest() {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("How will you use it?").assertIsDisplayed()
         composeRule.onNodeWithText(cardTitle).performClick()
+        composeRule.onNodeWithText("After Start, open").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Start using locationjoystick").performClick()
         composeRule.waitUntil(10_000) { composeRule.onAllNodesWithText("Set up locationjoystick").fetchSemanticsNodes().isEmpty() }
         composeRule.waitForIdleScreen()

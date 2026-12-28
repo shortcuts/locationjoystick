@@ -105,4 +105,8 @@
     <string name="roaming_sheet_area_edit">"エリアを編集"</string>
     <string name="roaming_sheet_area_clear">"クリア"</string>
     <string name="roaming_sheet_area_replaces_radius">"エリアを設定すると半径は使われません。"</string>
+    <string name="launch_after_start_section">"開始時にアプリを開く"</string>
+    <string name="launch_after_start_desc">"このアプリで「開始」をタップするたびに、選んだアプリを開きます。"</string>
+    <string name="launch_after_start_title">"開始後に開くアプリ"</string>
+    <string name="launch_app_none">"なし"</string>
 </resources>

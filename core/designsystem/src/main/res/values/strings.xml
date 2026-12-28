@@ -106,4 +106,8 @@
     <string name="roaming_sheet_area_edit">"Edit area"</string>
     <string name="roaming_sheet_area_clear">"Clear"</string>
     <string name="roaming_sheet_area_replaces_radius">"The area replaces the radius."</string>
+    <string name="launch_after_start_section">"Open an app on Start"</string>
+    <string name="launch_after_start_desc">"Opens the app you pick each time you tap Start in this app."</string>
+    <string name="launch_after_start_title">"After Start, open"</string>
+    <string name="launch_app_none">"None"</string>
 </resources>

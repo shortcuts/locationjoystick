@@ -105,4 +105,8 @@
     <string name="roaming_sheet_area_edit">"영역 편집"</string>
     <string name="roaming_sheet_area_clear">"지우기"</string>
     <string name="roaming_sheet_area_replaces_radius">"영역이 반경을 대체합니다."</string>
+    <string name="launch_after_start_section">"시작할 때 앱 열기"</string>
+    <string name="launch_after_start_desc">"이 앱에서 시작을 탭할 때마다 선택한 앱을 엽니다."</string>
+    <string name="launch_after_start_title">"시작 후 열 앱"</string>
+    <string name="launch_app_none">"없음"</string>
 </resources>

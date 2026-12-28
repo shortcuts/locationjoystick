@@ -1,0 +1,7 @@
+{
+  "version": "1.10.0",
+  "date": "2026-12-28",
+  "entries": [
+    { "category": "feat", "scope": "Settings", "summary": "Your game can now open by itself when you tap Start. Pick the app during first setup, or in Settings, General, under Open an app on Start. It is off until you pick one." }
+  ]
+}

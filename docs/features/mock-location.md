@@ -88,3 +88,12 @@ Altitude is anchored to the real ground elevation at the spoofed position, from 
 - Lookups are cached per cell of roughly 100 metres, since ground elevation is static. A failed lookup is never cached.
 - The fetched value gets a small sub-metre offset. The service returns whole metres, and a round number would be a tell.
 - A manual altitude override wins over the lookup and suspends it until the user resets it.
+
+## Open an app on Start
+
+The user can pick an installed app to open when they tap Start, so the game comes up with the spoofed location ready. The picker is the one that Capture uses. It is on the last onboarding screen and in General settings.
+
+- **Off until chosen.** The guided path's game is not preselected, unlike the after-link launch. Otherwise Start would send existing users out of the app without asking.
+- **Its own setting.** A user may want the game after a link but not after Start, or the reverse. The choice is per device and not exported, because the app may not exist on another phone.
+- **In-app Start button only.** Widget resume, routes, teleports, Group Sync and the Control API start while the user is elsewhere or needs the map, so they open nothing.
+- **Waits for the mock provider.** The spoofing state turns to running before Android accepts the provider. The launch waits for the acceptance, because a failed start must leave the user in this app, where the error shows. The wait has a limit, so a late success never pulls the user out of another app.

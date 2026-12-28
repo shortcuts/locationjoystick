@@ -320,6 +320,7 @@ class MockLocationService : Service() {
                 onError = ::reportError,
                 fusedMock = PlayServicesFusedMock(this),
                 fusedMockWanted = { realism.fusedMockEnabled },
+                onAddedChange = locationRepository::setMockProviderReady,
             )
         errorHandler =
             SpoofingErrorHandler(

@@ -339,6 +339,15 @@ class LocationRepository
                 if (spoofing == MockLocationState.RUNNING && movement.pausesReplay) MockLocationState.PAUSED else spoofing
             }
 
+        private val _mockProviderReady = MutableStateFlow(false)
+
+        /** True while Android accepts our mock provider. RUNNING comes first, so RUNNING alone does not prove that a start worked. */
+        val mockProviderReady: StateFlow<Boolean> = _mockProviderReady.asStateFlow()
+
+        fun setMockProviderReady(ready: Boolean) {
+            _mockProviderReady.value = ready
+        }
+
         private inline fun transition(next: (MovementState) -> MovementState?) {
             updateMovement { current -> next(current) ?: current.also { Log.w(TAG, "ignored transition from $it") } }
         }

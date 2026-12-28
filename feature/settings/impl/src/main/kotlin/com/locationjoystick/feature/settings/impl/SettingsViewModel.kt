@@ -1,9 +1,7 @@
 package com.locationjoystick.feature.settings.impl
 
 import android.accessibilityservice.AccessibilityServiceInfo
-import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import android.view.accessibility.AccessibilityManager
@@ -14,10 +12,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.root.SensorPermissionBootstrap
+import com.locationjoystick.core.common.util.InstalledApp
 import com.locationjoystick.core.common.util.LocaleContextWrapper
 import com.locationjoystick.core.common.util.NetworkUtils
 import com.locationjoystick.core.common.util.NsdCodeManager
 import com.locationjoystick.core.common.util.RandomCode
+import com.locationjoystick.core.common.util.queryLaunchableApps
 import com.locationjoystick.core.data.BackupRepository
 import com.locationjoystick.core.data.CaptureCoordinatesRepository
 import com.locationjoystick.core.data.FavoriteRepository
@@ -61,11 +61,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
-
-internal data class InstalledApp(
-    val packageName: String,
-    val label: String,
-)
 
 @HiltViewModel
 class SettingsViewModel
@@ -260,8 +255,14 @@ class SettingsViewModel
                 settingsRepository.getAccessibilityDisclosureChoice(),
                 combine(screenServiceGranted, captureSnapshot) { granted, capture -> Pair(granted, capture) },
                 settingsRepository.getBaseAltitudeOverride(),
-                settingsRepository.getExternalTeleportEnabled(),
-            ) { snapshot, disclosureChoice, (isServiceGranted, capture), baseAltitudeOverride, externalTeleportEnabled ->
+                combine(settingsRepository.getExternalTeleportEnabled(), settingsRepository.getLaunchAfterStartPackage(), ::Pair),
+            ) {
+                snapshot,
+                disclosureChoice,
+                (isServiceGranted, capture),
+                baseAltitudeOverride,
+                (externalTeleportEnabled, launchAfterStart),
+                ->
                 SettingsScreenState.Loaded(
                     SettingsUiState(
                         settings = snapshot.settings,
@@ -288,6 +289,7 @@ class SettingsViewModel
                         isScreenServiceGranted = isServiceGranted,
                         accessibilityDisclosureAccepted = disclosureChoice == AppConstants.AccessibilityConstants.DISCLOSURE_ACCEPTED,
                         externalTeleportEnabled = externalTeleportEnabled,
+                        launchAfterStartPackage = launchAfterStart,
                     ),
                 )
             }.stateIn(
@@ -624,6 +626,10 @@ class SettingsViewModel
             save { captureCoordinatesRepository.setLaunchAfterLinkPackage(packageName) }
         }
 
+        fun setLaunchAfterStartPackage(packageName: String?) {
+            save { settingsRepository.setLaunchAfterStartPackage(packageName) }
+        }
+
         fun setTapToWalkOverlayEnabled(enabled: Boolean) {
             save { settingsRepository.setTapToWalkOverlayEnabled(enabled) }
         }
@@ -644,24 +650,11 @@ class SettingsViewModel
             save { settingsRepository.setExternalTeleportEnabled(enabled) }
         }
 
-        /** Launchable apps for the Capture launch-after-link picker; empty until the off-main query finishes. */
-        internal val launchableApps: StateFlow<List<InstalledApp>> =
-            flow { emit(queryLaunchableApps()) }
+        /** Launchable apps for the launch-after-link and launch-after-start pickers; empty until the off-main query finishes. */
+        val launchableApps: StateFlow<List<InstalledApp>> =
+            flow { emit(queryLaunchableApps(context)) }
                 .flowOn(Dispatchers.Default)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-        // The app manifest <queries> block declares MAIN/LAUNCHER; library lint cannot see it.
-        @SuppressLint("QueryPermissionsNeeded")
-        private fun queryLaunchableApps(): List<InstalledApp> {
-            val pm = context.packageManager
-            val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            return pm
-                .queryIntentActivities(launcherIntent, 0)
-                .filter { it.activityInfo.packageName != context.packageName }
-                .map { InstalledApp(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
-                .distinctBy { it.packageName }
-                .sortedBy { it.label.lowercase() }
-        }
 
         fun setGuidedPath(path: GuidedPath) {
             save { settingsRepository.setGuidedPath(path) }

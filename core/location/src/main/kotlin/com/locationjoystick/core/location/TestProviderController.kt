@@ -29,9 +29,13 @@ internal class TestProviderController(
     sdkInt: Int = Build.VERSION.SDK_INT,
     private val fusedMock: FusedMockSink? = null,
     private val fusedMockWanted: () -> Boolean = { false },
+    private val onAddedChange: (Boolean) -> Unit = {},
 ) {
     @Volatile var isAdded = false
-        private set
+        private set(value) {
+            field = value
+            onAddedChange(value)
+        }
 
     private val gps = ProviderSpec(LocationManager.GPS_PROVIDER, ProviderProperties.POWER_USAGE_HIGH, satelliteExtras = true)
     private val extras =

@@ -168,7 +168,6 @@
     <string name="settings_menus_capture_desc">"他のアプリのマップリンクをリストに集める、そこへジャンプする、またはその両方を行います。リンク収集ページと同じ設定です。ディープリンク(geo:、google.navigation:、アプリへの共有リンク)は常に動作し、ここでの設定は不要です。"</string>
     <string name="settings_menus_capture_browser_automatic">"自動"</string>
     <string name="settings_menus_capture_launch_after_title">"マップリンクの後に開くアプリ"</string>
-    <string name="settings_menus_capture_launch_after_none">"なし"</string>
     <string name="settings_menus_external_apps">"他のアプリ"</string>
     <string name="settings_menus_external_teleport">"他のアプリからのテレポート"</string>
     <string name="settings_menus_external_teleport_desc">"このスマートフォン上の他のアプリが、Pokemod のテレポートコマンド (theappninjas.gpsjoystick.TELEPORT) などであなたの位置を動かせるようにします。初期設定ではオフです。信頼できるアプリに対してのみオンにしてください。"</string>

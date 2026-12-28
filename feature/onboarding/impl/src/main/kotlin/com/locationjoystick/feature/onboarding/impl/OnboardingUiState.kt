@@ -12,6 +12,7 @@ data class OnboardingUiState(
     // Null until DataStore loads, so an already-answered install never sees the first-run prompt flash.
     val accessibilityDisclosureChoice: String? = null,
     val selectedPath: GuidedPath = GuidedPath.DEFAULT,
+    val launchAfterStartPackage: String? = null,
 )
 
 val OnboardingUiState.canProceed: Boolean

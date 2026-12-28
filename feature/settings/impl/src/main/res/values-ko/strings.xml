@@ -168,7 +168,6 @@
     <string name="settings_menus_capture_desc">"다른 앱의 지도 링크를 목록에 모으거나, 링크 위치로 이동하거나, 둘 다 합니다. 링크 수집 화면의 설정과 같습니다. 앱으로 바로 열리는 링크(geo:, google.navigation:, 앱으로 공유한 링크)는 설정하지 않아도 항상 작동합니다."</string>
     <string name="settings_menus_capture_browser_automatic">"자동"</string>
     <string name="settings_menus_capture_launch_after_title">"지도 링크 처리 후 열 앱"</string>
-    <string name="settings_menus_capture_launch_after_none">"없음"</string>
     <string name="settings_menus_external_apps">"다른 앱"</string>
     <string name="settings_menus_external_teleport">"다른 앱에서 순간이동"</string>
     <string name="settings_menus_external_teleport_desc">"이 휴대폰의 다른 앱이 내 위치를 옮길 수 있게 합니다. 예: Pokemod 순간이동 명령(theappninjas.gpsjoystick.TELEPORT). 기본으로 꺼져 있습니다. 신뢰하는 앱을 사용할 때만 켜세요."</string>

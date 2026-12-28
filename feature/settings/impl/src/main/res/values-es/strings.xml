@@ -168,7 +168,6 @@
     <string name="settings_menus_capture_desc">"Reúne en una lista los enlaces de mapa de otras apps, salta a ellos, o ambas cosas. Son los mismos ajustes que la página de Captura. Los enlaces profundos (geo:, google.navigation: y los enlaces de compartir con la app) siempre funcionan y no necesitan configuración aquí."</string>
     <string name="settings_menus_capture_browser_automatic">"Automático"</string>
     <string name="settings_menus_capture_launch_after_title">"Tras un enlace de mapa, abrir"</string>
-    <string name="settings_menus_capture_launch_after_none">"Ninguna"</string>
     <string name="settings_menus_external_apps">"Otras apps"</string>
     <string name="settings_menus_external_teleport">"Teletransporte desde otras apps"</string>
     <string name="settings_menus_external_teleport_desc">"Permite que otras apps de este teléfono muevan tu ubicación, por ejemplo con el comando de teletransporte de Pokemod (theappninjas.gpsjoystick.TELEPORT). Desactivado de forma predeterminada. Actívalo solo para una app de confianza."</string>

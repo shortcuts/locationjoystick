@@ -168,7 +168,6 @@
     <string name="settings_menus_capture_desc">"Collects map links from other apps into a list, jumps to them, or both. These are the same settings as the Capture page. Deep links (geo:, google.navigation:, and share-to-app links) always work and need no setup here."</string>
     <string name="settings_menus_capture_browser_automatic">"Automatic"</string>
     <string name="settings_menus_capture_launch_after_title">"After a map link, open"</string>
-    <string name="settings_menus_capture_launch_after_none">"None"</string>
     <string name="settings_menus_external_apps">"Other apps"</string>
     <string name="settings_menus_external_teleport">"Teleport from other apps"</string>
     <string name="settings_menus_external_teleport_desc">"Lets other apps on this phone move your location, such as with the Pokemod teleport command (theappninjas.gpsjoystick.TELEPORT). Off by default. Turn it on only for an app you trust."</string>

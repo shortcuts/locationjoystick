@@ -105,4 +105,8 @@
     <string name="roaming_sheet_area_edit">"编辑区域"</string>
     <string name="roaming_sheet_area_clear">"清除"</string>
     <string name="roaming_sheet_area_replaces_radius">"区域将替代半径。"</string>
+    <string name="launch_after_start_section">"开始时打开应用"</string>
+    <string name="launch_after_start_desc">"每次在本应用中点击“开始”时，打开你选择的应用。"</string>
+    <string name="launch_after_start_title">"开始后打开"</string>
+    <string name="launch_app_none">"无"</string>
 </resources>

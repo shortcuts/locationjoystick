@@ -1101,6 +1101,10 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
         externalTeleportEnabledValue = enabled
     }
 
+    override fun getLaunchAfterStartPackage(): Flow<String?> = flowOf(null)
+
+    override suspend fun setLaunchAfterStartPackage(packageName: String?) = Unit
+
     override fun getCollapsedGroups(kind: GroupedListKind): Flow<Set<String>> = flowOf(emptySet())
 
     override suspend fun setCollapsedGroups(

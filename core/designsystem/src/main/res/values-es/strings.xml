@@ -107,4 +107,8 @@
     <string name="roaming_sheet_area_edit">"Editar área"</string>
     <string name="roaming_sheet_area_clear">"Borrar"</string>
     <string name="roaming_sheet_area_replaces_radius">"El área sustituye al radio."</string>
+    <string name="launch_after_start_section">"Abrir una app al iniciar"</string>
+    <string name="launch_after_start_desc">"Abre la app que elijas cada vez que tocas Iniciar en esta app."</string>
+    <string name="launch_after_start_title">"Tras iniciar, abrir"</string>
+    <string name="launch_app_none">"Ninguna"</string>
 </resources>

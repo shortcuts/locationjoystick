@@ -9,17 +9,24 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.common.util.InstalledApp
 import com.locationjoystick.core.common.util.LocaleContextWrapper
 import com.locationjoystick.core.common.util.isMockLocationEnabled
 import com.locationjoystick.core.common.util.isOverlayPermissionGranted
+import com.locationjoystick.core.common.util.queryLaunchableApps
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.model.GuidedPath
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -49,7 +56,18 @@ class OnboardingViewModel
                     _uiState.update { it.copy(accessibilityDisclosureChoice = choice) }
                 }
             }
+            viewModelScope.launch {
+                settingsRepository.getLaunchAfterStartPackage().collect { pkg ->
+                    _uiState.update { it.copy(launchAfterStartPackage = pkg) }
+                }
+            }
         }
+
+        /** Empty until the off-main query finishes. */
+        val launchableApps: StateFlow<List<InstalledApp>> =
+            flow { emit(queryLaunchableApps(context)) }
+                .flowOn(Dispatchers.Default)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
         fun checkPermissions() {
             viewModelScope.launch {
@@ -89,6 +107,10 @@ class OnboardingViewModel
 
         fun selectPath(path: GuidedPath) {
             _uiState.update { it.copy(selectedPath = path) }
+        }
+
+        fun setLaunchAfterStartPackage(packageName: String?) {
+            viewModelScope.launch { settingsRepository.setLaunchAfterStartPackage(packageName) }
         }
 
         /** Runs [onDone] after the flag is written: navigating first clears this ViewModel and cancels the write. */

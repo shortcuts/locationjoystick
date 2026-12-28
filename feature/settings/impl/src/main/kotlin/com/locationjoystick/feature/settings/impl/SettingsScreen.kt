@@ -21,6 +21,7 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.common.util.InstalledApp
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.GuidedPath
@@ -451,6 +452,8 @@ fun SettingsRoute(
                     viewModel.setLaunchAfterLinkPackage(action.packageName)
                 }
 
+                is SettingsAction.SetLaunchAfterStartPackage -> viewModel.setLaunchAfterStartPackage(action.packageName)
+
                 is SettingsAction.SetTapToWalkMoves -> {
                     viewModel.setTapToWalkMoves(action.moves)
                 }
@@ -643,6 +646,7 @@ internal fun SettingsScreen(
         SettingsSection.GENERAL -> {
             SettingsGeneralSubScreen(
                 screenState = screenState,
+                launchableApps = launchableApps,
                 languageTag = languageTag,
                 onNavigateBack = back,
                 isSpoofing = isSpoofing,

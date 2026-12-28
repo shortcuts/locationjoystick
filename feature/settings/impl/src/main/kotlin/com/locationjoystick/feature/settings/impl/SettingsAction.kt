@@ -239,6 +239,10 @@ internal sealed class SettingsAction {
         val packageName: String?,
     ) : SettingsAction()
 
+    data class SetLaunchAfterStartPackage(
+        val packageName: String?,
+    ) : SettingsAction()
+
     data class SetTapToWalkOverlayEnabled(
         val enabled: Boolean,
     ) : SettingsAction()

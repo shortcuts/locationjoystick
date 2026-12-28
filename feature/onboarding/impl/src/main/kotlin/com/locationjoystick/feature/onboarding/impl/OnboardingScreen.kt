@@ -99,9 +99,12 @@ fun OnboardingRoute(
     }
 
     if (pickingPath) {
+        val launchableApps by viewModel.launchableApps.collectAsStateWithLifecycle()
         PathPickerStep(
             uiState = uiState,
+            launchableApps = launchableApps,
             onSelectPath = viewModel::selectPath,
+            onSelectLaunchApp = viewModel::setLaunchAfterStartPackage,
             onAccessibilityDisclosureAnswered = viewModel::recordAccessibilityDisclosure,
             onAccessibilityDisclosureSkipped = viewModel::skipAccessibilityDisclosure,
             onFinish = { viewModel.onSetupComplete(onSetupComplete) },

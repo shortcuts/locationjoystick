@@ -2139,6 +2139,14 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
         externalTeleportEnabledFlow.value = enabled
     }
 
+    private val launchAfterStartPackageFlow = MutableStateFlow<String?>(null)
+
+    override fun getLaunchAfterStartPackage(): Flow<String?> = launchAfterStartPackageFlow
+
+    override suspend fun setLaunchAfterStartPackage(packageName: String?) {
+        launchAfterStartPackageFlow.value = packageName
+    }
+
     override fun getCollapsedGroups(kind: GroupedListKind): Flow<Set<String>> = flowOf(emptySet())
 
     override suspend fun setCollapsedGroups(

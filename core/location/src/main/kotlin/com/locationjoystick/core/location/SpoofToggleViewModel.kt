@@ -7,7 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.locationjoystick.core.common.geocoding.Geocoding
+import com.locationjoystick.core.data.LaunchAfterStartUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +31,7 @@ class SpoofToggleViewModel
     @Inject
     constructor(
         private val mapController: MapController,
+        private val launchAfterStartUseCase: LaunchAfterStartUseCase,
     ) : ViewModel() {
         val isSpoofing: StateFlow<Boolean> = mapController.isSpoofing
 
@@ -56,8 +59,14 @@ class SpoofToggleViewModel
             }
         }
 
+        private var launchJob: Job? = null
+
         fun toggle() {
+            launchJob?.cancel()
+            val starting = !isSpoofing.value
             mapController.toggleSpoofing()
+            // Only this button opens the app: a widget, route or Control API start happens while the user is elsewhere.
+            if (starting) launchJob = viewModelScope.launch { launchAfterStartUseCase.launch() }
         }
 
         private suspend fun reverseGeocode(

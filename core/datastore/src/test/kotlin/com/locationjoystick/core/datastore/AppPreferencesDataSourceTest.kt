@@ -476,6 +476,16 @@ class AppPreferencesDataSourceTest {
         }
 
     @Test
+    fun `launch after start package defaults to none, round trips and clears`() =
+        runTest {
+            assertNull(dataSource.getLaunchAfterStartPackage().first())
+            dataSource.setLaunchAfterStartPackage("game")
+            assertEquals("game", dataSource.getLaunchAfterStartPackage().first())
+            dataSource.setLaunchAfterStartPackage(null)
+            assertNull(dataSource.getLaunchAfterStartPackage().first())
+        }
+
+    @Test
     fun `collapsed groups are kept per list kind`() =
         runTest {
             dataSource.setCollapsedGroups(GroupedListKind.FAVORITES, setOf("u:Home"))

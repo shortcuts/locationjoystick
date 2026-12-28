@@ -32,8 +32,10 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import com.locationjoystick.core.common.util.InstalledApp
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
+import com.locationjoystick.core.designsystem.component.LaunchAppPicker
 import com.locationjoystick.core.designsystem.component.LjLanguageDropdown
 import com.locationjoystick.core.designsystem.component.LjOutlinedButton
 import com.locationjoystick.core.designsystem.component.LjScaffold
@@ -45,10 +47,12 @@ import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.ThemeMode
 import com.locationjoystick.feature.settings.impl.R
+import com.locationjoystick.core.designsystem.R as DesignR
 
 @Composable
 internal fun SettingsGeneralSubScreen(
     screenState: SettingsScreenState,
+    launchableApps: List<InstalledApp>,
     languageTag: String? = null,
     onNavigateBack: () -> Unit,
     isSpoofing: Boolean,
@@ -84,6 +88,8 @@ internal fun SettingsGeneralSubScreen(
                                 .padding(settingsScrollPadding()),
                     ) {
                         GuidedPathSection(uiState, onAction)
+                        SettingsSectionDivider()
+                        LaunchAfterStartSection(uiState, launchableApps, onAction)
                         SettingsSectionDivider()
                         LanguageSection(languageTag, onAction)
                         SettingsSectionDivider()
@@ -145,6 +151,28 @@ private fun GuidedPathSection(
             )
         }
     }
+}
+
+@Composable
+private fun LaunchAfterStartSection(
+    uiState: SettingsUiState,
+    launchableApps: List<InstalledApp>,
+    onAction: (SettingsAction) -> Unit,
+) {
+    SettingsSectionHeader(stringResource(DesignR.string.launch_after_start_section))
+    Spacer(Modifier.height(LjSpacing.xs))
+    Text(
+        stringResource(DesignR.string.launch_after_start_desc),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(LjSpacing.sm))
+    LaunchAppPicker(
+        title = stringResource(DesignR.string.launch_after_start_title),
+        apps = launchableApps,
+        selected = launchableApps.find { it.packageName == uiState.launchAfterStartPackage },
+        onSelect = { onAction(SettingsAction.SetLaunchAfterStartPackage(it)) },
+    )
 }
 
 private fun GuidedPath.titleRes(): Int =
