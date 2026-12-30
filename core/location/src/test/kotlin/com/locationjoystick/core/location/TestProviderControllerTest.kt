@@ -2,6 +2,7 @@ package com.locationjoystick.core.location
 
 import android.location.LocationManager
 import android.location.provider.ProviderProperties
+import com.locationjoystick.core.model.LatLng
 import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
@@ -93,6 +94,44 @@ class TestProviderControllerTest {
         provider.applyFix(fix, 2L)
 
         assertEquals(emptyList<String>(), fused.calls)
+    }
+
+    private fun cachedAt(
+        lat: Double,
+        lon: Double,
+    ) = mockk<android.location.Location> {
+        every { latitude } returns lat
+        every { longitude } returns lon
+    }
+
+    private fun removeAfterOneFix(realPosition: LatLng?) {
+        val provider = TestProviderController(locationManager, { errors++ }, 34, realPosition = { realPosition })
+        provider.setup()
+        provider.applyFix(fix, 1L)
+        clearMocks(locationManager, answers = false)
+        provider.remove()
+    }
+
+    // Android can keep the spoofed fix cached after the test provider is removed.
+    @Test
+    fun `a spoofed fix left in the cache is replaced by the real position`() {
+        every { locationManager.getLastKnownLocation(any()) } returns cachedAt(fix.latitude, fix.longitude)
+
+        removeAfterOneFix(LatLng(40.0, 50.0))
+
+        verify(exactly = 1) { locationManager.setTestProviderLocation(LocationManager.GPS_PROVIDER, any()) }
+        verify(exactly = 2) { locationManager.removeTestProvider(LocationManager.GPS_PROVIDER) }
+    }
+
+    @Test
+    fun `nothing is pushed when Android cleared the cache or no real position is known`() {
+        every { locationManager.getLastKnownLocation(any()) } returns null
+        removeAfterOneFix(LatLng(40.0, 50.0))
+        verify(exactly = 0) { locationManager.setTestProviderLocation(any(), any()) }
+
+        every { locationManager.getLastKnownLocation(any()) } returns cachedAt(fix.latitude, fix.longitude)
+        removeAfterOneFix(null)
+        verify(exactly = 0) { locationManager.setTestProviderLocation(any(), any()) }
     }
 
     @Test

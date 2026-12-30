@@ -321,6 +321,7 @@ class MockLocationService : Service() {
                 fusedMock = PlayServicesFusedMock(this),
                 fusedMockWanted = { realism.fusedMockEnabled },
                 onAddedChange = locationRepository::setMockProviderReady,
+                realPosition = { realPositionBeforeStart },
             )
         errorHandler =
             SpoofingErrorHandler(
@@ -383,9 +384,13 @@ class MockLocationService : Service() {
         }
     }
 
+    @Volatile private var realPositionBeforeStart: LatLng? = null
+
     private suspend fun setUpTestProvider() {
         // The real provider must stay reachable, so snapshot then A-GPS reset run before setup().
         if (!testProvider.isAdded) {
+            // Kept in memory only: remove() pushes it when Android keeps our spoofed fix cached.
+            realPositionBeforeStart = realPositionSnapshotter.read() ?: realPositionBeforeStart
             realPositionSnapshotter.capture()
             agpsResetter.resetIfEnabled()
         }

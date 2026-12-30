@@ -70,6 +70,16 @@ Realism is a set of independent switches. Each one makes the fake fix look more 
 
 Pausing a route, a walk or the spoofing must keep pushing a fix. Apps that see no fix for a while fall back to the real GPS, which exposes the real position. So every pause keeps the last position alive on the provider.
 
+## Cached fix after Pause or Stop
+
+Android can keep a removed test provider's last fix cached, even with the mock flag set. The phone then reports the spoofed spot until a real fix arrives, which can take minutes indoors.
+
+The service reads the real fix before each start and keeps it in memory only. After removal, `TestProviderController` checks the cache. If our last fix is still there, it pushes the real fix through the test providers and removes them again.
+
+- **No setting.** Pause and Stop must give back the real location.
+- **Only when needed.** Where Android clears the cache, nothing extra is pushed.
+- **Limits.** The pushed position is the one from before Start, so it is old if the user moved. A start with no real fix has nothing to push.
+
 ## A-GPS reset
 
 An off-by-default Settings switch makes each fresh spoofing start send `delete_aiding_data` to the real GPS provider. The aim is less cached real-location data for apps to fall back on.

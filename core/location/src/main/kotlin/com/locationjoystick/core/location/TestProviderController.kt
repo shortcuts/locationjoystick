@@ -5,12 +5,17 @@ import android.location.Location
 import android.location.LocationManager
 import android.location.provider.ProviderProperties
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
+import com.locationjoystick.core.model.LatLng
+import kotlin.math.abs
 
 private const val TAG = "MockLocationService"
 
 // LocationManager.FUSED_PROVIDER exists only from API 31; Play services takes the name on any API.
 private const val FUSED_PROVIDER_NAME = "fused"
+
+private const val SAME_FIX_DEGREES = 1e-6
 
 private class ProviderSpec(
     val name: String,
@@ -30,7 +35,10 @@ internal class TestProviderController(
     private val fusedMock: FusedMockSink? = null,
     private val fusedMockWanted: () -> Boolean = { false },
     private val onAddedChange: (Boolean) -> Unit = {},
+    private val realPosition: () -> LatLng? = { null },
 ) {
+    private var lastFix: LocationFix? = null
+
     @Volatile var isAdded = false
         private set(value) {
             field = value
@@ -159,11 +167,60 @@ internal class TestProviderController(
                 Log.e(TAG, "Unexpected error removing test provider ${spec.name}", e)
             }
         }
+        replaceLeftoverFix()
         active.clear()
         leaveFusedMockMode()
         fusedState = FusedMockState.OFF
         isAdded = false
     }
+
+    /**
+     * Android can keep a removed test provider's last fix cached. The phone then stays at the spoofed
+     * spot until a real fix arrives.
+     */
+    private fun replaceLeftoverFix() {
+        val spoofed = lastFix ?: return
+        lastFix = null
+        val real = realPosition() ?: return
+        if (active.none { isStillCached(it.name, spoofed) }) return
+        val fix =
+            spoofed.copy(
+                latitude = real.latitude,
+                longitude = real.longitude,
+                speedMs = 0f,
+                hasBearing = false,
+                satelliteCount = null,
+                usedInFixCount = null,
+            )
+        for (spec in active) {
+            try {
+                register(spec)
+                locationManager.setTestProviderLocation(spec.name, buildLocation(spec, fix, SystemClock.elapsedRealtimeNanos()))
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not replace the cached ${spec.name} fix", e)
+            }
+            try {
+                locationManager.removeTestProvider(spec.name)
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not remove test provider ${spec.name}", e)
+            }
+        }
+        Log.i(TAG, "Replaced the cached spoofed fix with the position from before Start")
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun isStillCached(
+        provider: String,
+        spoofed: LocationFix,
+    ): Boolean =
+        try {
+            locationManager.getLastKnownLocation(provider)?.let {
+                abs(it.latitude - spoofed.latitude) < SAME_FIX_DEGREES && abs(it.longitude - spoofed.longitude) < SAME_FIX_DEGREES
+            } ?: false
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Cannot read the cached $provider fix", e)
+            false
+        }
 
     private fun leaveFusedMockMode() {
         if (fusedState != FusedMockState.ON) return
@@ -226,6 +283,7 @@ internal class TestProviderController(
         nowNanos: Long,
     ) {
         for (spec in active) locationManager.setTestProviderLocation(spec.name, buildLocation(spec, fix, nowNanos))
+        lastFix = fix
         feedFusedMock(fix, nowNanos)
     }
 

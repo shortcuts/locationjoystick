@@ -52,4 +52,13 @@ class RealPositionSnapshotterTest {
 
             assertEquals(earlier, settings.getRealPositionSnapshot().first())
         }
+
+    @Test
+    fun `a fix at the last spoofed position is not a real one`() =
+        runTest {
+            settings.setLastLocation(LatLng(10.0, 20.0))
+            every { real.lastKnownRealPosition() } returns LatLng(10.0001, 20.0)
+
+            assertNull(snapshotter.read())
+        }
 }
