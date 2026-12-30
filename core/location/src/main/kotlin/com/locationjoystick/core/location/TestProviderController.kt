@@ -56,6 +56,7 @@ internal class TestProviderController(
     // Copy-on-write: the update loop iterates while the service may remove from another thread.
     private val active = java.util.concurrent.CopyOnWriteArrayList<ProviderSpec>()
 
+    @Synchronized
     fun setup() {
         if (isAdded) return
         // A process killed mid-run can leave providers registered under our package, which makes
@@ -145,6 +146,7 @@ internal class TestProviderController(
         )
     }
 
+    @Synchronized
     fun remove() {
         if (!isAdded) return
         for (spec in active) {
@@ -198,10 +200,13 @@ internal class TestProviderController(
         if (fusedState == FusedMockState.ON) sink.push(buildLocation(fusedSpec, fix, nowNanos), ::onFusedFailure)
     }
 
+    // The tick loop is cancelled, not joined, before remove(): a tick in flight must not restart mock mode.
+    @Synchronized
     fun applyFix(
         fix: LocationFix,
         nowNanos: Long,
     ) {
+        if (!isAdded) return
         try {
             applyToProvider(fix, nowNanos)
         } catch (e: SecurityException) {

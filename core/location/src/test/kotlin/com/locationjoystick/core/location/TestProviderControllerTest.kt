@@ -82,6 +82,20 @@ class TestProviderControllerTest {
     }
 
     @Test
+    fun `a tick that lands after remove does not turn mock mode back on`() {
+        fusedWanted = true
+        val provider = fusedController()
+        provider.setup()
+        provider.applyFix(fix, 1L)
+        provider.remove()
+        fused.calls.clear()
+
+        provider.applyFix(fix, 2L)
+
+        assertEquals(emptyList<String>(), fused.calls)
+    }
+
+    @Test
     fun `switch on enters mock mode once then pushes every fix`() {
         fusedWanted = true
         val provider = fusedController()
