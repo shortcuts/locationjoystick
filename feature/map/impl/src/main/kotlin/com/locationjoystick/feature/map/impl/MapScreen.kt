@@ -7,9 +7,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +41,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.data.CooldownState
 import com.locationjoystick.core.designsystem.LjSpacing
+import com.locationjoystick.core.designsystem.LocalHideCooldownHints
 import com.locationjoystick.core.designsystem.component.LjOverlayPill
 import com.locationjoystick.core.designsystem.component.LjScaffold
 import com.locationjoystick.core.designsystem.component.LjSnackbarHost
+import com.locationjoystick.core.designsystem.component.NewLocationWait
 import com.locationjoystick.core.designsystem.component.NominatimSearchBar
+import com.locationjoystick.core.designsystem.component.SpoofStatusBubble
 import com.locationjoystick.core.designsystem.component.TeleportStandingCooldown
 import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.map.geojson.buildCirclePolygonGeoJson
@@ -510,6 +517,15 @@ internal fun MapScreen(
                 )
             }
 
+            val showStatusBubble =
+                !showSearch.value &&
+                    !uiState.roamAreaEdit.isActive &&
+                    !uiState.hideTeleportFeatures &&
+                    !LocalHideCooldownHints.current &&
+                    uiState.lastStopMs > 0L &&
+                    uiState.mockLocationState != MockLocationState.RUNNING &&
+                    uiState.mockLocationState != MockLocationState.PAUSED
+
             MapAttribution(
                 tileSource = tileSource,
                 modifier = Modifier.align(Alignment.BottomStart).padding(LjSpacing.xs),
@@ -546,14 +562,37 @@ internal fun MapScreen(
                 )
             }
 
-            if (!showSearch.value && !uiState.hideTeleportFeatures && uiState.cooldownEndMs > 0L) {
-                TeleportStandingCooldown(
-                    endMs = uiState.cooldownEndMs,
+            val showStandingCooldown =
+                !showSearch.value && !showStatusBubble && !uiState.hideTeleportFeatures && uiState.cooldownEndMs > 0L
+            if (showStatusBubble || showStandingCooldown) {
+                Column(
                     modifier =
                         Modifier
                             .align(Alignment.TopCenter)
-                            .padding(top = paddingValues.calculateTopPadding() + LjSpacing.sm),
-                )
+                            .fillMaxWidth()
+                            .padding(
+                                top = paddingValues.calculateTopPadding() + LjSpacing.sm,
+                                start = LjSpacing.sm,
+                                end = LjSpacing.sm,
+                            ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(LjSpacing.xs),
+                ) {
+                    if (showStatusBubble) {
+                        SpoofStatusBubble(
+                            modifier = Modifier.fillMaxWidth(),
+                            stopMs = uiState.lastStopMs,
+                            showNewLocation = uiState.idleTapTarget != null,
+                            newLocationWait =
+                                (uiState.idleTapCooldown as? CooldownState.Cooling)?.let {
+                                    NewLocationWait(it.remainingSeconds, it.totalSeconds, it.distanceMeters)
+                                },
+                            savedCooldownEndMs = uiState.cooldownEndMs,
+                            savedMinimumSeconds = ((uiState.cooldownEndMs - uiState.lastTeleportMs) / 1000L).coerceAtLeast(0L),
+                        )
+                    }
+                    if (showStandingCooldown) TeleportStandingCooldown(endMs = uiState.cooldownEndMs)
+                }
             }
 
             if (showSearch.value) {
@@ -645,6 +684,10 @@ internal fun MapScreen(
             isRoadRouteFetchInFlight = uiState.isRoadRouteFetchInFlight,
         )
     }
+
+    val idleSpoof =
+        uiState.mockLocationState != MockLocationState.RUNNING && uiState.mockLocationState != MockLocationState.PAUSED
+    LaunchedEffect(idleSpoof) { if (!idleSpoof) onAction(MapAction.DismissIdleCooldown) }
 
     val roamingDraft = uiState.roamingDraft
     if (uiState.showRoamingSheet && !uiState.isRoamingSheetMinimized && roamingDraft != null) {
