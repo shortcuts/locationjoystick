@@ -243,4 +243,8 @@
     <string name="qr_share_or_enter_code">"Ou saisissez le code : %1$s"</string>
     <string name="hot_item_tree_collapse_cd">"Réduire"</string>
     <string name="hot_item_tree_expand_cd">"Développer"</string>
+    <string name="settings_menus_map_source_openfreemap_liberty">"OpenFreeMap Liberty"</string>
+    <string name="settings_menus_map_source_openfreemap_bright">"OpenFreeMap Bright"</string>
+    <string name="settings_menus_map_source_openfreemap_positron">"OpenFreeMap Positron"</string>
+    <string name="settings_menus_map_source_openfreemap_note">"Carte routière vectorielle avec étiquettes. Mondiale et sans clé ; se charge là où OSM est bloqué."</string>
 </resources>

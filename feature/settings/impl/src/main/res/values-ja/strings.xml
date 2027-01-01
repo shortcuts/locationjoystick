@@ -243,4 +243,8 @@
     <string name="qr_share_or_enter_code">"またはコードを入力: %1$s"</string>
     <string name="hot_item_tree_collapse_cd">"折りたたむ"</string>
     <string name="hot_item_tree_expand_cd">"展開"</string>
+    <string name="settings_menus_map_source_openfreemap_liberty">"OpenFreeMap Liberty"</string>
+    <string name="settings_menus_map_source_openfreemap_bright">"OpenFreeMap Bright"</string>
+    <string name="settings_menus_map_source_openfreemap_positron">"OpenFreeMap Positron"</string>
+    <string name="settings_menus_map_source_openfreemap_note">"ラベル付きのベクター道路地図。世界中でキーなしで利用でき、OSM が利用できない場所でも読み込まれます。"</string>
 </resources>

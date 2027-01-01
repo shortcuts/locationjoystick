@@ -243,4 +243,8 @@
     <string name="qr_share_or_enter_code">"Or enter code: %1$s"</string>
     <string name="hot_item_tree_collapse_cd">"Collapse"</string>
     <string name="hot_item_tree_expand_cd">"Expand"</string>
+    <string name="settings_menus_map_source_openfreemap_liberty">"OpenFreeMap Liberty"</string>
+    <string name="settings_menus_map_source_openfreemap_bright">"OpenFreeMap Bright"</string>
+    <string name="settings_menus_map_source_openfreemap_positron">"OpenFreeMap Positron"</string>
+    <string name="settings_menus_map_source_openfreemap_note">"Vector street map with labels. Worldwide and keyless; loads where OSM is blocked."</string>
 </resources>

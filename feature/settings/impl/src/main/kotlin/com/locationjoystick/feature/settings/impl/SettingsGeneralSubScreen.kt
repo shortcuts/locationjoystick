@@ -260,6 +260,9 @@ private fun MapSourceSection(
         when (uiState.settings.mapTileSource) {
             MapTileSource.AMAP -> R.string.settings_menus_map_source_amap_note
             MapTileSource.SATELLITE -> R.string.settings_menus_map_source_satellite_note
+            MapTileSource.OPENFREEMAP_LIBERTY,
+            MapTileSource.OPENFREEMAP_BRIGHT,
+            MapTileSource.OPENFREEMAP_POSITRON -> R.string.settings_menus_map_source_openfreemap_note
             MapTileSource.OSM -> null
         }
     if (sourceNote != null) {
@@ -293,6 +296,24 @@ private fun mapTileSourceLabel(source: MapTileSource): String =
                 R.string.settings_menus_map_source_item,
                 stringResource(R.string.settings_menus_map_source_satellite),
                 stringResource(R.string.settings_menus_map_source_satellite_default_city),
+            )
+        MapTileSource.OPENFREEMAP_LIBERTY ->
+            stringResource(
+                R.string.settings_menus_map_source_item,
+                stringResource(R.string.settings_menus_map_source_openfreemap_liberty),
+                stringResource(R.string.settings_menus_map_source_osm_default_city),
+            )
+        MapTileSource.OPENFREEMAP_BRIGHT ->
+            stringResource(
+                R.string.settings_menus_map_source_item,
+                stringResource(R.string.settings_menus_map_source_openfreemap_bright),
+                stringResource(R.string.settings_menus_map_source_osm_default_city),
+            )
+        MapTileSource.OPENFREEMAP_POSITRON ->
+            stringResource(
+                R.string.settings_menus_map_source_item,
+                stringResource(R.string.settings_menus_map_source_openfreemap_positron),
+                stringResource(R.string.settings_menus_map_source_osm_default_city),
             )
     }
 

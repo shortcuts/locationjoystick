@@ -2,6 +2,7 @@
   "version": "1.10.0",
   "date": "2026-12-28",
   "entries": [
-    { "category": "feat", "scope": "Settings", "summary": "Your game can now open by itself when you tap Start. Pick the app during first setup, or in Settings, General, under Open an app on Start. It is off until you pick one." }
+    { "category": "feat", "scope": "Settings", "summary": "Your game can now open by itself when you tap Start. Pick the app during first setup, or in Settings, General, under Open an app on Start. It is off until you pick one." },
+    { "category": "feat", "scope": "Map (MapLibre)", "summary": "You can now pick an OpenFreeMap street map. Open Settings, General, Map source and choose OpenFreeMap Liberty, Bright or Positron. These are detailed vector maps with clear street and place names, free to use with no key, and they load even where the standard map is blocked." }
   ]
 }

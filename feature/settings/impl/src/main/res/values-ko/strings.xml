@@ -243,4 +243,8 @@
     <string name="qr_share_or_enter_code">"또는 코드 입력: %1$s"</string>
     <string name="hot_item_tree_collapse_cd">"접기"</string>
     <string name="hot_item_tree_expand_cd">"펼치기"</string>
+    <string name="settings_menus_map_source_openfreemap_liberty">"OpenFreeMap Liberty"</string>
+    <string name="settings_menus_map_source_openfreemap_bright">"OpenFreeMap Bright"</string>
+    <string name="settings_menus_map_source_openfreemap_positron">"OpenFreeMap Positron"</string>
+    <string name="settings_menus_map_source_openfreemap_note">"라벨이 있는 벡터 거리 지도. 전 세계에서 키 없이 사용할 수 있으며 OSM이 차단된 곣에서도 로드됩니다."</string>
 </resources>

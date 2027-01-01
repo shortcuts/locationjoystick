@@ -19,6 +19,9 @@ fun mapAttributionText(tileSource: MapTileSource): String =
             MapTileSource.OSM -> R.string.map_attribution_osm
             MapTileSource.AMAP -> R.string.map_attribution_amap
             MapTileSource.SATELLITE -> R.string.map_attribution_satellite
+            MapTileSource.OPENFREEMAP_LIBERTY,
+            MapTileSource.OPENFREEMAP_BRIGHT,
+            MapTileSource.OPENFREEMAP_POSITRON -> R.string.map_attribution_openfreemap
         },
     )
 

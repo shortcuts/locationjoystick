@@ -88,7 +88,7 @@ internal fun RoamingPreviewMap(
                     map.uiSettings.isAttributionEnabled = false
                     map.uiSettings.isLogoEnabled = false
                     map.applyZoomBounds(tileSource)
-                    map.setStyle(Style.Builder().fromUri(AppConstants.MapConstants.EMPTY_MAP_STYLE_URI)) { style ->
+                    map.setStyle(Style.Builder().fromUri(tileSource.styleUrl ?: AppConstants.MapConstants.EMPTY_MAP_STYLE_URI)) { style ->
                         val layers =
                             style.addLocationLayers(
                                 tileSource = tileSource,
