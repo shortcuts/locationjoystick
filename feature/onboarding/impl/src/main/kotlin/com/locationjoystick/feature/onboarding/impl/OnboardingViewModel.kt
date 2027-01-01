@@ -11,8 +11,8 @@ import androidx.lifecycle.viewModelScope
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.InstalledApp
 import com.locationjoystick.core.common.util.LocaleContextWrapper
+import com.locationjoystick.core.common.util.isDeveloperOptionsEnabled
 import com.locationjoystick.core.common.util.isMockLocationEnabled
-import com.locationjoystick.core.common.util.isOverlayPermissionGranted
 import com.locationjoystick.core.common.util.queryLaunchableApps
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.model.GuidedPath
@@ -79,7 +79,7 @@ class OnboardingViewModel
                                 context,
                                 Manifest.permission.ACCESS_FINE_LOCATION,
                             ) == PackageManager.PERMISSION_GRANTED,
-                        overlayPermissionGranted = isOverlayPermissionGranted(context),
+                        developerOptionsEnabled = isDeveloperOptionsEnabled(context),
                         mockLocationEnabled = bypassMockLocationCheck || isMockLocationEnabled(context),
                         screenServiceEnabled = isScreenServiceEnabled(),
                     )

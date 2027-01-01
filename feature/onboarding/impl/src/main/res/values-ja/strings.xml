@@ -12,15 +12,9 @@
     <string name="onboarding_version">"v%1$s"</string>
     <string name="onboarding_skip_anyway">"それでもスキップ"</string>
     <string name="onboarding_cancel">"キャンセル"</string>
-    <string name="onboarding_step_x_of_4">"ステップ %1$d / 4"</string>
     <string name="onboarding_location_permission">"位置情報の権限"</string>
     <string name="onboarding_location_permission_desc">"マップに表示するため、実際の位置を読み取ります。"</string>
     <string name="onboarding_grant_permission">"権限を許可"</string>
-    <string name="onboarding_display_over_other_apps">"他のアプリの上に重ねて表示"</string>
-    <string name="onboarding_display_over_other_apps_desc">"ジョイスティックとウィジェットを他のアプリの上に表示します。"</string>
-    <string name="onboarding_open_settings">"設定を開く"</string>
-    <string name="onboarding_set_as_fake_gps_app">"偽装 GPS アプリに設定"</string>
-    <string name="onboarding_set_as_fake_gps_app_desc">"モック位置情報アプリとして選択します。"</string>
     <string name="onboarding_open_developer_options">"開発者向けオプションを開く"</string>
     <string name="onboarding_skip">"スキップ"</string>
     <string name="onboarding_start_using_locationjoystick">"locationjoystick を使い始める"</string>
@@ -37,4 +31,11 @@
     <string name="onboarding_path_pokemon_go_desc">"プランティングを非表示にします。"</string>
     <string name="onboarding_path_pikmin_bloom">"Pikmin Bloom"</string>
     <string name="onboarding_path_pikmin_bloom_desc">"タップして移動とアクセサリの再接続を非表示にします。"</string>
+    <string name="onboarding_step_x_of_3">"ステップ %1$d / 3"</string>
+    <string name="onboarding_dev_title">"開発者向けオプションをオンにする"</string>
+    <string name="onboarding_dev_desc">"「ビルド番号」を7回タップして、ここに戻ります。"</string>
+    <string name="onboarding_open_about_phone">"デバイス情報を開く"</string>
+    <string name="onboarding_mock_title">"locationjoystick を選ぶ"</string>
+    <string name="onboarding_mock_desc">"「仮の現在地情報アプリを選択」をタップします。"</string>
+    <string name="onboarding_root_note">"GPS を使うゲームの中には、root なしでは偽の位置情報を受け付けないものがあります。"</string>
 </resources>

@@ -11,6 +11,9 @@
     { "category": "feat", "scope": "Map", "summary": "Pick a place while the fake location is off, and the app now asks \"Start here?\". One tap starts at that place. It also shows how long to wait, if a wait applies." },
     { "category": "feat", "scope": "Map", "summary": "Searching for a place now moves the map there and shows its name before you walk or teleport. The keyboard opens by itself, and \"no results\" no longer flashes while the search still runs." },
     { "category": "feat", "scope": "Routes", "summary": "The route list on the map now has an Add a route button when you have no routes yet." },
+    { "category": "feat", "scope": "General", "summary": "First setup is shorter. It no longer asks for notifications or for showing the joystick over other apps. The app asks for both after your first Start, and you can say no." },
+    { "category": "feat", "scope": "General", "summary": "The game setup step now says that some GPS-based games refuse a fake location without root." },
+    { "category": "fix", "scope": "General", "summary": "First setup no longer gets stuck when Developer options is off. It now shows how to turn it on, and takes you to the right line in your phone's settings." },
     { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "Pausing or stopping the fake location now brings back your real location straight away. Before, some phones stayed at the fake spot for a long time. It shows where you were when you started, until your phone finds you again." },
     { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "Pausing the fake location now also stops it in Google's location service every time. Before, with Stop Google location jumping back turned on, your phone could rarely stay at the fake spot after a pause." }
   ]

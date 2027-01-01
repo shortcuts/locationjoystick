@@ -57,16 +57,15 @@ adb shell appops get com.locationjoystick.app android:mock_location
 # Expected output: MOCK_LOCATION: allow
 ```
 
-Then restart the app and dismiss the notification permission dialog (tap Allow):
+Grant the two permissions whose system dialogs would cover the app, then restart it:
 
 ```bash
+adb shell pm grant com.locationjoystick.app android.permission.POST_NOTIFICATIONS
+adb shell pm grant com.locationjoystick.app android.permission.ACCESS_LOCAL_NETWORK  # API 37 and later
 adb shell am force-stop com.locationjoystick.app
 sleep 1
 adb shell am start -n com.locationjoystick.app/.MainActivity
 sleep 3
-# Tap "Allow" on the notification permission dialog (coordinates ~540,1400 on Pixel 7)
-adb shell input tap 540 1400
-sleep 1
 ```
 
 Verify onboarding is past by dumping the UI — you should see app content (e.g. "Favorites",

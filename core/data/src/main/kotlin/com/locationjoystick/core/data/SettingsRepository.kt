@@ -469,6 +469,10 @@ class SettingsRepository
 
         suspend fun clearSpoofHistory() = dataSource.clearSpoofHistory()
 
+        fun getOverlayOfferShown(): Flow<Boolean> = dataSource.getOverlayOfferShown()
+
+        suspend fun setOverlayOfferShown() = dataSource.setOverlayOfferShown()
+
         fun getBypassMockLocationCheck(): Flow<Boolean> = dataSource.getBypassMockLocationCheck()
 
         suspend fun setBypassMockLocationCheck(enabled: Boolean) = dataSource.setBypassMockLocationCheck(enabled)

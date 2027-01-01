@@ -283,6 +283,11 @@ interface PreferencesDataSource :
     /** Sets whether the AppOpsManager mock-location check is bypassed. */
     suspend fun setBypassMockLocationCheck(enabled: Boolean)
 
+    /** True once the user saw the request to show the joystick over other apps. Per device, never exported. */
+    fun getOverlayOfferShown(): Flow<Boolean>
+
+    suspend fun setOverlayOfferShown()
+
     /** Gets whether the periodic real-world elevation lookup is enabled. */
     fun getRealismRealElevationEnabled(): Flow<Boolean>
 
@@ -777,6 +782,10 @@ class AppPreferencesDataSource
         override fun getShowSavedOnMap(): Flow<Boolean> = pref(Keys.SHOW_SAVED_ON_MAP, AppConstants.MapConstants.SHOW_SAVED_ON_MAP_DEFAULT)
 
         override suspend fun setShowSavedOnMap(enabled: Boolean) = setPref(Keys.SHOW_SAVED_ON_MAP, enabled)
+
+        override fun getOverlayOfferShown(): Flow<Boolean> = pref(Keys.OVERLAY_OFFER_SHOWN, false)
+
+        override suspend fun setOverlayOfferShown() = setPref(Keys.OVERLAY_OFFER_SHOWN, true)
 
         override fun getBypassMockLocationCheck(): Flow<Boolean> = pref(Keys.BYPASS_MOCK_LOCATION_CHECK, false)
 

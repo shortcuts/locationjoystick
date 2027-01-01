@@ -12,15 +12,9 @@
     <string name="onboarding_version">"v%1$s"</string>
     <string name="onboarding_skip_anyway">"그래도 건너뛰기"</string>
     <string name="onboarding_cancel">"취소"</string>
-    <string name="onboarding_step_x_of_4">"4단계 중 %1$d단계"</string>
     <string name="onboarding_location_permission">"위치 권한"</string>
     <string name="onboarding_location_permission_desc">"지도에 표시할 실제 위치를 읽습니다."</string>
     <string name="onboarding_grant_permission">"권한 허용"</string>
-    <string name="onboarding_display_over_other_apps">"다른 앱 위에 표시"</string>
-    <string name="onboarding_display_over_other_apps_desc">"다른 앱 위에 조이스틱과 위젯을 표시합니다."</string>
-    <string name="onboarding_open_settings">"설정 열기"</string>
-    <string name="onboarding_set_as_fake_gps_app">"가상 위치 앱으로 설정"</string>
-    <string name="onboarding_set_as_fake_gps_app_desc">"‘가상 위치 앱 선택’에서 이 앱을 선택하세요."</string>
     <string name="onboarding_open_developer_options">"개발자 옵션 열기"</string>
     <string name="onboarding_skip">"건너뛰기"</string>
     <string name="onboarding_start_using_locationjoystick">"locationjoystick 시작하기"</string>
@@ -37,4 +31,11 @@
     <string name="onboarding_path_pokemon_go_desc">"꽃 심기를 숨깁니다."</string>
     <string name="onboarding_path_pikmin_bloom">"Pikmin Bloom"</string>
     <string name="onboarding_path_pikmin_bloom_desc">"탭하여 이동과 액세서리 재연결을 숨깁니다."</string>
+    <string name="onboarding_step_x_of_3">"3단계 중 %1$d단계"</string>
+    <string name="onboarding_dev_title">"개발자 옵션 켜기"</string>
+    <string name="onboarding_dev_desc">"빌드 번호를 7번 탭한 뒤 돌아오세요."</string>
+    <string name="onboarding_open_about_phone">"휴대전화 정보 열기"</string>
+    <string name="onboarding_mock_title">"locationjoystick 선택"</string>
+    <string name="onboarding_mock_desc">"모의 위치 앱 선택을 탭하세요."</string>
+    <string name="onboarding_root_note">"일부 GPS 기반 게임은 루트 없이는 가짜 위치를 거부합니다."</string>
 </resources>

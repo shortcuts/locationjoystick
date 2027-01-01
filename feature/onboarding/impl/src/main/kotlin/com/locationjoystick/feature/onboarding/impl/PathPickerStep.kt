@@ -133,7 +133,7 @@ internal fun PathPickerStep(
             )
             Spacer(modifier = Modifier.height(LjSpacing.sm))
             Text(
-                text = stringResource(R.string.onboarding_step_x_of_4, 4),
+                text = stringResource(R.string.onboarding_step_x_of_3, 3),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -159,7 +159,13 @@ internal fun PathPickerStep(
                 Spacer(modifier = Modifier.height(LjSpacing.sm))
             }
 
-            Spacer(modifier = Modifier.height(LjSpacing.xs))
+            Text(
+                text = stringResource(R.string.onboarding_root_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(LjSpacing.smMd))
             Text(
                 text = stringResource(R.string.onboarding_optional),
                 style = MaterialTheme.typography.labelMedium,

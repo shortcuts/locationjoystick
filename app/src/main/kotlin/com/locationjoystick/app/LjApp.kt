@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -142,6 +143,7 @@ fun LjApp(
             ?.destination
             ?.route
     val spoofToggle = rememberSpoofToggleState()
+    RequestNotificationsOnStart(spoofToggle.isSpoofing)
     // Conflated: a tap on More opens the Map first, and the Map collects the tap when it appears.
     val searchChannel = remember { Channel<Unit>(Channel.CONFLATED) }
     val searchTaps = remember { searchChannel.receiveAsFlow() }
@@ -178,6 +180,7 @@ fun LjApp(
         },
         snackbarHost = { LjSnackbarHost(snackbarHostState) },
         aboveBar = {
+            OverlayOffer(spoofToggle.isSpoofing, onMainScreen = currentRoute in MAIN_ROUTES)
             if (currentRoute == MAP_ROUTE) {
                 UpdateAvailablePopup()
                 WhatsNewPopup()
@@ -187,6 +190,9 @@ fun LjApp(
         LjNavHost(navController = navController, searchTaps = searchTaps)
     }
 }
+
+/** Keeps the cards off the gesture hint at the bottom of the map. */
+private val MAP_HINT_HEIGHT = 36.dp
 
 private val MAIN_ROUTES = setOf(MAP_ROUTE, ROUTES_ROUTE, FAVORITES_ROUTE, MORE_ROUTE)
 
@@ -300,7 +306,7 @@ private fun MainChrome(
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)
-                            .padding(bottom = lastPadding[0].calculateBottomPadding() + LjSpacing.lg)
+                            .padding(bottom = lastPadding[0].calculateBottomPadding() + LjSpacing.lg + MAP_HINT_HEIGHT)
                             .padding(horizontal = LjSpacing.smMd),
                     verticalArrangement = Arrangement.spacedBy(LjSpacing.sm),
                 ) { aboveBar() }

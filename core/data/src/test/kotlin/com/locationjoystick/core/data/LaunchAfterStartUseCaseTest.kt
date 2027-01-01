@@ -3,8 +3,11 @@ package com.locationjoystick.core.data
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.Settings
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -12,6 +15,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -26,6 +31,15 @@ class LaunchAfterStartUseCaseTest {
     private val settings = SettingsRepository(FakeAppPreferencesDataSource())
     private val location = LocationRepository()
     private val useCase = LaunchAfterStartUseCase(context, settings, location)
+
+    @Before
+    fun setUp() {
+        mockkStatic(Settings::class)
+        every { Settings.canDrawOverlays(context) } returns true
+    }
+
+    @After
+    fun tearDown() = unmockkStatic(Settings::class)
 
     private fun TestScope.tapStart() {
         backgroundScope.launch { useCase.launch() }
@@ -73,6 +87,20 @@ class LaunchAfterStartUseCaseTest {
             location.setMockProviderReady(true)
             advanceUntilIdle()
             verifyLaunches(0)
+        }
+
+    @Test
+    fun `without the overlay permission the app opens only after the user saw the request`() =
+        runTest {
+            every { Settings.canDrawOverlays(context) } returns false
+            settings.setLaunchAfterStartPackage("game")
+            location.sendSpoofingEvent(SpoofingEvent.START)
+            location.setMockProviderReady(true)
+            tapStart()
+            verifyLaunches(0)
+            settings.setOverlayOfferShown()
+            tapStart()
+            verifyLaunches(1)
         }
 
     @Test

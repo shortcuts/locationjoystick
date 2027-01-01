@@ -971,6 +971,14 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setShowSavedOnMap(enabled: Boolean) = editSettings { copy(showSavedOnMap = enabled) }
 
+    private val overlayOfferShownFlow = MutableStateFlow(false)
+
+    override fun getOverlayOfferShown(): Flow<Boolean> = overlayOfferShownFlow
+
+    override suspend fun setOverlayOfferShown() {
+        overlayOfferShownFlow.value = true
+    }
+
     override fun getBypassMockLocationCheck(): Flow<Boolean> = bypassMockLocationCheckFlow
 
     override suspend fun setBypassMockLocationCheck(enabled: Boolean) {

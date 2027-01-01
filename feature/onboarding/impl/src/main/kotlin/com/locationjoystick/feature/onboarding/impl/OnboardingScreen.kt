@@ -3,6 +3,7 @@ package com.locationjoystick.feature.onboarding.impl
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -277,12 +278,11 @@ internal fun OnboardingScreen(
             val grantedStepCount =
                 listOf(
                     uiState.locationPermissionGranted,
-                    uiState.overlayPermissionGranted,
                     uiState.mockLocationEnabled,
                 ).count { it }
 
             Text(
-                text = stringResource(R.string.onboarding_step_x_of_4, uiState.currentStep),
+                text = stringResource(R.string.onboarding_step_x_of_3, uiState.currentStep),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -291,7 +291,7 @@ internal fun OnboardingScreen(
             Spacer(modifier = Modifier.height(LjSpacing.xs))
 
             LinearProgressIndicator(
-                progress = { grantedStepCount / 4f },
+                progress = { grantedStepCount / 3f },
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.secondary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -314,34 +314,24 @@ internal fun OnboardingScreen(
 
             Spacer(modifier = Modifier.height(LjSpacing.sm))
 
+            // One card for one goal: it shows only the step that is still missing.
+            val devOptionsOn = uiState.developerOptionsEnabled || uiState.mockLocationEnabled
             LjGuidedStepCard(
-                title = stringResource(R.string.onboarding_display_over_other_apps),
-                description = stringResource(R.string.onboarding_display_over_other_apps_desc),
-                isGranted = uiState.overlayPermissionGranted,
-                icon = LjIcons.Layers,
-                actionLabel = stringResource(R.string.onboarding_open_settings),
-                onAction = {
-                    context.startSettingsActivity(
-                        Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            "package:${context.packageName}".toUri(),
-                        ),
-                    )
-                },
-            )
-
-            Spacer(modifier = Modifier.height(LjSpacing.sm))
-
-            LjGuidedStepCard(
-                title = stringResource(R.string.onboarding_set_as_fake_gps_app),
-                description = stringResource(R.string.onboarding_set_as_fake_gps_app_desc),
+                title = stringResource(if (devOptionsOn) R.string.onboarding_mock_title else R.string.onboarding_dev_title),
+                description = stringResource(if (devOptionsOn) R.string.onboarding_mock_desc else R.string.onboarding_dev_desc),
                 isGranted = uiState.mockLocationEnabled,
                 icon = LjIcons.DeveloperMode,
-                actionLabel = stringResource(R.string.onboarding_open_developer_options),
+                actionLabel =
+                    stringResource(
+                        if (devOptionsOn) R.string.onboarding_open_developer_options else R.string.onboarding_open_about_phone,
+                    ),
                 onAction = {
                     context.startSettingsActivity(
-                        Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        if (devOptionsOn) {
+                            settingsIntentAt(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS, "mock_location_app")
+                        } else {
+                            settingsIntentAt(Settings.ACTION_DEVICE_INFO_SETTINGS, "build_number")
+                        },
                     )
                 },
                 extraActionLabel = stringResource(R.string.onboarding_skip),
@@ -382,6 +372,16 @@ internal fun OnboardingScreen(
     }
 }
 
+/** AOSP Settings scrolls to the row and flashes it. Builds that do not know the extra ignore it. */
+private fun settingsIntentAt(
+    action: String,
+    rowKey: String,
+): Intent =
+    Intent(action)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        .putExtra(":settings:fragment_args_key", rowKey)
+        .putExtra(":settings:show_fragment_args", Bundle().apply { putString(":settings:fragment_args_key", rowKey) })
+
 @Composable
 private fun SkipMockLocationConfirmDialog(
     onDismiss: () -> Unit,
@@ -416,7 +416,7 @@ private fun OnboardingScreenPreview() {
             uiState =
                 OnboardingUiState(
                     locationPermissionGranted = true,
-                    overlayPermissionGranted = false,
+                    developerOptionsEnabled = false,
                     mockLocationEnabled = false,
                 ),
             onCheckPermissions = {},
@@ -433,7 +433,7 @@ private fun OnboardingScreenDebugPreview() {
             uiState =
                 OnboardingUiState(
                     locationPermissionGranted = false,
-                    overlayPermissionGranted = false,
+                    developerOptionsEnabled = false,
                     mockLocationEnabled = false,
                     isDebugBuild = true,
                 ),

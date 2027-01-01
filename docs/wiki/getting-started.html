@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Set up fake GPS on Android, step by step | locationjoystick</title>
   <link rel="icon" href="icon.png" type="image/png">
-  <meta name="description" content="Install locationjoystick on Android, grant three permissions, and walk your fake location across the map. The setup takes about ten minutes.">
+  <meta name="description" content="Install locationjoystick on Android, set two things up, and walk your fake location across the map. The setup takes about ten minutes.">
   <link rel="canonical" href="https://locationjoystick.shrtcts.fr/getting-started.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="locationjoystick">
   <meta property="og:title" content="Set up fake GPS on Android, step by step | locationjoystick">
-  <meta property="og:description" content="Install locationjoystick on Android, grant three permissions, and walk your fake location across the map. The setup takes about ten minutes.">
+  <meta property="og:description" content="Install locationjoystick on Android, set two things up, and walk your fake location across the map. The setup takes about ten minutes.">
   <meta property="og:url" content="https://locationjoystick.shrtcts.fr/getting-started.html">
   <meta property="og:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Set up fake GPS on Android, step by step | locationjoystick">
-  <meta name="twitter:description" content="Install locationjoystick on Android, grant three permissions, and walk your fake location across the map. The setup takes about ten minutes.">
+  <meta name="twitter:description" content="Install locationjoystick on Android, set two things up, and walk your fake location across the map. The setup takes about ten minutes.">
   <meta name="twitter:image" content="https://locationjoystick.shrtcts.fr/screenshots/marketing/feature_graphic.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@4">
@@ -28,7 +28,7 @@
       <div class="hero-text">
         <h1 id="getting-started">Getting Started</h1>
         <p>locationjoystick is a free, open-source fake GPS app for Android. It moves your location with a floating joystick, saved routes, or a tap on the map. It needs no root and no account.</p>
-        <p>In this tutorial you install locationjoystick, grant three permissions, and walk your fake location across the map. It takes about ten minutes. Each step ends with a result you can check.</p>
+        <p>In this tutorial you install locationjoystick, set two things up, and walk your fake location across the map. It takes about ten minutes. Each step ends with a result you can check.</p>
         <p class="hero-actions"><a class="btn" href="https://play.google.com/store/apps/details?id=com.locationjoystick.app" target="_blank" rel="noopener">Install on Google Play</a> <a class="hero-alt" href="#option-b">Or download the APK</a></p>
       </div>
       <img class="phone-shot hero-shot" src="screenshots/01_idle.png" alt="Map with the Start button at the top" width="200" height="433">
@@ -53,31 +53,22 @@
     <p><strong>Result:</strong> The locationjoystick icon appears on your home screen. Tap it to open the app.</p>
 
     <section class="has-shot">
-    <h2 id="permissions">2. Grant the three permissions</h2>
+    <h2 id="permissions">2. Set up the app</h2>
     <aside class="shot" id="permissions-shot">
       <img class="phone-shot" src="screenshots/19_onboarding_mock_location.png" alt="Setup screen asking to set locationjoystick as the mock location app" width="1080" height="2400" loading="lazy" decoding="async">
     </aside>
-    <p>The first time you open the app, a full-screen Accessibility notice appears first. Accept, Decline or Skip: the app works either way. Then it asks for three permissions. Once all three are granted, the last setup screen asks which game you play. See <a href="game-setup.html">Game setup</a>. Below the game choices you can pick an app, such as your game, to open each time you tap <strong>Start</strong>. Leave it on <strong>None</strong> to skip this. Under it is an optional Tap to Walk setup card. It asks for screen access. It is skipped on Android older than 11 and on game paths that hide <a href="overlays.html#tap-to-walk">Tap to Walk</a>. You can change the game later in Settings.</p>
+    <p>The first time you open the app, a full-screen Accessibility notice appears first. Accept, Decline or Skip: the app works either way. Then it asks for two things. Come back to the app after each step, and it checks by itself.</p>
     <ol class="quickstart">
-      <li><strong>Location.</strong> Tap <strong>Allow</strong> and choose <strong>Precise location</strong>.<br>
-        <strong>Result:</strong> The next setup screen appears.</li>
-      <li><strong>Display over other apps.</strong> The app opens Settings. Turn on locationjoystick, then go back to the app.<br>
-        <strong>Result:</strong> The setup screen shows this permission as granted.</li>
-      <li><strong>Mock location app.</strong> Turn on Developer options and choose locationjoystick. Follow <a href="#developer-options">Turn on Developer options</a> below, then return here. Tap <strong>Check again</strong>.<br>
-        <strong>Result:</strong> The check passes and the Map screen opens.</li>
+      <li><strong>Location.</strong> Tap <strong>Grant permission</strong>, keep <strong>Precise</strong>, and allow it.<br>
+        <strong>Result:</strong> The card shows a check mark.</li>
+      <li id="developer-options"><strong>Turn on Developer options.</strong> Tap <strong>Open About phone</strong>, then tap <strong>Build number</strong> seven times. Android says "You are now a developer!". Go back to the app.<br>
+        <strong>Result:</strong> The card changes to <strong>Choose locationjoystick</strong>. If Developer options was already on, you start here.</li>
+      <li><strong>Choose locationjoystick.</strong> Tap <strong>Open Developer options</strong>, then <strong>Select mock location app</strong>, then <strong>locationjoystick</strong>. Go back to the app.<br>
+        <strong>Result:</strong> Both cards show a check mark. Tap <strong>Continue</strong>.</li>
+      <li><strong>Pick your game.</strong> The last screen asks how you will use the app. See <a href="game-setup.html">Game setup</a>. You can also pick an app to open each time you tap <strong>Start</strong>, or set up <a href="overlays.html#tap-to-walk">Tap to Walk</a>. Both are optional.</li>
     </ol>
-    <p><strong>Result:</strong> The Map screen opens with a marker at your real location.</p>
-
-    <h3 id="developer-options">Turn on Developer options</h3>
-    <p>Android hides these settings until you turn them on. The mock location app choice lives here.</p>
-    <ol class="quickstart">
-      <li>Open <strong>Settings</strong>, then <strong>About phone</strong>.</li>
-      <li>Tap <strong>Build number</strong> seven times. Android says "You are now a developer."<br>
-        <strong>Result:</strong> <strong>Developer options</strong> appears in Settings.</li>
-      <li>Open <strong>Settings → Developer options</strong>. Scroll to the <strong>Debugging</strong> group and tap <strong>Select mock location app</strong>.</li>
-      <li>Tap <strong>locationjoystick</strong>.<br>
-        <strong>Result:</strong> locationjoystick is the selected mock location app.</li>
-    </ol>
+    <p><strong>Result:</strong> The map opens with a marker at your real location.</p>
+    <p>Some phones keep <strong>Build number</strong> in another menu, such as Software information. Search for "Build number" in your phone's settings if you do not see it.</p>
     <p>If the app is not in the list, or the check fails, see <a href="troubleshooting.html#app-missing-from-list">Troubleshooting</a>.</p>
     </section>
 
@@ -89,6 +80,8 @@
     <ol class="quickstart">
       <li>The app opens on the map. Tap <strong>Start</strong> at the top.<br>
         <strong>Result:</strong> The bar at the top shows <strong>On</strong> with a green dot.</li>
+      <li>Android asks about notifications. Your choice does not change how the app works. Then the app asks to show the joystick over other apps. Tap <strong>Allow</strong> and turn on locationjoystick in the list, or choose <strong>Not now</strong>.<br>
+        <strong>Result:</strong> With <strong>Allow</strong>, a round floating button appears at the side of the screen.</li>
       <li>Tap a street a few blocks away.<br>
         <strong>Result:</strong> A menu opens at the point you tapped.</li>
       <li>Tap <strong>Walk here</strong>.<br>
@@ -110,7 +103,7 @@
     </ol>
 
     <h2 id="whats-next">What you did</h2>
-    <p>You installed the app, granted three permissions, and walked your marker across the map. Next:</p>
+    <p>You installed the app, set it up, and walked your marker across the map. Next:</p>
     <ul class="section-bullets">
       <li><a href="map.html">Map</a> covers search, teleport, and routes.</li>
       <li><a href="overlays.html">Overlays</a> covers the joystick and floating widget for use inside other apps.</li>

@@ -105,5 +105,6 @@ The user can pick an installed app to open when they tap Start, so the game come
 
 - **Off until chosen.** The guided path's game is not preselected, unlike the after-link launch. Otherwise Start would send existing users out of the app without asking.
 - **Its own setting.** A user may want the game after a link but not after Start, or the reverse. The choice is per device and not exported, because the app may not exist on another phone.
-- **In-app Start button only.** Widget resume, routes, teleports, Group Sync and the Control API start while the user is elsewhere or needs the map, so they open nothing.
+- **Waits for the overlay question.** The first Start without the overlay permission opens nothing ([onboarding.md](onboarding.md), "Permissions asked after setup").
+- **In-app Start only.** This is the status banner and the "Start here?" sheet. Widget resume, routes, teleports, Group Sync and the Control API start while the user is elsewhere or needs the map, so they open nothing.
 - **Waits for the mock provider.** The spoofing state turns to running before Android accepts the provider. The launch waits for the acceptance, because a failed start must leave the user in this app, where the error shows. The wait has a limit, so a late success never pulls the user out of another app.

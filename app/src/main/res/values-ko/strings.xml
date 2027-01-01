@@ -33,4 +33,7 @@
     <string name="nav_more">"더보기"</string>
     <string name="nav_search_place">"장소 검색"</string>
     <string name="nav_choose_place">"장소 선택"</string>
+    <string name="overlay_offer_title">"다른 앱 위에 조이스틱을 표시할까요?"</string>
+    <string name="overlay_offer_allow">"허용"</string>
+    <string name="overlay_offer_later">"나중에"</string>
 </resources>

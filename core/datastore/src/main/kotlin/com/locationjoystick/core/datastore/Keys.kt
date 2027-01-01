@@ -72,6 +72,7 @@ internal object Keys {
     val REAL_SNAPSHOT_LATITUDE = doublePreferencesKey("real_snapshot_latitude")
     val REAL_SNAPSHOT_LONGITUDE = doublePreferencesKey("real_snapshot_longitude")
     val REAL_SNAPSHOT_TAKEN_AT_MS = longPreferencesKey("real_snapshot_taken_at_ms")
+    val OVERLAY_OFFER_SHOWN = booleanPreferencesKey("overlay_offer_shown")
     val BYPASS_MOCK_LOCATION_CHECK = booleanPreferencesKey("bypass_mock_location_check")
     val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
     val SPOOF_HISTORY = stringPreferencesKey("spoof_history")

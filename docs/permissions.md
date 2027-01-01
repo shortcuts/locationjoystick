@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `ACCESS_FINE_LOCATION` | Dangerous | Map center, route record | Yes |
 | `ACCESS_COARSE_LOCATION` | Dangerous | Fallback if fine denied | Yes |
-| `SYSTEM_ALERT_WINDOW` | Special (AppOps) | Joystick + widget overlays | Yes |
+| `SYSTEM_ALERT_WINDOW` | Special (AppOps) | Joystick + widget overlays. Optional: asked while spoofing runs | Yes |
 | `FOREGROUND_SERVICE` | Normal | Run `MockLocationService` | Yes |
 | `ACCESS_LOCATION_EXTRA_COMMANDS` | Normal | A-GPS reset on spoofing start | Yes |
 | `FOREGROUND_SERVICE_LOCATION` | Normal (API 34+) | `foregroundServiceType="location"` | Yes (API 34+) |
@@ -30,6 +30,6 @@
 - API 34+: `FOREGROUND_SERVICE_LOCATION` must be in manifest or `startForeground` crashes.
 - `ACCESS_MOCK_LOCATION` dev-options only. `tools:ignore="MockLocation"` intentional — app IS mock loc provider.
 - `BIND_ACCESSIBILITY_SERVICE`: the in-app disclosure gates it, not just the system grant. One disclosure covers the screenshots and the tap. The Reconnect switch is a separate opt-in. See docs/features/tap-to-walk.md and docs/features/bluetooth-reconnect-tap.md.
-- `POST_NOTIFICATIONS`: asked once on a fresh launch, not on recreation such as rotation. Denied, the foreground notification may not show, and reconnect notices do not show either.
+- `POST_NOTIFICATIONS`: asked when spoofing starts, not during setup and not on recreation such as rotation. Denied, the foreground notification may not show, and reconnect notices do not show either.
 - `REQUEST_INSTALL_PACKAGES` and `REQUEST_DELETE_PACKAGES` live in `app/src/github/AndroidManifest.xml`. Play must never declare them; `scripts/check_play_strip.py` fails the bundle when it does. See docs/features/privacy-mode.md.
 - `ExternalTeleportService` is exported but ships `enabled=false`, with no caller check. The component state is the gate. See docs/features/external-teleport.md.

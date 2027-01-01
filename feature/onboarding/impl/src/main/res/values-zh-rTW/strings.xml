@@ -12,15 +12,9 @@
     <string name="onboarding_version">"v%1$s"</string>
     <string name="onboarding_skip_anyway">"仍然跳過"</string>
     <string name="onboarding_cancel">"取消"</string>
-    <string name="onboarding_step_x_of_4">"第 %1$d 步，共 4 步"</string>
     <string name="onboarding_location_permission">"位置權限"</string>
     <string name="onboarding_location_permission_desc">"用於讀取你的真實位置，顯示在地圖上。"</string>
     <string name="onboarding_grant_permission">"授予權限"</string>
-    <string name="onboarding_display_over_other_apps">"顯示在其他應用程式上層"</string>
-    <string name="onboarding_display_over_other_apps_desc">"用於在其他應用程式上方顯示搖桿與浮動窗。"</string>
-    <string name="onboarding_open_settings">"開啟設定"</string>
-    <string name="onboarding_set_as_fake_gps_app">"設為模擬位置應用程式"</string>
-    <string name="onboarding_set_as_fake_gps_app_desc">"在開發人員選項中，將 locationjoystick 選為模擬位置應用程式。"</string>
     <string name="onboarding_open_developer_options">"開啟開發人員選項"</string>
     <string name="onboarding_skip">"跳過"</string>
     <string name="onboarding_start_using_locationjoystick">"開始使用 locationjoystick"</string>
@@ -37,4 +31,11 @@
     <string name="onboarding_path_pokemon_go_desc">"隱藏種植功能。"</string>
     <string name="onboarding_path_pikmin_bloom">"Pikmin Bloom"</string>
     <string name="onboarding_path_pikmin_bloom_desc">"隱藏點擊行走和重新連接配件。"</string>
+    <string name="onboarding_step_x_of_3">"第 %1$d 步，共 3 步"</string>
+    <string name="onboarding_dev_title">"開啟開發人員選項"</string>
+    <string name="onboarding_dev_desc">"輕觸「版本號碼」7 次，然後返回這裡。"</string>
+    <string name="onboarding_open_about_phone">"開啟「關於手機」"</string>
+    <string name="onboarding_mock_title">"選擇 locationjoystick"</string>
+    <string name="onboarding_mock_desc">"輕觸「選取模擬位置應用程式」。"</string>
+    <string name="onboarding_root_note">"部分以 GPS 為基礎的遊戲在未 root 時會拒絕虛擬定位。"</string>
 </resources>

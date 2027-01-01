@@ -12,15 +12,9 @@
     <string name="onboarding_version">"v%1$s"</string>
     <string name="onboarding_skip_anyway">"Ignorer quand même"</string>
     <string name="onboarding_cancel">"Annuler"</string>
-    <string name="onboarding_step_x_of_4">"Étape %1$d sur 4"</string>
     <string name="onboarding_location_permission">"Autorisation de localisation"</string>
     <string name="onboarding_location_permission_desc">"Lit votre position réelle pour la carte."</string>
     <string name="onboarding_grant_permission">"Accorder l\'autorisation"</string>
-    <string name="onboarding_display_over_other_apps">"Affichage par-dessus les autres applications"</string>
-    <string name="onboarding_display_over_other_apps_desc">"Affiche le joystick et le widget par-dessus les autres applications."</string>
-    <string name="onboarding_open_settings">"Ouvrir les réglages"</string>
-    <string name="onboarding_set_as_fake_gps_app">"Définir comme application GPS fictif"</string>
-    <string name="onboarding_set_as_fake_gps_app_desc">"Choisissez-la comme application de localisation fictive."</string>
     <string name="onboarding_open_developer_options">"Ouvrir les options pour les développeurs"</string>
     <string name="onboarding_skip">"Ignorer"</string>
     <string name="onboarding_start_using_locationjoystick">"Commencer à utiliser locationjoystick"</string>
@@ -37,4 +31,11 @@
     <string name="onboarding_path_pokemon_go_desc">"Masque Plantation."</string>
     <string name="onboarding_path_pikmin_bloom">"Pikmin Bloom"</string>
     <string name="onboarding_path_pikmin_bloom_desc">"Masque Toucher pour marcher et Reconnexion d\'accessoire."</string>
+    <string name="onboarding_step_x_of_3">"Étape %1$d sur 3"</string>
+    <string name="onboarding_dev_title">"Activez les Options pour les développeurs"</string>
+    <string name="onboarding_dev_desc">"Appuyez 7 fois sur Numéro de build, puis revenez ici."</string>
+    <string name="onboarding_open_about_phone">"Ouvrir À propos du téléphone"</string>
+    <string name="onboarding_mock_title">"Choisissez locationjoystick"</string>
+    <string name="onboarding_mock_desc">"Appuyez sur Sélectionner l\'appli de position fictive."</string>
+    <string name="onboarding_root_note">"Certains jeux basés sur le GPS refusent une fausse position sans root."</string>
 </resources>

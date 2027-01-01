@@ -16,4 +16,8 @@ fun isMockLocationEnabled(context: Context): Boolean {
     return mode == AppOpsManager.MODE_ALLOWED
 }
 
+/** While this is off, Android refuses to open the Developer options page and only shows a toast. */
+fun isDeveloperOptionsEnabled(context: Context): Boolean =
+    Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
+
 fun isOverlayPermissionGranted(context: Context): Boolean = Settings.canDrawOverlays(context)

@@ -33,4 +33,7 @@
     <string name="nav_more">"その他"</string>
     <string name="nav_search_place">"場所を検索"</string>
     <string name="nav_choose_place">"場所を選択"</string>
+    <string name="overlay_offer_title">"他のアプリの上にジョイスティックを表示しますか？"</string>
+    <string name="overlay_offer_allow">"許可"</string>
+    <string name="overlay_offer_later">"後で"</string>
 </resources>

@@ -12,15 +12,9 @@
     <string name="onboarding_version">"v%1$s"</string>
     <string name="onboarding_skip_anyway">"Omitir de todos modos"</string>
     <string name="onboarding_cancel">"Cancelar"</string>
-    <string name="onboarding_step_x_of_4">"Paso %1$d de 4"</string>
     <string name="onboarding_location_permission">"Permiso de ubicación"</string>
     <string name="onboarding_location_permission_desc">"Lee tu posición real para el mapa."</string>
     <string name="onboarding_grant_permission">"Conceder permiso"</string>
-    <string name="onboarding_display_over_other_apps">"Mostrar sobre otras apps"</string>
-    <string name="onboarding_display_over_other_apps_desc">"Muestra el joystick y el widget sobre otras apps."</string>
-    <string name="onboarding_open_settings">"Abrir ajustes"</string>
-    <string name="onboarding_set_as_fake_gps_app">"Establecer como app de GPS falso"</string>
-    <string name="onboarding_set_as_fake_gps_app_desc">"Elígela como app de ubicación simulada."</string>
     <string name="onboarding_open_developer_options">"Abrir Opciones de desarrollador"</string>
     <string name="onboarding_skip">"Omitir"</string>
     <string name="onboarding_start_using_locationjoystick">"Empezar a usar locationjoystick"</string>
@@ -37,4 +31,11 @@
     <string name="onboarding_path_pokemon_go_desc">"Oculta Plantación."</string>
     <string name="onboarding_path_pikmin_bloom">"Pikmin Bloom"</string>
     <string name="onboarding_path_pikmin_bloom_desc">"Oculta Tocar para caminar y Reconectar accesorio."</string>
+    <string name="onboarding_step_x_of_3">"Paso %1$d de 3"</string>
+    <string name="onboarding_dev_title">"Activa las Opciones de desarrollador"</string>
+    <string name="onboarding_dev_desc">"Toca Número de compilación 7 veces y vuelve aquí."</string>
+    <string name="onboarding_open_about_phone">"Abrir Información del teléfono"</string>
+    <string name="onboarding_mock_title">"Elige locationjoystick"</string>
+    <string name="onboarding_mock_desc">"Toca Elegir aplicación de ubicación simulada."</string>
+    <string name="onboarding_root_note">"Algunos juegos basados en GPS rechazan una ubicación falsa sin root."</string>
 </resources>

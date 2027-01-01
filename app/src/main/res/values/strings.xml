@@ -33,4 +33,7 @@
     <string name="nav_more">"More"</string>
     <string name="nav_search_place">"Search a place"</string>
     <string name="nav_choose_place">"Choose a place"</string>
+    <string name="overlay_offer_title">"Show the joystick over other apps?"</string>
+    <string name="overlay_offer_allow">"Allow"</string>
+    <string name="overlay_offer_later">"Not now"</string>
 </resources>

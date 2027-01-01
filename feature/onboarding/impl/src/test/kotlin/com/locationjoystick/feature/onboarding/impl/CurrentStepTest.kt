@@ -1,12 +1,14 @@
 package com.locationjoystick.feature.onboarding.impl
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CurrentStepTest {
     @Test
-    fun `overlay granted first still shows step 1 while location is open`() {
-        assertEquals(1, OnboardingUiState(overlayPermissionGranted = true).currentStep)
+    fun `mock location chosen first still shows step 1 while location is open`() {
+        assertEquals(1, OnboardingUiState(mockLocationEnabled = true).currentStep)
     }
 
     @Test
@@ -15,8 +17,9 @@ class CurrentStepTest {
     }
 
     @Test
-    fun `mock location open after the other two shows step 3`() {
-        val state = OnboardingUiState(locationPermissionGranted = true, overlayPermissionGranted = true)
-        assertEquals(3, state.currentStep)
+    fun `setup finishes without the overlay permission but not without the mock location app`() {
+        val location = OnboardingUiState(locationPermissionGranted = true, developerOptionsEnabled = true)
+        assertFalse(location.canProceed)
+        assertTrue(location.copy(mockLocationEnabled = true).canProceed)
     }
 }

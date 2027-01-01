@@ -4,7 +4,7 @@ import com.locationjoystick.core.model.GuidedPath
 
 data class OnboardingUiState(
     val locationPermissionGranted: Boolean = false,
-    val overlayPermissionGranted: Boolean = false,
+    val developerOptionsEnabled: Boolean = false,
     val mockLocationEnabled: Boolean = false,
     val isDebugBuild: Boolean = false,
     // Optional step on the path picker; never required to proceed.
@@ -16,14 +16,14 @@ data class OnboardingUiState(
 )
 
 val OnboardingUiState.canProceed: Boolean
-    get() = locationPermissionGranted && overlayPermissionGranted && mockLocationEnabled
+    get() = locationPermissionGranted && mockLocationEnabled
 
-/** One-based number of the first card still open; stays on 3 once all three are done. */
+/** One-based number of the first card still open; stays on 2 once both are done. */
 val OnboardingUiState.currentStep: Int
     get() =
-        listOf(locationPermissionGranted, overlayPermissionGranted, mockLocationEnabled)
+        listOf(locationPermissionGranted, mockLocationEnabled)
             .indexOfFirst { !it }
-            .let { if (it < 0) 3 else it + 1 }
+            .let { if (it < 0) 2 else it + 1 }
 
 /** Android stops showing the permission dialog after repeated denials, so only app settings can grant it. */
 internal fun shouldOpenAppSettings(

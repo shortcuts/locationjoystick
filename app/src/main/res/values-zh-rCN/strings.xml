@@ -33,4 +33,7 @@
     <string name="nav_more">"更多"</string>
     <string name="nav_search_place">"搜索地点"</string>
     <string name="nav_choose_place">"选择地点"</string>
+    <string name="overlay_offer_title">"在其他应用上方显示摇杆？"</string>
+    <string name="overlay_offer_allow">"允许"</string>
+    <string name="overlay_offer_later">"以后再说"</string>
 </resources>

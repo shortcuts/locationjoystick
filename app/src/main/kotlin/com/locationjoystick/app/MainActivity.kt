@@ -83,7 +83,6 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             val missing =
                 buildList {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(android.Manifest.permission.POST_NOTIFICATIONS)
                     // Group Sync and QR transfer need it once the app targets API 37.
                     if (Build.VERSION.SDK_INT >= 37) add(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
                 }.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }

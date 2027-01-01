@@ -103,6 +103,8 @@ def install(apk):
         adb_checked("install", signed)
     for permission in PERMISSIONS:
         adb_checked("shell", "pm", "grant", PACKAGE, f"android.permission.{permission}")
+    # Unchecked: a device below API 37 does not know this permission and never asks for it.
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.ACCESS_LOCAL_NETWORK")
     adb_checked("shell", "appops", "set", PACKAGE, "SYSTEM_ALERT_WINDOW", "allow")
     adb_checked("shell", "appops", "set", PACKAGE, "android:mock_location", "allow")
 

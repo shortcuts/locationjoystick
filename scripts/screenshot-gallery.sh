@@ -70,7 +70,7 @@
 # translations (scripts/localize_label.py). Switching the language mid-step does
 # not work: it sends the app back to the Map. `make screenshot-locales` runs every locale.
 #
-# 19_onboarding_mock_location ("Set as fake GPS app" onboarding step) is only
+# 19_onboarding_mock_location ("Choose locationjoystick" onboarding step) is only
 # captured on a genuinely fresh install — it's taken mid-onboarding, before
 # mock_location is granted, inside the onboarding auto-complete branch above.
 # 26_onboarding_path_picker (the last onboarding screen, Game setup) is captured

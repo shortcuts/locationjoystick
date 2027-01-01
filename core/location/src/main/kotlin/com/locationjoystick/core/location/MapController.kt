@@ -1,6 +1,7 @@
 package com.locationjoystick.core.location
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.di.ApplicationScope
@@ -427,6 +428,16 @@ class MapController
             settingsRepository.getLastLocation().first()?.let { it to "saved" }
                 ?: homePosition()?.let { it to "home" }
                 ?: realLocationRepository.lastKnownRealPosition()?.let { it to "real" }
+
+        /** The service starts the overlays only when spoofing starts, so a grant after that needs this. */
+        fun showOverlays() {
+            appScope.launch {
+                context.startService(Intent().setClassName(context.packageName, AppConstants.ServiceConstants.JOYSTICK_SERVICE_CLASS))
+                if (!settingsRepository.getHideWidgetOverlay().first()) {
+                    context.startService(Intent().setClassName(context.packageName, AppConstants.ServiceConstants.WIDGET_SERVICE_CLASS))
+                }
+            }
+        }
 
         fun stopSpoofing() {
             serviceStarter.start(MockLocationIntentBuilder.stopSpoofing(context))

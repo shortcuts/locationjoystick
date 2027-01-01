@@ -1,6 +1,7 @@
 package com.locationjoystick.core.data
 
 import android.content.Context
+import com.locationjoystick.core.common.util.isOverlayPermissionGranted
 import com.locationjoystick.core.model.MockLocationState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.combine
@@ -23,6 +24,8 @@ class LaunchAfterStartUseCase
     ) {
         suspend fun launch() {
             val pkg = settingsRepository.getLaunchAfterStartPackage().first() ?: return
+            // The first Start stays here to ask for the overlay permission: the other app would open without a joystick.
+            if (!isOverlayPermissionGranted(context) && !settingsRepository.getOverlayOfferShown().first()) return
             // ERROR is not an exit: a retry starts from it, and the state is still ERROR right after the tap.
             withTimeoutOrNull(START_TIMEOUT_MS) {
                 combine(locationRepository.mockLocationState, locationRepository.mockProviderReady) { state, ready ->

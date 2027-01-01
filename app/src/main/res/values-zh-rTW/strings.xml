@@ -33,4 +33,7 @@
     <string name="nav_more">"更多"</string>
     <string name="nav_search_place">"搜尋地點"</string>
     <string name="nav_choose_place">"選擇地點"</string>
+    <string name="overlay_offer_title">"在其他應用程式上方顯示搖桿？"</string>
+    <string name="overlay_offer_allow">"允許"</string>
+    <string name="overlay_offer_later">"以後再說"</string>
 </resources>

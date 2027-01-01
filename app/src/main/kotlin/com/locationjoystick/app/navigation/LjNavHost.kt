@@ -26,7 +26,6 @@ import androidx.navigation.navArgument
 import com.locationjoystick.app.MORE_ROUTE
 import com.locationjoystick.app.MoreScreen
 import com.locationjoystick.core.common.util.isMockLocationEnabled
-import com.locationjoystick.core.common.util.isOverlayPermissionGranted
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.feature.favorites.api.FAVORITES_ROUTE
 import com.locationjoystick.feature.favorites.api.MAP_PICKER_ROUTE
@@ -76,10 +75,8 @@ private fun corePermissionsGranted(
 }
 
 /**
- * A returning user (already completed onboarding once) only needs the core permissions to
- * reach the app — losing the overlay permission afterward disables joystick/widget overlays
- * gracefully (see MockLocationService's canDrawOverlays gate) rather than forcing a full
- * onboarding restart. A first-time user is never gated through: only finishing the onboarding path
+ * The overlay permission is no gate: without it only the joystick and widget are missing, and
+ * `OverlayOffer` asks for it once spoofing runs. A first-time user is never gated through: only finishing the onboarding path
  * picker sets `onboardingComplete`, so granting permissions or skipping the mock-location check
  * cannot skip it.
  */
@@ -110,9 +107,7 @@ fun LjNavHost(
     // The onboarding flag loads from DataStore after the first frame; the effect below corrects the start.
     val startDestination =
         remember {
-            if (corePermissionsGranted(context, bypassMockLocationCheck = false) &&
-                isOverlayPermissionGranted(context)
-            ) {
+            if (corePermissionsGranted(context, bypassMockLocationCheck = false)) {
                 MAP_ROUTE
             } else {
                 ONBOARDING_ROUTE
