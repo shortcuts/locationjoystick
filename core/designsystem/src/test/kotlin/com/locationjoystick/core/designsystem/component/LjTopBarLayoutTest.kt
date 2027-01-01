@@ -11,25 +11,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.designsystem.LjIcons
-import com.locationjoystick.core.designsystem.R
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-
-class LjTopBarTest {
-    @Test
-    fun `back arrow announces navigate up`() {
-        assertEquals(R.string.top_bar_navigate_up_cd, navigationIconDescriptionRes(LjIcons.ArrowBack))
-    }
-
-    @Test
-    fun `menu icon announces open navigation menu`() {
-        assertEquals(R.string.top_bar_open_navigation_menu_cd, navigationIconDescriptionRes(LjIcons.Menu))
-    }
-}
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "w360dp-h640dp")

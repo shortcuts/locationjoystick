@@ -10,7 +10,7 @@ Key files: the app module's update popup and view model, the update check reposi
 - The check asks GitHub for the latest release tag. A failure of any kind is silent: the app stays quiet when offline.
 - The badge shows only when the latest version is newer than the running one, and differs from the dismissed version. Version comparison ignores a leading prefix and any pre-release suffix.
 - The release link is built from the version. Nothing stores a second copy of the URL.
-- Shown on the home screen only, opposite the What's New badge ([whats-new.md](whats-new.md)). Both use the same pill badge.
+- Shown on the map only, above the What's New badge ([whats-new.md](whats-new.md)). Both use the same pill badge.
 - No settings toggle. The check state is per device and is not part of the exported settings.
 
 ## Installing the update

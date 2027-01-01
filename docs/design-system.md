@@ -10,7 +10,7 @@ Tokens, palette, type, shape, spacing and the component inventory live in code u
 
 Why: the app is a tool used one-handed, often outdoors, over a map. Chrome must stay out of the way and keep contrast high.
 
-Uber and Airbnb guidance (VoltAgent `awesome-design-md`) was a reference for density and restraint, not a template. Do not copy their marks, type or layouts.
+Uber and Airbnb guidance (VoltAgent `awesome-design-md`) was a reference for density and restraint, not a template. Do not copy their marks or type. One layout idea is taken on purpose: the navigation bar is a row of separate floating circles around a search pill.
 
 ## Provenance
 
@@ -27,7 +27,7 @@ Elevation stays flat. Hairlines (Linear) separate outlined surfaces.
 ## Rules
 
 - Features read colour roles from the theme, never raw hex. Status colours and the map palette have their own helpers; use them rather than inventing colours.
-- No elevation. Cards are separated by fill and spacing. Only the outlined variants draw a hairline.
+- No elevation. Cards are separated by fill and spacing. Only the outlined variants and the floating banner and bar draw a hairline. The bar needs it over a map, where no fill is safe.
 - Use the type, shape and spacing tokens rather than literals. Never set font size inline.
 - Text is set in the bundled Inter font through the theme typography; a feature never names a font family. Inter has no CJK glyphs, so the zh locales fall back to the system font per glyph. Numbers that change or line up (coordinates, speed, distance, counters) use the `tabular()` text style so digits keep one width. Prose does not.
 - Prefer the `Lj*` components over raw Material components. Raw Material is a last resort, and the components exist to hold these rules in one place.
@@ -46,6 +46,7 @@ Pick by intent. The component inventory is in code.
 - Card vs list row: use the list-item card for saved items (routes, favorites, profiles). Use the plain card for grouped content. Settings toggles are never list-item cards.
 - Dialog vs sheet: a dialog only for a short confirmation or a choice. Forms and long content go in a sheet.
 - Delete: always the shared delete-confirm dialog. Non-destructive confirms use the generic dialog.
+- Main screen vs other screen: a screen that the navigation bar opens uses `LjMainScaffold`. Any other screen uses `LjScaffold` with a Back arrow.
 - One primary action per screen or group. A second filled button beside it is a mistake; make it outlined or text.
 - Selection: the selection row covers radio, checkbox and switch. Choose the mode by what the option means, not by how it looks.
 - Loading: a skeleton for lists, a spinner only for a short blocking load.

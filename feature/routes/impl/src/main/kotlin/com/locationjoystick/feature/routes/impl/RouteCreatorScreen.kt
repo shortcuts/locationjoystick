@@ -266,7 +266,6 @@ internal fun RouteCreatorScreen(
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
         onNavigationClick = requestBack,
-        navigationIcon = LjIcons.ArrowBack,
         contentWindowInsets = WindowInsets.safeDrawing,
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = bottomBar,

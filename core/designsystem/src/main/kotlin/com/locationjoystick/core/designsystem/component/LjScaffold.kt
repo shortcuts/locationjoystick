@@ -11,8 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import com.locationjoystick.core.designsystem.LjIcons
 
 @Composable
 fun LjScaffold(
@@ -21,7 +19,6 @@ fun LjScaffold(
     onToggleSpoofing: () -> Unit,
     modifier: Modifier = Modifier,
     onNavigationClick: (() -> Unit)? = null,
-    navigationIcon: ImageVector = LjIcons.Menu,
     actions: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
@@ -40,7 +37,6 @@ fun LjScaffold(
                 isSpoofing = isSpoofing,
                 onToggleSpoofing = onToggleSpoofing,
                 onNavigationClick = onNavigationClick,
-                navigationIcon = navigationIcon,
                 actions = actions,
                 showSpoofToggle = showSpoofToggle,
                 locationLabel = locationLabel,

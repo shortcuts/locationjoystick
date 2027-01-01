@@ -25,7 +25,6 @@
     <string name="route_start_options_teleport">"瞬移"</string>
     <string name="route_start_options_cancel">"取消"</string>
     <string name="common_start">"开始"</string>
-    <string name="top_bar_open_navigation_menu_cd">"打开导航菜单"</string>
     <string name="top_bar_navigate_up_cd">"向上导航"</string>
     <string name="top_bar_more_actions_cd">"更多操作"</string>
     <string name="search_bar_search_location">"搜索位置…"</string>
@@ -109,4 +108,7 @@
     <string name="launch_after_start_desc">"每次在本应用中点击“开始”时，打开你选择的应用。"</string>
     <string name="launch_after_start_title">"开始后打开"</string>
     <string name="launch_app_none">"无"</string>
+    <string name="status_banner_on">"已开启"</string>
+    <string name="status_banner_off">"已关闭"</string>
+    <string name="nav_bar_search">"搜索"</string>
 </resources>

@@ -27,7 +27,6 @@ import com.locationjoystick.app.R
 import com.locationjoystick.app.WhatsNewGroups
 import com.locationjoystick.app.groupWhatsNewEntries
 import com.locationjoystick.core.common.constants.AppConstants
-import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.component.LjButton
 import com.locationjoystick.core.designsystem.component.LjOutlinedButton
@@ -51,7 +50,6 @@ fun AppUpdateScreen(
         onToggleSpoofing = {},
         showSpoofToggle = false,
         onNavigationClick = onBack,
-        navigationIcon = LjIcons.ArrowBack,
     ) { padding ->
         Column(
             modifier =

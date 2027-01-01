@@ -1,9 +1,6 @@
 package com.locationjoystick.app.smoke
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.filter
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
@@ -55,11 +52,11 @@ class OnboardingPathsSmokeTest : BaseSmokeTest() {
         composeRule.onNodeWithText("After Start, open").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Start using locationjoystick").performClick()
         composeRule.waitUntil(10_000) { composeRule.onAllNodesWithText("Set up locationjoystick").fetchSemanticsNodes().isEmpty() }
-        composeRule.waitForIdleScreen()
+        composeRule.waitForApp()
 
         assertEquals(expected, runBlocking { settings.getGuidedPath().first() })
 
-        composeRule.navigateFromIdle("Settings")
+        composeRule.openScreen("Settings")
         listOf(
             "General",
             "Movement & GPS",
@@ -70,7 +67,7 @@ class OnboardingPathsSmokeTest : BaseSmokeTest() {
             "Roaming",
             "Capture",
         ).forEach { card ->
-            val nodes = composeRule.onAllNodesWithText(card).filter(!hasAnyAncestor(hasTestTag("nav_drawer")))
+            val nodes = composeRule.onAllNodesWithText(card)
             // Screen helpers only holds Tap to Walk and Reconnect accessory, so a path hiding both hides the card.
             val shown = card != "Screen helpers" || expected.showsTapToWalk || expected.showsReconnectAccessory
             assertEquals("$card card shown on $expected", shown, nodes.fetchSemanticsNodes().isNotEmpty())

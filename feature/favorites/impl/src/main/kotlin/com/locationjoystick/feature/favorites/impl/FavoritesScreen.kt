@@ -2,6 +2,7 @@ package com.locationjoystick.feature.favorites.impl
 
 import android.content.Intent
 import android.text.format.DateUtils
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,14 +65,14 @@ import com.locationjoystick.core.designsystem.component.ListSearchField
 import com.locationjoystick.core.designsystem.component.LjActionSheetRow
 import com.locationjoystick.core.designsystem.component.LjAlertDialog
 import com.locationjoystick.core.designsystem.component.LjDeleteConfirmDialog
-import com.locationjoystick.core.designsystem.component.LjFloatingActionButton
 import com.locationjoystick.core.designsystem.component.LjListItemCard
 import com.locationjoystick.core.designsystem.component.LjListItemCardSkeletonList
 import com.locationjoystick.core.designsystem.component.LjListItemLeadingIcon
+import com.locationjoystick.core.designsystem.component.LjMainScaffold
 import com.locationjoystick.core.designsystem.component.LjModalBottomSheet
+import com.locationjoystick.core.designsystem.component.LjOverflowMenu
 import com.locationjoystick.core.designsystem.component.LjOverflowMenuDivider
 import com.locationjoystick.core.designsystem.component.LjPrimaryButton
-import com.locationjoystick.core.designsystem.component.LjScaffold
 import com.locationjoystick.core.designsystem.component.LjSnackbarHost
 import com.locationjoystick.core.designsystem.component.LjTextButton
 import com.locationjoystick.core.designsystem.component.MoveToGroupMenuItem
@@ -85,27 +87,26 @@ import com.locationjoystick.core.designsystem.component.rememberCollapsedGroups
 import com.locationjoystick.core.designsystem.component.rememberCooldownStringLookup
 import com.locationjoystick.core.designsystem.component.rememberGroupReorder
 import com.locationjoystick.core.designsystem.tabular
-import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.SpoofHistoryEntry
 import com.locationjoystick.core.model.isHot
 import com.locationjoystick.core.model.matchesSearch
 import com.locationjoystick.feature.favorites.impl.R
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 @Composable
 fun FavoritesRoute(
     viewModel: FavoritesViewModel,
     onNavigateToMapPicker: () -> Unit = {},
-    onOpenDrawer: () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    searchTaps: Flow<Unit> = emptyFlow(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cooldownStates by viewModel.cooldownStates.collectAsStateWithLifecycle()
     val spoofHistory by viewModel.spoofHistory.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val spoofToggle = rememberSpoofToggleState()
 
     FavoritesScreen(
         uiState = uiState,
@@ -122,17 +123,13 @@ fun FavoritesRoute(
         onAddFavoriteFromPaste = { name, pasteText -> viewModel.addFavoriteFromPaste(name, pasteText) },
         onUpdateFavorite = viewModel::updateFavorite,
         onNavigateToMapPicker = onNavigateToMapPicker,
-        onOpenDrawer = onOpenDrawer,
-        isSpoofing = spoofToggle.isSpoofing,
-        onToggleSpoofing = spoofToggle.onToggle,
-        locationLabel = spoofToggle.locationLabel,
+        searchTaps = searchTaps,
         onSortModeSelected = viewModel::setSortMode,
         onToggleHome = viewModel::toggleHome,
         onMoveToGroup = viewModel::moveToGroup,
         onRenameGroup = viewModel::renameGroup,
         onReorder = viewModel::setManualOrder,
         getCurrentPosition = { viewModel.currentPosition },
-        bottomBar = bottomBar,
     )
 }
 
@@ -168,17 +165,13 @@ internal fun FavoritesScreen(
     spoofHistory: List<SpoofHistoryEntry> = emptyList(),
     onClearHistory: () -> Unit = {},
     onNavigateToMapPicker: () -> Unit = {},
-    onOpenDrawer: () -> Unit = {},
-    isSpoofing: Boolean = false,
-    onToggleSpoofing: () -> Unit = {},
-    locationLabel: String? = null,
+    searchTaps: Flow<Unit> = emptyFlow(),
     onSortModeSelected: (com.locationjoystick.core.model.SavedItemSortMode) -> Unit = {},
     onToggleHome: (String) -> Unit = {},
     onMoveToGroup: (List<String>, String?) -> Unit = { _, _ -> },
     onRenameGroup: (String, String?) -> Unit = { _, _ -> },
     onReorder: (List<String>) -> Unit = {},
     getCurrentPosition: () -> com.locationjoystick.core.model.LatLng? = { null },
-    bottomBar: @Composable () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val noPositionMessage = stringResource(R.string.favorites_no_position_yet)
@@ -192,20 +185,24 @@ internal fun FavoritesScreen(
     var editingFavorite by remember { mutableStateOf<com.locationjoystick.core.model.FavoriteLocation?>(null) }
     var targetFavorite by remember { mutableStateOf<com.locationjoystick.core.model.FavoriteLocation?>(null) }
 
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    val closeSearch = {
+        searchOpen = false
+        searchQuery = ""
+    }
+    LaunchedEffect(searchTaps) {
+        searchTaps.collect { if (searchOpen) closeSearch() else searchOpen = true }
+    }
+    BackHandler(enabled = searchOpen, onBack = closeSearch)
     val collapsedGroups = rememberCollapsedGroups(GroupedListKind.FAVORITES)
     val groupDialogs = remember { GroupDialogState<List<com.locationjoystick.core.model.FavoriteLocation>>() }
     var selectedIds by remember { mutableStateOf<Set<String>?>(null) }
 
-    LjScaffold(
+    LjMainScaffold(
         title =
             selectedIds?.let { stringResource(R.string.favorites_screen_selected_count, it.size) }
                 ?: stringResource(R.string.favorites_screen_title),
-        isSpoofing = isSpoofing,
-        onToggleSpoofing = onToggleSpoofing,
-        locationLabel = locationLabel,
-        onNavigationClick = onOpenDrawer,
-        bottomBar = bottomBar,
         snackbarHost = { LjSnackbarHost(snackbarHostState) },
         actions = {
             val context = LocalContext.current
@@ -221,27 +218,44 @@ internal fun FavoritesScreen(
                     Icon(LjIcons.Close, contentDescription = stringResource(R.string.favorites_screen_cancel_select_cd))
                 }
             } else {
-                IconButton(onClick = { selectedIds = emptySet() }) {
-                    Icon(LjIcons.Check, contentDescription = stringResource(R.string.favorites_screen_select_cd))
-                }
                 SavedItemSortMenu(
                     selected = uiState.sortMode,
                     onSelected = onSortModeSelected,
                     manualOrderActive = uiState.isManualOrder,
                 )
-                IconButton(onClick = { showHistorySheet = true }) {
-                    Icon(LjIcons.History, contentDescription = stringResource(R.string.favorites_screen_history))
+                LjOverflowMenu { dismiss ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.favorites_screen_select_cd)) },
+                        leadingIcon = { Icon(LjIcons.Check, contentDescription = null) },
+                        onClick = {
+                            dismiss()
+                            selectedIds = emptySet()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.favorites_screen_history)) },
+                        leadingIcon = { Icon(LjIcons.History, contentDescription = null) },
+                        onClick = {
+                            dismiss()
+                            showHistorySheet = true
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.favorites_screen_share_current_location)) },
+                        leadingIcon = { Icon(LjIcons.Share, contentDescription = null) },
+                        onClick = {
+                            dismiss()
+                            shareCurrentLocationCoordinates(context, getCurrentPosition())
+                        },
+                    )
                 }
-                IconButton(
-                    onClick = { shareCurrentLocationCoordinates(context, getCurrentPosition()) },
-                ) {
-                    Icon(LjIcons.Share, contentDescription = stringResource(R.string.favorites_screen_share_current_location))
+                IconButton(onClick = { showAddOptionsSheet = true }) {
+                    Icon(
+                        LjIcons.Add,
+                        contentDescription = stringResource(R.string.favorites_screen_add_favorite_cd),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
                 }
-            }
-        },
-        floatingActionButton = {
-            LjFloatingActionButton(onClick = { showAddOptionsSheet = true }) {
-                Icon(LjIcons.Add, contentDescription = stringResource(R.string.favorites_screen_add_favorite_cd))
             }
         },
     ) { scaffoldPadding ->
@@ -249,7 +263,7 @@ internal fun FavoritesScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(scaffoldPadding),
+                    .padding(top = scaffoldPadding.calculateTopPadding()),
         ) {
             WideContentClamp(modifier = Modifier.fillMaxSize()) {
                 uiState.lastKnownPosition?.takeIf { searchQuery.isBlank() }?.let { snapshot ->
@@ -268,10 +282,11 @@ internal fun FavoritesScreen(
                         modifier = Modifier.padding(horizontal = LjSpacing.md, vertical = LjSpacing.sm),
                     )
                 }
-                if (uiState.favorites.isNotEmpty()) {
+                if (searchOpen) {
                     ListSearchField(
                         query = searchQuery,
                         onQueryChange = { searchQuery = it },
+                        autoFocus = true,
                         label = stringResource(R.string.favorites_screen_search_favorites),
                         modifier = Modifier.padding(horizontal = LjSpacing.md, vertical = LjSpacing.sm),
                     )
@@ -326,7 +341,13 @@ internal fun FavoritesScreen(
                             LazyColumn(
                                 state = listState,
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(LjSpacing.smMd),
+                                contentPadding =
+                                    PaddingValues(
+                                        start = LjSpacing.smMd,
+                                        top = LjSpacing.smMd,
+                                        end = LjSpacing.smMd,
+                                        bottom = scaffoldPadding.calculateBottomPadding() + LjSpacing.smMd,
+                                    ),
                                 verticalArrangement = Arrangement.spacedBy(LjSpacing.sm),
                             ) {
                                 groupedItems(

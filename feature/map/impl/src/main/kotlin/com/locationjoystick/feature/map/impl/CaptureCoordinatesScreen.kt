@@ -39,7 +39,7 @@ import com.locationjoystick.feature.map.impl.R
 
 @Composable
 fun CaptureCoordinatesRoute(
-    onOpenDrawer: () -> Unit,
+    onNavigateBack: () -> Unit,
     onOpenSetup: () -> Unit,
     viewModel: CaptureCoordinatesViewModel = hiltViewModel(),
 ) {
@@ -83,7 +83,7 @@ fun CaptureCoordinatesRoute(
         isSpoofing = spoofToggle.isSpoofing,
         onToggleSpoofing = spoofToggle.onToggle,
         locationLabel = spoofToggle.locationLabel,
-        onOpenDrawer = onOpenDrawer,
+        onNavigateBack = onNavigateBack,
         onCaptureModeEnabledChange = viewModel::setCaptureModeEnabled,
         onCaptureEnabledChange = viewModel::setCaptureEnabled,
         onJumpEnabledChange = viewModel::setJumpEnabled,
@@ -102,7 +102,7 @@ internal fun CaptureCoordinatesScreen(
     isSpoofing: Boolean,
     onToggleSpoofing: () -> Unit,
     locationLabel: String?,
-    onOpenDrawer: () -> Unit,
+    onNavigateBack: () -> Unit,
     onCaptureModeEnabledChange: (Boolean) -> Unit,
     onCaptureEnabledChange: (Boolean) -> Unit,
     onJumpEnabledChange: (Boolean) -> Unit,
@@ -117,7 +117,7 @@ internal fun CaptureCoordinatesScreen(
         isSpoofing = isSpoofing,
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
-        onNavigationClick = onOpenDrawer,
+        onNavigationClick = onNavigateBack,
         actions = {
             LjOverflowMenu { dismiss ->
                 DropdownMenuItem(
@@ -190,7 +190,7 @@ private fun CaptureCoordinatesScreenPreview() {
             isSpoofing = false,
             onToggleSpoofing = {},
             locationLabel = null,
-            onOpenDrawer = {},
+            onNavigateBack = {},
             onCaptureModeEnabledChange = {},
             onCaptureEnabledChange = {},
             onJumpEnabledChange = {},

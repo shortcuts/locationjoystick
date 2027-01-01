@@ -19,8 +19,8 @@ class PrivacyModeSmokeTest : BaseSmokeTest() {
     @Before
     override fun setup() {
         super.setup()
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Settings")
+        composeRule.waitForApp()
+        composeRule.openScreen("Settings")
         composeRule.onNodeWithText("Privacy Mode").performScrollTo().performClick()
         composeRule.waitForIdle()
     }

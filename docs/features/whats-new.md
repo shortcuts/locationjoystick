@@ -1,12 +1,12 @@
 # What's New Popup
 
-An optional badge on the home screen lets users review this version's changes. Closing the badge acknowledges the version without opening the modal. It stays hidden until the next version.
+An optional badge on the map lets users review this version's changes. Closing the badge acknowledges the version without opening the modal. It stays hidden until the next version.
 
 Key files: the what's-new popup and view model in the app module, and the what's-new repository in `:core:data`.
 
 ## Behaviour
 
-- The badge compares the running version with the locally acknowledged version. It appears only on the home screen and works offline.
+- The badge compares the running version with the locally acknowledged version. It appears only on the map and works offline.
 - Opening it acknowledges the version and reads that version's changelog. The entries are grouped by category and scope, the same way as the wiki.
 - Missing or invalid packaged content shows an inline error. The full changelog link stays available, but it needs a browser and a network connection.
 - Dismissing the badge without opening it reads no changelog content.

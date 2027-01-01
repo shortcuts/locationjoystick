@@ -83,7 +83,7 @@ class MainActivityIntentTest {
             )
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription("Open navigation menu").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Navigate up").assertIsDisplayed()
         composeRule.onNodeWithText("Setup needed").assertIsDisplayed()
     }
 

@@ -91,28 +91,6 @@ tap_text() {
   $ADB shell input tap "$x" "$y"
 }
 
-tap_text_below() {
-  local text="$1" min_y="$2"
-  local dump centre x y
-  dump=$(ui_dump)
-  centre=$(perl -lne '
-    while (/(?:text|content-desc)="[^"]*'"${text}"'[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/gi) {
-      my $cy = int(($2+$4)/2);
-      next if $cy < '"${min_y}"';
-      printf "%d %d\n", int(($1+$3)/2), $cy;
-      last;
-    }
-  ' "$dump" 2>/dev/null)
-  rm -f "$dump"
-  if [[ -z "$centre" ]]; then
-    warn "Could not find \"$text\" below y=$min_y — skipping tap."
-    return 1
-  fi
-  read -r x y <<< "$centre"
-  log "Tapping \"$text\" at ($x, $y) [y≥$min_y filter]"
-  $ADB shell input tap "$x" "$y"
-}
-
 tap_text_exact() {
   local text="$1"
   local dump centre x y
@@ -175,7 +153,7 @@ wait_s() {
 }
 
 go_idle() {
-  log "Returning to IdleScreen..."
+  log "Restarting on the Map..."
   $ADB shell am force-stop "$PACKAGE"
   sleep 1
   $ADB shell am start -n "${PACKAGE}/${ACTIVITY}" >/dev/null
@@ -285,14 +263,12 @@ fi
 
 # ── Recorded flow ────────────────────────────────────────────────────────────
 
-CARD_Y_MIN=$(( SCREEN_H * 30 / 100 ))
-
 start_recording
 
 if [[ "$FLOW" == "foreground" ]]; then
 
 log "=== Open Map screen ==="
-tap_text_below "Map" 1
+tap_text_exact "Map"
 wait_s 2 "Map loading"
 
 log "=== Start spoofing (foreground service starts, notification appears) ==="

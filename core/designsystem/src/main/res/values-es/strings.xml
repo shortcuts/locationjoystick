@@ -25,7 +25,6 @@
     <string name="route_start_options_teleport">"Teletransporte"</string>
     <string name="route_start_options_cancel">"Cancelar"</string>
     <string name="common_start">"Iniciar"</string>
-    <string name="top_bar_open_navigation_menu_cd">"Abrir menú de navegación"</string>
     <string name="top_bar_navigate_up_cd">"Subir un nivel"</string>
     <string name="top_bar_more_actions_cd">"Más acciones"</string>
     <string name="search_bar_search_location">"Buscar ubicación…"</string>
@@ -111,4 +110,7 @@
     <string name="launch_after_start_desc">"Abre la app que elijas cada vez que tocas Iniciar en esta app."</string>
     <string name="launch_after_start_title">"Tras iniciar, abrir"</string>
     <string name="launch_app_none">"Ninguna"</string>
+    <string name="status_banner_on">"Activado"</string>
+    <string name="status_banner_off">"Desactivado"</string>
+    <string name="nav_bar_search">"Buscar"</string>
 </resources>

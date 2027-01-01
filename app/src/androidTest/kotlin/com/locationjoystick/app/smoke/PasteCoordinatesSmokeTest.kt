@@ -15,8 +15,8 @@ class PasteCoordinatesSmokeTest : BaseSmokeTest() {
     @Before
     override fun setup() {
         super.setup()
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Routes")
+        composeRule.waitForApp()
+        composeRule.openScreen("Routes")
         composeRule.onNodeWithContentDescription("Add route").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Paste coordinates").performClick()

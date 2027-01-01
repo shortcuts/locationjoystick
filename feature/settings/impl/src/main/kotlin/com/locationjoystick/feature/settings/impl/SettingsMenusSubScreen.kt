@@ -98,7 +98,6 @@ internal fun SettingsScrollScaffold(
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
         onNavigationClick = onNavigateBack,
-        navigationIcon = LjIcons.ArrowBack,
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
     ) { paddingValues ->

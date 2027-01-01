@@ -37,9 +37,10 @@ def test_centres_nodes_and_keeps_first_text():
     dump = (
         "<hierarchy><node text='Settings' bounds='[0,10][100,30]'>"
         "<node text='' bounds='[0,0][1,1]'/><node text='Settings' bounds='[0,500][100,600]'/>"
+        "<node text='' content-desc='More' bounds='[0,700][100,800]'/>"
         "</node></hierarchy>"
     )
-    assert parse_nodes(dump) == {"Settings": (50, 20)}
+    assert parse_nodes(dump) == {"Settings": (50, 20), "More": (50, 750)}
 
 
 if __name__ == "__main__":

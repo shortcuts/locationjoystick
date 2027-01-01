@@ -1,10 +1,6 @@
 package com.locationjoystick.app.smoke
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.filterToOne
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -17,8 +13,8 @@ class MapSmokeTest : BaseSmokeTest() {
     @Before
     override fun setup() {
         super.setup()
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Map")
+        composeRule.waitForApp()
+        composeRule.openScreen("Map")
     }
 
     @Test
@@ -27,18 +23,9 @@ class MapSmokeTest : BaseSmokeTest() {
     }
 
     @Test
-    fun map_screen_shows_title() {
-        composeRule
-            .onAllNodesWithText("Map")
-            .filterToOne(!hasAnyAncestor(hasTestTag("nav_drawer")))
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun map_screen_opens_drawer() {
-        composeRule.onNodeWithContentDescription("Open navigation menu").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText("Routes").assertIsDisplayed()
+    fun search_in_the_navigation_bar_opens_the_place_search() {
+        composeRule.onNodeWithContentDescription("Search a place").performClick()
+        composeRule.onNodeWithText("Search location…").assertIsDisplayed()
     }
 
     @Test

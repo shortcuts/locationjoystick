@@ -8,7 +8,7 @@
 
 `make build` builds the `github` APK and `make bundle` builds the `play` AAB. Both run `scripts/check_release_hilt.py` on what they produce. `make bundle` also runs `scripts/check_play_strip.py`, which fails when the AAB contains `REQUEST_INSTALL_PACKAGES` or APK-signing libraries (see "Build flavors" in architecture.md). Smoke tests run on the `github` debug build only: the flavors differ by nothing visible today. KSP can silently skip a module on CI. Release 1.0.0 lost `SettingsViewModel` this way: every Gradle task passed and the screen crashed for users (issue 117). Debug builds, unit tests and smoke tests do not run the R8 artifact, so only a check of the artifact catches this. If the check fails on CI, rerun the job. A failed job publishes no APK.
 
-`make release-smoke` goes further on an attached device. It builds the universal APK from the Play bundle, runs that check, installs the APK and opens every Home card, then reads the crash buffer. It drives the app from outside because the instrumented suite cannot run on the artifact: `HiltTestRunner` swaps in `HiltTestApplication`, and the Compose rules need test code inside the app. With several devices attached it uses `ANDROID_SERIAL`, or the first one listed. To check a published build, run `python3 scripts/release_smoke.py <apk>`. Both uninstall the app first, which deletes its data, so use test phones only. Afterwards run `make reinstall-on-phone` to return to a debug build.
+`make release-smoke` goes further on an attached device. It builds the universal APK from the Play bundle, runs that check, installs the APK and opens every main screen, then reads the crash buffer. It drives the app from outside because the instrumented suite cannot run on the artifact: `HiltTestRunner` swaps in `HiltTestApplication`, and the Compose rules need test code inside the app. With several devices attached it uses `ANDROID_SERIAL`, or the first one listed. To check a published build, run `python3 scripts/release_smoke.py <apk>`. Both uninstall the app first, which deletes its data, so use test phones only. Afterwards run `make reinstall-on-phone` to return to a debug build.
 
 ## Coverage
 
@@ -68,13 +68,13 @@ Use any attached `adb devices` entry. Never ask the user for device state: every
    adb shell appops set com.locationjoystick.app android:mock_location allow
    ```
    Then `am force-stop` and relaunch. Tap "Decline" if the accessibility disclosure shows, "Continue" on screen 1, then "Start using locationjoystick" on the path picker. `./scripts/screenshot-gallery.sh --auto` does this on a fresh install; a full reset is `make reinstall-on-phone`.
-6. **Reach a screen.** The app opens on the Home hub (cards such as "Settings", "Routes", "Favorites"). Other screens open from a Home card or from the drawer: tap the "Open navigation menu" content description, then the label. Match drawer labels inside the `nav_drawer` test tag, because the cards reuse the same text.
-7. **Recover from a wrong screen.** Back keeps the Compose nav stack, so it can land anywhere. The reliable reset is `adb shell am force-stop com.locationjoystick.app`, then relaunch (step 3). A session that was running at kill time restores onto the map: tap "Stop", then drawer, then "Home". Home is confirmed by the "Replay saved routes" text. `go_idle` in the screenshot script is this recovery.
+6. **Reach a screen.** The app opens on the Map. The navigation bar has the content descriptions "Map", "Routes", "Favorites" and "More". Capture, Group Sync and Settings open from More.
+7. **Recover from a wrong screen.** Back keeps the Compose nav stack, so it can land anywhere. The reliable reset is `adb shell am force-stop com.locationjoystick.app`, then relaunch (step 3). A session that was running at kill time restores: tap "Stop". `go_idle` in the screenshot script is this recovery.
 8. **App not in the foreground.** The launch command above brings it forward. If `mCurrentFocus` shows another window (lock screen, a permission dialog, the system settings), unlock first (step 1), dismiss the dialog with Back, and relaunch.
 9. **App sits on onboarding after a restart.** Onboarding stays until the path picker finishes, even with every permission granted. Repeat step 5.
 10. **A force-stop clears the Tap to Walk accessibility grant.** See "Test phone setup" below.
 
-Check: with an unlocked device, `make smoke-test-one TEST_FILE=app/src/androidTest/kotlin/com/locationjoystick/app/smoke/IdleSmokeTest.kt` ends `BUILD SUCCESSFUL`.
+Check: with an unlocked device, `make smoke-test-one TEST_FILE=app/src/androidTest/kotlin/com/locationjoystick/app/smoke/NavigationSmokeTest.kt` ends `BUILD SUCCESSFUL`.
 
 ## Test phone setup (screenshot harness)
 

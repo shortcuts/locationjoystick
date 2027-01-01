@@ -23,7 +23,7 @@
 #
 # Without --auto, the script pauses at the overlay screens (joystick + widget)
 # and asks you to turn them on. Overlay shots are taken over the
-# app IdleScreen so the app map does not show behind them.
+# app More screen so the app map does not show behind them.
 #
 # Android Demo Mode is enabled for the duration of the run so screenshots show
 # a clean status bar (neutral clock, full battery/signal, no notifications).
@@ -52,7 +52,7 @@
 #   30_joystick_on_map, 31_widget_on_map, 32_draw_line
 #
 # 30 and 31 feed the Play gallery only: the wiki overlay shots (13, 14) sit over
-# Home on purpose.
+# More on purpose.
 #
 # --marketing-only: scripts/marketing-captions.json holds the gallery order, captions
 # and font per locale, and scripts/marketing_assets.py the layout. English stays at
@@ -68,7 +68,7 @@
 # shows translated screens. Onboarding and seeding run in English first; then the
 # per-app language is set and every tapped label is looked up in the app's own
 # translations (scripts/localize_label.py). Switching the language mid-step does
-# not work: it sends the app back to Home. `make screenshot-locales` runs every locale.
+# not work: it sends the app back to the Map. `make screenshot-locales` runs every locale.
 #
 # 19_onboarding_mock_location ("Set as fake GPS app" onboarding step) is only
 # captured on a genuinely fresh install — it's taken mid-onboarding, before
@@ -255,12 +255,12 @@ tap_text_exact() {
 }
 
 # Tap a UI element by text/content-desc, but only match nodes whose vertical
-# centre is at or below min_y. Filters out closed-drawer items that remain in
-# the semantics tree and would otherwise ambiguate IdleScreen card taps.
+# centre is at or below min_y. Filters out items higher up that remain in
+# the semantics tree and would otherwise match first.
 tap_text_below() {
   local text min_y="$2"; text=$(L "$1")
   local dump centre x y attempt
-  # Launch is slow once the accessibility service is enabled; the first dump can miss the idle screen.
+  # Launch is slow once the accessibility service is enabled; the first dump can miss the screen.
   for attempt in 1 2 3; do
     dump=$(ui_dump)
     centre=$(perl -lne '
@@ -438,7 +438,7 @@ seed_route_if_needed() {
   for i in "${!route_names[@]}"; do
     local name="${route_names[$i]}"
     go_idle
-    tap_text_below "Routes" "$CARD_Y_MIN"
+    open_screen "Routes"
     wait_s 2 "Routes loading"
     tap_text "Add route"
     wait_s 1 "Add menu opening"
@@ -459,7 +459,7 @@ seed_route_if_needed() {
     wait_s 2 "Saving route"
   done
   go_idle
-  tap_text_below "Routes" "$CARD_Y_MIN"
+  open_screen "Routes"
   wait_s 2 "Routes loading"
 }
 
@@ -484,7 +484,7 @@ seed_favorites_if_needed() {
   for i in "${!fav_names[@]}"; do
     # Navigate fresh to Favorites each iteration so dialog always opens with empty fields.
     go_idle
-    tap_text_below "Favorites" "$CARD_Y_MIN"
+    open_screen "Favorites"
     wait_s 2 "Favorites loading"
     tap_text "Add favorite"
     wait_s 1 "Add menu opening"
@@ -650,33 +650,17 @@ start_widget_overlay() {
   done
 }
 
-# Force-stop and restart the app to guarantee a clean IdleScreen landing.
+# Force-stop and restart the app to guarantee it opens on the Map with spoofing off.
 # --activity-single-top only redelivers the intent; the Compose nav stack stays
 # wherever it was. Force-stop is the only reliable way to reset it.
 go_idle() {
-  log "Returning to IdleScreen..."
+  log "Restarting on the Map..."
   $ADB shell am force-stop "$PACKAGE"
   sleep 1
   $ADB shell am start -n "${PACKAGE}/${ACTIVITY}" >/dev/null
   wait_s 4 "App starting"
-  # A session running at kill time is restored on launch and opens the map, not the idle hub.
-  # Relaunching would restore it again, so stop it and go Home instead.
-  local stop_dump restored=false
-  stop_dump=$(ui_dump)
-  grep -qE "(text|content-desc)=\"$(L Stop)\"" "$stop_dump" && restored=true
-  rm -f "$stop_dump"
-  if $restored && tap_text_exact "Stop"; then
-    wait_s 3 "Stopping restored session"
-    # The restored map is the nav root, so back would leave the app; use the drawer.
-    local dump; dump=$(ui_dump)
-    if ! grep -q "$(L 'Replay saved routes')" "$dump"; then
-      tap_text "Open navigation menu"
-      wait_s 1 "Drawer opening"
-      tap_text_exact "Home"
-      wait_s 2 "Home loading"
-    fi
-    rm -f "$dump"
-  fi
+  # A session running at kill time is restored on launch.
+  tap_text_exact "Stop" >/dev/null && wait_s 3 "Stopping restored session" || true
   # The What's new chip would show in every capture; closing it acknowledges the version for good.
   tap_text_exact "Dismiss" >/dev/null &&wait_s 1 "Chip closing" || true
 }
@@ -702,22 +686,24 @@ grant_tap_to_walk_accessibility() {
   done
 }
 
-# Back out to IdleScreen without killing the app: go_idle's force-stop would
-# also kill the overlay services the caller is about to photograph.
+# Put the overlays over the quiet More screen without killing the app: go_idle's force-stop
+# would also kill the overlay services the caller is about to photograph.
 go_idle_keep_overlays() {
-  log "Backing out to IdleScreen (overlays stay up)..."
-  local i dump
-  for (( i=0; i<4; i++ )); do
-    dump=$(ui_dump)
-    # Widget buttons and the closed map drawer reuse the card titles, so match a card description.
-    if grep -q "$(L 'Replay saved routes')" "$dump"; then
-      rm -f "$dump"
-      break
-    fi
-    rm -f "$dump"
-    back
-    wait_s 2 "Backing out"
-  done
+  log "Opening More (overlays stay up)..."
+  tap_text_exact "More"
+  wait_s 2 "More loading"
+}
+
+# Open a screen from the navigation bar, or through More when the bar has no button for it.
+open_screen() {
+  case "$1" in
+    Map|Routes|Favorites) tap_text_exact "$1" ;;
+    *)
+      tap_text_exact "More" || return 1
+      wait_s 1 "More loading"
+      tap_text_exact "$1"
+      ;;
+  esac
 }
 
 # Set an App Features checkbox (Settings → Menus) to on/off, by the checkbox's
@@ -726,7 +712,7 @@ go_idle_keep_overlays() {
 set_app_feature() {
   local cd="$1" want="$2" dump state
   go_idle
-  tap_text_below "Settings" "$CARD_Y_MIN"
+  open_screen "Settings"
   wait_s 2 "Settings loading"
   tap_text "Menus"
   wait_s 2 "Menus loading"
@@ -793,11 +779,8 @@ log "Reinstalling the debug APK from this commit..."
 $ADB uninstall "$PACKAGE" >/dev/null 2>&1 || true
 ./gradlew :app:installGithubDebug
 
-# Screen height for Y-threshold disambiguation of IdleScreen card taps.
 SCREEN_W=$(echo "$SCREEN_SIZE" | awk -F'x' '{print $1}')
 SCREEN_H=$(echo "$SCREEN_SIZE" | awk -F'x' '{print $2}')
-# IdleScreen cards live roughly in the bottom 70% of the display.
-CARD_Y_MIN=$(( SCREEN_H * 30 / 100 ))
 
 # ── 1. Launch app ────────────────────────────────────────────────────────────
 
@@ -887,13 +870,13 @@ rm -f "$dump"
 if $AUTO; then
   log "=== SEEDING ROUTES ==="
   go_idle
-  tap_text_below "Routes" "$CARD_Y_MIN"
+  open_screen "Routes"
   wait_s 2 "Routes loading"
   seed_route_if_needed
 
   log "=== SEEDING FAVORITES ==="
   go_idle
-  tap_text_below "Favorites" "$CARD_Y_MIN"
+  open_screen "Favorites"
   wait_s 2 "Favorites loading"
   seed_favorites_if_needed
   group_seed_favorite_if_needed
@@ -906,7 +889,7 @@ if [[ -n "$LOCALE" ]]; then
   wait_s 3 "App restarting in $LOCALE"
 fi
 
-# ── 01. IdleScreen ───────────────────────────────────────────────────────────
+# ── 01. Map, spoofing off ───────────────────────────────────────────────────────────
 
 if should_run_step "01"; then
   log "=== 01 IDLE ==="
@@ -918,8 +901,7 @@ fi
 
 if should_run_step "02"; then
   log "=== 02 MAP ==="
-  # Y-min filter prevents matching the closed drawer "Map" item in the semantics tree.
-  tap_text_below "Map" "$CARD_Y_MIN"
+  open_screen "Map"
   wait_s 3 "Map loading"
   # Start spoofing so the map screenshot shows the running state (stop button visible).
   # content-desc is "Start location simulation" — "location simulation" is a reliable substring.
@@ -933,7 +915,7 @@ fi
 if should_run_step "03"; then
   log "=== 03 ROUTES ==="
   go_idle
-  tap_text_below "Routes" "$CARD_Y_MIN"
+  open_screen "Routes"
   wait_s 2 "Routes loading"
   screenshot "03_routes"
 fi
@@ -943,7 +925,7 @@ fi
 if should_run_step "04"; then
   log "=== 04 FAVORITES ==="
   go_idle
-  tap_text_below "Favorites" "$CARD_Y_MIN"
+  open_screen "Favorites"
   wait_s 2 "Favorites loading"
   screenshot "04_favorites"
 fi
@@ -953,7 +935,7 @@ fi
 if should_run_step "05"; then
   log "=== 05 SETTINGS ==="
   go_idle
-  tap_text_below "Settings" "$CARD_Y_MIN"
+  open_screen "Settings"
   wait_s 2 "Settings loading"
   # Scroll to top to show the Settings landing page with all section headers visible
   $ADB shell input swipe 540 400 540 1200
@@ -966,9 +948,9 @@ fi
 if should_run_step "06"; then
   log "=== 06 MAP ROUTES SHEET ==="
   go_idle
-  tap_text_below "Map" "$CARD_Y_MIN"
+  open_screen "Map"
   wait_s 3 "Map loading"
-  # Use content-desc of the FAB, not the bare label "Routes" which would match the drawer.
+  # Use content-desc of the map button, not "Routes", which would match the navigation bar.
   tap_text "open routes"
   wait_s 2 "Routes sheet opening"
   screenshot "06_map_routes_sheet"
@@ -1003,7 +985,7 @@ fi
 if should_run_step "09"; then
   log "=== 09 ROUTE CREATOR ==="
   go_idle
-  tap_text_below "Routes" "$CARD_Y_MIN"
+  open_screen "Routes"
   wait_s 2 "Routes loading"
   tap_text "Add route"
   wait_s 1 "Add menu opening"
@@ -1024,7 +1006,6 @@ if should_run_step "10"; then
     pause_for_user "Ensure at least one route exists in the Routes list, then press ENTER."
   fi
   # Open the overflow menu on the first visible route and tap Edit.
-  # tap_text_below filters out the TopAppBar hamburger which shares content-desc "Menu".
   tap_text_below "Menu" 230
   wait_s 1 "Menu opening"
   tap_text "Edit"
@@ -1039,7 +1020,7 @@ fi
 if should_run_step "11"; then
   log "=== 11 MAP PICKER ==="
   go_idle
-  tap_text_below "Favorites" "$CARD_Y_MIN"
+  open_screen "Favorites"
   wait_s 2 "Favorites loading"
   tap_text "Add favorite"
   wait_s 1 "Add menu opening"
@@ -1055,7 +1036,7 @@ fi
 if should_run_step "12"; then
   log "=== 12 QR SHARE ==="
   go_idle
-  tap_text_below "Settings" "$CARD_Y_MIN"
+  open_screen "Settings"
   wait_s 2 "Settings loading"
   # The hub is taller than the screen, so Backup is below the fold.
   scroll_until_text "Backup and transfer" || true
@@ -1083,7 +1064,7 @@ if should_run_step "13"; then
   log "=== 13 JOYSTICK OVERLAY ==="
   if $AUTO; then
     go_idle
-    tap_text_below "Map" "$CARD_Y_MIN"
+    open_screen "Map"
     wait_s 3 "Map loading"
     # Start spoofing first — required for JoystickOverlayService to bind correctly.
     # content-desc is "Start location simulation"; "location simulation" is a safe substring.
@@ -1097,7 +1078,7 @@ if should_run_step "13"; then
   else
     pause_for_user "Start mock location then enable the Floating Joystick.
     The joystick overlay should be visible on screen before you press ENTER.
-    Tip: Map screen → start spoofing → enable joystick from widget or drawer."
+    Tip: Map screen → start spoofing → enable joystick from the widget."
   fi
   go_idle_keep_overlays
   screenshot "13_joystick_overlay"
@@ -1123,7 +1104,7 @@ fi
 if should_run_step "15"; then
   log "=== 15 ROUTES ADD BUTTON ==="
   go_idle
-  tap_text_below "Routes" "$CARD_Y_MIN"
+  open_screen "Routes"
   wait_s 2 "Routes loading"
   tap_text "Add route"
   wait_s 1 "Add menu opening"
@@ -1135,7 +1116,7 @@ fi
 if should_run_step "16"; then
   log "=== 16 FAVORITES ADD BUTTON ==="
   go_idle
-  tap_text_below "Favorites" "$CARD_Y_MIN"
+  open_screen "Favorites"
   wait_s 2 "Favorites loading"
   tap_text "Add favorite"
   wait_s 1 "Add menu opening"
@@ -1147,7 +1128,7 @@ fi
 if should_run_step "17"; then
   log "=== 17 GROUP SYNC ==="
   go_idle
-  tap_text_below "Group Sync" "$CARD_Y_MIN"
+  open_screen "Group Sync"
   wait_s 2 "Group Sync loading"
   screenshot "17_group_sync"
 fi
@@ -1158,7 +1139,7 @@ DEBUG_STATS_FLIPPED=0
 set_debug_stats() {
   local want="$1"
   go_idle
-  tap_text_below "Settings" "$CARD_Y_MIN"
+  open_screen "Settings"
   wait_s 2 "Settings loading"
   tap_text "General"
   wait_s 2 "General loading"
@@ -1194,7 +1175,7 @@ if should_run_step "18"; then
   if $AUTO; then
     set_debug_stats True
     go_idle
-    tap_text_below "Map" "$CARD_Y_MIN"
+    open_screen "Map"
     wait_s 3 "Map loading"
     tap_text "location simulation"
     wait_s 3 "Starting simulation"
@@ -1238,7 +1219,7 @@ fi
 if should_run_step "20"; then
   log "=== 20 TAP TO WALK SETTINGS ==="
   go_idle
-  tap_text_below "Settings" "$CARD_Y_MIN"
+  open_screen "Settings"
   wait_s 2 "Settings loading"
   tap_text "Screen helpers"
   wait_s 2 "Screen helpers loading"
@@ -1283,7 +1264,7 @@ fi
 if should_run_step "21"; then
   log "=== 21 SCREEN ACCESS ==="
   go_idle
-  tap_text_below "Settings" "$CARD_Y_MIN"
+  open_screen "Settings"
   wait_s 2 "Settings loading"
   tap_text "Screen helpers"
   wait_s 2 "Screen helpers loading"
@@ -1303,7 +1284,7 @@ fi
 if should_run_step "22"; then
   log "=== 22 CAPTURE COORDINATES ==="
   go_idle
-  tap_text_below "Capture" "$CARD_Y_MIN"
+  open_screen "Capture"
   wait_s 2 "Capture loading"
   screenshot "22_capture_coordinates"
 fi
@@ -1315,7 +1296,7 @@ if should_run_step "23"; then
   # The paste FAB ships off, so it is not on the map until it is turned on here.
   set_app_feature "Paste coordinates on map" true
   go_idle
-  tap_text_below "Map" "$CARD_Y_MIN"
+  open_screen "Map"
   wait_s 3 "Map loading"
   tap_text "Paste coordinates"
   wait_s 2 "Paste sheet opening"
@@ -1338,7 +1319,7 @@ fi
 if should_run_step "24"; then
   log "=== 24 ROAMING PLANTING ==="
   go_idle
-  tap_text_below "Map" "$CARD_Y_MIN"
+  open_screen "Map"
   wait_s 3 "Map loading"
   tap_text "start roaming"
   wait_s 2 "Roaming sheet opening"
@@ -1368,7 +1349,7 @@ if should_run_step "25"; then
   rm -f "$TMPDIR/prefs.pb"
   # The running app caches the old choice; go_idle restarts it so it reads the patched file.
   go_idle
-  tap_text_below "Settings" "$CARD_Y_MIN"
+  open_screen "Settings"
   wait_s 2 "Settings loading"
   tap_text "Screen helpers"
   wait_s 2 "Screen helpers loading"
@@ -1391,7 +1372,7 @@ fi
 if should_run_step "27"; then
   log "=== 27 FAVORITES HISTORY ==="
   go_idle
-  tap_text_below "Favorites" "$CARD_Y_MIN"
+  open_screen "Favorites"
   wait_s 2 "Favorites loading"
   # A row tap opens the target sheet; "Set location" does the teleport.
   for place in Tokyo Paris; do
@@ -1400,7 +1381,10 @@ if should_run_step "27"; then
     tap_text_exact "Set location" || true
     wait_s 2 "Teleporting"
   done
-  tap_text "History"
+  # The first "More actions" is the screen menu; the rows call theirs "More options".
+  tap_text_exact "More actions"
+  wait_s 1 "Menu opening"
+  tap_text_exact "History"
   wait_s 2 "History sheet opening"
   screenshot "27_favorites_history"
   back
@@ -1412,7 +1396,7 @@ fi
 if should_run_step "28"; then
   log "=== 28 SCREEN HELPERS ==="
   go_idle
-  tap_text_below "Settings" "$CARD_Y_MIN"
+  open_screen "Settings"
   wait_s 2 "Settings loading"
   tap_text "Screen helpers"
   wait_s 2 "Screen helpers loading"
@@ -1424,7 +1408,7 @@ fi
 if should_run_step "29"; then
   log "=== 29 RANDOMNESS REALISM ==="
   go_idle
-  tap_text_below "Settings" "$CARD_Y_MIN"
+  open_screen "Settings"
   wait_s 2 "Settings loading"
   tap_text "Randomness"
   wait_s 2 "Randomness & realism loading"
@@ -1436,7 +1420,7 @@ fi
 if should_run_step "30" || should_run_step "31"; then
   log "=== 30/31 OVERLAYS ON MAP ==="
   go_idle
-  tap_text_below "Map" "$CARD_Y_MIN"
+  open_screen "Map"
   wait_s 3 "Map loading"
   tap_text_exact "Start location simulation"
   wait_s 3 "Starting simulation"
@@ -1460,7 +1444,7 @@ if should_run_step "32"; then
   # The Draw line button ships off, so it is not on the map until it is turned on here.
   set_app_feature "Draw line on map" true
   go_idle
-  tap_text_below "Map" "$CARD_Y_MIN"
+  open_screen "Map"
   wait_s 3 "Map loading"
   tap_text "Draw a line on the map"
   wait_s 1 "Draw mode arming"

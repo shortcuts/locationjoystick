@@ -68,7 +68,6 @@ internal fun SettingsGeneralSubScreen(
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
         onNavigationClick = onNavigateBack,
-        navigationIcon = LjIcons.ArrowBack,
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
     ) { paddingValues ->

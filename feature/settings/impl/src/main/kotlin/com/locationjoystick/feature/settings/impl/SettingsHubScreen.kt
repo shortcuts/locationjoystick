@@ -13,7 +13,7 @@ import com.locationjoystick.feature.settings.impl.R
 @Composable
 internal fun SettingsHubScreen(
     guidedPath: GuidedPath,
-    onOpenDrawer: () -> Unit,
+    onNavigateBack: () -> Unit,
     onNavigate: (SettingsSection) -> Unit,
     extensions: List<SettingsExtension>,
     onOpenExtension: (String) -> Unit,
@@ -28,7 +28,7 @@ internal fun SettingsHubScreen(
         isSpoofing = isSpoofing,
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
-        onNavigationClick = onOpenDrawer,
+        onNavigationClick = onNavigateBack,
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
     ) { paddingValues ->

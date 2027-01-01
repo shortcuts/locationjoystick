@@ -28,8 +28,8 @@ class GroupSyncSmokeTest : BaseSmokeTest() {
         // prior manual run or test can persist across runs. Reset to NONE so the screen always
         // starts on NoGroupContent, matching what every test in this suite asserts.
         runBlocking { groupRepository.leaveGroup() }
-        composeRule.waitForIdleScreen()
-        composeRule.navigateViaDrawer("Group Sync")
+        composeRule.waitForApp()
+        composeRule.openScreen("Group Sync")
     }
 
     @Test

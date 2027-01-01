@@ -25,7 +25,6 @@
     <string name="route_start_options_teleport">"Teleport"</string>
     <string name="route_start_options_cancel">"Cancel"</string>
     <string name="common_start">"Start"</string>
-    <string name="top_bar_open_navigation_menu_cd">"Open navigation menu"</string>
     <string name="top_bar_navigate_up_cd">"Navigate up"</string>
     <string name="top_bar_more_actions_cd">"More actions"</string>
     <string name="search_bar_search_location">"Search location…"</string>
@@ -110,4 +109,7 @@
     <string name="launch_after_start_desc">"Opens the app you pick each time you tap Start in this app."</string>
     <string name="launch_after_start_title">"After Start, open"</string>
     <string name="launch_app_none">"None"</string>
+    <string name="status_banner_on">"On"</string>
+    <string name="status_banner_off">"Off"</string>
+    <string name="nav_bar_search">"Search"</string>
 </resources>

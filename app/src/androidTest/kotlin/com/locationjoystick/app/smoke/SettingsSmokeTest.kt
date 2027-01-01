@@ -2,9 +2,6 @@ package com.locationjoystick.app.smoke
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.filter
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
@@ -20,8 +17,8 @@ class SettingsSmokeTest : BaseSmokeTest() {
     @Before
     override fun setup() {
         super.setup()
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Settings")
+        composeRule.waitForApp()
+        composeRule.openScreen("Settings")
     }
 
     @Test
@@ -44,10 +41,8 @@ class SettingsSmokeTest : BaseSmokeTest() {
             )
         val tops =
             labels.map {
-                // The drawer also has a "Capture" tab and can come first in the tree; skip it.
                 composeRule
                     .onAllNodesWithText(it)
-                    .filter(!hasAnyAncestor(hasTestTag("nav_drawer")))
                     .onFirst()
                     .fetchSemanticsNode()
                     // boundsInRoot clips to the viewport, so a card below the fold reads 0.0.
@@ -179,7 +174,6 @@ class SettingsSmokeTest : BaseSmokeTest() {
     fun settings_shows_capture_section() {
         composeRule
             .onAllNodesWithText("Capture")
-            .filter(!hasAnyAncestor(hasTestTag("nav_drawer")))
             .onFirst()
             .performScrollTo()
             .performClick()

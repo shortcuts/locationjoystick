@@ -2,6 +2,11 @@
   "version": "1.10.0",
   "date": "2026-12-28",
   "entries": [
-    { "category": "feat", "scope": "Settings", "summary": "Your game can now open by itself when you tap Start. Pick the app during first setup, or in Settings, General, under Open an app on Start. It is off until you pick one." }
+    { "category": "feat", "scope": "Settings", "summary": "Your game can now open by itself when you tap Start. Pick the app during first setup, or in Settings, General, under Open an app on Start. It is off until you pick one." },
+    { "category": "feat", "scope": "General", "summary": "The app has a new layout. It opens on the map. Buttons at the bottom open Map, Routes, Search, Favorites and More. Capture, Group Sync and Settings are in More. The Home screen and the side menu are gone." },
+    { "category": "feat", "scope": "General", "summary": "A bar at the top of the main screens shows if the fake location is on and where you are. Start and Stop are in that bar. If you have not picked a place yet, Start opens the search." },
+    { "category": "feat", "scope": "Favorites", "summary": "Select, History and Share on the Favorites screen are now in the menu with three dots. The search field shows when you tap Search at the bottom. Routes works the same way for search." },
+    { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "Pausing or stopping the fake location now brings back your real location straight away. Before, some phones stayed at the fake spot for a long time. It shows where you were when you started, until your phone finds you again." },
+    { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "Pausing the fake location now also stops it in Google's location service every time. Before, with Stop Google location jumping back turned on, your phone could rarely stay at the fake spot after a pause." }
   ]
 }

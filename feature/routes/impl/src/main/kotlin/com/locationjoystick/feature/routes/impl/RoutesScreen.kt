@@ -2,6 +2,7 @@ package com.locationjoystick.feature.routes.impl
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,14 +54,13 @@ import com.locationjoystick.core.designsystem.component.ListSearchField
 import com.locationjoystick.core.designsystem.component.LjActionSheetRow
 import com.locationjoystick.core.designsystem.component.LjAlertDialog
 import com.locationjoystick.core.designsystem.component.LjDeleteConfirmDialog
-import com.locationjoystick.core.designsystem.component.LjFloatingActionButton
 import com.locationjoystick.core.designsystem.component.LjListItemCard
 import com.locationjoystick.core.designsystem.component.LjListItemCardSkeletonList
 import com.locationjoystick.core.designsystem.component.LjListItemLeadingIcon
+import com.locationjoystick.core.designsystem.component.LjMainScaffold
 import com.locationjoystick.core.designsystem.component.LjModalBottomSheet
 import com.locationjoystick.core.designsystem.component.LjOverflowMenuDivider
 import com.locationjoystick.core.designsystem.component.LjPrimaryButton
-import com.locationjoystick.core.designsystem.component.LjScaffold
 import com.locationjoystick.core.designsystem.component.LjSnackbarHost
 import com.locationjoystick.core.designsystem.component.LjTextButton
 import com.locationjoystick.core.designsystem.component.MoveToGroupMenuItem
@@ -76,7 +76,6 @@ import com.locationjoystick.core.designsystem.component.rememberRouteMetaLine
 import com.locationjoystick.core.designsystem.component.rememberStopConfirm
 import com.locationjoystick.core.designsystem.component.writePlainText
 import com.locationjoystick.core.designsystem.tabular
-import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.RouteType
@@ -86,6 +85,7 @@ import com.locationjoystick.core.model.matchesSearch
 import com.locationjoystick.core.model.startWaypoint
 import com.locationjoystick.feature.routes.impl.R
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import com.locationjoystick.core.designsystem.R as DesignR
 
@@ -95,15 +95,13 @@ fun RoutesRoute(
     onNavigateToCreate: (RouteType) -> Unit,
     onNavigateToPaste: () -> Unit,
     onImportGpx: () -> Unit,
-    onOpenDrawer: () -> Unit,
     viewModel: RoutesViewModel,
-    bottomBar: @Composable () -> Unit = {},
+    searchTaps: Flow<Unit> = emptyFlow(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val spoofToggle = rememberSpoofToggleState()
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(errorMessage) {
@@ -115,16 +113,13 @@ fun RoutesRoute(
 
     RoutesScreen(
         uiState = uiState,
+        searchTaps = searchTaps,
         playbackState = playbackState,
         snackbarHostState = snackbarHostState,
         onNavigateToDetail = onNavigateToDetail,
         onNavigateToCreate = onNavigateToCreate,
         onNavigateToPaste = onNavigateToPaste,
         onImportGpx = onImportGpx,
-        onOpenDrawer = onOpenDrawer,
-        isSpoofing = spoofToggle.isSpoofing,
-        onToggleSpoofing = spoofToggle.onToggle,
-        locationLabel = spoofToggle.locationLabel,
         onDeleteRoute = viewModel::deleteRoute,
         onExportRoute = { route -> viewModel.exportRouteAsGpx(context, route) },
         onStartReplay = viewModel::startReplay,
@@ -137,7 +132,6 @@ fun RoutesRoute(
         onMoveToGroup = viewModel::moveToGroup,
         onRenameGroup = viewModel::renameGroup,
         onReorder = viewModel::setManualOrder,
-        bottomBar = bottomBar,
     )
 }
 
@@ -152,7 +146,6 @@ private fun RoutesScreenPreview() {
         onNavigateToCreate = {},
         onNavigateToPaste = {},
         onImportGpx = {},
-        onOpenDrawer = {},
         onDeleteRoute = {},
         onExportRoute = {},
         onStartReplay = { _, _ -> },
@@ -173,7 +166,6 @@ internal fun RoutesScreen(
     onNavigateToCreate: (RouteType) -> Unit,
     onNavigateToPaste: () -> Unit,
     onImportGpx: () -> Unit,
-    onOpenDrawer: () -> Unit,
     onDeleteRoute: (String) -> Unit,
     onExportRoute: (com.locationjoystick.core.model.Route) -> Unit,
     onStartReplay: (com.locationjoystick.core.model.Route, RouteStartConfig) -> Unit,
@@ -181,30 +173,31 @@ internal fun RoutesScreen(
     onPauseReplay: () -> Unit,
     onResumeReplay: () -> Unit,
     onStopReplay: () -> Unit,
-    isSpoofing: Boolean = false,
-    onToggleSpoofing: () -> Unit = {},
-    locationLabel: String? = null,
     cooldownFor: ((com.locationjoystick.core.model.LatLng) -> Flow<Pair<Long, Double>?>)? = null,
     onSortModeSelected: (com.locationjoystick.core.model.SavedItemSortMode) -> Unit = {},
     onMoveToGroup: (String, String?) -> Unit = { _, _ -> },
     onRenameGroup: (String, String?) -> Unit = { _, _ -> },
     onReorder: (List<String>) -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    searchTaps: Flow<Unit> = emptyFlow(),
 ) {
     var deletingRoute by remember { mutableStateOf<com.locationjoystick.core.model.Route?>(null) }
     var sharingRoute by remember { mutableStateOf<com.locationjoystick.core.model.Route?>(null) }
     var showAddOptionsSheet by rememberSaveable { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    val closeSearch = {
+        searchOpen = false
+        searchQuery = ""
+    }
+    LaunchedEffect(searchTaps) {
+        searchTaps.collect { if (searchOpen) closeSearch() else searchOpen = true }
+    }
+    BackHandler(enabled = searchOpen, onBack = closeSearch)
     val collapsedGroups = rememberCollapsedGroups(GroupedListKind.ROUTES)
     val groupDialogs = remember { GroupDialogState<com.locationjoystick.core.model.Route>() }
 
-    LjScaffold(
+    LjMainScaffold(
         title = stringResource(R.string.routes_screen_title),
-        isSpoofing = isSpoofing,
-        onToggleSpoofing = onToggleSpoofing,
-        locationLabel = locationLabel,
-        onNavigationClick = onOpenDrawer,
-        bottomBar = bottomBar,
         snackbarHost = { LjSnackbarHost(snackbarHostState) },
         actions = {
             SavedItemSortMenu(
@@ -212,10 +205,12 @@ internal fun RoutesScreen(
                 onSelected = onSortModeSelected,
                 manualOrderActive = uiState.isManualOrder,
             )
-        },
-        floatingActionButton = {
-            LjFloatingActionButton(onClick = { showAddOptionsSheet = true }) {
-                Icon(LjIcons.Add, contentDescription = stringResource(R.string.routes_screen_add_route))
+            IconButton(onClick = { showAddOptionsSheet = true }) {
+                Icon(
+                    LjIcons.Add,
+                    contentDescription = stringResource(R.string.routes_screen_add_route),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
         },
     ) { paddingValues ->
@@ -227,13 +222,14 @@ internal fun RoutesScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(top = paddingValues.calculateTopPadding()),
         ) {
             WideContentClamp(modifier = Modifier.fillMaxSize()) {
-                if (uiState.routes.isNotEmpty()) {
+                if (searchOpen) {
                     ListSearchField(
                         query = searchQuery,
                         onQueryChange = { searchQuery = it },
+                        autoFocus = true,
                         label = stringResource(R.string.routes_screen_search_routes),
                         modifier = Modifier.padding(horizontal = LjSpacing.md, vertical = LjSpacing.sm),
                     )
@@ -281,7 +277,13 @@ internal fun RoutesScreen(
                             LazyColumn(
                                 state = listState,
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(LjSpacing.smMd),
+                                contentPadding =
+                                    PaddingValues(
+                                        start = LjSpacing.smMd,
+                                        top = LjSpacing.smMd,
+                                        end = LjSpacing.smMd,
+                                        bottom = paddingValues.calculateBottomPadding() + LjSpacing.smMd,
+                                    ),
                                 verticalArrangement = Arrangement.spacedBy(LjSpacing.sm),
                             ) {
                                 groupedItems(

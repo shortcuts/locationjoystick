@@ -45,8 +45,9 @@ The library's own attribution button is hidden on every map. Each surface shows 
 
 ## Navigation
 
-- The hamburger opens the navigation drawer. The drawer is owned by the app shell, not by the map.
-- Start and stop spoofing is controlled only from the top bar toggle. There is no separate start or stop button on the map.
+- The status banner and the navigation bar float over the map. The app shell owns them ([architecture.md](../architecture.md), "Navigation").
+- The search pill in the bar and the search map button open the same place search.
+- Start and stop spoofing is controlled only from the status banner. There is no separate start or stop button on the map.
 
 ## Interactions
 

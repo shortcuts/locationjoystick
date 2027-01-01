@@ -25,7 +25,6 @@
     <string name="route_start_options_teleport">"순간이동"</string>
     <string name="route_start_options_cancel">"취소"</string>
     <string name="common_start">"시작"</string>
-    <string name="top_bar_open_navigation_menu_cd">"탐색 메뉴 열기"</string>
     <string name="top_bar_navigate_up_cd">"뒤로"</string>
     <string name="top_bar_more_actions_cd">"더보기"</string>
     <string name="search_bar_search_location">"위치 검색…"</string>
@@ -109,4 +108,7 @@
     <string name="launch_after_start_desc">"이 앱에서 시작을 탭할 때마다 선택한 앱을 엽니다."</string>
     <string name="launch_after_start_title">"시작 후 열 앱"</string>
     <string name="launch_app_none">"없음"</string>
+    <string name="status_banner_on">"켜짐"</string>
+    <string name="status_banner_off">"꺼짐"</string>
+    <string name="nav_bar_search">"검색"</string>
 </resources>

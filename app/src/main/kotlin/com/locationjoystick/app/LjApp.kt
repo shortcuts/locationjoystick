@@ -1,49 +1,68 @@
 package com.locationjoystick.app
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.SnackbarHost
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.locationjoystick.app.R
-import com.locationjoystick.app.navigation.LjDrawerContent
+import com.locationjoystick.app.navigation.FADE_IN_MS
+import com.locationjoystick.app.navigation.FADE_OUT_MS
 import com.locationjoystick.app.navigation.LjNavHost
-import com.locationjoystick.app.navigation.NavGateViewModel
-import com.locationjoystick.app.navigation.entryRouteFor
+import com.locationjoystick.app.navigation.PARKED_ROUTE
+import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
+import com.locationjoystick.core.designsystem.component.LjFloatingNavBar
+import com.locationjoystick.core.designsystem.component.LjNavItem
+import com.locationjoystick.core.designsystem.component.LjSnackbarHost
+import com.locationjoystick.core.designsystem.component.LjStatusBanner
+import com.locationjoystick.core.designsystem.component.LocalMainChromePadding
+import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.feature.favorites.api.FAVORITES_ROUTE
-import com.locationjoystick.feature.favorites.api.MAP_PICKER_ROUTE
 import com.locationjoystick.feature.map.api.CAPTURE_ROUTE
 import com.locationjoystick.feature.map.api.MAP_ROUTE
-import com.locationjoystick.feature.onboarding.api.ONBOARDING_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTES_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_CREATOR_ROUTE
-import com.locationjoystick.feature.routes.api.ROUTE_DETAIL_ROUTE
-import com.locationjoystick.feature.routes.api.ROUTE_PASTE_CREATOR_ROUTE
-import com.locationjoystick.feature.settings.api.SETTINGS_CAPTURE_ROUTE
-import com.locationjoystick.feature.settings.api.SETTINGS_ROUTE
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import com.locationjoystick.core.designsystem.R as DesignR
 
 @Composable
 fun LjApp(
@@ -56,9 +75,6 @@ fun LjApp(
     gpxOpenFailedFlow: Flow<Unit> = emptyFlow(),
 ) {
     val navController = rememberNavController()
-    val navGateViewModel: NavGateViewModel = hiltViewModel()
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     val snackbarHostState = remember { SnackbarHostState() }
     val couldNotOpenLinkMessage = stringResource(R.string.app_couldn_t_open_that_link)
@@ -78,17 +94,12 @@ fun LjApp(
 
     LaunchedEffect(navController) {
         navigateToMapFlow.collect {
-            drawerState.close()
-            navController.navigate(MAP_ROUTE) {
-                popUpTo(MAP_ROUTE) { inclusive = false }
-                launchSingleTop = true
-            }
+            navController.openMain(MAP_ROUTE)
         }
     }
 
     LaunchedEffect(navController) {
         navigateToRouteCreatorFlow.collect {
-            drawerState.close()
             navController.navigate("$ROUTE_CREATOR_ROUTE/${RouteType.STRAIGHT.name}") {
                 launchSingleTop = true
             }
@@ -98,32 +109,17 @@ fun LjApp(
     LaunchedEffect(navController) {
         launch {
             navigateToFavoritesFlow.collect {
-                drawerState.close()
-                navController.navigate(FAVORITES_ROUTE) {
-                    launchSingleTop = true
-                    popUpTo(IDLE_ROUTE) { saveState = true }
-                    restoreState = true
-                }
+                navController.openMain(FAVORITES_ROUTE)
             }
         }
         launch {
             navigateToRoutesFlow.collect {
-                drawerState.close()
-                navController.navigate(ROUTES_ROUTE) {
-                    launchSingleTop = true
-                    popUpTo(IDLE_ROUTE) { saveState = true }
-                    restoreState = true
-                }
+                navController.openMain(ROUTES_ROUTE)
             }
         }
         launch {
             navigateToCaptureFlow.collect {
-                drawerState.close()
-                navController.navigate(CAPTURE_ROUTE) {
-                    launchSingleTop = true
-                    popUpTo(IDLE_ROUTE) { saveState = true }
-                    restoreState = true
-                }
+                navController.openMain(CAPTURE_ROUTE)
             }
         }
     }
@@ -131,85 +127,183 @@ fun LjApp(
     DisposableEffect(lifecycleOwner) {
         val observer =
             LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_START &&
-                    navController.currentDestination?.route == IDLE_ROUTE &&
-                    entryRouteFor(navGateViewModel.mockLocationState.value) == MAP_ROUTE
-                ) {
-                    // ON_STOP parked us on Home so the map unloaded; spoofing users return to the Map.
-                    navController.navigate(MAP_ROUTE) {
-                        popUpTo(MAP_ROUTE) { inclusive = false }
-                        launchSingleTop = true
-                    }
-                }
-                if (event == Lifecycle.Event.ON_STOP) {
-                    val current = navController.currentDestination?.route
-                    if (!shouldSkipIdleRedirect(current)) {
-                        navController.navigate(IDLE_ROUTE) {
-                            popUpTo(IDLE_ROUTE) { inclusive = false }
-                        }
-                    }
-                }
+                val route = navController.currentDestination?.route
+                if (event == Lifecycle.Event.ON_START && route == PARKED_ROUTE) navController.popBackStack()
+                if (event == Lifecycle.Event.ON_STOP && route == MAP_ROUTE) navController.navigate(PARKED_ROUTE)
             }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            gesturesEnabled = false,
-            drawerContent = {
-                LjDrawerContent(
-                    navController = navController,
-                    drawerState = drawerState,
-                )
-            },
-        ) {
-            LjNavHost(
-                navController = navController,
-                onOpenDrawer = { scope.launch { drawerState.open() } },
+    val currentRoute =
+        navController
+            .currentBackStackEntryAsState()
+            .value
+            ?.destination
+            ?.route
+    val spoofToggle = rememberSpoofToggleState()
+    // Conflated: a tap on More opens the Map first, and the Map collects the tap when it appears.
+    val searchChannel = remember { Channel<Unit>(Channel.CONFLATED) }
+    val searchTaps = remember { searchChannel.receiveAsFlow() }
+    val searchPlace = {
+        navController.openMain(MAP_ROUTE)
+        searchChannel.trySend(Unit)
+        Unit
+    }
+
+    MainChrome(
+        visible = currentRoute in MAIN_ROUTES,
+        fadeContent = currentRoute != MAP_ROUTE,
+        banner = {
+            LjStatusBanner(
+                isSpoofing = spoofToggle.isSpoofing,
+                place =
+                    if (spoofToggle.hasChosenPlace || spoofToggle.isSpoofing) {
+                        spoofToggle.locationLabel
+                    } else {
+                        stringResource(R.string.nav_choose_place)
+                    },
+                onToggleSpoofing = {
+                    if (spoofToggle.hasChosenPlace || spoofToggle.isSpoofing) spoofToggle.onToggle() else searchPlace()
+                },
             )
-        }
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
-        val currentRoute =
-            navController
-                .currentBackStackEntryAsState()
-                .value
-                ?.destination
-                ?.route
-        if (currentRoute == IDLE_ROUTE) {
-            WhatsNewPopup(
-                modifier = Modifier.align(Alignment.BottomStart).padding(LjSpacing.md),
+        },
+        bar = {
+            MainNavBar(
+                currentRoute = currentRoute,
+                onOpen = navController::openMain,
+                onSearch = { if (currentRoute == MORE_ROUTE) searchPlace() else searchChannel.trySend(Unit) },
             )
-            UpdateAvailablePopup(
-                modifier = Modifier.align(Alignment.BottomEnd).padding(LjSpacing.md),
-            )
-        }
+        },
+        snackbarHost = { LjSnackbarHost(snackbarHostState) },
+        aboveBar = {
+            if (currentRoute == MAP_ROUTE) {
+                UpdateAvailablePopup()
+                WhatsNewPopup()
+            }
+        },
+    ) {
+        LjNavHost(navController = navController, searchTaps = searchTaps)
     }
 }
 
+private val MAIN_ROUTES = setOf(MAP_ROUTE, ROUTES_ROUTE, FAVORITES_ROUTE, MORE_ROUTE)
+
+/** The Map is the root: Back from any other main screen returns to it. */
+private fun NavHostController.openMain(route: String) {
+    if (route == MAP_ROUTE && popBackStack(MAP_ROUTE, inclusive = false, saveState = true)) return
+    navigate(route) {
+        popUpTo(MAP_ROUTE) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+@Composable
+private fun MainNavBar(
+    currentRoute: String?,
+    onOpen: (String) -> Unit,
+    onSearch: () -> Unit,
+) {
+    @Composable
+    fun item(
+        route: String,
+        icon: ImageVector,
+        label: Int,
+    ) = LjNavItem(icon, stringResource(label), currentRoute == route) { onOpen(route) }
+    LjFloatingNavBar(
+        leading =
+            listOf(
+                item(MAP_ROUTE, LjIcons.Map, R.string.nav_map),
+                item(ROUTES_ROUTE, LjIcons.Route, R.string.nav_routes),
+            ),
+        trailing =
+            listOf(
+                item(FAVORITES_ROUTE, LjIcons.Favorite, R.string.nav_favorites),
+                item(MORE_ROUTE, LjIcons.Menu, R.string.nav_more),
+            ),
+        searchLabel =
+            stringResource(
+                when (currentRoute) {
+                    ROUTES_ROUTE -> DesignR.string.routes_picker_list_search_routes
+                    FAVORITES_ROUTE -> DesignR.string.list_search_field_search_favorites
+                    else -> R.string.nav_search_place
+                },
+            ),
+        onSearch = onSearch,
+    )
+}
+
 /**
- * Destinations that must stay on screen when the activity stops (app switch, recents).
- *
- * Idle/onboarding are already the hub. Settings and Routes launch SAF file pickers, and leaving
- * Routes would cancel its GPX import mid-write. Paste coordinates
- * (routes), Favorites (paste/from-coordinates sheets), and Capture (Android default-app
- * settings) the map picker, the route creator and route detail are in-progress editors: users leave the app then return.
- * Other MapLibre-heavy screens still dump to Idle so the map is unloaded while backgrounded.
+ * One banner and one bar for every main screen, so they stay still while the screens change below them.
+ * The last measured padding is kept while they are hidden: a main screen that fades out must not jump.
  */
-internal fun shouldSkipIdleRedirect(route: String?): Boolean =
-    route == IDLE_ROUTE ||
-        route == ONBOARDING_ROUTE ||
-        route == SETTINGS_ROUTE ||
-        route == SETTINGS_CAPTURE_ROUTE ||
-        route == ROUTES_ROUTE ||
-        route == ROUTE_PASTE_CREATOR_ROUTE ||
-        route == FAVORITES_ROUTE ||
-        route == CAPTURE_ROUTE ||
-        route == MAP_PICKER_ROUTE ||
-        // The creator and detail routes carry `/{arg}` parts, so match the prefix.
-        route?.startsWith("$ROUTE_CREATOR_ROUTE/") == true ||
-        route?.startsWith("$ROUTE_DETAIL_ROUTE/") == true
+@Composable
+private fun MainChrome(
+    visible: Boolean,
+    fadeContent: Boolean,
+    banner: @Composable () -> Unit,
+    bar: @Composable () -> Unit,
+    snackbarHost: @Composable () -> Unit,
+    aboveBar: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val lastPadding = remember { arrayOf(PaddingValues()) }
+    val enter = fadeIn(tween(FADE_IN_MS))
+    val exit = fadeOut(tween(FADE_OUT_MS))
+    val background = MaterialTheme.colorScheme.background
+    Scaffold(
+        topBar = {
+            AnimatedVisibility(visible, enter = enter, exit = exit) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            // The map runs under the status bar, whose icons need the theme background to stay readable.
+                            .background(Brush.verticalGradient(listOf(background.copy(alpha = 0.85f), background.copy(alpha = 0f))))
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                            .padding(start = LjSpacing.smMd, top = LjSpacing.sm, end = LjSpacing.smMd, bottom = LjSpacing.xs),
+                    contentAlignment = Alignment.Center,
+                ) { banner() }
+            }
+        },
+        bottomBar = {
+            AnimatedVisibility(visible, enter = enter, exit = exit) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (fadeContent) {
+                                    Modifier.background(Brush.verticalGradient(listOf(background.copy(alpha = 0f), background)))
+                                } else {
+                                    Modifier
+                                },
+                            ).windowInsetsPadding(
+                                WindowInsets.systemBars
+                                    .union(WindowInsets.displayCutout)
+                                    .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                            ).padding(LjSpacing.smMd),
+                    contentAlignment = Alignment.Center,
+                ) { bar() }
+            }
+        },
+        snackbarHost = snackbarHost,
+        contentWindowInsets = WindowInsets(0),
+    ) { padding ->
+        if (visible) lastPadding[0] = padding
+        CompositionLocalProvider(LocalMainChromePadding provides lastPadding[0]) {
+            Box(Modifier.fillMaxSize()) {
+                content()
+                Column(
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(bottom = lastPadding[0].calculateBottomPadding() + LjSpacing.lg)
+                            .padding(horizontal = LjSpacing.smMd),
+                    verticalArrangement = Arrangement.spacedBy(LjSpacing.sm),
+                ) { aboveBar() }
+            }
+        }
+    }
+}

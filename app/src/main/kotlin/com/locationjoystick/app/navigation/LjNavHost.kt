@@ -5,13 +5,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,11 +23,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
-import com.locationjoystick.app.IDLE_ROUTE
-import com.locationjoystick.app.IdleScreen
+import com.locationjoystick.app.MORE_ROUTE
+import com.locationjoystick.app.MoreScreen
 import com.locationjoystick.core.common.util.isMockLocationEnabled
 import com.locationjoystick.core.common.util.isOverlayPermissionGranted
-import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.feature.favorites.api.FAVORITES_ROUTE
 import com.locationjoystick.feature.favorites.api.MAP_PICKER_ROUTE
 import com.locationjoystick.feature.favorites.impl.FavoritesRoute
@@ -56,23 +51,16 @@ import com.locationjoystick.feature.routes.impl.RoutesRoute
 import com.locationjoystick.feature.settings.api.SETTINGS_CAPTURE_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_ROUTE
 import com.locationjoystick.feature.settings.impl.SettingsRoute
+import kotlinx.coroutines.flow.Flow
 
 private const val ROUTES_GRAPH = "routes_graph"
 private const val FAVORITES_GRAPH = "favorites_graph"
 
-private fun fadeInScale(): EnterTransition =
-    fadeIn(animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f)) +
-        scaleIn(
-            initialScale = 0.95f,
-            animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f),
-        )
+internal const val FADE_IN_MS = 120
+internal const val FADE_OUT_MS = 90
 
-private fun fadeOutScale(): ExitTransition =
-    fadeOut(animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f)) +
-        scaleOut(
-            targetScale = 0.95f,
-            animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f),
-        )
+/** Shown while the app is in the background from the Map, so MapLibre unloads. The Map stays below it on the stack. */
+internal const val PARKED_ROUTE = "parked"
 
 private fun corePermissionsGranted(
     context: Context,
@@ -111,20 +99,10 @@ internal fun shouldReturnToOnboarding(
     onboardingComplete: Boolean,
 ): Boolean = startDestination != ONBOARDING_ROUTE && !onboardingComplete
 
-/**
- * Where the app opens (cold start, or returning from background while on Home): the Map while
- * spoofing is running or paused, Home otherwise (issue #82). Exhaustive so a new state must choose.
- */
-internal fun entryRouteFor(state: MockLocationState): String =
-    when (state) {
-        MockLocationState.RUNNING, MockLocationState.PAUSED -> MAP_ROUTE
-        MockLocationState.IDLE, MockLocationState.ERROR -> IDLE_ROUTE
-    }
-
 @Composable
 fun LjNavHost(
     navController: NavHostController,
-    onOpenDrawer: () -> Unit,
+    searchTaps: Flow<Unit>,
 ) {
     val context = LocalContext.current
     val navGateViewModel: NavGateViewModel = hiltViewModel()
@@ -134,7 +112,7 @@ fun LjNavHost(
             if (corePermissionsGranted(context, bypassMockLocationCheck = false) &&
                 isOverlayPermissionGranted(context)
             ) {
-                entryRouteFor(navGateViewModel.mockLocationState.value)
+                MAP_ROUTE
             } else {
                 ONBOARDING_ROUTE
             }
@@ -157,7 +135,7 @@ fun LjNavHost(
                 coreGranted = corePermissionsGranted(context, bypassMockLocationCheck),
             )
         if (leave) {
-            navController.navigate(IDLE_ROUTE) {
+            navController.navigate(MAP_ROUTE) {
                 popUpTo(ONBOARDING_ROUTE) { inclusive = true }
             }
         }
@@ -174,18 +152,16 @@ fun LjNavHost(
     NavHost(
         navController = navController,
         startDestination = startDestination,
+        enterTransition = { fadeIn(tween(FADE_IN_MS)) },
+        exitTransition = { fadeOut(tween(FADE_OUT_MS)) },
     ) {
         composable(
             route = ONBOARDING_ROUTE,
-            enterTransition = { fadeInScale() },
-            exitTransition = { fadeOutScale() },
-            popEnterTransition = { fadeInScale() },
-            popExitTransition = { fadeOutScale() },
         ) {
             OnboardingRoute(
                 onSetupComplete = {
                     if (navController.currentDestination?.route == ONBOARDING_ROUTE) {
-                        navController.navigate(IDLE_ROUTE) {
+                        navController.navigate(MAP_ROUTE) {
                             popUpTo(ONBOARDING_ROUTE) { inclusive = true }
                         }
                     }
@@ -193,50 +169,22 @@ fun LjNavHost(
             )
         }
 
-        composable(
-            route = IDLE_ROUTE,
-            enterTransition = { fadeInScale() },
-            exitTransition = { fadeOutScale() },
-            popEnterTransition = { fadeInScale() },
-            popExitTransition = { fadeOutScale() },
-        ) {
-            IdleScreen(
-                onOpenDrawer = onOpenDrawer,
-                onNavigateToMap = {
-                    navController.navigate(MAP_ROUTE) { launchSingleTop = true }
-                },
-                onNavigateToRoutes = {
-                    navController.navigate(ROUTES_ROUTE) { launchSingleTop = true }
-                },
-                onNavigateToFavorites = {
-                    navController.navigate(FAVORITES_ROUTE) { launchSingleTop = true }
-                },
-                onNavigateToCapture = {
-                    navController.navigate(CAPTURE_ROUTE) { launchSingleTop = true }
-                },
-                onNavigateToSettings = {
-                    navController.navigate(SETTINGS_ROUTE) { launchSingleTop = true }
-                },
-                onNavigateToGroup = {
-                    navController.navigate(GROUP_ROUTE) { launchSingleTop = true }
-                },
-            )
+        composable(MORE_ROUTE) {
+            MoreScreen(onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } })
         }
 
+        composable(PARKED_ROUTE) {}
+
         mapScreen(
-            onOpenDrawer = onOpenDrawer,
+            searchTaps = searchTaps,
             onNavigateToRoutes = { navController.navigate(ROUTES_GRAPH) { launchSingleTop = true } },
         )
 
         composable(
             route = CAPTURE_ROUTE,
-            enterTransition = { fadeInScale() },
-            exitTransition = { fadeOutScale() },
-            popEnterTransition = { fadeInScale() },
-            popExitTransition = { fadeOutScale() },
         ) {
             CaptureCoordinatesRoute(
-                onOpenDrawer = onOpenDrawer,
+                onNavigateBack = { navController.navigateUp() },
                 onOpenSetup = { navController.navigate(SETTINGS_CAPTURE_ROUTE) { launchSingleTop = true } },
             )
         }
@@ -244,10 +192,6 @@ fun LjNavHost(
         navigation(startDestination = ROUTES_ROUTE, route = ROUTES_GRAPH) {
             composable(
                 route = ROUTES_ROUTE,
-                enterTransition = { fadeInScale() },
-                exitTransition = { fadeOutScale() },
-                popEnterTransition = { fadeInScale() },
-                popExitTransition = { fadeOutScale() },
             ) {
                 val context = LocalContext.current
                 val viewModel: com.locationjoystick.feature.routes.impl.RoutesViewModel = hiltViewModel()
@@ -272,7 +216,7 @@ fun LjNavHost(
                     onImportGpx = {
                         gpxLauncher.launch(arrayOf("*/*"))
                     },
-                    onOpenDrawer = onOpenDrawer,
+                    searchTaps = searchTaps,
                     viewModel = viewModel,
                 )
             }
@@ -287,10 +231,6 @@ fun LjNavHost(
                             defaultValue = null
                         },
                     ),
-                enterTransition = { fadeInScale() },
-                exitTransition = { fadeOutScale() },
-                popEnterTransition = { fadeInScale() },
-                popExitTransition = { fadeOutScale() },
             ) {
                 RouteCreatorRoute(
                     onRouteSaved = { navController.navigateUp() },
@@ -300,10 +240,6 @@ fun LjNavHost(
 
             composable(
                 route = ROUTE_PASTE_CREATOR_ROUTE,
-                enterTransition = { fadeInScale() },
-                exitTransition = { fadeOutScale() },
-                popEnterTransition = { fadeInScale() },
-                popExitTransition = { fadeOutScale() },
             ) {
                 PasteCoordinatesRoute(
                     onRouteSaved = { navController.navigateUp() },
@@ -313,17 +249,12 @@ fun LjNavHost(
 
             composable(
                 route = "$ROUTE_DETAIL_ROUTE/{routeId}",
-                enterTransition = { fadeInScale() },
-                exitTransition = { fadeOutScale() },
-                popEnterTransition = { fadeInScale() },
-                popExitTransition = { fadeOutScale() },
             ) { backStackEntry ->
                 val routeId = backStackEntry.arguments?.getString("routeId") ?: return@composable
                 RouteDetailScreen(
                     routeId = routeId,
                     onNavigateBack = { navController.navigateUp() },
                     onEditOnMap = { type -> navController.navigate("$ROUTE_CREATOR_ROUTE/${type.name}?routeId=$routeId") },
-                    onOpenDrawer = onOpenDrawer,
                 )
             }
         }
@@ -331,10 +262,6 @@ fun LjNavHost(
         navigation(startDestination = FAVORITES_ROUTE, route = FAVORITES_GRAPH) {
             composable(
                 route = FAVORITES_ROUTE,
-                enterTransition = { fadeInScale() },
-                exitTransition = { fadeOutScale() },
-                popEnterTransition = { fadeInScale() },
-                popExitTransition = { fadeOutScale() },
             ) { backStackEntry ->
                 val parentEntry =
                     remember(backStackEntry) {
@@ -344,16 +271,12 @@ fun LjNavHost(
                 FavoritesRoute(
                     viewModel = favoritesViewModel,
                     onNavigateToMapPicker = { navController.navigate(MAP_PICKER_ROUTE) },
-                    onOpenDrawer = onOpenDrawer,
+                    searchTaps = searchTaps,
                 )
             }
 
             composable(
                 route = MAP_PICKER_ROUTE,
-                enterTransition = { fadeInScale() },
-                exitTransition = { fadeOutScale() },
-                popEnterTransition = { fadeInScale() },
-                popExitTransition = { fadeOutScale() },
             ) { backStackEntry ->
                 val parentEntry =
                     remember(backStackEntry) {
@@ -378,13 +301,8 @@ fun LjNavHost(
 
         composable(
             route = SETTINGS_ROUTE,
-            enterTransition = { fadeInScale() },
-            exitTransition = { fadeOutScale() },
-            popEnterTransition = { fadeInScale() },
-            popExitTransition = { fadeOutScale() },
         ) {
             SettingsRoute(
-                onOpenDrawer = onOpenDrawer,
                 onNavigateUp = { navController.navigateUp() },
                 viewModel = hiltViewModel(),
             )
@@ -392,13 +310,8 @@ fun LjNavHost(
 
         composable(
             route = SETTINGS_CAPTURE_ROUTE,
-            enterTransition = { fadeInScale() },
-            exitTransition = { fadeOutScale() },
-            popEnterTransition = { fadeInScale() },
-            popExitTransition = { fadeOutScale() },
         ) {
             SettingsRoute(
-                onOpenDrawer = onOpenDrawer,
                 onNavigateUp = { navController.navigateUp() },
                 viewModel = hiltViewModel(),
                 openCaptureSetup = true,
@@ -407,13 +320,9 @@ fun LjNavHost(
 
         composable(
             route = GROUP_ROUTE,
-            enterTransition = { fadeInScale() },
-            exitTransition = { fadeOutScale() },
-            popEnterTransition = { fadeInScale() },
-            popExitTransition = { fadeOutScale() },
         ) {
             GroupSyncRoute(
-                onOpenDrawer = onOpenDrawer,
+                onNavigateBack = { navController.navigateUp() },
             )
         }
     }

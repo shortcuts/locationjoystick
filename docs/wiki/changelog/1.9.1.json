@@ -1,8 +1,0 @@
-{
-  "version": "1.9.1",
-  "date": "2026-12-30",
-  "entries": [
-    { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "Pausing or stopping the fake location now now brings back your real location straight away. Before, some phones stayed at the fake spot for a long time. It shows where you were when you started, until your phone finds you again." },
-    { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "Pausing the fake location now also stops it in Google's location service every time. Before, with Stop Google location jumping back turned on, your phone could rarely stay at the fake spot after a pause." }
-  ]
-}

@@ -79,7 +79,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun GroupSyncRoute(
-    onOpenDrawer: () -> Unit,
+    onNavigateBack: () -> Unit,
     viewModel: GroupSyncViewModel = hiltViewModel(),
 ) {
     val groupState by viewModel.groupState.collectAsStateWithLifecycle()
@@ -136,7 +136,7 @@ fun GroupSyncRoute(
             isSpoofing = spoofToggle.isSpoofing,
             onToggleSpoofing = spoofToggle.onToggle,
             locationLabel = spoofToggle.locationLabel,
-            onOpenDrawer = onOpenDrawer,
+            onNavigateBack = onNavigateBack,
             onCreateGroup = viewModel::createGroup,
             onJoinViaQr = { showQrScanner = true },
             onJoinByCode = viewModel::joinByCode,
@@ -170,7 +170,7 @@ internal fun GroupSyncScreen(
     isSpoofing: Boolean,
     onToggleSpoofing: () -> Unit,
     locationLabel: String? = null,
-    onOpenDrawer: () -> Unit,
+    onNavigateBack: () -> Unit,
     onCreateGroup: () -> Unit,
     onJoinViaQr: () -> Unit,
     onJoinByCode: (String) -> Unit,
@@ -196,7 +196,7 @@ internal fun GroupSyncScreen(
         isSpoofing = isSpoofing,
         onToggleSpoofing = onToggleSpoofing,
         locationLabel = locationLabel,
-        onNavigationClick = onOpenDrawer,
+        onNavigationClick = onNavigateBack,
         snackbarHost = { LjSnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         WideContentClamp(

@@ -44,8 +44,8 @@ class RoutesSmokeTest : BaseSmokeTest() {
                 ),
             )
         }
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Routes")
+        composeRule.waitForApp()
+        composeRule.openScreen("Routes")
     }
 
     @Test

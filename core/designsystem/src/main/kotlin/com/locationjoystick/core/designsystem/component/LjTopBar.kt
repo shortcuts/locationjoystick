@@ -1,7 +1,6 @@
 package com.locationjoystick.core.designsystem.component
 
 import android.widget.Toast
-import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
@@ -33,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -47,10 +45,6 @@ import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.R
 import com.locationjoystick.core.designsystem.ljSuccessColor
 
-@StringRes
-internal fun navigationIconDescriptionRes(icon: ImageVector): Int =
-    if (icon == LjIcons.Menu) R.string.top_bar_open_navigation_menu_cd else R.string.top_bar_navigate_up_cd
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LjTopBar(
@@ -59,7 +53,6 @@ fun LjTopBar(
     onToggleSpoofing: () -> Unit,
     modifier: Modifier = Modifier,
     onNavigationClick: (() -> Unit)? = null,
-    navigationIcon: ImageVector = LjIcons.Menu,
     actions: @Composable () -> Unit = {},
     showSpoofToggle: Boolean = true,
     locationLabel: String? = null,
@@ -80,8 +73,8 @@ fun LjTopBar(
                     if (onNavigationClick != null) {
                         IconButton(onClick = onNavigationClick) {
                             Icon(
-                                imageVector = navigationIcon,
-                                contentDescription = stringResource(navigationIconDescriptionRes(navigationIcon)),
+                                imageVector = LjIcons.ArrowBack,
+                                contentDescription = stringResource(R.string.top_bar_navigate_up_cd),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }

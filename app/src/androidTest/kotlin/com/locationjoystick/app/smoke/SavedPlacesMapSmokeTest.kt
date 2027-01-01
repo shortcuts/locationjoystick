@@ -52,8 +52,8 @@ class SavedPlacesMapSmokeTest : BaseSmokeTest() {
         text: String,
         timeoutMs: Long = 5_000,
     ): Boolean {
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Map")
+        composeRule.waitForApp()
+        composeRule.openScreen("Map")
         // The saved layer fills in after the map style loads; a tap before that would miss it.
         Thread.sleep(STYLE_LOAD_MS)
         onView(isAssignableFrom(MapView::class.java)).perform(click())

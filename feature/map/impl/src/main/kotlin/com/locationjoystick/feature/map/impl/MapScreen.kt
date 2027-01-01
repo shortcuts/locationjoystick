@@ -1,21 +1,12 @@
 package com.locationjoystick.feature.map.impl
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -44,14 +35,13 @@ import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.data.CooldownState
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LocalHideCooldownHints
+import com.locationjoystick.core.designsystem.component.LjMainScaffold
 import com.locationjoystick.core.designsystem.component.LjOverlayPill
-import com.locationjoystick.core.designsystem.component.LjScaffold
 import com.locationjoystick.core.designsystem.component.LjSnackbarHost
 import com.locationjoystick.core.designsystem.component.NewLocationWait
 import com.locationjoystick.core.designsystem.component.NominatimSearchBar
 import com.locationjoystick.core.designsystem.component.SpoofStatusBubble
 import com.locationjoystick.core.designsystem.component.TeleportStandingCooldown
-import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.map.geojson.buildCirclePolygonGeoJson
 import com.locationjoystick.core.map.geojson.buildLineGeoJson
 import com.locationjoystick.core.map.geojson.buildMarkerGeoJson
@@ -83,6 +73,7 @@ import com.locationjoystick.core.model.reviewedArea
 import com.locationjoystick.feature.map.api.MAP_ROUTE
 import com.locationjoystick.feature.map.impl.R
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap
@@ -90,53 +81,14 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.geometry.LatLng as MapLatLng
 
-private fun fadeInScale(): EnterTransition =
-    fadeIn(
-        animationSpec =
-            spring(
-                dampingRatio = AppConstants.AnimationConstants.SPRING_DAMPING_RATIO,
-                stiffness = AppConstants.AnimationConstants.SPRING_STIFFNESS,
-            ),
-    ) +
-        scaleIn(
-            initialScale = 0.95f,
-            animationSpec =
-                spring(
-                    dampingRatio = AppConstants.AnimationConstants.SPRING_DAMPING_RATIO,
-                    stiffness = AppConstants.AnimationConstants.SPRING_STIFFNESS,
-                ),
-        )
-
-private fun fadeOutScale(): ExitTransition =
-    fadeOut(
-        animationSpec =
-            spring(
-                dampingRatio = AppConstants.AnimationConstants.SPRING_DAMPING_RATIO,
-                stiffness = AppConstants.AnimationConstants.SPRING_STIFFNESS,
-            ),
-    ) +
-        scaleOut(
-            targetScale = 0.95f,
-            animationSpec =
-                spring(
-                    dampingRatio = AppConstants.AnimationConstants.SPRING_DAMPING_RATIO,
-                    stiffness = AppConstants.AnimationConstants.SPRING_STIFFNESS,
-                ),
-        )
-
 fun NavGraphBuilder.mapScreen(
-    onOpenDrawer: () -> Unit,
     onNavigateToRoutes: () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    searchTaps: Flow<Unit> = emptyFlow(),
 ) {
     composable(
         route = MAP_ROUTE,
-        enterTransition = { fadeInScale() },
-        exitTransition = { fadeOutScale() },
-        popEnterTransition = { fadeInScale() },
-        popExitTransition = { fadeOutScale() },
     ) {
-        MapRoute(onOpenDrawer = onOpenDrawer, onNavigateToRoutes = onNavigateToRoutes, bottomBar = bottomBar)
+        MapRoute(onNavigateToRoutes = onNavigateToRoutes, searchTaps = searchTaps)
     }
 }
 
@@ -145,9 +97,8 @@ private val FAB_EDGE_MARGIN = 16.dp
 
 @Composable
 fun MapRoute(
-    onOpenDrawer: () -> Unit,
     onNavigateToRoutes: () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    searchTaps: Flow<Unit> = emptyFlow(),
     viewModel: MapViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -175,7 +126,6 @@ fun MapRoute(
     MapScreen(
         uiState = uiState,
         recentSearches = recentSearches,
-        onOpenDrawer = onOpenDrawer,
         onAction = viewModel::onAction,
         onSearchCommitted = viewModel::addRecentSearch,
         onTeleportPastedCoordinates = viewModel::teleportFromPastedCoordinates,
@@ -186,7 +136,7 @@ fun MapRoute(
         onSavePastedRoute = viewModel::savePastedRoute,
         onStartPastedRoute = viewModel::startPastedRoute,
         onNavigateToRoutes = onNavigateToRoutes,
-        bottomBar = bottomBar,
+        searchTaps = searchTaps,
         snackbarHostState = snackbarHostState,
     )
 }
@@ -194,7 +144,6 @@ fun MapRoute(
 @Composable
 internal fun MapScreen(
     uiState: MapUiState,
-    onOpenDrawer: () -> Unit,
     onAction: (MapAction) -> Unit,
     recentSearches: List<RecentSearch> = emptyList(),
     onSearchCommitted: ((String, Double, Double) -> Unit)? = null,
@@ -206,7 +155,7 @@ internal fun MapScreen(
     onSavePastedRoute: (String, List<LatLng>) -> Unit = { _, _ -> },
     onStartPastedRoute: (List<LatLng>, RouteStartConfig) -> Unit = { _, _ -> },
     onNavigateToRoutes: () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    searchTaps: Flow<Unit> = emptyFlow(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -227,9 +176,10 @@ internal fun MapScreen(
     val pendingTapMarkerSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val jitterRadiusSource = remember { mutableStateOf<GeoJsonSource?>(null) }
     val showSearch = remember { mutableStateOf(false) }
+    LaunchedEffect(searchTaps) { searchTaps.collect { showSearch.value = !showSearch.value } }
+    BackHandler(enabled = showSearch.value) { showSearch.value = false }
     val isFollowingCamera = remember { mutableStateOf(true) }
     val lastFollowedPosition = remember { mutableStateOf<com.locationjoystick.core.model.LatLng?>(null) }
-    val spoofToggle = rememberSpoofToggleState()
 
     // Base-map provider + the WGS-84 <-> map-datum projection that goes with it. Everything drawn
     // on or read back from the MapLibre map passes through `proj`; the app's own state stays WGS-84.
@@ -327,15 +277,8 @@ internal fun MapScreen(
 
     var fabMaxHeight by remember { mutableStateOf(10_000.dp) }
 
-    LjScaffold(
-        title = stringResource(R.string.map_screen_title),
-        isSpoofing = spoofToggle.isSpoofing,
-        onToggleSpoofing = spoofToggle.onToggle,
-        locationLabel = spoofToggle.locationLabel,
-        onNavigationClick = onOpenDrawer,
-        contentWindowInsets = WindowInsets.safeDrawing,
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = bottomBar,
+    LjMainScaffold(
+        title = null,
         snackbarHost = { LjSnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (!uiState.hasModalSheetOpen) {
@@ -355,9 +298,9 @@ internal fun MapScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(bottom = paddingValues.calculateBottomPadding())
                     .onSizeChanged {
-                        fabMaxHeight = with(density) { it.height.toDp() } - paddingValues.calculateTopPadding() - FAB_EDGE_MARGIN
+                        fabMaxHeight = with(density) { it.height.toDp() } - paddingValues.calculateTopPadding() -
+                            paddingValues.calculateBottomPadding() - FAB_EDGE_MARGIN
                     },
         ) {
             AndroidView(
@@ -528,7 +471,10 @@ internal fun MapScreen(
 
             MapAttribution(
                 tileSource = tileSource,
-                modifier = Modifier.align(Alignment.BottomStart).padding(LjSpacing.xs),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = LjSpacing.xs, bottom = paddingValues.calculateBottomPadding() + LjSpacing.xs),
             )
 
             if (uiState.walkTarget == null && !uiState.isRouteReplay && !uiState.isRoaming && uiState.showMapHint) {
@@ -544,7 +490,11 @@ internal fun MapScreen(
                     modifier =
                         Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = LjSpacing.smMd, start = LjSpacing.md, end = LjSpacing.md),
+                            .padding(
+                                bottom = paddingValues.calculateBottomPadding() + LjSpacing.xl,
+                                start = LjSpacing.md,
+                                end = LjSpacing.md,
+                            ),
                 )
             }
 

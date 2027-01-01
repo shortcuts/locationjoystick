@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install a release APK on a device and open every Home screen, watching for crashes.
+"""Install a release APK on a device and open every main screen, watching for crashes.
 
 The instrumented smoke tests run on a debug build with HiltTestApplication, so they
 never run what users install (issue 117). This drives the real artifact from outside.
@@ -23,8 +23,18 @@ from check_release_hilt import find_build_tool
 
 PACKAGE = "com.locationjoystick.app"
 ACTIVITY = f"{PACKAGE}/{PACKAGE}.MainActivity"
-HOME_MARKER = "Replay saved routes."
-CARDS = ["Map", "Routes", "Favorites", "Capture", "Group Sync", "Settings"]
+HOME_MARKER = "Search a place"
+# Each screen and a label that only shows once it opened.
+SCREENS = {
+    "Map": "Search location",
+    "Routes": "Add route",
+    "Favorites": "Add favorite",
+    "More": "Website",
+    "Capture": "Navigate up",
+    "Group Sync": "Navigate up",
+    "Settings": "Navigate up",
+}
+BEHIND_MORE = {"Capture", "Group Sync", "Settings"}
 PERMISSIONS = ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"]
 SETTLE_SECONDS = 3
 TIMEOUT_SECONDS = 30
@@ -39,14 +49,14 @@ def adb_checked(*args):
 
 
 def parse_nodes(dump):
-    """Map each visible text to the centre of its bounds. The first node with a text wins."""
+    """Map each text or content description to the centre of its bounds. The first node with it wins."""
     nodes = {}
     for node in ElementTree.fromstring(dump).iter("node"):
-        text = node.get("text")
-        if not text or text in nodes:
+        labels = {node.get("text"), node.get("content-desc")} - {None, ""} - nodes.keys()
+        if not labels:
             continue
         left, top, right, bottom = map(int, node.get("bounds").replace("][", ",").strip("[]").split(","))
-        nodes[text] = ((left + right) // 2, (top + bottom) // 2)
+        nodes.update(dict.fromkeys(labels, ((left + right) // 2, (top + bottom) // 2)))
     return nodes
 
 
@@ -114,25 +124,29 @@ def reach_home():
                 tap(nodes[step])
                 break
         time.sleep(1)
-    sys.exit(f"error: Home did not open. Screen: {sorted(screen())[:10]}")
+    sys.exit(f"error: the Map did not open. Screen: {sorted(screen())[:10]}")
 
 
-def open_card(card):
-    """Return an error for this card, or None when its screen opened without a crash."""
+def open_screen(name):
+    """Return an error for this screen, or None when it opened without a crash."""
     relaunch()
     nodes = reach_home()
-    if card not in nodes:
-        return f"{card}: card not on Home"
     adb("logcat", "-b", "crash", "-c")
-    tap(nodes[card])
+    if name in BEHIND_MORE:
+        tap(nodes["More"])
+        time.sleep(SETTLE_SECONDS)
+        nodes = screen()
+    if name not in nodes:
+        return f"{name}: no button opens it"
+    tap(nodes[name])
     time.sleep(SETTLE_SECONDS)
     crashes = crashes_of(adb("logcat", "-d", "-b", "crash"))
     if crashes:
-        return f"{card}: {' | '.join(crashes)}"
+        return f"{name}: {' | '.join(crashes)}"
     if ACTIVITY not in adb("shell", "dumpsys", "window").replace("\n", " "):
-        return f"{card}: app left the foreground"
-    if HOME_MARKER in screen():
-        return f"{card}: screen did not open"
+        return f"{name}: app left the foreground"
+    if SCREENS[name] not in screen():
+        return f"{name}: screen did not open"
     return None
 
 
@@ -145,12 +159,12 @@ def main():
     os.environ.setdefault("ANDROID_SERIAL", devices[0])
     wake()
     install(sys.argv[1])
-    failures = [failure for failure in map(open_card, CARDS) if failure]
+    failures = [failure for failure in map(open_screen, SCREENS) if failure]
     if failures:
-        print(f"{sys.argv[1]}: {len(failures)} of {len(CARDS)} screens failed:")
+        print(f"{sys.argv[1]}: {len(failures)} of {len(SCREENS)} screens failed:")
         print("\n".join(f"  {failure}" for failure in failures))
         sys.exit(1)
-    print(f"{sys.argv[1]}: all {len(CARDS)} screens opened without a crash")
+    print(f"{sys.argv[1]}: all {len(SCREENS)} screens opened without a crash")
 
 
 if __name__ == "__main__":

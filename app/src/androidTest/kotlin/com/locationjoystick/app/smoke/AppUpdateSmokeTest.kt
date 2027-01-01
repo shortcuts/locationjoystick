@@ -12,8 +12,8 @@ import org.junit.Test
 class AppUpdateSmokeTest : BaseSmokeTest() {
     @Test
     fun app_update_screen_shows_the_update_button() {
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Settings")
+        composeRule.waitForApp()
+        composeRule.openScreen("Settings")
         composeRule.onNodeWithText("App update").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Update now").assertIsDisplayed()

@@ -74,7 +74,7 @@ Verify onboarding is past by dumping the UI — you should see app content (e.g.
 
 ```bash
 adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml /tmp/ui.xml
-grep -o 'text="[^"]*"' /tmp/ui.xml | sort -u
+grep -oE '(text|content-desc)="[^"]*"' /tmp/ui.xml | sort -u
 ```
 
 Once past onboarding, proceed to Step 1c.
@@ -90,20 +90,19 @@ Do this **before** running the script. The script skips seeding steps if data al
 Navigate to Settings and enable the "Show hot locations" toggle:
 
 ```bash
-# Open the app (should already be on Idle screen)
+# Open the app (opens on the Map)
 adb shell am start -n com.locationjoystick.app/.MainActivity
 sleep 2
 
-# Dump UI and find the Settings card
+# Dump UI and find the More button
 adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml /tmp/ui.xml
-grep -o 'text="[^"]*"' /tmp/ui.xml | sort -u
+grep -oE '(text|content-desc)="[^"]*"' /tmp/ui.xml | sort -u
 ```
 
-If on the Idle screen, tap Settings card (find its bounds from the dump, typically around `540,900`):
+Tap the "More" content description, then "Settings" (find the bounds of both from a dump):
 
 ```bash
-# Tap Settings card on Idle screen — find exact coords from dump
-adb shell input tap 540 900
+adb shell input tap <x> <y>
 sleep 2
 ```
 

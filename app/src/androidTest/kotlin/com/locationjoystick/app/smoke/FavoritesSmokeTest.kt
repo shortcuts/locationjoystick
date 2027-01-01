@@ -31,8 +31,8 @@ class FavoritesSmokeTest : BaseSmokeTest() {
                 position = LatLng(48.8566, 2.3522),
             )
         }
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Favorites")
+        composeRule.waitForApp()
+        composeRule.openScreen("Favorites")
     }
 
     @Test
@@ -42,7 +42,8 @@ class FavoritesSmokeTest : BaseSmokeTest() {
 
     @Test
     fun history_sheet_opens_with_empty_message() {
-        composeRule.onNodeWithContentDescription("History").performClick()
+        composeRule.onNodeWithContentDescription("More actions").performClick()
+        composeRule.onNodeWithText("History").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("No teleports yet").assertIsDisplayed()
     }
@@ -98,6 +99,8 @@ class FavoritesSmokeTest : BaseSmokeTest() {
                 favoriteRepository.addFavorite("smoke-grp-$i", "Grouped $i", LatLng(48.0, 2.0), category = "Zone $i")
             }
         }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Search favorites").performClick()
         composeRule.waitForIdle()
         composeRule.onNode(hasSetTextAction()).performTextInput("Smoke Favorite")
         composeRule.waitForIdle()

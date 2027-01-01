@@ -47,8 +47,8 @@ data class DestinationCardSpec(
 )
 
 /**
- * A tappable card: 40dp icon circle + title/description. Shared by IdleScreen and
- * SettingsHubScreen so they can't drift apart the way IdleDestinationCard/SettingsDestinationCard did.
+ * A tappable card: 40dp icon circle + title/description. Shared by MoreScreen and
+ * SettingsHubScreen so they can't drift apart.
  */
 @Composable
 fun DestinationCard(
@@ -98,8 +98,7 @@ fun DestinationCard(
 
 /**
  * App header (icon + name + version) followed by a list of [DestinationCard]s. Switches to a
- * 2-column [LazyVerticalGrid] on screens >= 600dp wide, single-column scroll otherwise — the
- * layout branch IdleScreen and SettingsHubScreen used to hand-duplicate.
+ * 2-column [LazyVerticalGrid] on screens >= 600dp wide, single-column scroll otherwise.
  */
 @Composable
 fun DestinationHub(

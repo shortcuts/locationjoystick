@@ -43,8 +43,8 @@ class RouteDetailSmokeTest : BaseSmokeTest() {
                 ),
             )
         }
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Routes")
+        composeRule.waitForApp()
+        composeRule.openScreen("Routes")
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("Detail Smoke Route", substring = true).fetchSemanticsNodes().isNotEmpty()
         }

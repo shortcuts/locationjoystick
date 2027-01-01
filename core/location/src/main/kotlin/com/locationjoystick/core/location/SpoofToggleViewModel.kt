@@ -6,17 +6,23 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.geocoding.Geocoding
 import com.locationjoystick.core.data.LaunchAfterStartUseCase
+import com.locationjoystick.core.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+private val DEFAULT_CENTER = LatLng(AppConstants.MapConstants.DEFAULT_LAT, AppConstants.MapConstants.DEFAULT_LON)
 
 /**
  * Thin Hilt ViewModel wrapping [MapController.isSpoofing] / [MapController.toggleSpoofing] so any
@@ -59,6 +65,12 @@ class SpoofToggleViewModel
             }
         }
 
+        /** False while the position is only the map's default centre: Start would fake a place nobody chose. */
+        val hasChosenPlace: StateFlow<Boolean> =
+            mapController.sharedState
+                .map { state -> state.currentPosition.let { it != null && it != DEFAULT_CENTER } }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
         private var launchJob: Job? = null
 
         fun toggle() {
@@ -83,6 +95,7 @@ data class SpoofToggleState(
     val isSpoofing: Boolean,
     val onToggle: () -> Unit,
     val locationLabel: String? = null,
+    val hasChosenPlace: Boolean = true,
 )
 
 /**
@@ -94,5 +107,6 @@ fun rememberSpoofToggleState(): SpoofToggleState {
     val viewModel: SpoofToggleViewModel = hiltViewModel()
     val isSpoofing by viewModel.isSpoofing.collectAsStateWithLifecycle()
     val locationLabel by viewModel.locationLabel.collectAsStateWithLifecycle()
-    return SpoofToggleState(isSpoofing, viewModel::toggle, locationLabel)
+    val hasChosenPlace by viewModel.hasChosenPlace.collectAsStateWithLifecycle()
+    return SpoofToggleState(isSpoofing, viewModel::toggle, locationLabel, hasChosenPlace)
 }

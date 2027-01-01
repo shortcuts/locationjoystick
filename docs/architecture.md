@@ -18,7 +18,7 @@ core/model       — Pure Kotlin data classes, no Android deps
 
 | Module | Purpose |
 |--------|---------|
-| `:app` | Entry, Hilt, `LjApp`, `LjNavHost`, drawer |
+| `:app` | Entry, Hilt, `LjApp`, `LjNavHost`, status banner, navigation bar |
 | `:core:common` | Utils, extensions, constants (`AppConstants`) |
 | `:core:data` | Repositories, DataStore prefs |
 | `:core:database` | Room DB, DAOs, entities |
@@ -62,11 +62,11 @@ Data flow: ViewModel → Repository → DataSource (Room / DataStore / LocationM
 
 ## Navigation
 
-`LjApp` wraps `LjNavHost` in `ModalNavigationDrawer`. `IdleScreen` = main hub post-onboarding; cards nav to Map, Routes, Favorites, Capture, Settings.
+`LjApp` draws one status banner and one floating navigation bar above `LjNavHost`, on the main screens only. They belong to the app shell, so they stay still while the screens change below them. Main screens use `LjMainScaffold`, which leaves room for both through `LocalMainChromePadding`. Every other screen uses `LjScaffold` and has a Back arrow. `MoreScreen` holds what the bar has no button for.
 
-Navigation graphs are nested so that back stays inside a feature (the routes and favorites flows each have their own graph). The start destination is chosen once from the spoofing state, and onboarding always wins. The graph code is the reference for which destinations exist and how they connect.
+Navigation graphs are nested so that back stays inside a feature (the routes and favorites flows each have their own graph). The app opens on the Map, and onboarding always wins. The Map is the root, so Back from any main screen returns to it. The graph code is the reference for which destinations exist and how they connect.
 
-On app stop, the app returns to Idle so map-heavy screens unload. The screens that must survive a stop are listed in the shouldSkipIdleRedirect function. They are the screens where the user leaves the app on purpose to copy coordinates or to pick a file, and the favorites and routes screens, where a draft may be in progress. Keep that list in step with those flows.
+When the app stops on the Map, it opens an empty parked screen on top, so MapLibre unloads in the background. The next start removes it. Every other screen stays, because users leave it on purpose to copy coordinates or to pick a file.
 
 Feature view models that share a graph share its back-stack entry, so state survives moves inside that graph.
 

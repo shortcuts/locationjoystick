@@ -52,7 +52,6 @@ private sealed class PendingImport {
 @Composable
 fun SettingsRoute(
     viewModel: SettingsViewModel,
-    onOpenDrawer: () -> Unit = {},
     onNavigateUp: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     openCaptureSetup: Boolean = false,
@@ -221,7 +220,6 @@ fun SettingsRoute(
         languageTag = languageTag,
         hotLocationTree = viewModel.hotLocationTree.collectAsStateWithLifecycle().value,
         hotRouteTree = viewModel.hotRouteTree.collectAsStateWithLifecycle().value,
-        onOpenDrawer = onOpenDrawer,
         isSpoofing = spoofToggle.isSpoofing,
         onToggleSpoofing = spoofToggle.onToggle,
         locationLabel = spoofToggle.locationLabel,
@@ -529,7 +527,6 @@ fun SettingsRoute(
 private fun SettingsScreenPreview() {
     SettingsScreen(
         screenState = SettingsScreenState.Loaded(SettingsUiState()),
-        onOpenDrawer = {},
         onAction = {},
     )
 }
@@ -542,7 +539,6 @@ internal fun SettingsScreen(
     languageTag: String? = null,
     hotLocationTree: HotItemTree = HotItemTree.Empty,
     hotRouteTree: HotItemTree = HotItemTree.Empty,
-    onOpenDrawer: () -> Unit = {},
     isSpoofing: Boolean = false,
     onToggleSpoofing: () -> Unit = {},
     locationLabel: String? = null,
@@ -577,7 +573,7 @@ internal fun SettingsScreen(
         null -> {
             SettingsHubScreen(
                 guidedPath = (screenState as? SettingsScreenState.Loaded)?.state?.settings?.guidedPath ?: GuidedPath.DEFAULT,
-                onOpenDrawer = onOpenDrawer,
+                onNavigateBack = back,
                 onNavigate = { currentSection = it },
                 extensions = extensions,
                 onOpenExtension = { openExtensionId = it },

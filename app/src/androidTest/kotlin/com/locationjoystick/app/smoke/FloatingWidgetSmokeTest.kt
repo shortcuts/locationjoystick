@@ -15,8 +15,8 @@ class FloatingWidgetSmokeTest : BaseSmokeTest() {
     @Before
     override fun setup() {
         super.setup()
-        composeRule.waitForIdleScreen()
-        composeRule.navigateFromIdle("Settings")
+        composeRule.waitForApp()
+        composeRule.openScreen("Settings")
         composeRule.onNodeWithText("Menus").performClick()
         composeRule.waitForIdle()
     }
@@ -88,7 +88,7 @@ class FloatingWidgetSmokeTest : BaseSmokeTest() {
         composeRule.waitForIdle()
         Espresso.pressBack()
         composeRule.waitForIdle()
-        composeRule.navigateFromIdle("Map")
+        composeRule.openScreen("Map")
         composeRule.onNodeWithContentDescription("Open favorites").assertIsDisplayed()
     }
 }

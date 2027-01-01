@@ -32,7 +32,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locationjoystick.app.R
-import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.component.LjAlertDialog
 import com.locationjoystick.core.designsystem.component.LjButton
@@ -65,7 +64,6 @@ fun PrivacyModeScreen(
         onToggleSpoofing = {},
         showSpoofToggle = false,
         onNavigationClick = onBack,
-        navigationIcon = LjIcons.ArrowBack,
     ) { padding ->
         Column(
             modifier =

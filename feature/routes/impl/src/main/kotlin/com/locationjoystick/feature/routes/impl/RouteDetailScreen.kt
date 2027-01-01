@@ -226,7 +226,6 @@ fun RouteDetailScreen(
     routeId: String,
     onNavigateBack: () -> Unit,
     onEditOnMap: (RouteType) -> Unit = {},
-    onOpenDrawer: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     viewModel: RouteDetailViewModel = hiltViewModel(),
 ) {
@@ -262,20 +261,21 @@ fun RouteDetailScreen(
         }
     }
 
-    BackHandler {
+    val back = {
         if (route?.waypoints?.isEmpty() == true) {
             confirmingDelete = true
         } else {
             saveNameThen(onNavigateBack)
         }
     }
+    BackHandler(onBack = back)
 
     LjScaffold(
         title = stringResource(R.string.route_detail_route_details),
         isSpoofing = spoofToggle.isSpoofing,
         onToggleSpoofing = spoofToggle.onToggle,
         locationLabel = spoofToggle.locationLabel,
-        onNavigationClick = onOpenDrawer,
+        onNavigationClick = back,
         bottomBar = bottomBar,
         snackbarHost = { LjSnackbarHost(snackbarHostState) },
         actions = {

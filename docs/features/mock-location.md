@@ -6,7 +6,7 @@ Key files: the location service and the location repository in `:core:location` 
 
 ## Global start and stop
 
-Every screen's top bar shows one start/stop control, so spoofing can be driven from anywhere in the app, not only from the map. The control's label shows the place name when spoofing is off, so the user can see where a start would put them.
+Every screen shows one start/stop control, in the status banner or in the top bar, so spoofing can be driven from anywhere in the app, not only from the map. The control's label shows the place name when spoofing is off, so the user can see where a start would put them.
 
 The control uses an immediate tap. It must not use a long press. A long press waits out the press timeout before it fires, so a firm first tap would show a toast instead of starting. The place name is already on the button, so a long-press toast would be redundant.
 

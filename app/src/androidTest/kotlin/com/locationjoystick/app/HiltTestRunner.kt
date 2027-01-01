@@ -49,7 +49,7 @@ class HiltTestRunner : AndroidJUnitRunner() {
         java.io.File(targetContext.filesDir, "datastore").deleteRecursively()
 
         // Grant all permissions so LjNavHost's start-destination check passes and the app
-        // starts directly on IdleScreen instead of OnboardingScreen.
+        // starts directly on the Map instead of OnboardingScreen.
         val pkg = targetContext.packageName
         uiAutomation.executeShellCommand("pm grant $pkg ${Manifest.permission.ACCESS_FINE_LOCATION}").close()
         uiAutomation.executeShellCommand("appops set $pkg SYSTEM_ALERT_WINDOW allow").close()

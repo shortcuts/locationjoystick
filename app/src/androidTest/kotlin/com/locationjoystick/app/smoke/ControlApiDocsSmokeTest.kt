@@ -55,8 +55,8 @@ class ControlApiDocsSmokeTest : BaseSmokeTest() {
     override fun setup() {
         super.setup()
         runBlocking { groupRepository.leaveGroup() }
-        composeRule.waitForIdleScreen()
-        composeRule.navigateViaDrawer("Group Sync")
+        composeRule.waitForApp()
+        composeRule.openScreen("Group Sync")
     }
 
     private fun request(

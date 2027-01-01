@@ -25,7 +25,6 @@
     <string name="route_start_options_teleport">"Téléportation"</string>
     <string name="route_start_options_cancel">"Annuler"</string>
     <string name="common_start">"Démarrer"</string>
-    <string name="top_bar_open_navigation_menu_cd">"Ouvrir le menu de navigation"</string>
     <string name="top_bar_navigate_up_cd">"Revenir en arrière"</string>
     <string name="top_bar_more_actions_cd">"Plus d\'actions"</string>
     <string name="search_bar_search_location">"Rechercher un lieu…"</string>
@@ -110,4 +109,7 @@
     <string name="launch_after_start_desc">"Ouvre l’app choisie chaque fois que vous touchez Démarrer dans cette app."</string>
     <string name="launch_after_start_title">"Après le démarrage, ouvrir"</string>
     <string name="launch_app_none">"Rien"</string>
+    <string name="status_banner_on">"Activé"</string>
+    <string name="status_banner_off">"Désactivé"</string>
+    <string name="nav_bar_search">"Rechercher"</string>
 </resources>
