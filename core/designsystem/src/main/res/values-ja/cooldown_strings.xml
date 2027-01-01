@@ -10,4 +10,9 @@
     <string name="cooldown_badge_distance_away">"%1$s 離れています"</string>
     <string name="cooldown_badge_no_wait">"待機は不要です"</string>
     <string name="cooldown_standing_label">"テレポートの待機: %1$s · %2$s まで"</string>
+    <string name="cooldown_last_spoofed_label">"前回の位置変更: %1$s | %2$s前"</string>
+    <string name="cooldown_new_location_label">"新しい位置: %1$s • 最低待機時間 %2$s"</string>
+    <string name="cooldown_next_spoof_label">"次に変更できる時刻: %1$s | %2$s"</string>
+    <string name="cooldown_new_location_ready">"新しい位置: 待機は不要です"</string>
+    <string name="cooldown_saved_location_label">"保存した位置 • 最低待機時間 %1$s"</string>
 </resources>

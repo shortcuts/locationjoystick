@@ -31,6 +31,10 @@ class CooldownTextTest {
         assertEquals("standing(ms(1,20),14:32)", cooldownStandingLabel(80, "14:32", fake))
 
     @Test
+    fun `next spoof time rounds up to the minute, and a full minute stays`() =
+        assertEquals(listOf(120_000L, 120_000L), listOf(roundUpToMinuteMs(60_001L), roundUpToMinuteMs(120_000L)))
+
+    @Test
     fun `seconds under one minute`() = assertEquals("advisory(s(45),m(500.0))", advisory(45, 500.0))
 
     @Test

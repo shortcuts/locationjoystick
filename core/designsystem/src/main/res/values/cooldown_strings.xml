@@ -10,4 +10,9 @@
     <string name="cooldown_badge_distance_away">"%1$s away"</string>
     <string name="cooldown_badge_no_wait">"No wait needed"</string>
     <string name="cooldown_standing_label">"Teleport wait: %1$s · until %2$s"</string>
+    <string name="cooldown_last_spoofed_label">"Last spoofed: %1$s | %2$s ago"</string>
+    <string name="cooldown_new_location_label">"New location: %1$s • minimum wait %2$s"</string>
+    <string name="cooldown_next_spoof_label">"Next spoof: %1$s | %2$s"</string>
+    <string name="cooldown_new_location_ready">"New location: no wait needed"</string>
+    <string name="cooldown_saved_location_label">"Saved location • minimum wait %1$s"</string>
 </resources>
