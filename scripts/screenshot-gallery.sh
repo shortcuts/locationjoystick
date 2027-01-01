@@ -510,6 +510,26 @@ seed_favorites_if_needed() {
   done
 }
 
+# Spoof at the Paris favorite once, so the app saves that place and reopens there. Without it every map
+# shot shows the phone's real position, and these images are public. Runs before any map is captured.
+seed_position() {
+  log "Setting the start position to Paris..."
+  go_idle
+  open_screen "Favorites"
+  wait_s 2 "Favorites loading"
+  tap_text_exact "Paris"
+  wait_s 1 "Target sheet opening"
+  tap_text_exact "Set location"
+  wait_s 2 "Moving to Paris"
+  tap_text "location simulation"
+  wait_s 4 "Starting simulation"
+  if ! tap_text_exact "Stop"; then
+    echo "Error: spoofing did not start in Paris, so the map would show the real position."
+    exit 1
+  fi
+  wait_s 3 "Saving the position"
+}
+
 # Put the first favorite into a "Local spots" group so the Favorites screen and
 # the map favorites sheet (04, 07, 16) show a group header above the rest. Expects
 # the Favorites screen to be open. No-op when the group already exists.
@@ -863,18 +883,21 @@ rm -f "$dump"
 # subsequent step sees populated lists.
 
 if $AUTO; then
-  log "=== SEEDING ROUTES ==="
-  go_idle
-  open_screen "Routes"
-  wait_s 2 "Routes loading"
-  seed_route_if_needed
-
   log "=== SEEDING FAVORITES ==="
   go_idle
   open_screen "Favorites"
   wait_s 2 "Favorites loading"
   seed_favorites_if_needed
   group_seed_favorite_if_needed
+
+  log "=== SEEDING POSITION ==="
+  seed_position
+
+  log "=== SEEDING ROUTES ==="
+  go_idle
+  open_screen "Routes"
+  wait_s 2 "Routes loading"
+  seed_route_if_needed
 fi
 
 if [[ -n "$LOCALE" ]]; then
