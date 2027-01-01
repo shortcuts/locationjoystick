@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.10.0](https://github.com/shortcuts/locationjoystick/compare/v1.9.0...v1.10.0) (2027-01-01)
+
+
+### Features
+
+* add cooldown UI ([#143](https://github.com/shortcuts/locationjoystick/issues/143)) ([fc366f5](https://github.com/shortcuts/locationjoystick/commit/fc366f5c0a0cebdd70f58d98204aac7faaedbefb))
+* **app:** replace Home and the side menu with a floating navigation bar ([fc092f5](https://github.com/shortcuts/locationjoystick/commit/fc092f5296e5382a5ef9b329e6587bdc4d88dab6))
+* **map:** offer one clear step for a picked place or route ([f6c7a35](https://github.com/shortcuts/locationjoystick/commit/f6c7a35574868405df03122d6b0771703ecb53db))
+* **map:** show the cooldown in the status banner ([f2d6b1f](https://github.com/shortcuts/locationjoystick/commit/f2d6b1f06dc578092ba272d9467a1e4edc549fd0))
+* **onboarding:** show only the missing setup step, and ask the rest later ([1b89990](https://github.com/shortcuts/locationjoystick/commit/1b899901c4197ab4c65970fdf74f6f11f44c2b97))
+* **settings:** open a chosen app on Start ([501ac52](https://github.com/shortcuts/locationjoystick/commit/501ac52a3252e41afaee86cae75008700f92099d))
+
+
+### Bug Fixes
+
+* **location:** bring back the real location when Android keeps the spoofed fix ([4e4b8b1](https://github.com/shortcuts/locationjoystick/commit/4e4b8b15ff221ce2fdb5a0e0c5bfea88f10b92e9))
+* **location:** keep a late tick from restarting Google mock mode after Pause ([351999b](https://github.com/shortcuts/locationjoystick/commit/351999b8130a724f8dd60028dde8d6bc028931ed))
+* **map:** keep the hint off the buttons and show one Chinese script ([5603588](https://github.com/shortcuts/locationjoystick/commit/56035887cf0f20e9ed55fd1085c8a4cd9b647e61))
+* **map:** treat a place on the default map centre as chosen ([1473971](https://github.com/shortcuts/locationjoystick/commit/147397149577fee8ea3c709ffa024c64d4bf0742))
+
 ## [1.9.0](https://github.com/shortcuts/locationjoystick/compare/v1.8.0...v1.9.0) (2026-12-26)
 
 
