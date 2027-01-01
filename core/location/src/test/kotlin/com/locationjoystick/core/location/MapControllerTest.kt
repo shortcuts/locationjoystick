@@ -559,7 +559,7 @@ class MapControllerTest {
             runCurrent()
 
             assertEquals(
-                LatLng(AppConstants.MapConstants.DEFAULT_LAT, AppConstants.MapConstants.DEFAULT_LON),
+                PLACEHOLDER_POSITION,
                 locationRepository.currentPosition.value,
             )
         }
@@ -598,7 +598,7 @@ class MapControllerTest {
             controller.restoreLastLocationIfNeeded()
             runCurrent()
             assertEquals(
-                LatLng(AppConstants.MapConstants.DEFAULT_LAT, AppConstants.MapConstants.DEFAULT_LON),
+                PLACEHOLDER_POSITION,
                 locationRepository.currentPosition.value,
             )
 

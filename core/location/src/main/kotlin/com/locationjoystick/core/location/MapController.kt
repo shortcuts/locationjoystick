@@ -60,6 +60,13 @@ import javax.inject.Singleton
 
 private const val TAG = "MapController"
 
+/**
+ * Where the map opens when no position is known. It sits a centimetre off the default centre, so a user who picks
+ * exactly that centre, such as a Paris favorite, still counts as having chosen a place.
+ */
+internal val PLACEHOLDER_POSITION =
+    LatLng(AppConstants.MapConstants.DEFAULT_LAT + 1e-7, AppConstants.MapConstants.DEFAULT_LON)
+
 private data class LocationStateSnapshot(
     val position: LatLng?,
     val state: MockLocationState,
@@ -361,7 +368,7 @@ class MapController
                         val initialPos =
                             known
                                 ?: if (realLocationRepository.hasFinePermission()) {
-                                    LatLng(AppConstants.MapConstants.DEFAULT_LAT, AppConstants.MapConstants.DEFAULT_LON)
+                                    PLACEHOLDER_POSITION
                                 } else {
                                     null
                                 }
