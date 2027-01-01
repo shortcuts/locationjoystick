@@ -10,4 +10,9 @@
     <string name="cooldown_badge_distance_away">"à %1$s"</string>
     <string name="cooldown_badge_no_wait">"Aucune attente nécessaire"</string>
     <string name="cooldown_standing_label">"Attente de téléportation : %1$s · jusqu\'à %2$s"</string>
+    <string name="cooldown_last_spoofed_label">"Dernière simulation : %1$s | il y a %2$s"</string>
+    <string name="cooldown_new_location_label">"Nouvelle position : %1$s • attente minimale %2$s"</string>
+    <string name="cooldown_next_spoof_label">"Prochaine simulation : %1$s | %2$s"</string>
+    <string name="cooldown_new_location_ready">"Nouvelle position : aucune attente nécessaire"</string>
+    <string name="cooldown_saved_location_label">"Position enregistrée • attente minimale %1$s"</string>
 </resources>
