@@ -157,6 +157,7 @@ fun LjApp(
         banner = {
             LjStatusBanner(
                 isSpoofing = spoofToggle.isSpoofing,
+                waitEndMs = spoofToggle.waitEndMs,
                 place =
                     if (spoofToggle.hasChosenPlace || spoofToggle.isSpoofing) {
                         spoofToggle.locationLabel

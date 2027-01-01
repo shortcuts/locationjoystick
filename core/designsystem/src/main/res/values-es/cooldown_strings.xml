@@ -9,10 +9,5 @@
     <string name="cooldown_badge_suggested_wait">"Espera sugerida: %1$s"</string>
     <string name="cooldown_badge_distance_away">"A %1$s"</string>
     <string name="cooldown_badge_no_wait">"No hace falta esperar"</string>
-    <string name="cooldown_standing_label">"Espera de teletransporte: %1$s · hasta %2$s"</string>
-    <string name="cooldown_last_spoofed_label">"Última simulación: %1$s | hace %2$s"</string>
-    <string name="cooldown_new_location_label">"Nueva ubicación: %1$s • espera mínima %2$s"</string>
-    <string name="cooldown_next_spoof_label">"Próxima simulación: %1$s | %2$s"</string>
-    <string name="cooldown_new_location_ready">"Nueva ubicación: no hace falta esperar"</string>
-    <string name="cooldown_saved_location_label">"Ubicación guardada • espera mínima %1$s"</string>
+    <string name="cooldown_standing_label">"Espera %1$s · hasta %2$s"</string>
 </resources>

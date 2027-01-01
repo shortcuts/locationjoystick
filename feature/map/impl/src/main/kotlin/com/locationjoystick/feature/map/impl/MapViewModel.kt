@@ -133,10 +133,6 @@ class MapViewModel
             mapController.restoreLastLocationIfNeeded()
             observeSharedState()
             observeCooldownForPendingTap()
-            observeCooldownEnd()
-            observeLastStopTime()
-            observeLastTeleportTime()
-            observeIdleTapCooldown()
             observeDeepLinkCoords()
             observeGpxOpen()
             observeMapFabFeatures()
@@ -242,37 +238,6 @@ class MapViewModel
             }
         }
 
-        private fun observeCooldownEnd() {
-            viewModelScope.launch {
-                settingsRepository.getLastCooldownEndTime().collect { end -> _uiState.update { it.copy(cooldownEndMs = end) } }
-            }
-        }
-
-        private fun observeLastStopTime() {
-            viewModelScope.launch {
-                settingsRepository.getLastStopTime().collect { stop -> _uiState.update { it.copy(lastStopMs = stop) } }
-            }
-        }
-
-        private fun observeLastTeleportTime() {
-            viewModelScope.launch {
-                settingsRepository.getLastTeleportTime().collect { t -> _uiState.update { it.copy(lastTeleportMs = t) } }
-            }
-        }
-
-        private fun observeIdleTapCooldown() {
-            viewModelScope.launch {
-                _uiState
-                    .distinctUntilChangedBy { it.idleTapTarget }
-                    .flatMapLatest { state ->
-                        val target = state.idleTapTarget
-                        if (target != null) teleportUseCase.cooldownFor(target) else flowOf(CooldownState.Ready)
-                    }.collect { cooldown ->
-                        _uiState.update { it.copy(idleTapCooldown = cooldown) }
-                    }
-            }
-        }
-
         private fun observeCooldownForPendingTap() {
             viewModelScope.launch {
                 _uiState
@@ -329,10 +294,6 @@ class MapViewModel
                     launchAfterLinkIfPinned(action.position)
                     _uiState.update { it.copy(pendingTapPosition = null) }
                     sheet(SheetEvent.ClosePendingTap)
-                }
-
-                is MapAction.DismissIdleCooldown -> {
-                    _uiState.update { it.copy(idleTapTarget = null) }
                 }
 
                 is MapAction.ClearPendingTap -> {
@@ -794,11 +755,6 @@ class MapViewModel
                 sheet(SheetEvent.OpenPendingTap)
             } else {
                 mapController.teleportTo(position)
-                // After a Stop, show the wait for this spot before the user presses Start.
-                val state = _uiState.value
-                if (state.lastStopMs > 0L && !state.hideTeleportFeatures) {
-                    _uiState.update { it.copy(idleTapTarget = position) }
-                }
             }
         }
 

@@ -16,6 +16,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -198,6 +199,26 @@ class TeleportUseCaseTest {
                 assertEquals(120L, state.totalSeconds)
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `standing wait covers the picked place while idle and only the last jump while spoofing`() =
+        runTest {
+            every { settingsRepository.getCooldownClock() } returns flowOf(1_000L)
+            every { settingsRepository.getLastLocation() } returns flowOf(LatLng(0.0, 0.0))
+            every { settingsRepository.getLastCooldownEndTime() } returns flowOf(5_000L)
+
+            useCase.standingWaitEndMs().test {
+                assertEquals(5_000L, awaitItem())
+                // About 3 km from the spot the game saw last: the 1 km tier, 120 s after the clock.
+                locationRepository.updatePosition(0.0, 0.03)
+                assertEquals(121_000L, awaitItem())
+                locationRepository.sendSpoofingEvent(SpoofingEvent.START)
+                assertEquals(5_000L, awaitItem())
+            }
+
+            every { settingsRepository.getHideTeleportFeatures() } returns flowOf(true)
+            assertEquals(0L, useCase.standingWaitEndMs().first())
         }
 
     @Test

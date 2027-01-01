@@ -43,6 +43,7 @@ import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LjTheme
 import com.locationjoystick.core.designsystem.R
 import com.locationjoystick.core.designsystem.ljSuccessColor
+import com.locationjoystick.core.designsystem.tabular
 import com.locationjoystick.core.model.GuidedPath
 
 /** Space that the app-level status banner and navigation bar cover at the top and bottom of a main screen. */
@@ -51,13 +52,17 @@ val LocalMainChromePadding = compositionLocalOf { PaddingValues() }
 private val CHROME_MAX_WIDTH = 560.dp
 private val NAV_ITEM_SIZE = 52.dp
 
-/** State, place and the one Start/Stop action, floating above every main screen. */
+/**
+ * State, place and the one Start/Stop action, floating above every main screen.
+ * The advised wait until [waitEndMs] is only a hint, so Start stays enabled during it.
+ */
 @Composable
 fun LjStatusBanner(
     isSpoofing: Boolean,
     place: String?,
     onToggleSpoofing: () -> Unit,
     modifier: Modifier = Modifier,
+    waitEndMs: Long = 0L,
 ) {
     val state = stringResource(if (isSpoofing) R.string.status_banner_on else R.string.status_banner_off)
     val toggleCd =
@@ -68,34 +73,44 @@ fun LjStatusBanner(
         color = MaterialTheme.colorScheme.surface,
         border = chromeBorder(),
     ) {
-        Row(
-            modifier = Modifier.heightIn(min = 60.dp).padding(start = LjSpacing.md, end = LjSpacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(LjSpacing.smMd),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val dot = Modifier.size(10.dp)
-            if (isSpoofing) {
-                Box(dot.background(ljSuccessColor(), CircleShape))
-            } else {
-                Box(dot.border(2.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape))
-            }
-            Column(modifier = Modifier.weight(1f).padding(vertical = LjSpacing.xs)) {
-                if (place != null) {
-                    Text(state, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column {
+            Row(
+                modifier = Modifier.heightIn(min = 60.dp).padding(start = LjSpacing.md, end = LjSpacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(LjSpacing.smMd),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val dot = Modifier.size(10.dp)
+                if (isSpoofing) {
+                    Box(dot.background(ljSuccessColor(), CircleShape))
+                } else {
+                    Box(dot.border(2.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape))
                 }
-                Text(
-                    text = place ?: state,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Column(modifier = Modifier.weight(1f).padding(vertical = LjSpacing.xs)) {
+                    if (place != null) {
+                        Text(state, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(
+                        text = place ?: state,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                val buttonModifier = Modifier.semantics { contentDescription = toggleCd }
+                if (isSpoofing) {
+                    LjOutlinedButton(onClick = onToggleSpoofing, modifier = buttonModifier) { Text(stringResource(R.string.top_bar_stop)) }
+                } else {
+                    LjButton(onClick = onToggleSpoofing, modifier = buttonModifier) { Text(stringResource(R.string.common_start)) }
+                }
             }
-            val buttonModifier = Modifier.semantics { contentDescription = toggleCd }
-            if (isSpoofing) {
-                LjOutlinedButton(onClick = onToggleSpoofing, modifier = buttonModifier) { Text(stringResource(R.string.top_bar_stop)) }
-            } else {
-                LjButton(onClick = onToggleSpoofing, modifier = buttonModifier) { Text(stringResource(R.string.common_start)) }
+            rememberStandingWaitLabel(waitEndMs)?.let { wait ->
+                Text(
+                    text = wait,
+                    style = MaterialTheme.typography.bodySmall.tabular(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = LjSpacing.md, end = LjSpacing.md, bottom = LjSpacing.smMd),
+                )
             }
         }
     }

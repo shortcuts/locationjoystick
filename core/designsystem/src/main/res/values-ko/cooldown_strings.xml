@@ -9,10 +9,5 @@
     <string name="cooldown_badge_suggested_wait">"권장 대기: %1$s"</string>
     <string name="cooldown_badge_distance_away">"%1$s 거리"</string>
     <string name="cooldown_badge_no_wait">"대기 불필요"</string>
-    <string name="cooldown_standing_label">"순간이동 대기: %1$s · %2$s까지"</string>
-    <string name="cooldown_last_spoofed_label">"마지막 위치 변경: %1$s | %2$s 전"</string>
-    <string name="cooldown_new_location_label">"새 위치: %1$s • 최소 대기 %2$s"</string>
-    <string name="cooldown_next_spoof_label">"다음 위치 변경: %1$s | %2$s"</string>
-    <string name="cooldown_new_location_ready">"새 위치: 대기 불필요"</string>
-    <string name="cooldown_saved_location_label">"저장된 위치 • 최소 대기 %1$s"</string>
+    <string name="cooldown_standing_label">"대기 %1$s · %2$s까지"</string>
 </resources>

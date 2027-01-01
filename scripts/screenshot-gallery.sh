@@ -800,20 +800,14 @@ if grep -qi "onboarding\|Welcome\|grant\|permission\|Accessibility" "$dump" 2>/d
     # capture it before the flow completes.
     $ADB shell pm grant "$PACKAGE" android.permission.ACCESS_FINE_LOCATION 2>/dev/null || true
     $ADB shell pm grant "$PACKAGE" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null || true
+    # Granted over adb: the system dialog would cover the next screens, and its buttons move between Android versions.
+    $ADB shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
     $ADB shell appops set "$PACKAGE" SYSTEM_ALERT_WINDOW allow 2>/dev/null || true
     log "Location + overlay granted. Restarting app..."
     $ADB shell am force-stop "$PACKAGE"
     sleep 1
     $ADB shell am start -n "${PACKAGE}/${ACTIVITY}" >/dev/null
     wait_s 3 "App starting"
-    # Dismiss notification permission dialog — "Allow" is on the right side.
-    if ! tap_text_exact "Allow" 2>/dev/null; then
-      allow_x=$(( SCREEN_W * 65 / 100 ))
-      allow_y=$(( SCREEN_H * 60 / 100 ))
-      log "Allow button not found in UI tree — tapping at ($allow_x, $allow_y)"
-      $ADB shell input tap "$allow_x" "$allow_y"
-    fi
-    wait_s 2 "Dialog dismissing"
     # A fresh install opens the Accessibility disclosure over the permission screen; Decline reveals it.
     tap_text_exact "Decline" 2>/dev/null || log "No Accessibility disclosure shown (choice already stored)"
     wait_s 1 "Disclosure dismissing"

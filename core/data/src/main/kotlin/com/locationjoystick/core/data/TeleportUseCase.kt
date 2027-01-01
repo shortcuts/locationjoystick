@@ -16,6 +16,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
@@ -172,6 +173,25 @@ class TeleportUseCase
                 effectiveOrigin(settingsRepository.getLastLocation().first()),
                 target,
             )
+
+        /**
+         * Epoch ms until which a Start is advised to wait; 0 when none applies or teleport features are hidden.
+         * While idle the marker is the place Start jumps to, so its wait counts too, whoever moved the marker.
+         */
+        fun standingWaitEndMs(): Flow<Long> =
+            combine(
+                combine(locationRepository.mockLocationState, locationRepository.currentPosition, ::Pair),
+                settingsRepository.getCooldownClock(),
+                settingsRepository.getLastLocation(),
+                settingsRepository.getLastCooldownEndTime(),
+                settingsRepository.getHideTeleportFeatures(),
+            ) { (state, marker), clockMs, savedLocation, lastJumpEndMs, hideTeleport ->
+                when {
+                    hideTeleport -> 0L
+                    state != MockLocationState.IDLE || marker == null || clockMs == 0L -> lastJumpEndMs
+                    else -> maxOf(lastJumpEndMs, CooldownEngine.endMs(clockMs, savedLocation, marker))
+                }
+            }.distinctUntilChanged()
 
         /**
          * Returns a [Flow] of cooldown states keyed by favorite ID.

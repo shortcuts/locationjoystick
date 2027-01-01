@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.geocoding.Geocoding
 import com.locationjoystick.core.data.LaunchAfterStartUseCase
+import com.locationjoystick.core.data.TeleportUseCase
 import com.locationjoystick.core.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -38,6 +39,7 @@ class SpoofToggleViewModel
     constructor(
         private val mapController: MapController,
         private val launchAfterStartUseCase: LaunchAfterStartUseCase,
+        teleportUseCase: TeleportUseCase,
     ) : ViewModel() {
         val isSpoofing: StateFlow<Boolean> = mapController.isSpoofing
 
@@ -71,6 +73,9 @@ class SpoofToggleViewModel
                 .map { state -> state.currentPosition.let { it != null && it != DEFAULT_CENTER } }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+        val waitEndMs: StateFlow<Long> =
+            teleportUseCase.standingWaitEndMs().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
+
         private var launchJob: Job? = null
 
         fun toggle() {
@@ -96,6 +101,7 @@ data class SpoofToggleState(
     val onToggle: () -> Unit,
     val locationLabel: String? = null,
     val hasChosenPlace: Boolean = true,
+    val waitEndMs: Long = 0L,
 )
 
 /**
@@ -108,5 +114,6 @@ fun rememberSpoofToggleState(): SpoofToggleState {
     val isSpoofing by viewModel.isSpoofing.collectAsStateWithLifecycle()
     val locationLabel by viewModel.locationLabel.collectAsStateWithLifecycle()
     val hasChosenPlace by viewModel.hasChosenPlace.collectAsStateWithLifecycle()
-    return SpoofToggleState(isSpoofing, viewModel::toggle, locationLabel, hasChosenPlace)
+    val waitEndMs by viewModel.waitEndMs.collectAsStateWithLifecycle()
+    return SpoofToggleState(isSpoofing, viewModel::toggle, locationLabel, hasChosenPlace, waitEndMs)
 }

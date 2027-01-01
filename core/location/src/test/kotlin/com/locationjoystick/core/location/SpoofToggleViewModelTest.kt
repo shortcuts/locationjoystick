@@ -33,7 +33,7 @@ class SpoofToggleViewModelTest {
 
     @Test
     fun `start opens the picked app and stop does not`() {
-        val viewModel = SpoofToggleViewModel(mapController, launchAfterStart)
+        val viewModel = SpoofToggleViewModel(mapController, launchAfterStart, mockk(relaxed = true))
         viewModel.toggle()
         coVerify(exactly = 1) { launchAfterStart.launch() }
         viewModel.toggle()

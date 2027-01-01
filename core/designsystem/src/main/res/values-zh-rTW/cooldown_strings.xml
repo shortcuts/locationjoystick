@@ -9,10 +9,5 @@
     <string name="cooldown_badge_suggested_wait">"建議等待：%1$s"</string>
     <string name="cooldown_badge_distance_away">"距離 %1$s"</string>
     <string name="cooldown_badge_no_wait">"無需等待"</string>
-    <string name="cooldown_standing_label">"傳送等待：%1$s · 至 %2$s"</string>
-    <string name="cooldown_last_spoofed_label">"上次模擬：%1$s | %2$s前"</string>
-    <string name="cooldown_new_location_label">"新位置：%1$s • 最短等待 %2$s"</string>
-    <string name="cooldown_next_spoof_label">"下次模擬：%1$s | %2$s"</string>
-    <string name="cooldown_new_location_ready">"新位置：無需等待"</string>
-    <string name="cooldown_saved_location_label">"已儲存位置 • 最短等待 %1$s"</string>
+    <string name="cooldown_standing_label">"等待 %1$s · 至 %2$s"</string>
 </resources>

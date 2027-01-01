@@ -1,10 +1,6 @@
 package com.locationjoystick.core.designsystem.component
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -14,10 +10,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locationjoystick.core.common.constants.AppConstants
-import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LocalHideCooldownHints
 import com.locationjoystick.core.designsystem.R
-import com.locationjoystick.core.designsystem.tabular
 import com.locationjoystick.core.model.LatLng
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -95,35 +89,25 @@ fun TeleportCooldownBadge(
     CooldownAdvisoryBadge(cooldownBadgeText(cooling, null, rememberCooldownStringLookup()), modifier)
 }
 
-/** Standing countdown and finish time for the last teleport's cooldown; draws nothing once [endMs] has passed. */
+/** Live "Wait 1m 20s · until 14:32"; null once [endMs] has passed or while cooldown hints are off. */
 @Composable
-fun TeleportStandingCooldown(
-    endMs: Long,
-    modifier: Modifier = Modifier,
-) {
+internal fun rememberStandingWaitLabel(endMs: Long): String? {
     val now by produceState(System.currentTimeMillis(), endMs) {
+        value = System.currentTimeMillis()
         while (value < endMs) {
             delay(1000L)
             value = System.currentTimeMillis()
         }
     }
-    if (now >= endMs || LocalHideCooldownHints.current) return
     val context = LocalContext.current
-    val endText = remember(endMs) { DateFormat.getTimeFormat(context).format(Date(endMs)) }
-    val label = cooldownStandingLabel((endMs - now + 999L) / 1000L, endText, rememberCooldownStringLookup())
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall.tabular(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = LjSpacing.smMd, vertical = LjSpacing.xs),
-        )
-    }
+    val getString = rememberCooldownStringLookup()
+    if (now >= endMs || LocalHideCooldownHints.current) return null
+    val endText = DateFormat.getTimeFormat(context).format(Date(roundUpToMinuteMs(endMs)))
+    return cooldownStandingLabel((endMs - now + 999L) / 1000L, endText, getString)
 }
+
+/** The clock shows no seconds, so a time rounded down would invite a start before the wait ends. */
+internal fun roundUpToMinuteMs(ms: Long): Long = (ms + 59_999L) / 60_000L * 60_000L
 
 fun formatDistance(
     meters: Double,

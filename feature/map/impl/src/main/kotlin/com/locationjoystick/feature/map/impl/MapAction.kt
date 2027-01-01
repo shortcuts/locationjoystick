@@ -51,8 +51,6 @@ sealed interface MapAction {
 
     data object ClearPendingTap : MapAction
 
-    data object DismissIdleCooldown : MapAction
-
     data class SaveCurrentLocation(
         val name: String,
     ) : MapAction
