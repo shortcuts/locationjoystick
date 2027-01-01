@@ -123,7 +123,6 @@ fun RoutesRoute(
         onDeleteRoute = viewModel::deleteRoute,
         onExportRoute = { route -> viewModel.exportRouteAsGpx(context, route) },
         onStartReplay = viewModel::startReplay,
-        onTeleportToRouteStart = viewModel::teleportTo,
         cooldownFor = viewModel::cooldownFor,
         onPauseReplay = viewModel::pauseReplay,
         onResumeReplay = viewModel::resumeReplay,
@@ -149,7 +148,6 @@ private fun RoutesScreenPreview() {
         onDeleteRoute = {},
         onExportRoute = {},
         onStartReplay = { _, _ -> },
-        onTeleportToRouteStart = {},
         onPauseReplay = {},
         onResumeReplay = {},
         onStopReplay = {},
@@ -169,7 +167,6 @@ internal fun RoutesScreen(
     onDeleteRoute: (String) -> Unit,
     onExportRoute: (com.locationjoystick.core.model.Route) -> Unit,
     onStartReplay: (com.locationjoystick.core.model.Route, RouteStartConfig) -> Unit,
-    onTeleportToRouteStart: (com.locationjoystick.core.model.LatLng) -> Unit,
     onPauseReplay: () -> Unit,
     onResumeReplay: () -> Unit,
     onStopReplay: () -> Unit,
@@ -304,7 +301,6 @@ internal fun RoutesScreen(
                                         onExport = { onExportRoute(route) },
                                         onMoveToGroup = if (route.isHot()) null else ({ groupDialogs.moving = route }),
                                         onStartReplay = onStartReplay,
-                                        onTeleportToRouteStart = onTeleportToRouteStart,
                                         cooldownFor = cooldownFor,
                                         onPauseReplay = onPauseReplay,
                                         onResumeReplay = onResumeReplay,
@@ -419,7 +415,6 @@ private fun RouteCard(
     onShare: () -> Unit,
     onExport: (com.locationjoystick.core.model.Route) -> Unit,
     onStartReplay: (com.locationjoystick.core.model.Route, RouteStartConfig) -> Unit,
-    onTeleportToRouteStart: (com.locationjoystick.core.model.LatLng) -> Unit,
     onPauseReplay: () -> Unit,
     onResumeReplay: () -> Unit,
     onStopReplay: () -> Unit,
@@ -544,9 +539,6 @@ private fun RouteCard(
                 Spacer(Modifier.height(LjSpacing.sm))
                 RouteStartSheetContent(
                     key = route.id,
-                    onTeleport = { reverse ->
-                        route.startWaypoint(reverse)?.let { onTeleportToRouteStart(it.position) }
-                    },
                     startWaypointFor = { reverse -> route.startWaypoint(reverse)?.position },
                     cooldownFor = cooldownFor,
                     onStart = { config ->

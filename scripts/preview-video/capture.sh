@@ -118,7 +118,7 @@ prep_route() {
   tap "open routes" 1.5
   XY=$(center_of "Start route")
   adb shell input tap $XY; sleep 1.5
-  XY2=$(center_of "Start" last)
+  XY2=$(center_of "Walk and start" exact)
   tap "Cancel" 1.5 exact
   tap "open routes" 1.5
 }

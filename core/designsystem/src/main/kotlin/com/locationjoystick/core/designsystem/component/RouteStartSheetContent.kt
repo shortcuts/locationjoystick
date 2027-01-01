@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.Flow
 @Composable
 fun RouteStartSheetContent(
     key: Any?,
-    onTeleport: (reverse: Boolean) -> Unit,
     onStart: (RouteStartConfig) -> Unit,
     onCancel: () -> Unit,
     hideTeleport: Boolean = false,
@@ -36,7 +35,7 @@ fun RouteStartSheetContent(
     isRoadRoute: Boolean = false,
     /** Options of the last Start; null keeps the stock defaults. */
     remembered: RouteStartConfig? = null,
-    /** Where Teleport to start lands for the chosen direction; feeds the cooldown badge. */
+    /** Where Teleport and start lands for the chosen direction; feeds the cooldown badge. */
     startWaypointFor: (reverse: Boolean) -> LatLng? = { null },
     cooldownFor: ((LatLng) -> Flow<Pair<Long, Double>?>)? = null,
 ) {
@@ -77,6 +76,28 @@ fun RouteStartSheetContent(
         }
     }
 
+    fun start(jumpToStart: Boolean) {
+        val effectiveFollowRoads = followRoads && !isTeleportRoute
+        if (effectiveFollowRoads) isAwaitingRoadStart = true
+        onStart(
+            RouteStartConfig(
+                loopMode =
+                    when {
+                        !loop && !planting -> LoopMode.OFF
+                        loop && !planting && walkBack && !isTeleportRoute -> LoopMode.WALK_BACK
+                        else -> LoopMode.RESTART
+                    },
+                isReverse = reverse,
+                teleportToStart = jumpToStart,
+                isReturnToLocation = returnToLocation && !loop && !planting,
+                followRoadsToStart = effectiveFollowRoads,
+                isPlanting = planting && !isTeleportRoute,
+                teleportBetweenWaypoints = teleportBetweenWaypoints && !hideTeleport && !isTeleportRoute,
+                teleportBetweenDelaySeconds = parseTeleportBetweenDelaySeconds(teleportBetweenDelaySecondsText),
+            ),
+        )
+    }
+
     LjRouteStartOptions(
         loop = loop,
         onLoopChange = { loop = it },
@@ -97,28 +118,9 @@ fun RouteStartSheetContent(
         onTeleportBetweenWaypointsChange = { teleportBetweenWaypoints = it },
         teleportBetweenDelaySecondsText = teleportBetweenDelaySecondsText,
         onTeleportBetweenDelaySecondsTextChange = { teleportBetweenDelaySecondsText = it },
-        onTeleport = { onTeleport(reverse) },
+        onTeleportAndStart = { start(true) },
         onCancel = onCancel,
-        onStart = {
-            val effectiveFollowRoads = followRoads && !isTeleportRoute
-            if (effectiveFollowRoads) isAwaitingRoadStart = true
-            onStart(
-                RouteStartConfig(
-                    loopMode =
-                        when {
-                            !loop && !planting -> LoopMode.OFF
-                            loop && !planting && walkBack && !isTeleportRoute -> LoopMode.WALK_BACK
-                            else -> LoopMode.RESTART
-                        },
-                    isReverse = reverse,
-                    isReturnToLocation = returnToLocation && !loop && !planting,
-                    followRoadsToStart = effectiveFollowRoads,
-                    isPlanting = planting && !isTeleportRoute,
-                    teleportBetweenWaypoints = teleportBetweenWaypoints && !hideTeleport && !isTeleportRoute,
-                    teleportBetweenDelaySeconds = parseTeleportBetweenDelaySeconds(teleportBetweenDelaySecondsText),
-                ),
-            )
-        },
+        onStart = { start(false) },
         hideTeleport = hideTeleport,
         isTeleportRoute = isTeleportRoute,
         plantingLocked = isPlantedRoute,

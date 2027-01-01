@@ -5,8 +5,8 @@ enum class LoopMode { OFF, RESTART, WALK_BACK }
 
 /**
  * Bundles the route-start sheet's flags so callers cannot silently swap two adjacent
- * booleans — see docs/features/routes.md, "Start Flow". `StartRouteReplayUseCase` derives
- * [teleportToStart] and [teleportBetweenWaypoints]; callers of the use case do not set them.
+ * booleans — see docs/features/routes.md, "Start Flow". `StartRouteReplayUseCase` clears
+ * [teleportToStart] and [teleportBetweenWaypoints] when teleports are hidden, and sets both for a teleport route.
  */
 data class RouteStartConfig(
     val loopMode: LoopMode = LoopMode.OFF,

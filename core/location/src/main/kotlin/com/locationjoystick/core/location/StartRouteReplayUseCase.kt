@@ -35,7 +35,7 @@ class StartRouteReplayUseCase
             val route = routeRepository.getRouteWithWaypoints(routeId).first()
             val speedMs = settingsRepository.activateSessionSpeed(route?.speedProfileId)
             val returnPosition = if (config.isReturnToLocation) locationRepository.currentPosition.value else null
-            // Walking to the first waypoint is the default (docs/features/routes.md "Start Flow").
+            // Walking to the first waypoint is the default; the sheet's "Teleport and start" asks for a jump (docs/features/routes.md "Start Flow").
             // Teleport between waypoints requires teleporting to the start too, since MockLocationService
             // only honors the hop mode when teleportToStart is also set.
             // A planted route's style decides travel between circles (docs/features/routes.md "Planting").
@@ -59,10 +59,11 @@ class StartRouteReplayUseCase
                             },
                     )
                 }
-            val hop = base.teleportBetweenWaypoints && (bypassHideTeleport || !settingsRepository.getHideTeleportFeatures().first())
+            val mayTeleport = bypassHideTeleport || !settingsRepository.getHideTeleportFeatures().first()
+            val hop = base.teleportBetweenWaypoints && mayTeleport
             val effective =
                 base.copy(
-                    teleportToStart = hop,
+                    teleportToStart = hop || (config.teleportToStart && mayTeleport),
                     teleportBetweenWaypoints = hop,
                     teleportBetweenDelaySeconds = clampTeleportBetweenDelaySeconds(base.teleportBetweenDelaySeconds),
                 )

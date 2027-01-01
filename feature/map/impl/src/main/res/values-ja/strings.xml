@@ -59,4 +59,5 @@
     <string name="map_roam_area_hint_rejected">"形が小さすぎるか、大きすぎるか、細すぎます。もう一度囲んでください。"</string>
     <string name="map_roam_area_done">"完了"</string>
     <string name="map_roam_area_redraw">"描き直す"</string>
+    <string name="map_sheet_start_here">"ここから開始しますか？"</string>
 </resources>

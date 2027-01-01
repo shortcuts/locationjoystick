@@ -22,7 +22,6 @@
     <string name="route_start_options_walk_back">"Walk back and forth"</string>
     <string name="route_start_options_return_to_location">"Return to location"</string>
     <string name="route_start_options_follow_roads">"Follow roads"</string>
-    <string name="route_start_options_teleport">"Teleport"</string>
     <string name="route_start_options_cancel">"Cancel"</string>
     <string name="common_start">"Start"</string>
     <string name="top_bar_navigate_up_cd">"Navigate up"</string>
@@ -112,4 +111,7 @@
     <string name="status_banner_on">"On"</string>
     <string name="status_banner_off">"Off"</string>
     <string name="nav_bar_search">"Search"</string>
+    <string name="route_start_teleport_and_start">"Teleport and start"</string>
+    <string name="route_start_walk_and_start">"Walk and start"</string>
+    <string name="routes_picker_add_a_route">"Add a route"</string>
 </resources>

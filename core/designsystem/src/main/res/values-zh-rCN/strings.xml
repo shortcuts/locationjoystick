@@ -22,7 +22,6 @@
     <string name="route_start_options_walk_back">"往返行走"</string>
     <string name="route_start_options_return_to_location">"返回原位置"</string>
     <string name="route_start_options_follow_roads">"沿道路"</string>
-    <string name="route_start_options_teleport">"瞬移"</string>
     <string name="route_start_options_cancel">"取消"</string>
     <string name="common_start">"开始"</string>
     <string name="top_bar_navigate_up_cd">"向上导航"</string>
@@ -111,4 +110,7 @@
     <string name="status_banner_on">"已开启"</string>
     <string name="status_banner_off">"已关闭"</string>
     <string name="nav_bar_search">"搜索"</string>
+    <string name="route_start_teleport_and_start">"瞬移并开始"</string>
+    <string name="route_start_walk_and_start">"步行并开始"</string>
+    <string name="routes_picker_add_a_route">"添加路线"</string>
 </resources>

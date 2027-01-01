@@ -115,6 +115,20 @@ class StartRouteReplayUseCaseTest {
         }
 
     @Test
+    fun execute_teleportAndStart_jumpsToTheFirstStopUnlessTeleportIsHidden() =
+        runTest {
+            val config = captureConfig()
+
+            useCase.execute("route-1", RouteStartConfig(teleportToStart = true))
+            assertEquals(true, config.captured.teleportToStart)
+            assertEquals(false, config.captured.teleportBetweenWaypoints)
+
+            every { settingsRepository.getHideTeleportFeatures() } returns flowOf(true)
+            useCase.execute("route-1", RouteStartConfig(teleportToStart = true))
+            assertEquals(false, config.captured.teleportToStart)
+        }
+
+    @Test
     fun execute_plantedTeleportRoute_hideTeleport_walksConnectors() =
         runTest {
             every { settingsRepository.getHideTeleportFeatures() } returns flowOf(true)

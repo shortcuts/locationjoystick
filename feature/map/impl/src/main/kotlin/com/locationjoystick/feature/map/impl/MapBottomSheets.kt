@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.locationjoystick.core.common.util.copyCoordinatesToClipboard
@@ -59,12 +60,14 @@ import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.core.model.startWaypoint
 import com.locationjoystick.feature.map.impl.R
 import kotlinx.coroutines.flow.Flow
+import com.locationjoystick.core.designsystem.R as DesignR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RoutesPickerSheet(
     uiState: MapUiState,
     onAction: (MapAction) -> Unit,
+    onCreateRoute: () -> Unit,
     cooldownFor: ((LatLng) -> Flow<Pair<Long, Double>?>)? = null,
 ) {
     LjModalBottomSheet(
@@ -86,9 +89,6 @@ internal fun RoutesPickerSheet(
                 Spacer(Modifier.height(LjSpacing.sm))
                 RouteStartSheetContent(
                     key = routeId,
-                    onTeleport = { reverse ->
-                        route?.startWaypoint(reverse)?.let { onAction(MapAction.ConfirmTeleport(it.position)) }
-                    },
                     onStart = { config ->
                         onAction(MapAction.StartRouteReplay(routeId, config))
                         if (!config.followRoadsToStart) onAction(MapAction.DeselectRoute)
@@ -109,6 +109,10 @@ internal fun RoutesPickerSheet(
                 routes = uiState.routes,
                 onSelect = { onAction(MapAction.SelectRoute(it.id)) },
                 title = stringResource(R.string.map_bottom_sheets_routes),
+                onAddRoute = {
+                    onAction(MapAction.CloseRoutesSheet)
+                    onCreateRoute()
+                },
             )
         }
     }
@@ -225,7 +229,13 @@ internal fun PendingTapSheet(
     isEphemeralReplay: Boolean = false,
     hideTeleportFeatures: Boolean = false,
     isRoadRouteFetchInFlight: Boolean = false,
+    isSpoofing: Boolean = true,
+    placeName: String? = null,
 ) {
+    if (!isSpoofing) {
+        StartHereSheet(position, placeName, cooldownState.takeUnless { hideTeleportFeatures }, onAction)
+        return
+    }
     var isAwaitingRoadWalk by remember { mutableStateOf(false) }
     LaunchedEffect(isRoadRouteFetchInFlight) {
         if (isAwaitingRoadWalk && !isRoadRouteFetchInFlight) {
@@ -241,7 +251,7 @@ internal fun PendingTapSheet(
         Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = LjSpacing.md, vertical = LjSpacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(
+                    placeName?.takeUnless { isRouteReplay && !isEphemeralReplay } ?: stringResource(
                         if (isRouteReplay &&
                             !isEphemeralReplay
                         ) {
@@ -354,6 +364,41 @@ internal fun PendingTapSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.map_sheet_close))
+            }
+        }
+    }
+}
+
+/** Spoofing is off, so a picked place offers the one step that is missing. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StartHereSheet(
+    position: LatLng,
+    placeName: String?,
+    cooldownState: CooldownState?,
+    onAction: (MapAction) -> Unit,
+) {
+    LjModalBottomSheet(onDismissRequest = { onAction(MapAction.ClearPinnedPoint) }) {
+        Column(modifier = Modifier.padding(horizontal = LjSpacing.md, vertical = LjSpacing.sm)) {
+            Text(stringResource(R.string.map_sheet_start_here), style = MaterialTheme.typography.titleMedium)
+            if (placeName != null) {
+                Text(
+                    placeName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            (cooldownState as? CooldownState.Cooling)?.let {
+                Spacer(Modifier.height(LjSpacing.sm))
+                CooldownAdvisoryBadge(
+                    cooldownBadgeText(it.remainingSeconds to it.distanceMeters, null, rememberCooldownStringLookup()),
+                )
+            }
+            Spacer(Modifier.height(LjSpacing.md))
+            LjButton(onClick = { onAction(MapAction.StartHere(position)) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(DesignR.string.common_start))
             }
         }
     }

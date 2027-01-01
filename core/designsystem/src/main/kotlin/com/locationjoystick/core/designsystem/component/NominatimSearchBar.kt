@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.ZeroCornerSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,6 +57,9 @@ fun NominatimSearchBar(
     var results by remember { mutableStateOf<List<GeocodeResult>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
 
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
     LaunchedEffect(query) {
         val rawCoords = parseRawLatLng(query)
         if (rawCoords != null) {
@@ -70,10 +76,12 @@ fun NominatimSearchBar(
         }
         if (query.length < 2) {
             results = emptyList()
+            isLoading = false
             return@LaunchedEffect
         }
-        delay(AppConstants.NominatimConstants.SEARCH_DEBOUNCE_MS)
+        // Set before the wait, so "no results" never shows for a search that has not run.
         isLoading = true
+        delay(AppConstants.NominatimConstants.SEARCH_DEBOUNCE_MS)
         results = Geocoding.provider.search(query, near())
         isLoading = false
     }
@@ -95,9 +103,13 @@ fun NominatimSearchBar(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .focusRequester(focusRequester)
                     .background(MaterialTheme.colorScheme.surface),
             placeholder = { Text(stringResource(R.string.search_bar_search_location)) },
             leadingIcon = { Icon(LjIcons.Search, contentDescription = null) },
+            trailingIcon = {
+                if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            },
             singleLine = true,
             colors =
                 OutlinedTextFieldDefaults.colors(

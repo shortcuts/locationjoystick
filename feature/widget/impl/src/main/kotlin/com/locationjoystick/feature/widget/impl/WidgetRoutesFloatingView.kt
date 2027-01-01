@@ -37,7 +37,6 @@ internal fun RoutesFloatingView(
     routes: List<com.locationjoystick.core.model.Route>,
     onDismiss: () -> Unit,
     onStartRoute: (routeId: String, config: RouteStartConfig) -> Unit,
-    onTeleport: (LatLng) -> Unit,
     onRename: (com.locationjoystick.core.model.Route, String) -> Unit,
     onDelete: (com.locationjoystick.core.model.Route) -> Unit,
     onShareOpened: () -> Unit = onDismiss,
@@ -130,6 +129,30 @@ internal fun RoutesFloatingView(
                 }
             }
 
+            fun start(jumpToStart: Boolean) {
+                val loopMode =
+                    when {
+                        !loop && !(planting && !isTeleportRoute) -> LoopMode.OFF
+                        loop && !planting && walkBack && !isTeleportRoute -> LoopMode.WALK_BACK
+                        else -> LoopMode.RESTART
+                    }
+                onStartRoute(
+                    routeId,
+                    RouteStartConfig(
+                        loopMode = loopMode,
+                        isReverse = reverse,
+                        teleportToStart = jumpToStart,
+                        isReturnToLocation = returnToLocation && !loop && !planting,
+                        followRoadsToStart = followRoads && !isTeleportRoute,
+                        isPlanting = planting && !isTeleportRoute,
+                        teleportBetweenWaypoints = teleportBetweenWaypoints && !hideTeleport && !isTeleportRoute,
+                        teleportBetweenDelaySeconds = parseTeleportBetweenDelaySeconds(teleportBetweenDelaySecondsText),
+                    ),
+                )
+                selectedRouteId = null
+                onDismiss()
+            }
+
             Box(modifier = Modifier.weight(1f)) {
                 LjRouteStartOptions(
                     loop = loop,
@@ -151,35 +174,12 @@ internal fun RoutesFloatingView(
                     onTeleportBetweenWaypointsChange = { teleportBetweenWaypoints = it },
                     teleportBetweenDelaySecondsText = teleportBetweenDelaySecondsText,
                     onTeleportBetweenDelaySecondsTextChange = { teleportBetweenDelaySecondsText = it },
-                    onTeleport = {
-                        route?.startWaypoint(reverse)?.let { onTeleport(it.position) }
-                    },
+                    onTeleportAndStart = { start(true) },
                     onCancel = {
                         selectedRouteId = null
                         onDismiss()
                     },
-                    onStart = {
-                        val loopMode =
-                            when {
-                                !loop && !(planting && !isTeleportRoute) -> LoopMode.OFF
-                                loop && !planting && walkBack && !isTeleportRoute -> LoopMode.WALK_BACK
-                                else -> LoopMode.RESTART
-                            }
-                        onStartRoute(
-                            routeId,
-                            RouteStartConfig(
-                                loopMode = loopMode,
-                                isReverse = reverse,
-                                isReturnToLocation = returnToLocation && !loop && !planting,
-                                followRoadsToStart = followRoads && !isTeleportRoute,
-                                isPlanting = planting && !isTeleportRoute,
-                                teleportBetweenWaypoints = teleportBetweenWaypoints && !hideTeleport && !isTeleportRoute,
-                                teleportBetweenDelaySeconds = parseTeleportBetweenDelaySeconds(teleportBetweenDelaySecondsText),
-                            ),
-                        )
-                        selectedRouteId = null
-                        onDismiss()
-                    },
+                    onStart = { start(false) },
                     hideTeleport = hideTeleport,
                     isTeleportRoute = isTeleportRoute,
                     plantingLocked = isPlanted,

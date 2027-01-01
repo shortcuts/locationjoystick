@@ -7,6 +7,7 @@ import com.locationjoystick.core.data.DeepLinkRepository
 import com.locationjoystick.core.data.FavoriteRepository
 import com.locationjoystick.core.data.GpxOpenRepository
 import com.locationjoystick.core.data.LaunchAfterLinkUseCase
+import com.locationjoystick.core.data.LaunchAfterStartUseCase
 import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.data.RealLocationRepository
 import com.locationjoystick.core.data.RoamingRepository
@@ -87,6 +88,7 @@ class MapViewModelTest {
     private lateinit var gpxOpenRepository: GpxOpenRepository
     private lateinit var captureCoordinatesRepository: CaptureCoordinatesRepository
     private lateinit var launchAfterLinkUseCase: LaunchAfterLinkUseCase
+    private val launchAfterStartUseCase: LaunchAfterStartUseCase = mockk(relaxed = true)
     private lateinit var realLocationRepository: RealLocationRepository
     private lateinit var mapController: MapController
     private lateinit var viewModel: MapViewModel
@@ -186,18 +188,66 @@ class MapViewModelTest {
             settingsRepository = settingsRepository,
             captureCoordinatesRepository = captureCoordinatesRepository,
             launchAfterLinkUseCase = launchAfterLinkUseCase,
+            launchAfterStartUseCase = launchAfterStartUseCase,
         )
     }
 
     @Test
-    fun `tapToTeleport_whenNotSpoofing_teleportsDirectly`() =
+    fun `tapToTeleport_whenNotSpoofing_movesMarkerAndOffersStart`() =
         runTest {
             // isSpoofing == false (default IDLE state)
             val position = LatLng(48.8566, 2.3522)
 
+            viewModel.onAction(MapAction.TapToTeleport(position, "Paris"))
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            coVerify { teleportUseCase.execute(position) }
+            assertTrue(viewModel.uiState.value.isPendingTapSheetOpen)
+            assertEquals("Paris", viewModel.uiState.value.pendingTapName)
+        }
+
+    @Test
+    fun `startHere closes the sheet and opens the after-start app`() =
+        runTest {
+            val position = LatLng(48.8566, 2.3522)
             viewModel.onAction(MapAction.TapToTeleport(position))
 
-            assertNull(viewModel.uiState.value.pendingTapPosition)
+            viewModel.onAction(MapAction.StartHere(position))
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertFalse(viewModel.uiState.value.isPendingTapSheetOpen)
+            coVerify(exactly = 1) { launchAfterStartUseCase.launch() }
+            coVerify(exactly = 0) { launchAfterLinkUseCase.launch() }
+        }
+
+    @Test
+    fun `startHere_afterLinkPin_opensOnlyTheLinkApp`() =
+        runTest {
+            val position = LatLng(48.8566, 2.3522)
+            every { deepLinkRepository.pendingCoords } returns flowOf(position)
+            viewModel = createViewModel()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            viewModel.onAction(MapAction.StartHere(position))
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            coVerify(exactly = 1) { launchAfterLinkUseCase.launch() }
+            coVerify(exactly = 0) { launchAfterStartUseCase.launch() }
+        }
+
+    @Test
+    fun `start sheet closes when the tap itself started spoofing`() =
+        runTest {
+            val state = MutableStateFlow(MockLocationState.IDLE)
+            every { locationRepository.mockLocationState } returns state
+            viewModel = createViewModel()
+            testDispatcher.scheduler.advanceUntilIdle()
+            viewModel.onAction(MapAction.TapToTeleport(LatLng(1.0, 2.0)))
+
+            state.value = MockLocationState.RUNNING
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertFalse(viewModel.uiState.value.isPendingTapSheetOpen)
         }
 
     @Test

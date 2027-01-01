@@ -1,6 +1,5 @@
 package com.locationjoystick.core.designsystem.component
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -170,7 +169,7 @@ fun LjRouteStartOptions(
     teleportBetweenDelaySecondsText: String =
         AppConstants.RouteConstants.TELEPORT_BETWEEN_DEFAULT_DELAY_SECONDS.toString(),
     onTeleportBetweenDelaySecondsTextChange: (String) -> Unit = {},
-    onTeleport: () -> Unit,
+    onTeleportAndStart: () -> Unit,
     onCancel: () -> Unit,
     onStart: () -> Unit,
     hideTeleport: Boolean = false,
@@ -226,26 +225,41 @@ fun LjRouteStartOptions(
                 textColor = textColor,
             )
         }
-        if (!hideTeleport) {
-            Spacer(Modifier.height(LjSpacing.sm))
-            TeleportCooldownBadge(teleportTarget, cooldownFor, Modifier.padding(bottom = LjSpacing.xs))
-            LjOutlinedButton(onClick = onTeleport, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.route_start_options_teleport), color = textColor)
-            }
-        }
         Spacer(Modifier.height(LjSpacing.sm))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LjSpacing.sm)) {
-            LjOutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.route_start_options_cancel), color = textColor)
+        // Hops reach the first stop by a jump too, so walking there is not on offer.
+        val walkOffered = !isTeleportRoute && !teleportBetweenWaypoints
+        if (!hideTeleport) {
+            TeleportCooldownBadge(teleportTarget, cooldownFor, Modifier.padding(bottom = LjSpacing.xs))
+            LjButton(onClick = onTeleportAndStart, enabled = !isStarting, modifier = Modifier.fillMaxWidth()) {
+                StartLabel(stringResource(R.string.route_start_teleport_and_start), isStarting, textColor)
             }
-            LjButton(onClick = onStart, enabled = !isStarting, modifier = Modifier.weight(1f)) {
-                if (isStarting) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                } else {
-                    Text(stringResource(R.string.common_start), color = textColor)
+            if (walkOffered) {
+                Spacer(Modifier.height(LjSpacing.sm))
+                LjOutlinedButton(onClick = onStart, enabled = !isStarting, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.route_start_walk_and_start), color = textColor)
                 }
             }
+        } else {
+            LjButton(onClick = onStart, enabled = !isStarting, modifier = Modifier.fillMaxWidth()) {
+                StartLabel(stringResource(R.string.route_start_walk_and_start), isStarting, textColor)
+            }
         }
+        LjTextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.route_start_options_cancel), color = textColor)
+        }
+    }
+}
+
+@Composable
+private fun StartLabel(
+    label: String,
+    isStarting: Boolean,
+    textColor: Color,
+) {
+    if (isStarting) {
+        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+    } else {
+        Text(label, color = textColor)
     }
 }
 
@@ -264,7 +278,7 @@ private fun LjRouteStartOptionsPreview() {
             onFollowRoadsChange = {},
             planting = false,
             onPlantingChange = {},
-            onTeleport = {},
+            onTeleportAndStart = {},
             onCancel = {},
             onStart = {},
         )
@@ -286,7 +300,7 @@ private fun LjRouteStartOptionsCollapsedPreview() {
             onFollowRoadsChange = {},
             planting = false,
             onPlantingChange = {},
-            onTeleport = {},
+            onTeleportAndStart = {},
             onCancel = {},
             onStart = {},
             optionsSummary = "Loop, Follow roads",
@@ -311,7 +325,7 @@ private fun LjRouteStartOptionsLightPreview() {
             onFollowRoadsChange = {},
             planting = false,
             onPlantingChange = {},
-            onTeleport = {},
+            onTeleportAndStart = {},
             onCancel = {},
             onStart = {},
         )

@@ -30,6 +30,7 @@ data class MapUiState(
     val favorites: List<FavoriteLocation> = emptyList(),
     val pendingCameraTarget: LatLng? = null,
     val pendingTapPosition: LatLng? = null,
+    val pendingTapName: String? = null,
     val routeTrace: List<LatLng>? = null,
     val walkMode: WalkMode = WalkMode.Idle,
     val isWalkControlsExpanded: Boolean = false,

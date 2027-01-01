@@ -12,6 +12,7 @@ import com.locationjoystick.core.data.CooldownState
 import com.locationjoystick.core.data.DeepLinkRepository
 import com.locationjoystick.core.data.GpxOpenRepository
 import com.locationjoystick.core.data.LaunchAfterLinkUseCase
+import com.locationjoystick.core.data.LaunchAfterStartUseCase
 import com.locationjoystick.core.data.RoamingRepository
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.data.TeleportUseCase
@@ -44,6 +45,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -68,6 +71,7 @@ class MapViewModel
         private val settingsRepository: SettingsRepository,
         private val captureCoordinatesRepository: CaptureCoordinatesRepository,
         private val launchAfterLinkUseCase: LaunchAfterLinkUseCase,
+        private val launchAfterStartUseCase: LaunchAfterStartUseCase,
     ) : ViewModel() {
         /** Pin that came from an intercepted/deep link; confirming it opens the user's chosen app. */
         private var linkPinnedTarget: LatLng? = null
@@ -134,6 +138,7 @@ class MapViewModel
             observeSharedState()
             observeCooldownForPendingTap()
             observeDeepLinkCoords()
+            closeStartSheetOnceSpoofing()
             observeGpxOpen()
             observeMapFabFeatures()
             observeCaptureHelperOpen()
@@ -251,6 +256,16 @@ class MapViewModel
             }
         }
 
+        /** A parked widget can start spoofing on the tap itself; then "Start here?" has nothing left to ask. */
+        private fun closeStartSheetOnceSpoofing() {
+            viewModelScope.launch {
+                mapController.isSpoofing.drop(1).filter { it && linkPinnedTarget == null }.collect {
+                    _uiState.update { it.copy(pendingTapPosition = null) }
+                    sheet(SheetEvent.ClosePendingTap)
+                }
+            }
+        }
+
         private fun observeDeepLinkCoords() {
             viewModelScope.launch {
                 deepLinkRepository.pendingCoords.collect { coords ->
@@ -286,12 +301,24 @@ class MapViewModel
             when (action) {
                 // Teleport
                 is MapAction.TapToTeleport -> {
-                    handleTapToTeleport(action.position)
+                    handleTapToTeleport(action.position, action.placeName)
                 }
 
                 is MapAction.ConfirmTeleport -> {
                     mapController.teleportTo(action.position)
                     launchAfterLinkIfPinned(action.position)
+                    _uiState.update { it.copy(pendingTapPosition = null) }
+                    sheet(SheetEvent.ClosePendingTap)
+                }
+
+                is MapAction.StartHere -> {
+                    mapController.startSpoofingAt(action.position)
+                    // A link has its own app to open; any other Start opens the app picked in Settings.
+                    if (linkPinnedTarget != null) {
+                        launchAfterLinkIfPinned(action.position)
+                    } else {
+                        viewModelScope.launch { launchAfterStartUseCase.launch() }
+                    }
                     _uiState.update { it.copy(pendingTapPosition = null) }
                     sheet(SheetEvent.ClosePendingTap)
                 }
@@ -748,14 +775,15 @@ class MapViewModel
             viewModelScope.launch { launchAfterLinkUseCase.launch() }
         }
 
-        private fun handleTapToTeleport(position: LatLng) {
+        private fun handleTapToTeleport(
+            position: LatLng,
+            placeName: String? = null,
+        ) {
             dropRoamingPreview()
-            if (mapController.isSpoofingLocally()) {
-                _uiState.update { it.copy(pendingTapPosition = position) }
-                sheet(SheetEvent.OpenPendingTap)
-            } else {
-                mapController.teleportTo(position)
-            }
+            // The marker moves at once, so the place stays picked when the user closes the sheet.
+            if (!mapController.isSpoofingLocally()) mapController.teleportTo(position)
+            _uiState.update { it.copy(pendingTapPosition = position, pendingTapName = placeName) }
+            sheet(SheetEvent.OpenPendingTap)
         }
 
         // The layer can lag a delete by one frame, so an id no longer in state is ignored.
@@ -774,9 +802,9 @@ class MapViewModel
                 sheet(SheetEvent.SelectFavorite(favorite))
                 _uiState.update { it.copy(pendingCameraTarget = favorite.position) }
             } else {
-                mapController.teleportTo(favorite.position)
                 sheet(SheetEvent.CloseFavorites)
                 _uiState.update { it.copy(pendingCameraTarget = favorite.position) }
+                handleTapToTeleport(favorite.position, favorite.name)
             }
         }
 

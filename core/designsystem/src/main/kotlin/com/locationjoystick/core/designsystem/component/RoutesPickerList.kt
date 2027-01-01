@@ -39,6 +39,7 @@ import com.locationjoystick.core.model.matchesSearch
  * @param enableSearch When true, shows a search field and filters locally. Query is `remember`d
  *   (not saveable) so dismissing the host panel starts from the full list.
  * @param filterQuery Used only when [enableSearch] is false — parent-owned filter (widget picker).
+ * @param onAddRoute Offered when no route is saved. Null where the host cannot open the route creator (widget).
  */
 @Composable
 fun RoutesPickerList(
@@ -51,6 +52,7 @@ fun RoutesPickerList(
     textColor: Color = Color.Unspecified,
     enableSearch: Boolean = true,
     filterQuery: String = "",
+    onAddRoute: (() -> Unit)? = null,
 ) {
     var internalQuery by remember { mutableStateOf("") }
     val query = if (enableSearch) internalQuery else filterQuery
@@ -78,6 +80,11 @@ fun RoutesPickerList(
                 color = textColor,
                 modifier = Modifier.padding(top = LjSpacing.md),
             )
+            if (onAddRoute != null) {
+                LjButton(onClick = onAddRoute, modifier = Modifier.fillMaxWidth().padding(top = LjSpacing.md)) {
+                    Text(stringResource(R.string.routes_picker_add_a_route))
+                }
+            }
         } else if (filtered.isEmpty()) {
             Text(
                 stringResource(R.string.routes_picker_list_no_routes_match_your_search),

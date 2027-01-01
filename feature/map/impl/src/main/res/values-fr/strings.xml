@@ -59,4 +59,5 @@
     <string name="map_roam_area_hint_rejected">"La forme est trop petite, trop grande ou trop fine. Entourez à nouveau un endroit."</string>
     <string name="map_roam_area_done">"Terminé"</string>
     <string name="map_roam_area_redraw">"Redessiner"</string>
+    <string name="map_sheet_start_here">"Démarrer ici ?"</string>
 </resources>

@@ -59,4 +59,5 @@
     <string name="map_roam_area_hint_rejected">"That shape is too small, too large or too thin. Circle a spot again."</string>
     <string name="map_roam_area_done">"Done"</string>
     <string name="map_roam_area_redraw">"Redraw"</string>
+    <string name="map_sheet_start_here">"Start here?"</string>
 </resources>

@@ -75,12 +75,13 @@ import org.maplibre.android.geometry.LatLng as MapLatLng
 
 fun NavGraphBuilder.mapScreen(
     onNavigateToRoutes: () -> Unit = {},
+    onCreateRoute: () -> Unit = {},
     searchTaps: Flow<Unit> = emptyFlow(),
 ) {
     composable(
         route = MAP_ROUTE,
     ) {
-        MapRoute(onNavigateToRoutes = onNavigateToRoutes, searchTaps = searchTaps)
+        MapRoute(onNavigateToRoutes = onNavigateToRoutes, onCreateRoute = onCreateRoute, searchTaps = searchTaps)
     }
 }
 
@@ -90,6 +91,7 @@ private val FAB_EDGE_MARGIN = 16.dp
 @Composable
 fun MapRoute(
     onNavigateToRoutes: () -> Unit = {},
+    onCreateRoute: () -> Unit = {},
     searchTaps: Flow<Unit> = emptyFlow(),
     viewModel: MapViewModel = hiltViewModel(),
 ) {
@@ -128,6 +130,7 @@ fun MapRoute(
         onSavePastedRoute = viewModel::savePastedRoute,
         onStartPastedRoute = viewModel::startPastedRoute,
         onNavigateToRoutes = onNavigateToRoutes,
+        onCreateRoute = onCreateRoute,
         searchTaps = searchTaps,
         snackbarHostState = snackbarHostState,
     )
@@ -147,11 +150,14 @@ internal fun MapScreen(
     onSavePastedRoute: (String, List<LatLng>) -> Unit = { _, _ -> },
     onStartPastedRoute: (List<LatLng>, RouteStartConfig) -> Unit = { _, _ -> },
     onNavigateToRoutes: () -> Unit = {},
+    onCreateRoute: () -> Unit = {},
     searchTaps: Flow<Unit> = emptyFlow(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    val isSpoofing =
+        uiState.mockLocationState == MockLocationState.RUNNING || uiState.mockLocationState == MockLocationState.PAUSED
     val initialPosition = remember { uiState.currentPosition }
 
     val mapView = rememberMapView()
@@ -503,16 +509,18 @@ internal fun MapScreen(
                             ?.target
                             ?.let { proj.fromMap(LatLng(it.latitude, it.longitude)) }
                     },
-                    onLocationSelected = { lat, lon, _ ->
+                    onLocationSelected = { lat, lon, name ->
                         val position = LatLng(latitude = lat, longitude = lon)
                         val mapPos = proj.toMap(position)
                         lastFollowedPosition.value = position
+                        // While spoofing, following would pull the map straight back to the current position.
+                        if (isSpoofing) isFollowingCamera.value = false
                         mapRef.value?.moveCamera(
                             CameraUpdateFactory.newLatLngZoom(position.toMapLatLng(), AppConstants.MapConstants.DEFAULT_ZOOM),
                         )
                         searchMarkerSource.value?.setGeoJson(buildMarkerGeoJson(mapPos.latitude, mapPos.longitude))
                         showSearch.value = false
-                        onAction(MapAction.TapToTeleport(position))
+                        onAction(MapAction.TapToTeleport(position, shortPlaceName(name)))
                     },
                     recentSearches = recentSearches,
                     onSearchCommitted = onSearchCommitted,
@@ -533,6 +541,7 @@ internal fun MapScreen(
         RoutesPickerSheet(
             uiState = uiState,
             onAction = onAction,
+            onCreateRoute = onCreateRoute,
             cooldownFor = cooldownFor,
         )
     }
@@ -579,7 +588,12 @@ internal fun MapScreen(
             isWalkActive = uiState.isWalkActive,
             cooldownState = uiState.cooldownState,
             isEphemeralReplay = uiState.ephemeralWaypoints.isNotEmpty(),
-            onAction = onAction,
+            onAction = { action ->
+                if (action is MapAction.ConfirmTeleport) isFollowingCamera.value = true
+                onAction(action)
+            },
+            isSpoofing = isSpoofing,
+            placeName = uiState.pendingTapName,
             hideTeleportFeatures = uiState.hideTeleportFeatures,
             isRoadRouteFetchInFlight = uiState.isRoadRouteFetchInFlight,
         )
@@ -603,4 +617,10 @@ internal fun MapScreen(
             onDismiss = { onAction(MapAction.DismissRoamingSheet) },
         )
     }
+}
+
+/** "Tokyo Tower, 4-2-8, Shibakoen, Minato, Tokyo, Japan" becomes "Tokyo Tower, Japan". */
+internal fun shortPlaceName(displayName: String): String {
+    val parts = displayName.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    return if (parts.size <= 2) displayName else "${parts.first()}, ${parts.last()}"
 }

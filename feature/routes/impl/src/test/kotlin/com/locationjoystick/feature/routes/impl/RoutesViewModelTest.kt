@@ -240,15 +240,6 @@ class RoutesViewModelUiStateTest {
         }
 
     @Test
-    fun teleportTo_calls_teleportUseCase() =
-        runTest {
-            val position = LatLng(1.0, 2.0)
-            viewModel.teleportTo(position)
-
-            coVerify { teleportUseCase.execute(position) }
-        }
-
-    @Test
     fun playbackState_isPlaying_when_active_route_and_running() =
         runTest {
             locationRepository.setActiveRouteId("r1")

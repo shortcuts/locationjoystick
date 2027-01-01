@@ -9,6 +9,8 @@ import com.locationjoystick.core.model.RouteStartConfig
 sealed interface MapAction {
     data class TapToTeleport(
         val position: LatLng,
+        /** Name of a searched or saved place, shown in the sheet. */
+        val placeName: String? = null,
     ) : MapAction
 
     data class LongPressTapToWalk(
@@ -50,6 +52,11 @@ sealed interface MapAction {
     ) : MapAction
 
     data object ClearPendingTap : MapAction
+
+    /** Starts spoofing at a place picked while it was off. */
+    data class StartHere(
+        val position: LatLng,
+    ) : MapAction
 
     data class SaveCurrentLocation(
         val name: String,

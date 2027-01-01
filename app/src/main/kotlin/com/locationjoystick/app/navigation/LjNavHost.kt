@@ -27,6 +27,7 @@ import com.locationjoystick.app.MORE_ROUTE
 import com.locationjoystick.app.MoreScreen
 import com.locationjoystick.core.common.util.isMockLocationEnabled
 import com.locationjoystick.core.common.util.isOverlayPermissionGranted
+import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.feature.favorites.api.FAVORITES_ROUTE
 import com.locationjoystick.feature.favorites.api.MAP_PICKER_ROUTE
 import com.locationjoystick.feature.favorites.impl.FavoritesRoute
@@ -178,6 +179,7 @@ fun LjNavHost(
         mapScreen(
             searchTaps = searchTaps,
             onNavigateToRoutes = { navController.navigate(ROUTES_GRAPH) { launchSingleTop = true } },
+            onCreateRoute = { navController.navigate("$ROUTE_CREATOR_ROUTE/${RouteType.STRAIGHT.name}") { launchSingleTop = true } },
         )
 
         composable(

@@ -22,7 +22,6 @@
     <string name="route_start_options_walk_back">"Aller-retour à pied"</string>
     <string name="route_start_options_return_to_location">"Revenir à la position"</string>
     <string name="route_start_options_follow_roads">"Suivre les routes"</string>
-    <string name="route_start_options_teleport">"Téléportation"</string>
     <string name="route_start_options_cancel">"Annuler"</string>
     <string name="common_start">"Démarrer"</string>
     <string name="top_bar_navigate_up_cd">"Revenir en arrière"</string>
@@ -112,4 +111,7 @@
     <string name="status_banner_on">"Activé"</string>
     <string name="status_banner_off">"Désactivé"</string>
     <string name="nav_bar_search">"Rechercher"</string>
+    <string name="route_start_teleport_and_start">"Se téléporter et démarrer"</string>
+    <string name="route_start_walk_and_start">"Marcher et démarrer"</string>
+    <string name="routes_picker_add_a_route">"Ajouter un itinéraire"</string>
 </resources>

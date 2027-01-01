@@ -108,7 +108,7 @@ Jumps snap to named stops, not to road or planting vertices. Otherwise one tap w
 
 ## Start flow
 
-Starting a route opens a sheet with options and a Start button. Options:
+Starting a route opens a sheet with options and two actions: **Teleport and start**, and **Walk and start**. Both show at any distance, because a distance limit would hide the jump from people who want it for a near route. Hide teleport leaves only the walk. Teleport routes and teleport between waypoints begin with a jump, so they leave only the teleport. Options:
 
 - **Loop:** on by default. Exclusive with return to location. A loop restarts at the first stop. The **Walk back and forth** option, shown under Loop, turns around at each end instead. It is remembered like the other options and hidden for planting and teleport routes.
 - **Planting:** each saved point is replaced by a circle around it, and replay walks the circles. Planting always loops. Planting forces loop on and return off.
@@ -116,9 +116,8 @@ Starting a route opens a sheet with options and a Start button. Options:
 - **Return to location:** goes back to where replay started. Exclusive with loop.
 - **Follow roads:** road-following between the route's own points. Per-leg failures fall back to straight lines for that leg only, with one summary message.
 - **Teleport between waypoints:** hop to each named stop instead of walking, with a linger time at each stop. Not stored on the route, so it is a per-start choice.
-- **Teleport:** jump to the first point without starting replay. The sheet stays open.
 
-The sheet opens collapsed, so it covers little of the map and Start stays one tap. A summary line shows the options of the last Start; Options reveals the list. The Routes screen and the map picker save those options on Start (not Planting, which belongs to the route). The shared start use case does not save them, so Control API, widget and paste starts leave the memory alone. The widget panel keeps the full list. The Control API starts routes with hide-teleport bypassed, so teleport-between-waypoints still applies there ([group-sync.md](group-sync.md)).
+The sheet opens collapsed, so it covers little of the map and a start stays one tap. A summary line shows the options of the last Start; Options reveals the list. The Routes screen and the map picker save those options on Start (not Planting, which belongs to the route). The shared start use case does not save them, so Control API, widget and paste starts leave the memory alone. The widget panel keeps the full list. The Control API starts routes with hide-teleport bypassed, so teleport-between-waypoints still applies there ([group-sync.md](group-sync.md)).
 
 ### Interactions that must hold
 

@@ -52,6 +52,8 @@ The library's own attribution button is hidden on every map. Each surface shows 
 ## Interactions
 
 - Long-press opens a sheet with walk and teleport choices.
+- While spoofing is off, a picked place moves the marker and opens "Start here?". The marker moves first, so the place stays picked when the user closes the sheet. The sheet never mentions the real location.
+- A searched place shows on the map before the user confirms. Camera follow pauses, because it would pull the map back to the current position.
 - Draw line mode puts a transparent layer over the map and hands the drawn points to the paste sheet ([draw-line.md](draw-line.md)).
 - Tapping a route point selects it. In route edit mode, tapping empty map adds a waypoint.
 - Tapping a saved favorite or route drawn on the map opens its sheet instead of the tap sheet ([saved-places-on-map.md](saved-places-on-map.md)).

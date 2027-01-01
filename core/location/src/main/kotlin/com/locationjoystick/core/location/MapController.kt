@@ -414,7 +414,7 @@ class MapController
             }
         }
 
-        /** Control API only: the app's own Start picks its position in [startSpoofing]. */
+        /** For a caller that already has the place; the status banner's Start picks its own in [startSpoofing]. */
         fun startSpoofingAt(position: LatLng) {
             serviceStarter.start(MockLocationIntentBuilder.startSpoofing(context, position.latitude, position.longitude))
         }

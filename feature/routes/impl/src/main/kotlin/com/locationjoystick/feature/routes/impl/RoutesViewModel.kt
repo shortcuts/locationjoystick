@@ -158,10 +158,6 @@ class RoutesViewModel
             }
         }
 
-        fun teleportTo(position: LatLng) {
-            viewModelScope.launch { teleportUseCase.execute(position) }
-        }
-
         fun cooldownFor(position: LatLng): Flow<Pair<Long, Double>?> = teleportUseCase.cooldownFor(position).map { it.advisoryPair() }
 
         fun pauseReplay() {

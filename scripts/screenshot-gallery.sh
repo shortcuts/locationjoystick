@@ -800,8 +800,9 @@ if grep -qi "onboarding\|Welcome\|grant\|permission\|Accessibility" "$dump" 2>/d
     # capture it before the flow completes.
     $ADB shell pm grant "$PACKAGE" android.permission.ACCESS_FINE_LOCATION 2>/dev/null || true
     $ADB shell pm grant "$PACKAGE" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null || true
-    # Granted over adb: the system dialog would cover the next screens, and its buttons move between Android versions.
+    # Granted over adb: the system dialogs would cover the next screens, and their buttons move between Android versions.
     $ADB shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+    $ADB shell pm grant "$PACKAGE" android.permission.ACCESS_LOCAL_NETWORK 2>/dev/null || true
     $ADB shell appops set "$PACKAGE" SYSTEM_ALERT_WINDOW allow 2>/dev/null || true
     log "Location + overlay granted. Restarting app..."
     $ADB shell am force-stop "$PACKAGE"

@@ -406,7 +406,6 @@ internal class WidgetPanelPresenter(
                 routes = routes,
                 onDismiss = { hidePanelView() },
                 onStartRoute = { routeId, config -> callbacks.startRouteReplayWithMode(routeId, config) },
-                onTeleport = { pos -> callbacks.teleport(pos) },
                 onRename = { route, name ->
                     serviceScope.launch { routeRepository.renameRoute(route.id, name) }
                 },
