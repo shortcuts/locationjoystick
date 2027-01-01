@@ -24,7 +24,7 @@
     <string name="map_sheet_save">"Enregistrer"</string>
     <string name="map_sheet_cancel">"Annuler"</string>
     <string name="map_hint_long_press_to_walk">"Appui long pour marcher"</string>
-    <string name="map_hint_tap_to_teleport_long_press">"Toucher pour se téléporter · Appui long pour marcher"</string>
+    <string name="map_hint_tap_to_teleport_long_press">"Toucher : téléporter · Maintenir : marcher"</string>
     <string name="map_fab_recenter_gps_cd">"Centrer sur le GPS du téléphone"</string>
     <string name="map_fab_recenter_mock_cd">"Recentrer sur la localisation fictive"</string>
     <string name="map_fab_stop_walk_cd">"Arrêter la marche"</string>

@@ -24,7 +24,7 @@
     <string name="map_sheet_save">"Guardar"</string>
     <string name="map_sheet_cancel">"Cancelar"</string>
     <string name="map_hint_long_press_to_walk">"Mantén pulsado para caminar"</string>
-    <string name="map_hint_tap_to_teleport_long_press">"Toca para teletransportarte · Mantén pulsado para caminar"</string>
+    <string name="map_hint_tap_to_teleport_long_press">"Toca: teletransportarte · Mantén: caminar"</string>
     <string name="map_fab_recenter_gps_cd">"Centrar en el GPS del teléfono"</string>
     <string name="map_fab_recenter_mock_cd">"Volver a centrar en la ubicación simulada"</string>
     <string name="map_fab_stop_walk_cd">"Detener el paseo"</string>

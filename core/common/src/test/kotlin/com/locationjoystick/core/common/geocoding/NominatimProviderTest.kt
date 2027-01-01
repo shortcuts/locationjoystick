@@ -45,6 +45,13 @@ class NominatimProviderTest {
     }
 
     @Test
+    fun `chinese asks for one script first`() {
+        assertEquals("zh-Hans,zh-CN;q=0.9,en;q=0.5", acceptLanguage("zh-CN"))
+        assertEquals("zh-Hant,zh-TW;q=0.9,en;q=0.5", acceptLanguage("zh-TW"))
+        assertEquals("fr,en;q=0.5", acceptLanguage("fr"))
+    }
+
+    @Test
     fun `viewbox is soft and clamped, absent without a point`() {
         assertEquals("", nominatimViewboxParam(null))
         assertEquals("&viewbox=78.0,17.9,79.0,16.9&bounded=0", nominatimViewboxParam(LatLng(17.4, 78.5)))

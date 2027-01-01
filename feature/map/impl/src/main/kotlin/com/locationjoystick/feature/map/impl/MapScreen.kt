@@ -30,6 +30,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.designsystem.LjSpacing
+import com.locationjoystick.core.designsystem.UiConstants
 import com.locationjoystick.core.designsystem.component.LjMainScaffold
 import com.locationjoystick.core.designsystem.component.LjOverlayPill
 import com.locationjoystick.core.designsystem.component.LjSnackbarHost
@@ -482,7 +483,8 @@ internal fun MapScreen(
                             .padding(
                                 bottom = paddingValues.calculateBottomPadding() + LjSpacing.xl,
                                 start = LjSpacing.md,
-                                end = LjSpacing.md,
+                                // Clears the button column, which covered the end of longer translations.
+                                end = UiConstants.FAB_CONTAINER_SIZE + LjSpacing.xl,
                             ),
                 )
             }

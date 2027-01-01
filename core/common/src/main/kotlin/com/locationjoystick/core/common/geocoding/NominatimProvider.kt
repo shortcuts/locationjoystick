@@ -59,7 +59,7 @@ class NominatimProvider(
             val conn = URL(url).openConnection() as HttpURLConnection
             conn.setRequestProperty("User-Agent", "locationjoystick/1.0")
             // Without it, names come back in the local script of the place.
-            conn.setRequestProperty("Accept-Language", "${language()},en;q=0.5")
+            conn.setRequestProperty("Accept-Language", acceptLanguage(language()))
             conn.connectTimeout = AppConstants.NominatimConstants.CONNECT_TIMEOUT_MS
             conn.readTimeout = AppConstants.NominatimConstants.READ_TIMEOUT_MS
             try {
@@ -68,6 +68,17 @@ class NominatimProvider(
                 conn.disconnect()
             }
         }
+}
+
+/** A plain Chinese tag returns both scripts in one name ("法国;法國"), so the script goes first. */
+internal fun acceptLanguage(tag: String): String {
+    val script =
+        when {
+            !tag.startsWith("zh") -> return "$tag,en;q=0.5"
+            listOf("Hant", "TW", "HK", "MO").any { it in tag } -> "zh-Hant"
+            else -> "zh-Hans"
+        }
+    return "$script,$tag;q=0.9,en;q=0.5"
 }
 
 /** Soft box (`bounded=0`): ranks nearby places first without hiding far ones. Plain templates, never a locale-aware format. */

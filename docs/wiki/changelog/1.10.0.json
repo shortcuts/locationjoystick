@@ -15,6 +15,7 @@
     { "category": "feat", "scope": "General", "summary": "The game setup step now says that some GPS-based games refuse a fake location without root." },
     { "category": "fix", "scope": "General", "summary": "First setup no longer gets stuck when Developer options is off. It now shows how to turn it on, and takes you to the right line in your phone's settings." },
     { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "Pausing or stopping the fake location now brings back your real location straight away. Before, some phones stayed at the fake spot for a long time. It shows where you were when you started, until your phone finds you again." },
-    { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "Pausing the fake location now also stops it in Google's location service every time. Before, with Stop Google location jumping back turned on, your phone could rarely stay at the fake spot after a pause." }
+    { "category": "fix", "scope": "Mock Location Engine + GPS Realism", "summary": "Pausing the fake location now also stops it in Google's location service every time. Before, with Stop Google location jumping back turned on, your phone could rarely stay at the fake spot after a pause." },
+    { "category": "fix", "scope": "Map", "summary": "In Chinese, place names now show in one script only. In French and Spanish, the hint at the bottom of the map is shorter and no longer runs under the buttons." }
   ]
 }
